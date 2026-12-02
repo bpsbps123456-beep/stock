@@ -4,6 +4,7 @@ indicator("60분봉 컵앤핸들 매수·매도", shorttitle = "CWH 60", overlay
 string cupMode = input.string("국지 고점 (ANT)", "컵의 왼쪽 고점", options = ["국지 고점 (ANT)", "30봉 최고점"])
 float takeProfitR = input.float(1.0, "익절 목표 (R)", options = [1.0, 1.5], tooltip = "1R은 모형 진입가에서 손잡이 저점까지의 거리입니다.")
 bool manualOnly = input.bool(false, "한국시간 자정 전 당일 진입만", tooltip = "해당 미국 거래일의 봉 마감과 다음 봉 시가가 모두 한국시간 08:00~24:00이면 진입을 표시합니다.")
+bool showRegularReference = input.bool(false, "정규장 돌파 참고 표시", tooltip = "확장거래·24시간 차트에 정규장 컵앤핸들 돌파를 참고로 표시합니다. 매수·매도와 알림은 선택한 차트 세션으로 계산합니다.")
 
 const string SEOUL = "Asia/Seoul"
 const int HOLD_BARS = 35
@@ -87,12 +88,26 @@ findBreakout(bool strict) =>
             break
     [breakout, handleLow]
 
+bool barHasPrices = not na(open) and not na(high) and not na(low) and not na(close)
+int barsSinceMissing = ta.barssince(not barHasPrices)
+bool haveHistory = bar_index >= 33 and (na(barsSinceMissing) or barsSinceMissing > 37)
+bool strictCup = cupMode == "30봉 최고점"
+
+regularBreakoutReference(bool strict) =>
+    var float lastPivot = na
+    var int lastBreakAt = na
+    if haveHistory
+        [pivot, _] = findBreakout(strict)
+        if not na(pivot)
+            lastPivot := pivot
+            lastBreakAt := time_close
+    [lastPivot, lastBreakAt, lastPivot[1], lastBreakAt[1]]
+
 var float queuedStop = na
 var float openEntry = na
 var float openStop = na
 var int barsHeld = 0
 
-bool barHasPrices = not na(open) and not na(high) and not na(low) and not na(close)
 bool eligibleOpen = not manualOnly or (time_tradingday == time_tradingday[1] and hour(time, SEOUL) >= 8)
 bool buy = not na(queuedStop) and not na(open) and eligibleOpen and open > queuedStop
 bool gapCancelled = not na(queuedStop) and not na(open) and eligibleOpen and open <= queuedStop
@@ -123,8 +138,6 @@ if barstate.isconfirmed and occupied and barHasPrices
         exitPrice := close
 
 bool sell = exitReason != 0
-int barsSinceMissing = ta.barssince(not barHasPrices)
-bool haveHistory = bar_index >= 33 and (na(barsSinceMissing) or barsSinceMissing > 37)
 bool eligibleClose = not manualOnly or (not session.islastbar and hour(time_close, SEOUL) >= 8)
 float signalPivot = na
 float signalStop = na
@@ -136,7 +149,7 @@ if barstate.isconfirmed
     barsHeld := stillOpen ? holdCount : 0
     queuedStop := na
     if not occupied and haveHistory and eligibleClose
-        [pivot, stop] = findBreakout(cupMode == "30봉 최고점")
+        [pivot, stop] = findBreakout(strictCup)
         signalPivot := pivot
         signalStop := stop
         queuedStop := stop
@@ -155,6 +168,19 @@ plotshape(exitReason == EXIT_STOP, title = "손절", style = shape.labeldown, lo
 plotshape(exitReason == EXIT_TARGET, title = "익절", style = shape.labeldown, location = location.abovebar, color = #167C64, text = "익절", textcolor = color.white, size = size.small)
 plotshape(exitReason == EXIT_TIME, title = "시간 종료", style = shape.labeldown, location = location.abovebar, color = #536273, text = "시간 종료", textcolor = color.white, size = size.small)
 plotshape(gapCancelled, title = "진입 취소", style = shape.xcross, location = location.belowbar, color = #B7384C, size = size.tiny)
+
+var int lastRegularLabelAt = na
+if showRegularReference
+    string regularTicker = ticker.modify(syminfo.tickerid, session = session.regular)
+    [refPivot, refAt, priorPivot, priorAt] = request.security(regularTicker, timeframe.period, regularBreakoutReference(strictCup), lookahead = barmerge.lookahead_off, ignore_invalid_symbol = true)
+    // Regular and extended hourly bars can close at different times.
+    bool refHasClosed = not na(refAt) and refAt <= time_close
+    int confirmedAt = refHasClosed ? refAt : priorAt
+    float confirmedPivot = refHasClosed ? refPivot : priorPivot
+    bool newReference = not na(confirmedAt) and confirmedAt <= time_close and (na(lastRegularLabelAt) or confirmedAt > lastRegularLabelAt)
+    if syminfo.session != session.regular and barstate.isconfirmed and newReference
+        label.new(confirmedAt, confirmedPivot, "RTH 돌파", xloc = xloc.bar_time, style = label.style_label_down, color = #7052B5, textcolor = color.white, size = size.tiny, tooltip = "정규장 컵앤핸들 돌파 참고 표시")
+        lastRegularLabelAt := confirmedAt
 
 alertcondition(confirmedBreakout, "돌파 확정", '{{ticker}} 컵앤핸들 돌파 확정 | 돌파선 {{plot("돌파선")}} | 손절선 {{plot("손절선")}}')
 alertcondition(buy and barstate.isnew, "매수 시가", '{{ticker}} 모형 진입 {{open}} | 손절선 {{plot("손절선")}} | 익절선 {{plot("익절선")}}')
