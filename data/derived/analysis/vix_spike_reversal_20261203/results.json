@@ -1,0 +1,7092 @@
+{
+  "as_of": "2026-12-01",
+  "sessions": 230,
+  "recent_from": "2026-09-02",
+  "rules": {
+    "daily": "전일 VIX ≥25, 앞선 10일 저점에서 ≥25% 상승 후 당일 ≥10% 하락",
+    "daily_strict": "전일 VIX ≥30, 앞선 10일 저점에서 ≥30% 상승 후 당일 ≥15% 하락",
+    "three_day": "직전 3일 내 VIX ≥25 및 10일 저점 대비 ≥25% 상승한 고점에서 ≥20% 하락, 당일도 ≥5% 하락",
+    "three_day_strict": "직전 3일 내 VIX ≥30 및 10일 저점 대비 ≥30% 상승한 고점에서 ≥25% 하락, 당일도 ≥5% 하락",
+    "intraday": "VIX 당일 고점 ≥25 및 전일 종가 대비 ≥15% 상승, 고점에서 ≥15% 밀려 전일 종가 이하 마감",
+    "intraday_strict": "VIX 당일 고점 ≥30 및 전일 종가 대비 ≥20% 상승, 고점에서 ≥20% 밀려 전일 종가 이하 마감"
+  },
+  "results": {
+    "h1": {
+      "early": {
+        "baseline": {
+          "signals": 47,
+          "n20": 47,
+          "held20": 18,
+          "pending": 0,
+          "pending_broke": 0,
+          "returns": {
+            "5": {
+              "n": 47,
+              "win": 33,
+              "median": 0.03251610443620789
+            },
+            "10": {
+              "n": 47,
+              "win": 31,
+              "median": 0.07882733656611296
+            },
+            "20": {
+              "n": 47,
+              "win": 36,
+              "median": 0.1764015323866297
+            }
+          },
+          "min5_median": -0.03483111007929518
+        },
+        "rules": {
+          "daily": {
+            "signals": 3,
+            "n20": 3,
+            "held20": 1,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 3,
+                "win": 2,
+                "median": 0.012637127649592905
+              },
+              "10": {
+                "n": 3,
+                "win": 1,
+                "median": -0.007493054123525966
+              },
+              "20": {
+                "n": 3,
+                "win": 3,
+                "median": 0.17544630649201243
+              }
+            },
+            "min5_median": -0.02536807500298255
+          },
+          "daily_strict": {
+            "signals": 1,
+            "n20": 1,
+            "held20": 1,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 1,
+                "win": 1,
+                "median": 0.11337677757725162
+              },
+              "10": {
+                "n": 1,
+                "win": 1,
+                "median": 0.2012355185860628
+              },
+              "20": {
+                "n": 1,
+                "win": 1,
+                "median": 0.366457749956
+              }
+            },
+            "min5_median": -0.02536807500298255
+          },
+          "three_day": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "three_day_strict": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "intraday": {
+            "signals": 2,
+            "n20": 2,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 2,
+                "win": 1,
+                "median": -0.020929132685408136
+              },
+              "10": {
+                "n": 2,
+                "win": 1,
+                "median": 0.047333466856480155
+              },
+              "20": {
+                "n": 2,
+                "win": 2,
+                "median": 0.1869638790237269
+              }
+            },
+            "min5_median": -0.05114373116719073
+          },
+          "intraday_strict": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "drop10": {
+            "signals": 6,
+            "n20": 6,
+            "held20": 3,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 6,
+                "win": 4,
+                "median": 0.03910533563176777
+              },
+              "10": {
+                "n": 6,
+                "win": 3,
+                "median": 0.013966374688785532
+              },
+              "20": {
+                "n": 6,
+                "win": 5,
+                "median": 0.13467387494342753
+              }
+            },
+            "min5_median": -0.03294477838429
+          },
+          "price_7": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          }
+        },
+        "raw": {
+          "daily": {
+            "signals": 3,
+            "n20": 3,
+            "held20": 1,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 3,
+                "win": 2,
+                "median": 0.012637127649592905
+              },
+              "10": {
+                "n": 3,
+                "win": 1,
+                "median": -0.007493054123525966
+              },
+              "20": {
+                "n": 3,
+                "win": 3,
+                "median": 0.17544630649201243
+              }
+            },
+            "min5_median": -0.02536807500298255
+          },
+          "daily_strict": {
+            "signals": 1,
+            "n20": 1,
+            "held20": 1,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 1,
+                "win": 1,
+                "median": 0.11337677757725162
+              },
+              "10": {
+                "n": 1,
+                "win": 1,
+                "median": 0.2012355185860628
+              },
+              "20": {
+                "n": 1,
+                "win": 1,
+                "median": 0.366457749956
+              }
+            },
+            "min5_median": -0.02536807500298255
+          },
+          "three_day": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "three_day_strict": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "intraday": {
+            "signals": 2,
+            "n20": 2,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 2,
+                "win": 1,
+                "median": -0.020929132685408136
+              },
+              "10": {
+                "n": 2,
+                "win": 1,
+                "median": 0.047333466856480155
+              },
+              "20": {
+                "n": 2,
+                "win": 2,
+                "median": 0.1869638790237269
+              }
+            },
+            "min5_median": -0.05114373116719073
+          },
+          "intraday_strict": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "drop10": {
+            "signals": 6,
+            "n20": 6,
+            "held20": 3,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 6,
+                "win": 4,
+                "median": 0.03910533563176777
+              },
+              "10": {
+                "n": 6,
+                "win": 3,
+                "median": 0.013966374688785532
+              },
+              "20": {
+                "n": 6,
+                "win": 5,
+                "median": 0.13467387494342753
+              }
+            },
+            "min5_median": -0.03294477838429
+          },
+          "price_7": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          }
+        },
+        "daily_price_match": {
+          "event": {
+            "signals": 3,
+            "n20": 3,
+            "held20": 1,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 3,
+                "win": 2,
+                "median": 0.012637127649592905
+              },
+              "10": {
+                "n": 3,
+                "win": 1,
+                "median": -0.007493054123525966
+              },
+              "20": {
+                "n": 3,
+                "win": 3,
+                "median": 0.17544630649201243
+              }
+            },
+            "min5_median": -0.02536807500298255
+          },
+          "control": {
+            "signals": 3,
+            "n20": 3,
+            "held20": 1,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 3,
+                "win": 1,
+                "median": -0.030410337983404756
+              },
+              "10": {
+                "n": 3,
+                "win": 2,
+                "median": 0.03542580350109703
+              },
+              "20": {
+                "n": 3,
+                "win": 2,
+                "median": 0.006917787067518111
+              }
+            },
+            "min5_median": -0.07948115090252583
+          },
+          "unique_controls": 3
+        }
+      },
+      "before_first_7": {
+        "baseline": {
+          "signals": 47,
+          "n20": 47,
+          "held20": 18,
+          "pending": 0,
+          "pending_broke": 0,
+          "returns": {
+            "5": {
+              "n": 47,
+              "win": 33,
+              "median": 0.03251610443620789
+            },
+            "10": {
+              "n": 47,
+              "win": 31,
+              "median": 0.07882733656611296
+            },
+            "20": {
+              "n": 47,
+              "win": 36,
+              "median": 0.1764015323866297
+            }
+          },
+          "min5_median": -0.03483111007929518
+        },
+        "rules": {
+          "daily": {
+            "signals": 3,
+            "n20": 3,
+            "held20": 1,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 3,
+                "win": 2,
+                "median": 0.012637127649592905
+              },
+              "10": {
+                "n": 3,
+                "win": 1,
+                "median": -0.007493054123525966
+              },
+              "20": {
+                "n": 3,
+                "win": 3,
+                "median": 0.17544630649201243
+              }
+            },
+            "min5_median": -0.02536807500298255
+          },
+          "daily_strict": {
+            "signals": 1,
+            "n20": 1,
+            "held20": 1,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 1,
+                "win": 1,
+                "median": 0.11337677757725162
+              },
+              "10": {
+                "n": 1,
+                "win": 1,
+                "median": 0.2012355185860628
+              },
+              "20": {
+                "n": 1,
+                "win": 1,
+                "median": 0.366457749956
+              }
+            },
+            "min5_median": -0.02536807500298255
+          },
+          "three_day": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "three_day_strict": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "intraday": {
+            "signals": 2,
+            "n20": 2,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 2,
+                "win": 1,
+                "median": -0.020929132685408136
+              },
+              "10": {
+                "n": 2,
+                "win": 1,
+                "median": 0.047333466856480155
+              },
+              "20": {
+                "n": 2,
+                "win": 2,
+                "median": 0.1869638790237269
+              }
+            },
+            "min5_median": -0.05114373116719073
+          },
+          "intraday_strict": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "drop10": {
+            "signals": 6,
+            "n20": 6,
+            "held20": 3,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 6,
+                "win": 4,
+                "median": 0.03910533563176777
+              },
+              "10": {
+                "n": 6,
+                "win": 3,
+                "median": 0.013966374688785532
+              },
+              "20": {
+                "n": 6,
+                "win": 5,
+                "median": 0.13467387494342753
+              }
+            },
+            "min5_median": -0.03294477838429
+          },
+          "price_7": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          }
+        },
+        "raw": {
+          "daily": {
+            "signals": 3,
+            "n20": 3,
+            "held20": 1,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 3,
+                "win": 2,
+                "median": 0.012637127649592905
+              },
+              "10": {
+                "n": 3,
+                "win": 1,
+                "median": -0.007493054123525966
+              },
+              "20": {
+                "n": 3,
+                "win": 3,
+                "median": 0.17544630649201243
+              }
+            },
+            "min5_median": -0.02536807500298255
+          },
+          "daily_strict": {
+            "signals": 1,
+            "n20": 1,
+            "held20": 1,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 1,
+                "win": 1,
+                "median": 0.11337677757725162
+              },
+              "10": {
+                "n": 1,
+                "win": 1,
+                "median": 0.2012355185860628
+              },
+              "20": {
+                "n": 1,
+                "win": 1,
+                "median": 0.366457749956
+              }
+            },
+            "min5_median": -0.02536807500298255
+          },
+          "three_day": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "three_day_strict": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "intraday": {
+            "signals": 2,
+            "n20": 2,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 2,
+                "win": 1,
+                "median": -0.020929132685408136
+              },
+              "10": {
+                "n": 2,
+                "win": 1,
+                "median": 0.047333466856480155
+              },
+              "20": {
+                "n": 2,
+                "win": 2,
+                "median": 0.1869638790237269
+              }
+            },
+            "min5_median": -0.05114373116719073
+          },
+          "intraday_strict": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "drop10": {
+            "signals": 6,
+            "n20": 6,
+            "held20": 3,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 6,
+                "win": 4,
+                "median": 0.03910533563176777
+              },
+              "10": {
+                "n": 6,
+                "win": 3,
+                "median": 0.013966374688785532
+              },
+              "20": {
+                "n": 6,
+                "win": 5,
+                "median": 0.13467387494342753
+              }
+            },
+            "min5_median": -0.03294477838429
+          },
+          "price_7": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          }
+        },
+        "daily_price_match": {
+          "event": {
+            "signals": 3,
+            "n20": 3,
+            "held20": 1,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 3,
+                "win": 2,
+                "median": 0.012637127649592905
+              },
+              "10": {
+                "n": 3,
+                "win": 1,
+                "median": -0.007493054123525966
+              },
+              "20": {
+                "n": 3,
+                "win": 3,
+                "median": 0.17544630649201243
+              }
+            },
+            "min5_median": -0.02536807500298255
+          },
+          "control": {
+            "signals": 3,
+            "n20": 3,
+            "held20": 1,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 3,
+                "win": 1,
+                "median": -0.030410337983404756
+              },
+              "10": {
+                "n": 3,
+                "win": 2,
+                "median": 0.03542580350109703
+              },
+              "20": {
+                "n": 3,
+                "win": 2,
+                "median": 0.006917787067518111
+              }
+            },
+            "min5_median": -0.07948115090252583
+          },
+          "unique_controls": 3
+        }
+      },
+      "confirmed": {
+        "baseline": {
+          "signals": 7,
+          "n20": 7,
+          "held20": 6,
+          "pending": 0,
+          "pending_broke": 0,
+          "returns": {
+            "5": {
+              "n": 7,
+              "win": 5,
+              "median": 0.119583595020335
+            },
+            "10": {
+              "n": 7,
+              "win": 5,
+              "median": 0.16137977133907055
+            },
+            "20": {
+              "n": 7,
+              "win": 4,
+              "median": 0.35355677677746455
+            }
+          },
+          "min5_median": -0.013322038702282102
+        },
+        "rules": {
+          "daily": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "daily_strict": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "three_day": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "three_day_strict": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "intraday": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "intraday_strict": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "drop10": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "price_7": {
+            "signals": 3,
+            "n20": 3,
+            "held20": 2,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 3,
+                "win": 2,
+                "median": 0.119583595020335
+              },
+              "10": {
+                "n": 3,
+                "win": 2,
+                "median": 0.016435244360119006
+              },
+              "20": {
+                "n": 3,
+                "win": 1,
+                "median": -0.006163285208599212
+              }
+            },
+            "min5_median": -0.009552998028459547
+          }
+        },
+        "raw": {
+          "daily": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "daily_strict": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "three_day": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "three_day_strict": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "intraday": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "intraday_strict": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "drop10": {
+            "signals": 1,
+            "n20": 1,
+            "held20": 1,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 1,
+                "win": 1,
+                "median": 0.119583595020335
+              },
+              "10": {
+                "n": 1,
+                "win": 1,
+                "median": 0.016435244360119006
+              },
+              "20": {
+                "n": 1,
+                "win": 0,
+                "median": -0.006163285208599212
+              }
+            },
+            "min5_median": -0.009552998028459547
+          },
+          "price_7": {
+            "signals": 3,
+            "n20": 3,
+            "held20": 2,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 3,
+                "win": 2,
+                "median": 0.119583595020335
+              },
+              "10": {
+                "n": 3,
+                "win": 2,
+                "median": 0.016435244360119006
+              },
+              "20": {
+                "n": 3,
+                "win": 1,
+                "median": -0.006163285208599212
+              }
+            },
+            "min5_median": -0.009552998028459547
+          }
+        },
+        "daily_price_match": {
+          "event": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "control": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "unique_controls": 0
+        }
+      }
+    },
+    "h2": {
+      "early": {
+        "baseline": {
+          "signals": 48,
+          "n20": 40,
+          "held20": 2,
+          "pending": 8,
+          "pending_broke": 5,
+          "returns": {
+            "5": {
+              "n": 46,
+              "win": 17,
+              "median": -0.037592531574230814
+            },
+            "10": {
+              "n": 44,
+              "win": 10,
+              "median": -0.05869853982902273
+            },
+            "20": {
+              "n": 39,
+              "win": 7,
+              "median": -0.09795573752838549
+            }
+          },
+          "min5_median": -0.08102412537242687
+        },
+        "rules": {
+          "daily": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "daily_strict": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "three_day": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "three_day_strict": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "intraday": {
+            "signals": 1,
+            "n20": 0,
+            "held20": 0,
+            "pending": 1,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "intraday_strict": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "drop10": {
+            "signals": 1,
+            "n20": 0,
+            "held20": 0,
+            "pending": 1,
+            "pending_broke": 1,
+            "returns": {
+              "5": {
+                "n": 1,
+                "win": 1,
+                "median": 0.05164942196973654
+              },
+              "10": {
+                "n": 1,
+                "win": 1,
+                "median": 0.021805948260227304
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": -0.0861755778111023
+          },
+          "price_7": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          }
+        },
+        "raw": {
+          "daily": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "daily_strict": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "three_day": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "three_day_strict": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "intraday": {
+            "signals": 1,
+            "n20": 0,
+            "held20": 0,
+            "pending": 1,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "intraday_strict": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "drop10": {
+            "signals": 1,
+            "n20": 0,
+            "held20": 0,
+            "pending": 1,
+            "pending_broke": 1,
+            "returns": {
+              "5": {
+                "n": 1,
+                "win": 1,
+                "median": 0.05164942196973654
+              },
+              "10": {
+                "n": 1,
+                "win": 1,
+                "median": 0.021805948260227304
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": -0.0861755778111023
+          },
+          "price_7": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          }
+        },
+        "daily_price_match": {
+          "event": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "control": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "unique_controls": 0
+        }
+      },
+      "before_first_7": {
+        "baseline": {
+          "signals": 43,
+          "n20": 38,
+          "held20": 1,
+          "pending": 5,
+          "pending_broke": 4,
+          "returns": {
+            "5": {
+              "n": 43,
+              "win": 15,
+              "median": -0.04162595782082512
+            },
+            "10": {
+              "n": 42,
+              "win": 9,
+              "median": -0.05869853982902273
+            },
+            "20": {
+              "n": 37,
+              "win": 6,
+              "median": -0.09795573752838549
+            }
+          },
+          "min5_median": -0.08064820247311322
+        },
+        "rules": {
+          "daily": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "daily_strict": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "three_day": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "three_day_strict": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "intraday": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "intraday_strict": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "drop10": {
+            "signals": 1,
+            "n20": 0,
+            "held20": 0,
+            "pending": 1,
+            "pending_broke": 1,
+            "returns": {
+              "5": {
+                "n": 1,
+                "win": 1,
+                "median": 0.05164942196973654
+              },
+              "10": {
+                "n": 1,
+                "win": 1,
+                "median": 0.021805948260227304
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": -0.0861755778111023
+          },
+          "price_7": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          }
+        },
+        "raw": {
+          "daily": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "daily_strict": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "three_day": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "three_day_strict": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "intraday": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "intraday_strict": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "drop10": {
+            "signals": 1,
+            "n20": 0,
+            "held20": 0,
+            "pending": 1,
+            "pending_broke": 1,
+            "returns": {
+              "5": {
+                "n": 1,
+                "win": 1,
+                "median": 0.05164942196973654
+              },
+              "10": {
+                "n": 1,
+                "win": 1,
+                "median": 0.021805948260227304
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": -0.0861755778111023
+          },
+          "price_7": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          }
+        },
+        "daily_price_match": {
+          "event": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "control": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "unique_controls": 0
+        }
+      },
+      "confirmed": {
+        "baseline": {
+          "signals": 59,
+          "n20": 47,
+          "held20": 44,
+          "pending": 12,
+          "pending_broke": 8,
+          "returns": {
+            "5": {
+              "n": 55,
+              "win": 24,
+              "median": -0.00419942320244493
+            },
+            "10": {
+              "n": 52,
+              "win": 23,
+              "median": -0.011224425274211913
+            },
+            "20": {
+              "n": 47,
+              "win": 19,
+              "median": -0.0338619540039109
+            }
+          },
+          "min5_median": -0.037393853492311224
+        },
+        "rules": {
+          "daily": {
+            "signals": 2,
+            "n20": 0,
+            "held20": 0,
+            "pending": 2,
+            "pending_broke": 1,
+            "returns": {
+              "5": {
+                "n": 1,
+                "win": 0,
+                "median": -0.008052784709634664
+              },
+              "10": {
+                "n": 1,
+                "win": 0,
+                "median": -0.07150297003660488
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": -0.06920872366319963
+          },
+          "daily_strict": {
+            "signals": 1,
+            "n20": 0,
+            "held20": 0,
+            "pending": 1,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": -0.11641121267289722
+          },
+          "three_day": {
+            "signals": 3,
+            "n20": 0,
+            "held20": 0,
+            "pending": 3,
+            "pending_broke": 1,
+            "returns": {
+              "5": {
+                "n": 1,
+                "win": 0,
+                "median": -0.008052784709634664
+              },
+              "10": {
+                "n": 1,
+                "win": 0,
+                "median": -0.07150297003660488
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": -0.06920872366319963
+          },
+          "three_day_strict": {
+            "signals": 1,
+            "n20": 0,
+            "held20": 0,
+            "pending": 1,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": -0.11641121267289722
+          },
+          "intraday": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "intraday_strict": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "drop10": {
+            "signals": 5,
+            "n20": 2,
+            "held20": 2,
+            "pending": 3,
+            "pending_broke": 1,
+            "returns": {
+              "5": {
+                "n": 3,
+                "win": 2,
+                "median": 0.034338876259546014
+              },
+              "10": {
+                "n": 3,
+                "win": 2,
+                "median": 0.04264844643803678
+              },
+              "20": {
+                "n": 2,
+                "win": 1,
+                "median": 0.050189125011531555
+              }
+            },
+            "min5_median": -0.08681298359755624
+          },
+          "price_7": {
+            "signals": 5,
+            "n20": 4,
+            "held20": 3,
+            "pending": 1,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 4,
+                "win": 3,
+                "median": 0.024211479660104063
+              },
+              "10": {
+                "n": 4,
+                "win": 1,
+                "median": -0.03952670975978162
+              },
+              "20": {
+                "n": 4,
+                "win": 1,
+                "median": -0.05220924747251715
+              }
+            },
+            "min5_median": -0.05947498695098763
+          }
+        },
+        "raw": {
+          "daily": {
+            "signals": 3,
+            "n20": 0,
+            "held20": 0,
+            "pending": 3,
+            "pending_broke": 1,
+            "returns": {
+              "5": {
+                "n": 1,
+                "win": 0,
+                "median": -0.008052784709634664
+              },
+              "10": {
+                "n": 1,
+                "win": 0,
+                "median": -0.07150297003660488
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": -0.06920872366319963
+          },
+          "daily_strict": {
+            "signals": 1,
+            "n20": 0,
+            "held20": 0,
+            "pending": 1,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": -0.11641121267289722
+          },
+          "three_day": {
+            "signals": 5,
+            "n20": 0,
+            "held20": 0,
+            "pending": 5,
+            "pending_broke": 2,
+            "returns": {
+              "5": {
+                "n": 2,
+                "win": 0,
+                "median": -0.018215281297299935
+              },
+              "10": {
+                "n": 2,
+                "win": 0,
+                "median": -0.09705937628993838
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": -0.09510199669622144
+          },
+          "three_day_strict": {
+            "signals": 1,
+            "n20": 0,
+            "held20": 0,
+            "pending": 1,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": -0.11641121267289722
+          },
+          "intraday": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "intraday_strict": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "drop10": {
+            "signals": 8,
+            "n20": 3,
+            "held20": 3,
+            "pending": 5,
+            "pending_broke": 2,
+            "returns": {
+              "5": {
+                "n": 5,
+                "win": 3,
+                "median": 0.034338876259546014
+              },
+              "10": {
+                "n": 5,
+                "win": 3,
+                "median": 0.04264844643803678
+              },
+              "20": {
+                "n": 3,
+                "win": 1,
+                "median": -0.011193281617313144
+              }
+            },
+            "min5_median": -0.05026510257619654
+          },
+          "price_7": {
+            "signals": 5,
+            "n20": 4,
+            "held20": 3,
+            "pending": 1,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 4,
+                "win": 3,
+                "median": 0.024211479660104063
+              },
+              "10": {
+                "n": 4,
+                "win": 1,
+                "median": -0.03952670975978162
+              },
+              "20": {
+                "n": 4,
+                "win": 1,
+                "median": -0.05220924747251715
+              }
+            },
+            "min5_median": -0.05947498695098763
+          }
+        },
+        "daily_price_match": {
+          "event": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "control": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "unique_controls": 0
+        }
+      }
+    },
+    "q4": {
+      "early": {
+        "baseline": {
+          "signals": 27,
+          "n20": 19,
+          "held20": 0,
+          "pending": 8,
+          "pending_broke": 5,
+          "returns": {
+            "5": {
+              "n": 25,
+              "win": 9,
+              "median": -0.04162595782082512
+            },
+            "10": {
+              "n": 23,
+              "win": 3,
+              "median": -0.0993956516767509
+            },
+            "20": {
+              "n": 18,
+              "win": 0,
+              "median": -0.15701822971492713
+            }
+          },
+          "min5_median": -0.07930358782011093
+        },
+        "rules": {
+          "daily": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "daily_strict": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "three_day": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "three_day_strict": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "intraday": {
+            "signals": 1,
+            "n20": 0,
+            "held20": 0,
+            "pending": 1,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "intraday_strict": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "drop10": {
+            "signals": 1,
+            "n20": 0,
+            "held20": 0,
+            "pending": 1,
+            "pending_broke": 1,
+            "returns": {
+              "5": {
+                "n": 1,
+                "win": 1,
+                "median": 0.05164942196973654
+              },
+              "10": {
+                "n": 1,
+                "win": 1,
+                "median": 0.021805948260227304
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": -0.0861755778111023
+          },
+          "price_7": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          }
+        },
+        "raw": {
+          "daily": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "daily_strict": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "three_day": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "three_day_strict": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "intraday": {
+            "signals": 1,
+            "n20": 0,
+            "held20": 0,
+            "pending": 1,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "intraday_strict": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "drop10": {
+            "signals": 1,
+            "n20": 0,
+            "held20": 0,
+            "pending": 1,
+            "pending_broke": 1,
+            "returns": {
+              "5": {
+                "n": 1,
+                "win": 1,
+                "median": 0.05164942196973654
+              },
+              "10": {
+                "n": 1,
+                "win": 1,
+                "median": 0.021805948260227304
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": -0.0861755778111023
+          },
+          "price_7": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          }
+        },
+        "daily_price_match": {
+          "event": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "control": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "unique_controls": 0
+        }
+      },
+      "before_first_7": {
+        "baseline": {
+          "signals": 24,
+          "n20": 19,
+          "held20": 0,
+          "pending": 5,
+          "pending_broke": 4,
+          "returns": {
+            "5": {
+              "n": 24,
+              "win": 8,
+              "median": -0.04843151427605369
+            },
+            "10": {
+              "n": 23,
+              "win": 3,
+              "median": -0.0993956516767509
+            },
+            "20": {
+              "n": 18,
+              "win": 0,
+              "median": -0.15701822971492713
+            }
+          },
+          "min5_median": -0.07767008313848006
+        },
+        "rules": {
+          "daily": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "daily_strict": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "three_day": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "three_day_strict": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "intraday": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "intraday_strict": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "drop10": {
+            "signals": 1,
+            "n20": 0,
+            "held20": 0,
+            "pending": 1,
+            "pending_broke": 1,
+            "returns": {
+              "5": {
+                "n": 1,
+                "win": 1,
+                "median": 0.05164942196973654
+              },
+              "10": {
+                "n": 1,
+                "win": 1,
+                "median": 0.021805948260227304
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": -0.0861755778111023
+          },
+          "price_7": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          }
+        },
+        "raw": {
+          "daily": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "daily_strict": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "three_day": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "three_day_strict": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "intraday": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "intraday_strict": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "drop10": {
+            "signals": 1,
+            "n20": 0,
+            "held20": 0,
+            "pending": 1,
+            "pending_broke": 1,
+            "returns": {
+              "5": {
+                "n": 1,
+                "win": 1,
+                "median": 0.05164942196973654
+              },
+              "10": {
+                "n": 1,
+                "win": 1,
+                "median": 0.021805948260227304
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": -0.0861755778111023
+          },
+          "price_7": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          }
+        },
+        "daily_price_match": {
+          "event": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "control": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "unique_controls": 0
+        }
+      },
+      "confirmed": {
+        "baseline": {
+          "signals": 16,
+          "n20": 4,
+          "held20": 1,
+          "pending": 12,
+          "pending_broke": 8,
+          "returns": {
+            "5": {
+              "n": 12,
+              "win": 0,
+              "median": -0.08047782999669334
+            },
+            "10": {
+              "n": 9,
+              "win": 0,
+              "median": -0.10693993364315657
+            },
+            "20": {
+              "n": 4,
+              "win": 0,
+              "median": -0.20761669587824028
+            }
+          },
+          "min5_median": -0.12334454449397547
+        },
+        "rules": {
+          "daily": {
+            "signals": 2,
+            "n20": 0,
+            "held20": 0,
+            "pending": 2,
+            "pending_broke": 1,
+            "returns": {
+              "5": {
+                "n": 1,
+                "win": 0,
+                "median": -0.008052784709634664
+              },
+              "10": {
+                "n": 1,
+                "win": 0,
+                "median": -0.07150297003660488
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": -0.06920872366319963
+          },
+          "daily_strict": {
+            "signals": 1,
+            "n20": 0,
+            "held20": 0,
+            "pending": 1,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": -0.11641121267289722
+          },
+          "three_day": {
+            "signals": 3,
+            "n20": 0,
+            "held20": 0,
+            "pending": 3,
+            "pending_broke": 1,
+            "returns": {
+              "5": {
+                "n": 1,
+                "win": 0,
+                "median": -0.008052784709634664
+              },
+              "10": {
+                "n": 1,
+                "win": 0,
+                "median": -0.07150297003660488
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": -0.06920872366319963
+          },
+          "three_day_strict": {
+            "signals": 1,
+            "n20": 0,
+            "held20": 0,
+            "pending": 1,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": -0.11641121267289722
+          },
+          "intraday": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "intraday_strict": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "drop10": {
+            "signals": 3,
+            "n20": 0,
+            "held20": 0,
+            "pending": 3,
+            "pending_broke": 1,
+            "returns": {
+              "5": {
+                "n": 1,
+                "win": 0,
+                "median": -0.028377777884965205
+              },
+              "10": {
+                "n": 1,
+                "win": 0,
+                "median": -0.12261578254327188
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": -0.10575660468455933
+          },
+          "price_7": {
+            "signals": 2,
+            "n20": 1,
+            "held20": 0,
+            "pending": 1,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 1,
+                "win": 0,
+                "median": -0.11136107976272158
+              },
+              "10": {
+                "n": 1,
+                "win": 0,
+                "median": -0.10693993364315657
+              },
+              "20": {
+                "n": 1,
+                "win": 0,
+                "median": -0.2948944319120701
+              }
+            },
+            "min5_median": -0.12334454449397547
+          }
+        },
+        "raw": {
+          "daily": {
+            "signals": 3,
+            "n20": 0,
+            "held20": 0,
+            "pending": 3,
+            "pending_broke": 1,
+            "returns": {
+              "5": {
+                "n": 1,
+                "win": 0,
+                "median": -0.008052784709634664
+              },
+              "10": {
+                "n": 1,
+                "win": 0,
+                "median": -0.07150297003660488
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": -0.06920872366319963
+          },
+          "daily_strict": {
+            "signals": 1,
+            "n20": 0,
+            "held20": 0,
+            "pending": 1,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": -0.11641121267289722
+          },
+          "three_day": {
+            "signals": 5,
+            "n20": 0,
+            "held20": 0,
+            "pending": 5,
+            "pending_broke": 2,
+            "returns": {
+              "5": {
+                "n": 2,
+                "win": 0,
+                "median": -0.018215281297299935
+              },
+              "10": {
+                "n": 2,
+                "win": 0,
+                "median": -0.09705937628993838
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": -0.09510199669622144
+          },
+          "three_day_strict": {
+            "signals": 1,
+            "n20": 0,
+            "held20": 0,
+            "pending": 1,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": -0.11641121267289722
+          },
+          "intraday": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "intraday_strict": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "drop10": {
+            "signals": 5,
+            "n20": 0,
+            "held20": 0,
+            "pending": 5,
+            "pending_broke": 2,
+            "returns": {
+              "5": {
+                "n": 2,
+                "win": 0,
+                "median": -0.018215281297299935
+              },
+              "10": {
+                "n": 2,
+                "win": 0,
+                "median": -0.09705937628993838
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": -0.09510199669622144
+          },
+          "price_7": {
+            "signals": 2,
+            "n20": 1,
+            "held20": 0,
+            "pending": 1,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 1,
+                "win": 0,
+                "median": -0.11136107976272158
+              },
+              "10": {
+                "n": 1,
+                "win": 0,
+                "median": -0.10693993364315657
+              },
+              "20": {
+                "n": 1,
+                "win": 0,
+                "median": -0.2948944319120701
+              }
+            },
+            "min5_median": -0.12334454449397547
+          }
+        },
+        "daily_price_match": {
+          "event": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "control": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "unique_controls": 0
+        }
+      }
+    },
+    "recent63": {
+      "early": {
+        "baseline": {
+          "signals": 28,
+          "n20": 20,
+          "held20": 1,
+          "pending": 8,
+          "pending_broke": 5,
+          "returns": {
+            "5": {
+              "n": 26,
+              "win": 10,
+              "median": -0.0315037819263963
+            },
+            "10": {
+              "n": 24,
+              "win": 4,
+              "median": -0.08976135539083041
+            },
+            "20": {
+              "n": 19,
+              "win": 1,
+              "median": -0.15386271220744552
+            }
+          },
+          "min5_median": -0.07767008313848006
+        },
+        "rules": {
+          "daily": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "daily_strict": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "three_day": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "three_day_strict": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "intraday": {
+            "signals": 1,
+            "n20": 0,
+            "held20": 0,
+            "pending": 1,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "intraday_strict": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "drop10": {
+            "signals": 1,
+            "n20": 0,
+            "held20": 0,
+            "pending": 1,
+            "pending_broke": 1,
+            "returns": {
+              "5": {
+                "n": 1,
+                "win": 1,
+                "median": 0.05164942196973654
+              },
+              "10": {
+                "n": 1,
+                "win": 1,
+                "median": 0.021805948260227304
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": -0.0861755778111023
+          },
+          "price_7": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          }
+        },
+        "raw": {
+          "daily": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "daily_strict": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "three_day": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "three_day_strict": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "intraday": {
+            "signals": 1,
+            "n20": 0,
+            "held20": 0,
+            "pending": 1,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "intraday_strict": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "drop10": {
+            "signals": 1,
+            "n20": 0,
+            "held20": 0,
+            "pending": 1,
+            "pending_broke": 1,
+            "returns": {
+              "5": {
+                "n": 1,
+                "win": 1,
+                "median": 0.05164942196973654
+              },
+              "10": {
+                "n": 1,
+                "win": 1,
+                "median": 0.021805948260227304
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": -0.0861755778111023
+          },
+          "price_7": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          }
+        },
+        "daily_price_match": {
+          "event": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "control": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "unique_controls": 0
+        }
+      },
+      "before_first_7": {
+        "baseline": {
+          "signals": 24,
+          "n20": 19,
+          "held20": 0,
+          "pending": 5,
+          "pending_broke": 4,
+          "returns": {
+            "5": {
+              "n": 24,
+              "win": 8,
+              "median": -0.04843151427605369
+            },
+            "10": {
+              "n": 23,
+              "win": 3,
+              "median": -0.0993956516767509
+            },
+            "20": {
+              "n": 18,
+              "win": 0,
+              "median": -0.15701822971492713
+            }
+          },
+          "min5_median": -0.07767008313848006
+        },
+        "rules": {
+          "daily": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "daily_strict": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "three_day": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "three_day_strict": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "intraday": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "intraday_strict": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "drop10": {
+            "signals": 1,
+            "n20": 0,
+            "held20": 0,
+            "pending": 1,
+            "pending_broke": 1,
+            "returns": {
+              "5": {
+                "n": 1,
+                "win": 1,
+                "median": 0.05164942196973654
+              },
+              "10": {
+                "n": 1,
+                "win": 1,
+                "median": 0.021805948260227304
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": -0.0861755778111023
+          },
+          "price_7": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          }
+        },
+        "raw": {
+          "daily": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "daily_strict": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "three_day": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "three_day_strict": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "intraday": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "intraday_strict": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "drop10": {
+            "signals": 1,
+            "n20": 0,
+            "held20": 0,
+            "pending": 1,
+            "pending_broke": 1,
+            "returns": {
+              "5": {
+                "n": 1,
+                "win": 1,
+                "median": 0.05164942196973654
+              },
+              "10": {
+                "n": 1,
+                "win": 1,
+                "median": 0.021805948260227304
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": -0.0861755778111023
+          },
+          "price_7": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          }
+        },
+        "daily_price_match": {
+          "event": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "control": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "unique_controls": 0
+        }
+      },
+      "confirmed": {
+        "baseline": {
+          "signals": 35,
+          "n20": 23,
+          "held20": 20,
+          "pending": 12,
+          "pending_broke": 8,
+          "returns": {
+            "5": {
+              "n": 31,
+              "win": 13,
+              "median": -0.004816872310831055
+            },
+            "10": {
+              "n": 28,
+              "win": 15,
+              "median": 0.006900883633697896
+            },
+            "20": {
+              "n": 23,
+              "win": 8,
+              "median": -0.09322521332772116
+            }
+          },
+          "min5_median": -0.03852388639010401
+        },
+        "rules": {
+          "daily": {
+            "signals": 2,
+            "n20": 0,
+            "held20": 0,
+            "pending": 2,
+            "pending_broke": 1,
+            "returns": {
+              "5": {
+                "n": 1,
+                "win": 0,
+                "median": -0.008052784709634664
+              },
+              "10": {
+                "n": 1,
+                "win": 0,
+                "median": -0.07150297003660488
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": -0.06920872366319963
+          },
+          "daily_strict": {
+            "signals": 1,
+            "n20": 0,
+            "held20": 0,
+            "pending": 1,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": -0.11641121267289722
+          },
+          "three_day": {
+            "signals": 3,
+            "n20": 0,
+            "held20": 0,
+            "pending": 3,
+            "pending_broke": 1,
+            "returns": {
+              "5": {
+                "n": 1,
+                "win": 0,
+                "median": -0.008052784709634664
+              },
+              "10": {
+                "n": 1,
+                "win": 0,
+                "median": -0.07150297003660488
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": -0.06920872366319963
+          },
+          "three_day_strict": {
+            "signals": 1,
+            "n20": 0,
+            "held20": 0,
+            "pending": 1,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": -0.11641121267289722
+          },
+          "intraday": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "intraday_strict": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "drop10": {
+            "signals": 4,
+            "n20": 1,
+            "held20": 1,
+            "pending": 3,
+            "pending_broke": 1,
+            "returns": {
+              "5": {
+                "n": 2,
+                "win": 1,
+                "median": 0.0339938305566716
+              },
+              "10": {
+                "n": 2,
+                "win": 1,
+                "median": 0.010639371757120264
+              },
+              "20": {
+                "n": 1,
+                "win": 1,
+                "median": 0.11157153164037625
+              }
+            },
+            "min5_median": -0.09510199669622144
+          },
+          "price_7": {
+            "signals": 3,
+            "n20": 2,
+            "held20": 1,
+            "pending": 1,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 2,
+                "win": 1,
+                "median": -0.048638498351029735
+              },
+              "10": {
+                "n": 2,
+                "win": 0,
+                "median": -0.08586669009144765
+              },
+              "20": {
+                "n": 2,
+                "win": 0,
+                "median": -0.19405982261989563
+              }
+            },
+            "min5_median": -0.06582186993138972
+          }
+        },
+        "raw": {
+          "daily": {
+            "signals": 3,
+            "n20": 0,
+            "held20": 0,
+            "pending": 3,
+            "pending_broke": 1,
+            "returns": {
+              "5": {
+                "n": 1,
+                "win": 0,
+                "median": -0.008052784709634664
+              },
+              "10": {
+                "n": 1,
+                "win": 0,
+                "median": -0.07150297003660488
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": -0.06920872366319963
+          },
+          "daily_strict": {
+            "signals": 1,
+            "n20": 0,
+            "held20": 0,
+            "pending": 1,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": -0.11641121267289722
+          },
+          "three_day": {
+            "signals": 5,
+            "n20": 0,
+            "held20": 0,
+            "pending": 5,
+            "pending_broke": 2,
+            "returns": {
+              "5": {
+                "n": 2,
+                "win": 0,
+                "median": -0.018215281297299935
+              },
+              "10": {
+                "n": 2,
+                "win": 0,
+                "median": -0.09705937628993838
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": -0.09510199669622144
+          },
+          "three_day_strict": {
+            "signals": 1,
+            "n20": 0,
+            "held20": 0,
+            "pending": 1,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": -0.11641121267289722
+          },
+          "intraday": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "intraday_strict": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "drop10": {
+            "signals": 7,
+            "n20": 2,
+            "held20": 2,
+            "pending": 5,
+            "pending_broke": 2,
+            "returns": {
+              "5": {
+                "n": 4,
+                "win": 2,
+                "median": 0.040711597906189445
+              },
+              "10": {
+                "n": 4,
+                "win": 2,
+                "median": 0.029485465990889914
+              },
+              "20": {
+                "n": 2,
+                "win": 1,
+                "median": 0.03885478881823268
+              }
+            },
+            "min5_median": -0.022006234653502044
+          },
+          "price_7": {
+            "signals": 3,
+            "n20": 2,
+            "held20": 1,
+            "pending": 1,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 2,
+                "win": 1,
+                "median": -0.048638498351029735
+              },
+              "10": {
+                "n": 2,
+                "win": 0,
+                "median": -0.08586669009144765
+              },
+              "20": {
+                "n": 2,
+                "win": 0,
+                "median": -0.19405982261989563
+              }
+            },
+            "min5_median": -0.06582186993138972
+          }
+        },
+        "daily_price_match": {
+          "event": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "control": {
+            "signals": 0,
+            "n20": 0,
+            "held20": 0,
+            "pending": 0,
+            "pending_broke": 0,
+            "returns": {
+              "5": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "10": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              },
+              "20": {
+                "n": 0,
+                "win": 0,
+                "median": null
+              }
+            },
+            "min5_median": null
+          },
+          "unique_controls": 0
+        }
+      }
+    }
+  },
+  "fixed_choice": {
+    "rule": "daily",
+    "train": {
+      "daily": 3,
+      "daily_strict": 1,
+      "three_day": 0,
+      "three_day_strict": 0,
+      "intraday": 2,
+      "intraday_strict": 0
+    },
+    "test": {
+      "signals": 0,
+      "n20": 0,
+      "held20": 0,
+      "pending": 0,
+      "pending_broke": 0,
+      "returns": {
+        "5": {
+          "n": 0,
+          "win": 0,
+          "median": null
+        },
+        "10": {
+          "n": 0,
+          "win": 0,
+          "median": null
+        },
+        "20": {
+          "n": 0,
+          "win": 0,
+          "median": null
+        }
+      },
+      "min5_median": null
+    }
+  },
+  "moving_choice": {
+    "2026-07": {
+      "rule": "daily",
+      "train": {
+        "daily": 3,
+        "daily_strict": 1,
+        "three_day": 0,
+        "three_day_strict": 0,
+        "intraday": 2,
+        "intraday_strict": 0
+      },
+      "test": {
+        "signals": 0,
+        "n20": 0,
+        "held20": 0,
+        "pending": 0,
+        "pending_broke": 0,
+        "returns": {
+          "5": {
+            "n": 0,
+            "win": 0,
+            "median": null
+          },
+          "10": {
+            "n": 0,
+            "win": 0,
+            "median": null
+          },
+          "20": {
+            "n": 0,
+            "win": 0,
+            "median": null
+          }
+        },
+        "min5_median": null
+      }
+    },
+    "2026-08": {
+      "rule": null,
+      "train": {
+        "daily": 0,
+        "daily_strict": 0,
+        "three_day": 0,
+        "three_day_strict": 0,
+        "intraday": 0,
+        "intraday_strict": 0
+      },
+      "test": {
+        "signals": 0,
+        "n20": 0,
+        "held20": 0,
+        "pending": 0,
+        "pending_broke": 0,
+        "returns": {
+          "5": {
+            "n": 0,
+            "win": 0,
+            "median": null
+          },
+          "10": {
+            "n": 0,
+            "win": 0,
+            "median": null
+          },
+          "20": {
+            "n": 0,
+            "win": 0,
+            "median": null
+          }
+        },
+        "min5_median": null
+      }
+    },
+    "2026-09": {
+      "rule": null,
+      "train": {
+        "daily": 0,
+        "daily_strict": 0,
+        "three_day": 0,
+        "three_day_strict": 0,
+        "intraday": 0,
+        "intraday_strict": 0
+      },
+      "test": {
+        "signals": 0,
+        "n20": 0,
+        "held20": 0,
+        "pending": 0,
+        "pending_broke": 0,
+        "returns": {
+          "5": {
+            "n": 0,
+            "win": 0,
+            "median": null
+          },
+          "10": {
+            "n": 0,
+            "win": 0,
+            "median": null
+          },
+          "20": {
+            "n": 0,
+            "win": 0,
+            "median": null
+          }
+        },
+        "min5_median": null
+      }
+    },
+    "2026-10": {
+      "rule": null,
+      "train": {
+        "daily": 0,
+        "daily_strict": 0,
+        "three_day": 0,
+        "three_day_strict": 0,
+        "intraday": 0,
+        "intraday_strict": 0
+      },
+      "test": {
+        "signals": 0,
+        "n20": 0,
+        "held20": 0,
+        "pending": 0,
+        "pending_broke": 0,
+        "returns": {
+          "5": {
+            "n": 0,
+            "win": 0,
+            "median": null
+          },
+          "10": {
+            "n": 0,
+            "win": 0,
+            "median": null
+          },
+          "20": {
+            "n": 0,
+            "win": 0,
+            "median": null
+          }
+        },
+        "min5_median": null
+      }
+    },
+    "2026-11": {
+      "rule": null,
+      "train": {
+        "daily": 0,
+        "daily_strict": 0,
+        "three_day": 0,
+        "three_day_strict": 0,
+        "intraday": 0,
+        "intraday_strict": 0
+      },
+      "test": {
+        "signals": 0,
+        "n20": 0,
+        "held20": 0,
+        "pending": 0,
+        "pending_broke": 0,
+        "returns": {
+          "5": {
+            "n": 0,
+            "win": 0,
+            "median": null
+          },
+          "10": {
+            "n": 0,
+            "win": 0,
+            "median": null
+          },
+          "20": {
+            "n": 0,
+            "win": 0,
+            "median": null
+          }
+        },
+        "min5_median": null
+      }
+    },
+    "2026-12": {
+      "rule": null,
+      "train": {
+        "daily": 0,
+        "daily_strict": 0,
+        "three_day": 0,
+        "three_day_strict": 0,
+        "intraday": 0,
+        "intraday_strict": 0
+      },
+      "test": {
+        "signals": 0,
+        "n20": 0,
+        "held20": 0,
+        "pending": 0,
+        "pending_broke": 0,
+        "returns": {
+          "5": {
+            "n": 0,
+            "win": 0,
+            "median": null
+          },
+          "10": {
+            "n": 0,
+            "win": 0,
+            "median": null
+          },
+          "20": {
+            "n": 0,
+            "win": 0,
+            "median": null
+          }
+        },
+        "min5_median": null
+      }
+    }
+  },
+  "cases": {
+    "daily": [
+      {
+        "date": "2026-03-09",
+        "vix_prev": 29.49,
+        "vix_close": 25.5,
+        "vix_high": 35.3,
+        "vix_move": -0.13530010172939977,
+        "vix_prev_rise": 0.644729503625209,
+        "vix_peak3": 29.49,
+        "close": 112.123336792,
+        "up": 0.03975147668321566,
+        "soxx_move": 0.03975147668321566,
+        "low": 107.836669922,
+        "low_date": "2026-03-06",
+        "early": true,
+        "leading": true,
+        "hold": 0.0,
+        "hold_known": "2026-04-07",
+        "r5": 0.012637127649592905,
+        "r10": -0.007493054123525966,
+        "r20": 0.09390144339484263,
+        "min5": -0.02280631143185563
+      },
+      {
+        "date": "2026-03-16",
+        "vix_prev": 27.19,
+        "vix_close": 23.51,
+        "vix_high": 26.42,
+        "vix_move": -0.13534387642515633,
+        "vix_prev_rise": 0.36908358509566974,
+        "vix_peak3": 27.29,
+        "close": 112.61000061,
+        "up": 0.04426444818309605,
+        "soxx_move": 0.019648661001789414,
+        "low": 107.836669922,
+        "low_date": "2026-03-06",
+        "early": true,
+        "leading": true,
+        "hold": 0.0,
+        "hold_known": "2026-04-14",
+        "r5": -0.019878968708013534,
+        "r10": -0.07329104951583898,
+        "r20": 0.17544630649201243,
+        "min5": -0.040521481765597445
+      },
+      {
+        "date": "2026-03-31",
+        "vix_prev": 30.61,
+        "vix_close": 25.25,
+        "vix_high": 29.64,
+        "vix_move": -0.1751061744527932,
+        "vix_prev_rise": 0.3683504693786319,
+        "vix_peak3": 31.05,
+        "close": 109.553329468,
+        "up": 0.06091216416748324,
+        "soxx_move": 0.06091216416748324,
+        "low": 103.263336182,
+        "low_date": "2026-03-30",
+        "early": true,
+        "leading": true,
+        "hold": 1.0,
+        "hold_known": "2026-04-29",
+        "r5": 0.11337677757725162,
+        "r10": 0.2012355185860628,
+        "r20": 0.366457749956,
+        "min5": -0.02536807500298255
+      },
+      {
+        "date": "2026-11-09",
+        "vix_prev": 25.64,
+        "vix_close": 19.92,
+        "vix_high": 25.08,
+        "vix_move": -0.2230889235569422,
+        "vix_prev_rise": 0.543648404575557,
+        "vix_peak3": 28.18,
+        "close": 146.759994507,
+        "up": 0.1126611167451359,
+        "soxx_move": 0.07492855650397523,
+        "low": 131.899993896,
+        "low_date": "2026-11-05",
+        "early": false,
+        "leading": false,
+        "hold": 0.0,
+        "hold_known": null,
+        "r5": -0.008052784709634664,
+        "r10": -0.07150297003660488,
+        "r20": null,
+        "min5": -0.022006234653502044
+      },
+      {
+        "date": "2026-11-23",
+        "vix_prev": 35.89,
+        "vix_close": 26.62,
+        "vix_high": 35.08,
+        "vix_move": -0.2582892170521036,
+        "vix_prev_rise": 1.0520297312750144,
+        "vix_peak3": 35.89,
+        "close": 140.220001221,
+        "up": 0.1363046960048544,
+        "soxx_move": 0.1363046960048544,
+        "low": 123.400001526,
+        "low_date": "2026-11-20",
+        "early": false,
+        "leading": false,
+        "hold": null,
+        "hold_known": null,
+        "r5": null,
+        "r10": null,
+        "r20": null,
+        "min5": -0.11641121267289722
+      }
+    ],
+    "daily_strict": [
+      {
+        "date": "2026-03-31",
+        "vix_prev": 30.61,
+        "vix_close": 25.25,
+        "vix_high": 29.64,
+        "vix_move": -0.1751061744527932,
+        "vix_prev_rise": 0.3683504693786319,
+        "vix_peak3": 31.05,
+        "close": 109.553329468,
+        "up": 0.06091216416748324,
+        "soxx_move": 0.06091216416748324,
+        "low": 103.263336182,
+        "low_date": "2026-03-30",
+        "early": true,
+        "leading": true,
+        "hold": 1.0,
+        "hold_known": "2026-04-29",
+        "r5": 0.11337677757725162,
+        "r10": 0.2012355185860628,
+        "r20": 0.366457749956,
+        "min5": -0.02536807500298255
+      },
+      {
+        "date": "2026-11-23",
+        "vix_prev": 35.89,
+        "vix_close": 26.62,
+        "vix_high": 35.08,
+        "vix_move": -0.2582892170521036,
+        "vix_prev_rise": 1.0520297312750144,
+        "vix_peak3": 35.89,
+        "close": 140.220001221,
+        "up": 0.1363046960048544,
+        "soxx_move": 0.1363046960048544,
+        "low": 123.400001526,
+        "low_date": "2026-11-20",
+        "early": false,
+        "leading": false,
+        "hold": null,
+        "hold_known": null,
+        "r5": null,
+        "r10": null,
+        "r20": null,
+        "min5": -0.11641121267289722
+      }
+    ],
+    "three_day": [
+      {
+        "date": "2026-11-09",
+        "vix_prev": 25.64,
+        "vix_close": 19.92,
+        "vix_high": 25.08,
+        "vix_move": -0.2230889235569422,
+        "vix_prev_rise": 0.543648404575557,
+        "vix_peak3": 28.18,
+        "close": 146.759994507,
+        "up": 0.1126611167451359,
+        "soxx_move": 0.07492855650397523,
+        "low": 131.899993896,
+        "low_date": "2026-11-05",
+        "early": false,
+        "leading": false,
+        "hold": 0.0,
+        "hold_known": null,
+        "r5": -0.008052784709634664,
+        "r10": -0.07150297003660488,
+        "r20": null,
+        "min5": -0.022006234653502044
+      },
+      {
+        "date": "2026-11-23",
+        "vix_prev": 35.89,
+        "vix_close": 26.62,
+        "vix_high": 35.08,
+        "vix_move": -0.2582892170521036,
+        "vix_prev_rise": 1.0520297312750144,
+        "vix_peak3": 35.89,
+        "close": 140.220001221,
+        "up": 0.1363046960048544,
+        "soxx_move": 0.1363046960048544,
+        "low": 123.400001526,
+        "low_date": "2026-11-20",
+        "early": false,
+        "leading": false,
+        "hold": null,
+        "hold_known": null,
+        "r5": null,
+        "r10": null,
+        "r20": null,
+        "min5": -0.11641121267289722
+      },
+      {
+        "date": "2026-12-01",
+        "vix_prev": 21.96,
+        "vix_close": 19.26,
+        "vix_high": 21.41,
+        "vix_move": -0.12295081967213106,
+        "vix_prev_rise": 0.13782383419689115,
+        "vix_peak3": 28.29,
+        "close": 144.86000061,
+        "up": 0.17390598718492267,
+        "soxx_move": 0.0503951617972076,
+        "low": 123.400001526,
+        "low_date": "2026-11-20",
+        "early": false,
+        "leading": false,
+        "hold": null,
+        "hold_known": null,
+        "r5": null,
+        "r10": null,
+        "r20": null,
+        "min5": null
+      }
+    ],
+    "three_day_strict": [
+      {
+        "date": "2026-11-23",
+        "vix_prev": 35.89,
+        "vix_close": 26.62,
+        "vix_high": 35.08,
+        "vix_move": -0.2582892170521036,
+        "vix_prev_rise": 1.0520297312750144,
+        "vix_peak3": 35.89,
+        "close": 140.220001221,
+        "up": 0.1363046960048544,
+        "soxx_move": 0.1363046960048544,
+        "low": 123.400001526,
+        "low_date": "2026-11-20",
+        "early": false,
+        "leading": false,
+        "hold": null,
+        "hold_known": null,
+        "r5": null,
+        "r10": null,
+        "r20": null,
+        "min5": -0.11641121267289722
+      }
+    ],
+    "intraday": [
+      {
+        "date": "2026-03-09",
+        "vix_prev": 29.49,
+        "vix_close": 25.5,
+        "vix_high": 35.3,
+        "vix_move": -0.13530010172939977,
+        "vix_prev_rise": 0.644729503625209,
+        "vix_peak3": 29.49,
+        "close": 112.123336792,
+        "up": 0.03975147668321566,
+        "soxx_move": 0.03975147668321566,
+        "low": 107.836669922,
+        "low_date": "2026-03-06",
+        "early": true,
+        "leading": true,
+        "hold": 0.0,
+        "hold_known": "2026-04-07",
+        "r5": 0.012637127649592905,
+        "r10": -0.007493054123525966,
+        "r20": 0.09390144339484263,
+        "min5": -0.02280631143185563
+      },
+      {
+        "date": "2026-03-23",
+        "vix_prev": 26.78,
+        "vix_close": 26.15,
+        "vix_high": 31.04,
+        "vix_move": -0.023525018670649822,
+        "vix_prev_rise": 0.1971390254805543,
+        "vix_peak3": 26.78,
+        "close": 112.196670532,
+        "up": 0.04043152123627025,
+        "soxx_move": 0.01227031280312807,
+        "low": 107.836669922,
+        "low_date": "2026-03-06",
+        "early": true,
+        "leading": true,
+        "hold": 0.0,
+        "hold_known": "2026-04-21",
+        "r5": -0.05449539302040918,
+        "r10": 0.10215998783648628,
+        "r20": 0.2800263146526112,
+        "min5": -0.07948115090252583
+      },
+      {
+        "date": "2026-11-24",
+        "vix_prev": 26.62,
+        "vix_close": 26.36,
+        "vix_high": 32.38,
+        "vix_move": -0.00976709241172058,
+        "vix_prev_rise": 0.5220125786163523,
+        "vix_peak3": 35.89,
+        "close": 128.619995117,
+        "up": 0.04230140621108647,
+        "soxx_move": -0.08272718587213024,
+        "low": 123.400001526,
+        "low_date": "2026-11-20",
+        "early": true,
+        "leading": false,
+        "hold": null,
+        "hold_known": null,
+        "r5": null,
+        "r10": null,
+        "r20": null,
+        "min5": null
+      }
+    ],
+    "intraday_strict": [],
+    "drop10": [
+      {
+        "date": "2026-03-09",
+        "vix_prev": 29.49,
+        "vix_close": 25.5,
+        "vix_high": 35.3,
+        "vix_move": -0.13530010172939977,
+        "vix_prev_rise": 0.644729503625209,
+        "vix_peak3": 29.49,
+        "close": 112.123336792,
+        "up": 0.03975147668321566,
+        "soxx_move": 0.03975147668321566,
+        "low": 107.836669922,
+        "low_date": "2026-03-06",
+        "early": true,
+        "leading": true,
+        "hold": 0.0,
+        "hold_known": "2026-04-07",
+        "r5": 0.012637127649592905,
+        "r10": -0.007493054123525966,
+        "r20": 0.09390144339484263,
+        "min5": -0.02280631143185563
+      },
+      {
+        "date": "2026-03-16",
+        "vix_prev": 27.19,
+        "vix_close": 23.51,
+        "vix_high": 26.42,
+        "vix_move": -0.13534387642515633,
+        "vix_prev_rise": 0.36908358509566974,
+        "vix_peak3": 27.29,
+        "close": 112.61000061,
+        "up": 0.04426444818309605,
+        "soxx_move": 0.019648661001789414,
+        "low": 107.836669922,
+        "low_date": "2026-03-06",
+        "early": true,
+        "leading": true,
+        "hold": 0.0,
+        "hold_known": "2026-04-14",
+        "r5": -0.019878968708013534,
+        "r10": -0.07329104951583898,
+        "r20": 0.17544630649201243,
+        "min5": -0.040521481765597445
+      },
+      {
+        "date": "2026-03-31",
+        "vix_prev": 30.61,
+        "vix_close": 25.25,
+        "vix_high": 29.64,
+        "vix_move": -0.1751061744527932,
+        "vix_prev_rise": 0.3683504693786319,
+        "vix_peak3": 31.05,
+        "close": 109.553329468,
+        "up": 0.06091216416748324,
+        "soxx_move": 0.06091216416748324,
+        "low": 103.263336182,
+        "low_date": "2026-03-30",
+        "early": true,
+        "leading": true,
+        "hold": 1.0,
+        "hold_known": "2026-04-29",
+        "r5": 0.11337677757725162,
+        "r10": 0.2012355185860628,
+        "r20": 0.366457749956,
+        "min5": -0.02536807500298255
+      },
+      {
+        "date": "2026-04-08",
+        "vix_prev": 25.78,
+        "vix_close": 21.04,
+        "vix_high": 22.17,
+        "vix_move": -0.18386346004654774,
+        "vix_prev_rise": 0.08001675743611236,
+        "vix_peak3": 25.78,
+        "close": 123.466667175,
+        "up": 0.0,
+        "soxx_move": 0.06510239065909662,
+        "low": 123.466667175,
+        "low_date": "2026-04-08",
+        "early": true,
+        "leading": true,
+        "hold": 1.0,
+        "hold_known": "2026-05-06",
+        "r5": 0.07891195754953251,
+        "r10": 0.17247500284081463,
+        "r20": 0.35451107716258323,
+        "min5": 0.0
+      },
+      {
+        "date": "2026-06-08",
+        "vix_prev": 21.51,
+        "vix_close": 18.92,
+        "vix_high": 20.35,
+        "vix_move": -0.1204091120409112,
+        "vix_prev_rise": 0.40404699738903394,
+        "vix_peak3": 21.51,
+        "close": 190.483337402,
+        "up": 0.05869164927216164,
+        "soxx_move": 0.05869164927216164,
+        "low": 179.923339844,
+        "low_date": "2026-06-05",
+        "early": true,
+        "leading": true,
+        "hold": 1.0,
+        "hold_known": "2026-07-08",
+        "r5": 0.06557354361394263,
+        "r10": 0.03542580350109703,
+        "r20": 0.006917787067518111,
+        "min5": -0.10796819228305332
+      },
+      {
+        "date": "2026-06-18",
+        "vix_prev": 18.44,
+        "vix_close": 16.4,
+        "vix_high": 17.6,
+        "vix_move": -0.11062906724511945,
+        "vix_prev_rise": 0.19740259740259747,
+        "vix_peak3": 18.44,
+        "close": 213.149993896,
+        "up": 0.0,
+        "soxx_move": 0.06622975334633918,
+        "low": 213.149993896,
+        "low_date": "2026-06-18",
+        "early": true,
+        "leading": true,
+        "hold": 0.0,
+        "hold_known": "2026-07-20",
+        "r5": -0.0921309950583391,
+        "r10": -0.15601869357657305,
+        "r20": -0.16034615490598547,
+        "min5": -0.10291149906642871
+      },
+      {
+        "date": "2026-07-30",
+        "vix_prev": 20.66,
+        "vix_close": 17.09,
+        "vix_high": 20.08,
+        "vix_move": -0.17279767666989354,
+        "vix_prev_rise": 0.3184428844926612,
+        "vix_peak3": 20.66,
+        "close": 168.17666626,
+        "up": 0.08501075006451608,
+        "soxx_move": 0.08501075006451608,
+        "low": 155.0,
+        "low_date": "2026-07-29",
+        "early": false,
+        "leading": false,
+        "hold": 1.0,
+        "hold_known": "2026-08-27",
+        "r5": 0.034338876259546014,
+        "r10": 0.04264844643803678,
+        "r20": -0.011193281617313144,
+        "min5": -0.07852397049889104
+      },
+      {
+        "date": "2026-09-11",
+        "vix_prev": 17.84,
+        "vix_close": 15.84,
+        "vix_high": 17.71,
+        "vix_move": -0.11210762331838564,
+        "vix_prev_rise": 0.24581005586592175,
+        "vix_peak3": 17.84,
+        "close": 175.690002441,
+        "up": 0.13348388671612899,
+        "soxx_move": 0.018630537926189072,
+        "low": 155.0,
+        "low_date": "2026-07-29",
+        "early": false,
+        "leading": false,
+        "hold": 1.0,
+        "hold_known": "2026-10-09",
+        "r5": 0.0963654389983084,
+        "r10": 0.1438945260575124,
+        "r20": 0.11157153164037625,
+        "min5": -0.0040629439114019394
+      },
+      {
+        "date": "2026-11-04",
+        "vix_prev": 20.83,
+        "vix_close": 16.61,
+        "vix_high": 19.22,
+        "vix_move": -0.2025924147863658,
+        "vix_prev_rise": 0.24880095923261392,
+        "vix_peak3": 21.15,
+        "close": 150.136672974,
+        "up": 0.0,
+        "soxx_move": -0.031376303393548466,
+        "low": 150.136672974,
+        "low_date": "2026-11-04",
+        "early": true,
+        "leading": true,
+        "hold": 0.0,
+        "hold_known": null,
+        "r5": 0.05164942196973654,
+        "r10": 0.021805948260227304,
+        "r20": null,
+        "min5": -0.0861755778111023
+      },
+      {
+        "date": "2026-11-11",
+        "vix_prev": 19.46,
+        "vix_close": 17.49,
+        "vix_high": 18.96,
+        "vix_move": -0.10123329907502576,
+        "vix_prev_rise": 0.17158338350391333,
+        "vix_peak3": 25.64,
+        "close": 155.399993896,
+        "up": 0.17816528496983253,
+        "soxx_move": 0.06009958235953805,
+        "low": 131.899993896,
+        "low_date": "2026-11-05",
+        "early": false,
+        "leading": false,
+        "hold": 0.0,
+        "hold_known": null,
+        "r5": -0.028377777884965205,
+        "r10": -0.12261578254327188,
+        "r20": null,
+        "min5": -0.09510199669622144
+      },
+      {
+        "date": "2026-11-23",
+        "vix_prev": 35.89,
+        "vix_close": 26.62,
+        "vix_high": 35.08,
+        "vix_move": -0.2582892170521036,
+        "vix_prev_rise": 1.0520297312750144,
+        "vix_peak3": 35.89,
+        "close": 140.220001221,
+        "up": 0.1363046960048544,
+        "soxx_move": 0.1363046960048544,
+        "low": 123.400001526,
+        "low_date": "2026-11-20",
+        "early": false,
+        "leading": false,
+        "hold": null,
+        "hold_known": null,
+        "r5": null,
+        "r10": null,
+        "r20": null,
+        "min5": -0.11641121267289722
+      },
+      {
+        "date": "2026-12-01",
+        "vix_prev": 21.96,
+        "vix_close": 19.26,
+        "vix_high": 21.41,
+        "vix_move": -0.12295081967213106,
+        "vix_prev_rise": 0.13782383419689115,
+        "vix_peak3": 28.29,
+        "close": 144.86000061,
+        "up": 0.17390598718492267,
+        "soxx_move": 0.0503951617972076,
+        "low": 123.400001526,
+        "low_date": "2026-11-20",
+        "early": false,
+        "leading": false,
+        "hold": null,
+        "hold_known": null,
+        "r5": null,
+        "r10": null,
+        "r20": null,
+        "min5": null
+      }
+    ],
+    "price_7": [
+      {
+        "date": "2026-04-01",
+        "vix_prev": 25.25,
+        "vix_close": 24.54,
+        "vix_high": 25.35,
+        "vix_move": -0.028118811881188144,
+        "vix_prev_rise": 0.12874385337505578,
+        "vix_peak3": 31.05,
+        "close": 112.846664429,
+        "up": 0.09280475143771771,
+        "soxx_move": 0.03006147761088318,
+        "low": 103.263336182,
+        "low_date": "2026-03-30",
+        "early": false,
+        "leading": false,
+        "hold": 1.0,
+        "hold_known": "2026-04-30",
+        "r5": 0.17704770951047277,
+        "r10": 0.27150808773800206,
+        "r20": 0.4101995927487472,
+        "min5": -0.000246123127469855
+      },
+      {
+        "date": "2026-06-11",
+        "vix_prev": 22.22,
+        "vix_close": 19.44,
+        "vix_high": 22.59,
+        "vix_move": -0.125112511251125,
+        "vix_prev_rise": 0.45039164490861605,
+        "vix_peak3": 22.22,
+        "close": 195.643325806,
+        "up": 0.0873704655306522,
+        "soxx_move": 0.08387656721132863,
+        "low": 179.923339844,
+        "low_date": "2026-06-05",
+        "early": false,
+        "leading": false,
+        "hold": 1.0,
+        "hold_known": "2026-07-13",
+        "r5": 0.119583595020335,
+        "r10": 0.016435244360119006,
+        "r20": -0.006163285208599212,
+        "min5": -0.009552998028459547
+      },
+      {
+        "date": "2026-06-30",
+        "vix_prev": 17.65,
+        "vix_close": 16.45,
+        "vix_high": 17.75,
+        "vix_move": -0.06798866855524077,
+        "vix_prev_rise": 0.08950617283950613,
+        "vix_peak3": 18.89,
+        "close": 213.586669922,
+        "up": 0.08614436572500206,
+        "soxx_move": 0.042988504086725055,
+        "low": 196.64666748,
+        "low_date": "2026-06-26",
+        "early": false,
+        "leading": false,
+        "hold": 0.0,
+        "hold_known": "2026-07-29",
+        "r5": -0.04429172462274933,
+        "r10": -0.12608219039883906,
+        "r20": -0.20305761067175687,
+        "min5": -0.13083237331886666
+      },
+      {
+        "date": "2026-07-30",
+        "vix_prev": 20.66,
+        "vix_close": 17.09,
+        "vix_high": 20.08,
+        "vix_move": -0.17279767666989354,
+        "vix_prev_rise": 0.3184428844926612,
+        "vix_peak3": 20.66,
+        "close": 168.17666626,
+        "up": 0.08501075006451608,
+        "soxx_move": 0.08501075006451608,
+        "low": 155.0,
+        "low_date": "2026-07-29",
+        "early": false,
+        "leading": false,
+        "hold": 1.0,
+        "hold_known": "2026-08-27",
+        "r5": 0.034338876259546014,
+        "r10": 0.04264844643803678,
+        "r20": -0.011193281617313144,
+        "min5": -0.07852397049889104
+      },
+      {
+        "date": "2026-08-28",
+        "vix_prev": 14.51,
+        "vix_close": 14.43,
+        "vix_high": 14.84,
+        "vix_move": -0.005513439007580945,
+        "vix_prev_rise": 0.01824561403508773,
+        "vix_peak3": 15.45,
+        "close": 169.539993286,
+        "up": 0.09380640829677422,
+        "soxx_move": -0.03199284068755559,
+        "low": 155.0,
+        "low_date": "2026-07-29",
+        "early": false,
+        "leading": false,
+        "hold": 1.0,
+        "hold_known": "2026-09-28",
+        "r5": 0.0405632912026892,
+        "r10": -0.014259972979824509,
+        "r20": 0.11762969252598521,
+        "min5": -0.04042600340308422
+      },
+      {
+        "date": "2026-09-29",
+        "vix_prev": 16.07,
+        "vix_close": 16.04,
+        "vix_high": 16.44,
+        "vix_move": -0.0018668326073429942,
+        "vix_prev_rise": 0.13089373680506688,
+        "vix_peak3": 16.07,
+        "close": 189.14666748,
+        "up": 0.22030108051612896,
+        "soxx_move": 0.011858315363239003,
+        "low": 155.0,
+        "low_date": "2026-07-29",
+        "early": false,
+        "leading": false,
+        "hold": 1.0,
+        "hold_known": "2026-10-27",
+        "r5": 0.014084083060662111,
+        "r10": -0.06479344653973873,
+        "r20": -0.09322521332772116,
+        "min5": -0.008299195368803969
+      },
+      {
+        "date": "2026-10-27",
+        "vix_prev": 18.39,
+        "vix_close": 17.52,
+        "vix_high": 18.55,
+        "vix_move": -0.047308319738988636,
+        "vix_prev_rise": 0.2090729783037475,
+        "vix_peak3": 19.45,
+        "close": 170.35333252,
+        "up": 0.07435510215684404,
+        "soxx_move": 0.0390988990384058,
+        "low": 158.563339233,
+        "low_date": "2026-10-22",
+        "early": false,
+        "leading": false,
+        "hold": 0.0,
+        "hold_known": "2026-11-24",
+        "r5": -0.11136107976272158,
+        "r10": -0.10693993364315657,
+        "r20": -0.2948944319120701,
+        "min5": -0.12334454449397547
+      },
+      {
+        "date": "2026-11-27",
+        "vix_prev": 28.29,
+        "vix_close": 23.81,
+        "vix_high": 27.52,
+        "vix_move": -0.15835984446800988,
+        "vix_prev_rise": 0.6174957118353346,
+        "vix_peak3": 28.29,
+        "close": 134.070007324,
+        "up": 0.08646682063250921,
+        "soxx_move": 0.047585589992617194,
+        "low": 123.400001526,
+        "low_date": "2026-11-20",
+        "early": false,
+        "leading": false,
+        "hold": null,
+        "hold_known": null,
+        "r5": null,
+        "r10": null,
+        "r20": null,
+        "min5": null
+      }
+    ]
+  },
+  "november": [
+    {
+      "date": "2026-11-19",
+      "vix_prev": 24.56,
+      "vix_close": 28.44,
+      "vix_high": 29.13,
+      "vix_move": 0.1579804560260587,
+      "vix_prev_rise": 0.4786273329319686,
+      "vix_peak3": 25.46,
+      "close": 137.949996948,
+      "up": 0.04586810714161427,
+      "soxx_move": -0.02749389487611731,
+      "low": 131.899993896,
+      "low_date": "2026-11-05",
+      "early": true,
+      "leading": false,
+      "hold": 0.0,
+      "hold_known": null,
+      "r5": 0.015324193344250947,
+      "r10": null,
+      "r20": null,
+      "min5": -0.12511105490762264,
+      "daily": false,
+      "daily_strict": false,
+      "three_day": false,
+      "three_day_strict": false,
+      "intraday": false,
+      "intraday_strict": false,
+      "drop10": false,
+      "price_7": false
+    },
+    {
+      "date": "2026-11-20",
+      "vix_prev": 28.44,
+      "vix_close": 35.89,
+      "vix_high": 40.03,
+      "vix_move": 0.26195499296765123,
+      "vix_prev_rise": 0.6260720411663809,
+      "vix_peak3": 28.44,
+      "close": 123.400001526,
+      "up": 0.0,
+      "soxx_move": -0.10547296661039152,
+      "low": 123.400001526,
+      "low_date": "2026-11-20",
+      "early": true,
+      "leading": true,
+      "hold": null,
+      "hold_known": null,
+      "r5": -0.008021950489807916,
+      "r10": null,
+      "r20": null,
+      "min5": -0.16839068469693674,
+      "daily": false,
+      "daily_strict": false,
+      "three_day": false,
+      "three_day_strict": false,
+      "intraday": false,
+      "intraday_strict": false,
+      "drop10": false,
+      "price_7": false
+    },
+    {
+      "date": "2026-11-23",
+      "vix_prev": 35.89,
+      "vix_close": 26.62,
+      "vix_high": 35.08,
+      "vix_move": -0.2582892170521036,
+      "vix_prev_rise": 1.0520297312750144,
+      "vix_peak3": 35.89,
+      "close": 140.220001221,
+      "up": 0.1363046960048544,
+      "soxx_move": 0.1363046960048544,
+      "low": 123.400001526,
+      "low_date": "2026-11-20",
+      "early": false,
+      "leading": false,
+      "hold": null,
+      "hold_known": null,
+      "r5": null,
+      "r10": null,
+      "r20": null,
+      "min5": -0.11641121267289722,
+      "daily": true,
+      "daily_strict": true,
+      "three_day": true,
+      "three_day_strict": true,
+      "intraday": false,
+      "intraday_strict": false,
+      "drop10": true,
+      "price_7": false
+    },
+    {
+      "date": "2026-11-24",
+      "vix_prev": 26.62,
+      "vix_close": 26.36,
+      "vix_high": 32.38,
+      "vix_move": -0.00976709241172058,
+      "vix_prev_rise": 0.5220125786163523,
+      "vix_peak3": 35.89,
+      "close": 128.619995117,
+      "up": 0.04230140621108647,
+      "soxx_move": -0.08272718587213024,
+      "low": 123.400001526,
+      "low_date": "2026-11-20",
+      "early": true,
+      "leading": false,
+      "hold": null,
+      "hold_known": null,
+      "r5": null,
+      "r10": null,
+      "r20": null,
+      "min5": null,
+      "daily": false,
+      "daily_strict": false,
+      "three_day": false,
+      "three_day_strict": false,
+      "intraday": true,
+      "intraday_strict": false,
+      "drop10": false,
+      "price_7": false
+    },
+    {
+      "date": "2026-11-25",
+      "vix_prev": 26.36,
+      "vix_close": 28.29,
+      "vix_high": 34.95,
+      "vix_move": 0.07321699544764804,
+      "vix_prev_rise": 0.5071469411092053,
+      "vix_peak3": 35.89,
+      "close": 127.980003357,
+      "up": 0.03711508731249902,
+      "soxx_move": -0.004975834118309708,
+      "low": 123.400001526,
+      "low_date": "2026-11-20",
+      "early": true,
+      "leading": false,
+      "hold": null,
+      "hold_known": null,
+      "r5": null,
+      "r10": null,
+      "r20": null,
+      "min5": null,
+      "daily": false,
+      "daily_strict": false,
+      "three_day": false,
+      "three_day_strict": false,
+      "intraday": false,
+      "intraday_strict": false,
+      "drop10": false,
+      "price_7": false
+    },
+    {
+      "date": "2026-11-27",
+      "vix_prev": 28.29,
+      "vix_close": 23.81,
+      "vix_high": 27.52,
+      "vix_move": -0.15835984446800988,
+      "vix_prev_rise": 0.6174957118353346,
+      "vix_peak3": 28.29,
+      "close": 134.070007324,
+      "up": 0.08646682063250921,
+      "soxx_move": 0.047585589992617194,
+      "low": 123.400001526,
+      "low_date": "2026-11-20",
+      "early": false,
+      "leading": false,
+      "hold": null,
+      "hold_known": null,
+      "r5": null,
+      "r10": null,
+      "r20": null,
+      "min5": null,
+      "daily": true,
+      "daily_strict": false,
+      "three_day": false,
+      "three_day_strict": false,
+      "intraday": false,
+      "intraday_strict": false,
+      "drop10": true,
+      "price_7": true
+    },
+    {
+      "date": "2026-11-30",
+      "vix_prev": 23.81,
+      "vix_close": 21.96,
+      "vix_high": 24.08,
+      "vix_move": -0.07769844603107934,
+      "vix_prev_rise": 0.27326203208556143,
+      "vix_peak3": 28.29,
+      "close": 137.910003662,
+      "up": 0.11758510499647601,
+      "soxx_move": 0.02864172542871657,
+      "low": 123.400001526,
+      "low_date": "2026-11-20",
+      "early": false,
+      "leading": false,
+      "hold": null,
+      "hold_known": null,
+      "r5": null,
+      "r10": null,
+      "r20": null,
+      "min5": null,
+      "daily": false,
+      "daily_strict": false,
+      "three_day": true,
+      "three_day_strict": false,
+      "intraday": false,
+      "intraday_strict": false,
+      "drop10": false,
+      "price_7": false
+    },
+    {
+      "date": "2026-12-01",
+      "vix_prev": 21.96,
+      "vix_close": 19.26,
+      "vix_high": 21.41,
+      "vix_move": -0.12295081967213106,
+      "vix_prev_rise": 0.13782383419689115,
+      "vix_peak3": 28.29,
+      "close": 144.86000061,
+      "up": 0.17390598718492267,
+      "soxx_move": 0.0503951617972076,
+      "low": 123.400001526,
+      "low_date": "2026-11-20",
+      "early": false,
+      "leading": false,
+      "hold": null,
+      "hold_known": null,
+      "r5": null,
+      "r10": null,
+      "r20": null,
+      "min5": null,
+      "daily": false,
+      "daily_strict": false,
+      "three_day": true,
+      "three_day_strict": false,
+      "intraday": false,
+      "intraday_strict": false,
+      "drop10": true,
+      "price_7": false
+    }
+  ]
+}
