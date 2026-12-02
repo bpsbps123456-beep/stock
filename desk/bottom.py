@@ -25,7 +25,7 @@ from datetime import datetime, timezone
 import numpy as np
 import pandas as pd
 
-from . import config, marketdata
+from . import bottom_volatility, config, marketdata
 from .bottom_outlook import build_outlook
 from .bottom_paper import latest_completed, record_and_score
 from .common import clean, read_cache, write_atomic
@@ -34,7 +34,7 @@ from .news_bottom_audit import evidence_audit
 
 # 계산 방식이 바뀌면 올린다. 캐시의 방식이 다르면 30분 안이어도 다시 계산한다.
 SPEC = "2026-11-21 SOXX 10거래일 예상 최저 종가·근거별 20거래일 검증·하락 국면 하단 이탈 공개"
-CACHE_PATH = config.CACHE / "bottom.json"
+CACHE_PATH = config.record_dir(config.CACHE / "bottom.json")
 MAX_AGE_MIN = 30
 SYMBOL, LONG_SYMBOL = "SOXX", "^SOX"
 START, LONG_START = "2023-06-01", "1994-01-01"   # SOXX는 60일 창 예열 뒤 2024-01부터 센다
@@ -248,6 +248,14 @@ def compute(now: datetime | None = None) -> dict:
     except (OSError, ValueError, KeyError) as exc:
         audit = None
         warnings.append(f"뉴스 근거 검증 자료를 불러올 수 없습니다 ({type(exc).__name__})")
+    observed_at = now or datetime.now(timezone.utc)
+    volatility = bottom_volatility.observe(st, latest_completed(observed_at), observed_at)
+    try:
+        volatility["paper"] = bottom_volatility.record_and_score(
+            volatility, st, close, now or datetime.now(timezone.utc), HOLD)
+    except (OSError, ValueError, KeyError) as exc:
+        volatility["paper"] = None
+        warnings.append(f"변동성 관찰 기록을 읽거나 저장할 수 없습니다 ({type(exc).__name__})")
     lfr = None
     try:
         long_close = completed(fetch(LONG_SYMBOL, LONG_START), now)
@@ -267,7 +275,7 @@ def compute(now: datetime | None = None) -> dict:
              "line": [v * (1 + CONFIRM) if v is not None and m else None
                       for v, m in zip(_series(fr, "low", CHART_DAYS), in_dd)]}
     return {"symbol": SYMBOL, "status": st, "signals": sigs, "tables": tables,
-            "outlook": outlook, "signal_audit": audit,
+            "outlook": outlook, "signal_audit": audit, "volatility": volatility,
             "periods": [{"key": k, "label": name} for k, name, *_ in PERIODS],
             "bands": [{"lo": lo, "hi": hi} for lo, hi in BANDS], "chart": chart,
             "tail": {"dates": [d.date().isoformat() for d in close.index[-TAIL:]],
@@ -311,7 +319,8 @@ def live(data: dict) -> tuple[dict | None, str | None]:
 
 
 def _fresh(cached: dict) -> bool:
-    return cached.get("_spec") == SPEC and _time.time() - cached.get("_epoch", 0) < MAX_AGE_MIN * 60
+    return (cached.get("_spec") == SPEC and "volatility" in cached
+            and _time.time() - cached.get("_epoch", 0) < MAX_AGE_MIN * 60)
 
 
 def _daily(force: bool) -> dict:
@@ -340,8 +349,12 @@ def payload(force: bool = False, with_live: bool = True) -> dict:
         prov, warn = live(data)
     if warn == "MISMATCH":
         prov, warn = None, "실시간 값이 마지막 종가와 크게 달라(분할 반영 차이 의심) 잠정 계산을 생략했습니다"
+    volatility = data.get("volatility", {})
+    if volatility.get("date") != last:
+        volatility = {"date": last, "available": False, "reason": "최신 SOXX·Cboe 종가를 기다립니다."}
     today = datetime.now(config.KST).date().isoformat()
     return {**{k: v for k, v in data.items() if k != "tail"}, "live": prov, "latest_completed": last,
+            "volatility": volatility,
             "warnings": data.get("warnings", []) + ([warn] if warn else []),
             "notices": [text for until, text in NOTICES if today <= until], "rules": rules()}
 
@@ -383,6 +396,15 @@ def summary_lines(data: dict) -> list[str]:
         lines.append(f"최근 확인 {sig['date']}(반등 {pct(sig['up'])}) → {res[sig['status']]}")
     if lv:
         lines.append(f"잠정({lv['session']} {lv['time_kst']} KST) {lv['price']:.2f}: 저점 대비 {pct(lv['up'])} → {label[lv['kind']]}")
+    volatility = data.get("volatility") or {}
+    if volatility.get("available"):
+        mood = "동반 완화" if volatility["easing"] else "동반 완화 조건 미충족"
+        names = {"VIX_VIX3M": "VIX−VIX3M", "VIX9D_VIX": "VIX9D−VIX"}
+        readings = [f"{names.get(key, key)} {m['value']:.2f}({m['change']:+.2f}p)"
+                    for key, m in volatility["metrics"].items()]
+        lines.append(f"[변동성 관찰 · {volatility['date']}] {mood} · " + " · ".join(readings))
+    elif volatility:
+        lines.append(f"[변동성 관찰 · {volatility['date']}] {volatility['reason']}")
     lines += [f"주의: {w}" for w in data.get("warnings", [])] + data.get("notices", [])
     return lines
 

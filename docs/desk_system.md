@@ -33,7 +33,7 @@ py -m unittest tests.test_desk tests.test_desk_launch tests.test_desk_robustness
 - 평일 21:45 KST 이후 `내 계좌·주문` 제목 옆의 `펀드 자료 갱신`은 `py gbrc.py briefing`을 실행해 그날 PDF를 받는다. 자료 갱신은 데스크 잠금 밖에서 돌아 그동안에도 다른 화면이 응답하고, 동시에 두 번 돌지 않는다. 실행 중에는 화면 경고로 보인다.
 - 날짜 없는 `py gbrc.py briefing`은 `## 핵심 결론` 첫 블록으로 `[내 7종목 점검]`을 넣는다(`desk/digest.py`, 단독 출력은 `py -m desk digest`). 이번 주 7종목의 모멘텀 순위, 두 펀드 실매매, 유지선·편출 메모, 대기 종목, 재조정 미리보기, 모델 낙폭·멈춤 규칙 상태를 보여 준다. 데스크와 같이 마지막 완료 세션 종가까지만 쓰고 미국 장중 미완성 봉은 쓰지 않는다. 비중·주문 수량과 개인 계좌 정보는 넣지 않는다.
 - 테스트 서버는 `DESK_JOURNAL_DIR=<임시 폴더>`와 `--port=7999`로 띄워 사용자 데스크(8321)·실제 기록과 분리한다. 쓰기 전에 `/api/ping`의 journal 경로를 확인한다.
-  - 테스트 서버는 매매 기록뿐 아니라 한 번만 쓰는 기록도 `<DESK_JOURNAL_DIR>/records/<저장소 기준 상대 경로>`에 쓴다(`config.record_dir`). 대상은 개장 전 첫 신호 `data/derived/desk/finviz_observations/`, FINVIZ 월초 명단 `data/normalized/desk_finviz/`, 바닥 예상 구간 `data/news_evidence/bottom_outlooks/`, 시즌 종이 기록 `season_paper.json`이다. 이미 고정된 실제 월초 명단은 읽기만 한다(`config.real_record`).
+  - 테스트 서버는 매매 기록뿐 아니라 한 번만 쓰는 기록도 `<DESK_JOURNAL_DIR>/records/<저장소 기준 상대 경로>`에 쓴다(`config.record_dir`). 대상은 개장 전 첫 신호 `data/derived/desk/finviz_observations/`, FINVIZ 월초 명단 `data/normalized/desk_finviz/`, 바닥 예상 구간 `data/news_evidence/bottom_outlooks/`, 시장 변동성 `data/news_evidence/bottom_volatility/`, 시즌 종이 기록 `season_paper.json`이다. `bottom.json` 캐시도 시험 경로에 쓴다. 이미 고정된 실제 월초 명단은 읽기만 한다(`config.real_record`).
   - 실적 뒤 흐름 원장 `erules.json`, 예측 원장 `data/forecast/ledger.json`, `forecast_market.json`은 아직 실제 경로에 쓴다. 테스트 서버에서는 그 두 탭을 갱신하지 않는다.
 - 데스크 캐시(2026-11-21 사용자 결정): `data/derived/desk/`의 다시 만들 수 있는 캐시 16개는 Git에서 뺀다. 가격 CSV 3개와 `prices_meta.json`, `bottom`·`dip`·`dip_universe`·`giant`·`value`·`trend`·`trend_chart`·`trend_earnings`·`forecast_prices`·`forecast_estimates`·`news_prices`·`finviz_score` JSON이다. 없거나 깨지면 각 탭이 다시 계산하거나 받는다(클라우드 세션은 첫 요청 때 yfinance로 받는다). 계속 추적하는 기록은 `finviz_observations/`, `season_paper.json`, `erules.json`(원장), `forecast_market.json`(발표 전 베타 1회 고정)이다. 종이 기록 `season_paper.json`은 원자적으로 쓰고, 읽을 수 없으면 덮어쓰지 않고 오류를 낸다.
 - 공용 코드: JSON 변환·원자적 쓰기·한 번만 쓰기·캐시 읽기는 `desk/common.py` 하나에 있다. 미국 장 달력은 `config.market_calendar`(exchange_calendars XNYS, 3년 앞까지) 하나다. 손으로 적은 휴장일 목록은 2026-11-21에 지웠고, 2026~2027 판정이 같다는 것을 `tests/test_desk_robustness.py`가 확인한다.
@@ -727,6 +727,17 @@ py -m desk news validate
 | 실제 발행 | 뉴스 탭 또는 `py -m desk bottom`에서 최신 종가가 있고 다음 정규장 개장 전이면 최초 전망 한 건을 `data/news_evidence/bottom_outlooks/YYYY-MM-DD.json`에 고정한다. 열지 않은 날은 소급하지 않는다. 10거래일이 지나면 당시 기준 종가 단위로 분할을 보정해 실제 최저 종가를 비교한다. 중간 가격 누락은 미채점으로 센다. 고정·채점 코드는 `desk/bottom_paper.py`(`record_and_score`), 시험은 `tests/test_bottom_paper.py`다. 테스트 서버는 `<DESK_JOURNAL_DIR>/records/` 아래에 쓴다(§2). |
 | 하락 국면 관찰 문구 | 카드에 '2026 하반기 하락 국면에서 시작한 예측 9회 중 범위를 벗어난 4회가 모두 하단 이탈(4/4)'처럼 하락 국면 하단 이탈을 공개한다. 숫자는 검증 결과(`validation.drawdown`)에서 계산하고, 지금 하락 국면이면 그 사실도 함께 적는다. 계산 방식은 바꾸지 않았다. 하락 국면 조건부 범위는 사전 등록 [`PREREG_conditional.md`](../data/derived/analysis/news_bottom_outlook_20261119/PREREG_conditional.md)의 새 연구 몫이다 |
 | 뉴스와 가격 확인 | `desk/news_bottom_audit.py`가 기존 7% 반등·PB 4계열·전략가 4유형·제때 기록한 R을 20거래일 저점 유지로 집계한다. 완료 건수, 아직 20일 미경과인 건수와 그중 이미 이탈한 사례를 구분한다. 뉴스는 가격 범위 산출에 가중하지 않는다. 원장의 공개시각 복습과 전방 R 채점을 구분하며, 전방 R은 공개 시각 확인·48시간 이내 기록·같은 원자료 1회·실제 기록 뒤 첫 종가 기준이다. 표본 시점과 결과는 `data/derived/analysis/news_bottom_audit_20261119/report.md`. |
+
+### 13.6.2 시장 변동성 관찰 (2026-12-02)
+
+| 항목 | 운영 기준 |
+|---|---|
+| 위치·용도 | 뉴스 근거 탭의 SOXX 반등 확인 아래에서 ‘시장 변동성 관찰’을 본다. S&P 500·나스닥의 변동성 완화가 SOXX 반등과 어느 시점에 겹치는지 판단하는 참고 지표다. |
+| 자료·판정 | [Cboe 일별 종가](https://www.cboe.com/tradable-products/vix/vix-historical-data)의 VIX, VXN, VIX3M을 최신 SOXX 정규장 종가와 같은 미국 거래일로 맞춘다. 직전 정규장 대비 VIX·VXN·`VIX−VIX3M`이 모두 하락하면 ‘동반 완화’다. `VIX9D−VIX`도 표시하며 양수면 단기 기대 변동성이 더 높다고 안내한다. SOXX 마감 20분 뒤부터 같은 날짜를 확인하고 필수 값이 빠지면 자료 대기다. |
+| 실제 기록·채점 | 뉴스 탭이나 `py -m desk bottom`에서 다음 정규장 개장 전에 처음 받은 하락 국면 관찰을 `data/news_evidence/bottom_volatility/YYYY-MM-DD.json`에 고정한다. 7% 반등 확인 전·뒤 각각 동반 완화일과 그 외를 비교한다. 20개 정규장 종가가 지나면 기록한 저점 유지 여부를 채점한다. 분할은 기준일 종가로 보정하며 중간 가격 누락은 미채점이다. 시험 서버는 §2의 별도 기록 경로를 사용한다. |
+| 기사 | 노무라를 인용한 QQQ·SPY 콜 거래 보도는 11월 하락 국면 원장에 조건부 참고로 남겼다. 두 거래의 신규 방향성·스프레드·헤지는 공개 자료로 확정할 수 없다. |
+| 도입 근거 | 2026년 하반기 7% 확인 전 20거래일 저점 유지는 동반 완화 0/14일, 그 외 2/26일이었다. 최근 63거래일은 0/7일 대 1/13일, 가격 변화가 비슷한 날 대조는 양쪽 모두 0/7일이었다. [검증 보고서](../data/derived/analysis/bottom_volatility_20261202/report.md) |
+| 구현·검증 | `desk/bottom_volatility.py`를 `/api/bottom`과 CLI에서 사용한다. `tests/test_bottom_volatility.py`로 마감 시각·휴장·결측·실제 기록·분할을 점검하고 §13.6의 전체 검증을 수행한다. |
 
 ### 13.7 어떤 뉴스가 떠야 바닥인가 — 전략가 의견 전수 표본과 바닥 창 뉴스 (2026-11-11, 채택 안 함)
 

@@ -79,6 +79,44 @@ function bdAudit(a) {
     h("p", {class: "nw-meta"}, a.limitations));
 }
 
+function bdVolatility(v, st) {
+  const title = h("h2", {id: "bd-volatility-title"}, "시장 변동성 관찰");
+  if (!v?.available) return h("section", {id: "bd-volatility", class: "card", "aria-labelledby": "bd-volatility-title"},
+    title, h("p", {class: "nw-meta", role: "status"}, v?.reason || "같은 거래일의 Cboe 종가 자료를 기다립니다."));
+  const signed = value => (value > 0 ? "+" : "") + value.toFixed(2);
+  const metric = (key, name, spread = false) => {
+    const row = v.metrics[key];
+    return h("div", {}, h("dt", {}, name), row
+      ? h("dd", {}, spread ? signed(row.value) : row.value.toFixed(2),
+        h("small", {class: "nw-meta"}, `${signed(row.change)}p`))
+      : h("dd", {class: "nw-meta"}, "자료 대기"));
+  };
+  const counts = group => {
+    const parts = [];
+    if (group.n) parts.push(`${group.hits}/${group.n} 유지`);
+    if (group.pending) parts.push(`${group.pending}일 관찰 중`);
+    if (group.missing) parts.push(`${group.missing}일 미채점`);
+    return parts.join(" · ") || "기록 없음";
+  };
+  const stage = st.kind === "calm" ? "SOXX 하락 국면 아님"
+    : `SOXX 저점 대비 ${bdPct(st.up)} · 7% 반등 ${st.kind === "confirmed" ? "확인 뒤" : "확인 전"}`;
+  const short = v.metrics.VIX9D_VIX?.value;
+  return h("section", {id: "bd-volatility", class: "card", "aria-labelledby": "bd-volatility-title"}, title,
+    h("p", {}, h("b", {}, v.easing ? "미국 시장·나스닥 변동성 동반 완화" : "변동성 동반 완화 조건 미충족"), ` · ${stage}`),
+    h("dl", {class: "bd-metrics"},
+      metric("VIX", "VIX · S&P 500"), metric("VXN", "VXN · 나스닥 100"),
+      metric("VIX_VIX3M", "30일 − 3개월", true), metric("VIX9D_VIX", "9일 − 30일", true)),
+    short > 0 && h("p", {class: "nw-meta"}, "9일 기대 변동성이 30일보다 높습니다."),
+    h("p", {class: "nw-meta"}, `미국 ${v.date} 마감 · ${v.previous_date} 대비 · `,
+      h("a", {href: v.source_url, target: "_blank", rel: "noopener noreferrer"}, "Cboe 종가")),
+    h("details", {class: "bd-validation"}, h("summary", {}, "동반 완화 기준과 관찰 기록"),
+      h("p", {}, "VIX와 VXN이 모두 하락하고, VIX가 3개월 지수에 비해 더 낮아진 날을 셉니다. SOXX 7% 반등 판정과 함께 읽는 참고 지표입니다."),
+      v.paper ? h("ul", {}, [["falling", "7% 반등 확인 전"], ["confirmed", "7% 반등 확인 뒤"]].map(([key, label]) =>
+        h("li", {}, `${label} · 동반 완화 ${counts(v.paper[key].easing)} / 그 외 ${counts(v.paper[key].other)}`)))
+        : h("p", {}, "관찰 기록을 불러오지 못했습니다."),
+      v.paper && h("p", {class: "nw-meta"}, "다음 장 개장 전에 기록한 날을 20거래일 뒤 채점합니다. 한 하락 국면이 여러 날에 포함될 수 있습니다.")));
+}
+
 function bdDetail(st, line) {
   if (st.kind === "calm")
     return `60일 고점 ${usd(st.high)}(${md(st.peak)}) 대비 ${bdPct(st.dd)}. 종가가 ${usd(st.dd_trigger)} 아래로 내려가면 하락 국면으로 셉니다.`;
@@ -166,7 +204,7 @@ function bdRender() {
   const chartHost = h("div", { class: "chart", id: "bd-chart" });
   mount(root,
     bdOutlook(d),
-    sectionNav("뉴스 근거 바로가기", [["bd-confirmation", "반등 확인"], ["bd-audit", "신호별 검증"], ["nw-body", "기사 기록"]]),
+    sectionNav("뉴스 근거 바로가기", [["bd-confirmation", "반등 확인"], ["bd-volatility", "변동성"], ["bd-audit", "신호별 검증"], ["nw-body", "기사 기록"]]),
     d.notices.map((t) => h("p", { class: "nw-note" }, t)),
     d.warnings.map((t) => h("p", { class: "nw-error", role: "alert" }, t)),
     h("section", { id: "bd-confirmation", class: "card bd-card bd-" + (broke ? "failed-confirmation" : st.kind) },
@@ -179,6 +217,7 @@ function bdRender() {
       lv && h("p", { class: "bd-live" }, h("b", {}, `잠정 · ${lv.session} ${lv.time_kst} KST `),
         `${usd(lv.price)} → 저점 대비 ${bdPct(lv.up)} · ${BD_KIND[lv.kind]}`, h("small", {}, " (지금 값을 오늘 종가로 가정, 확정은 정규장 종가)")),
       bdTiles(st, sig, hold)),
+    bdVolatility(d.volatility, st),
     bdAudit(d.signal_audit),
     h("section", { class: "card bd-chart-card" },
       h("h3", {}, "최근 6개월 · 종가와 이번 하락의 저점·7% 선"),
