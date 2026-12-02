@@ -10,6 +10,11 @@
       "id": "soxx-2026-10",
       "label": "2026년 10월 · 진행 중",
       "benchmark": "SOXX"
+    },
+    {
+      "id": "soxx-2026-11",
+      "label": "2026년 11월 하락 · 12월 초 반등",
+      "benchmark": "SOXX"
     }
   ],
   "events": [
@@ -144,6 +149,30 @@
       "next_check": "손실에 따른 추가 자금 회수·포지션 축소가 이어지는지 확인.",
       "time_note": "기사 날짜는 확인했지만 표시 시각의 시간대는 미확인. 첫 기록부터 사용하고 과거 수익 비교에서 제외.",
       "recorded_at": "2026-10-25T07:51:45+00:00"
+    },
+    {
+      "id": "nomura-index-calls-20261201",
+      "episode": "soxx-2026-11",
+      "source_group": "Nomura-Bloomberg-index-calls-20261201",
+      "title": "VIX 11월 12일 이후 최저 · QQQ와 SPY 대형 콜 거래",
+      "source": "TokenPost / Nomura 인용 · BBX의 Bloomberg 인용과 대조",
+      "url": "https://www.tokenpost.com/news/investing/66490",
+      "published_date": "2026-12-01",
+      "available_at": "2026-12-01T19:49:10-05:00",
+      "time_precision": "exact",
+      "time_note": "TokenPost 웹페이지 메타데이터의 공개 시각. 미국 12월 1일 정규장 마감 뒤 공개돼 12월 2일 정규장 종가부터 기사 반응을 비교한다. Bloomberg 원문과 Nomura 노트의 최초 공개 시각은 미확인.",
+      "quality": "syndicated",
+      "kind": "relief",
+      "stance": "conditional",
+      "scope": "미국 지수·ETF 옵션. 기사 거래는 QQQ 12/31 $715 콜과 SPY 12/31 $775 콜.",
+      "measurement": "Cboe 확정 종가 VIX 21.96→19.26, VXN 30.46→27.26. 기사에서 QQQ 58,000계약에 약 $1,500만, SPY 55,000계약에 약 $640만을 보고.",
+      "window": "미국 2026-11-30 SPY, 2026-12-01 QQQ 및 변동성 종가. 두 옵션의 만기는 2026-12-31.",
+      "summary": "SOXX는 12월 1일 11월 20일 저점 $123.40보다 17.4% 높은 $144.86에 마감했다. VIX·VXN·30일과 3개월의 변동성 격차가 함께 하락했다.",
+      "interpretation": "반등 뒤 시장 변동성 완화로 해석한다. 대형 콜 거래의 신규 매수·스프레드·헤지 여부는 공개 자료로 구분하기 어렵다. OCC 고객군 전체의 풋/콜 거래량 비율은 SPY와 QQQ 모두 12월 1일 높아졌다.",
+      "next_check": "SOXX가 11월 20일 종가 저점을 유지하는지와 7% 반등 확인 전 변동성 완화의 실제 성적을 20거래일로 확인한다.",
+      "bank": "Nomura",
+      "family": null,
+      "recorded_at": "2026-12-02T06:53:27+00:00"
     }
   ],
   "assessments": [
@@ -182,6 +211,20 @@
         "AI 기업의 실적·현금흐름·차환 위험이 새로 나빠지는가?"
       ],
       "recorded_at": "2026-10-25T07:51:45+00:00"
+    },
+    {
+      "id": "review-index-volatility-20261202",
+      "episode": "soxx-2026-11",
+      "conclusion": "SOXX가 7% 반등을 확인한 뒤 VIX와 VXN이 함께 완화됐다. 최근 검증에서는 확인 전 14일 모두 이후 저점이 깨져 변동성은 반등의 강도를 읽는 관찰 근거로 사용한다.",
+      "supports": [
+        "nomura-index-calls-20261201"
+      ],
+      "contradicts": [],
+      "next_checks": [
+        "12월 1일 마감 뒤 20거래일 동안 SOXX가 $123.40 저점을 유지하는가?",
+        "앞으로 7% 확인 전 실제 기록이 쌓이면 동반 완화일과 그 외 날짜의 저점 유지 비율에 차이가 있는가?"
+      ],
+      "recorded_at": "2026-12-02T06:53:27+00:00"
     }
   ]
 }
