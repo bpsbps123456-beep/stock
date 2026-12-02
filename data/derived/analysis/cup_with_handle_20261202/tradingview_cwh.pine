@@ -14,8 +14,8 @@ const int EXIT_TIME = 3
 if barstate.isfirst
     if not chart.is_standard or not timeframe.isminutes or timeframe.multiplier != 60
         runtime.error("일반 캔들 60분 차트에서 사용하세요.")
-    if syminfo.timezone != "America/New_York" or syminfo.session != session.regular
-        runtime.error("미국 종목의 정규장(RTH) 차트를 사용하세요. 시간외 거래는 끄세요.")
+    if syminfo.timezone != "America/New_York"
+        runtime.error("뉴욕 시간대의 미국 주식 차트에서 사용하세요.")
 
 cupFits(int leftAgo, int rimAgo, float pullback) =>
     int lowAgo = rimAgo + 1
@@ -125,7 +125,7 @@ if barstate.isconfirmed and occupied and barHasPrices
 bool sell = exitReason != 0
 int barsSinceMissing = ta.barssince(not barHasPrices)
 bool haveHistory = bar_index >= 33 and (na(barsSinceMissing) or barsSinceMissing > 37)
-bool eligibleClose = not manualOnly or (not session.islastbar_regular and hour(time_close, SEOUL) >= 8)
+bool eligibleClose = not manualOnly or (not session.islastbar and hour(time_close, SEOUL) >= 8)
 float signalPivot = na
 float signalStop = na
 if barstate.isconfirmed
