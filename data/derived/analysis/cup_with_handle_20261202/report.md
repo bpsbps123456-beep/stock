@@ -70,3 +70,19 @@ ANT의 형태를 확인한 뒤 구성한 사후 연구다. 월별 목표 선택�
 - 구조 2개 각각에 목표 2개와 시간 제약 2개를 적용했고 참고 돌파 1개를 포함해 총 9가지였다. 최근 미결 추적은 같은 1R 규칙이다. 성숙 표본은 마지막 날까지 35봉 관측 여지가 있던 진입으로 자르고, 단기 관측 진입 9건은 별도 행에 보관했다.
 
 저장소 루트에서 `py data/derived/analysis/cup_with_handle_20261202/run.py --download`를 실행한다. [체결 모형 내역](trades.csv), [집계·원본 해시](results.json). 가격 공급자의 분봉 보존기한이 지나면 누락 봉 보완에 당시 내려받은 캐시가 필요하다.
+
+## 트레이딩뷰 지표
+
+[Pine Script v6](tradingview_cwh.pine) 전체를 **Pine Editor → 새 지표**에 붙여넣고 저장한다. 미국 종목의 일반 캔들 차트에서 **60분·정규장(RTH)**을 선택해 차트에 추가한다. 차트의 종목을 바꾸면 그 종목의 캔들로 다시 계산한다. [트레이딩뷰 지표 생성 안내](https://www.tradingview.com/support/solutions/43000711497-how-to-create-a-new-script/), [차트 세션 안내](https://www.tradingview.com/support/solutions/43000765989-why-do-my-hourly-charts-start-after-the-hour/).
+
+| 표시·설정 | 의미 |
+|---|---|
+| 파란 마름모 | 60분봉 종가로 손잡이 고점 돌파가 확인된 봉 |
+| 매수 | 다음 정규장 봉의 시가를 모형 진입가로 표시. 시가가 손절선 이하이면 진입 취소 표시 |
+| 손절·익절·시간 종료 | 손잡이 저점, 익절 목표 또는 진입 포함 35봉에서 종료. 같은 봉에 손절선과 익절선이 모두 닿으면 백테스트와 동일하게 시가를 먼저 보고 봉 안에서는 손절 우선 |
+| 기본값 | 국지 고점 (ANT), 1R 익절, 전체 정규장 신호. 30봉 최고점과 1.5R은 입력에서 선택 |
+| 한국시간 자정 전 당일 진입만 | 같은 미국 거래일의 신호 확인과 모형 진입이 모두 한국시간 08:00~24:00에 가능한 경우만 표시 |
+
+알림에서 이 지표의 **Any alert() function call**을 고르면 돌파 확인과 청산을 봉 마감에 받는다. 다음 봉 시가 알림은 **매수 시가**를 선택하고 **봉당 한 번**으로 설정한다. 알림은 생성 당시 종목·주기·입력값으로 실행된다. 청산 알림의 시점은 봉 마감이며, 차트의 모형 청산가는 실제 체결과 달라질 수 있다. 트레이딩뷰와 Yahoo의 봉 데이터가 다르면 신호도 달라질 수 있다. [트레이딩뷰 알림 설정](https://www.tradingview.com/support/solutions/43000597494-alerts-on-alert-function/), [Pine 알림 동작](https://www.tradingview.com/pine-script-docs/concepts/alerts/).
+
+같은 60분봉을 로컬 Pine 실행기에 넣어 34종목에서 구조별 1R·1.5R과 자정 전 진입 1R을 비교했다. Pine의 소수 9자리 비교를 기존 모형에 적용했을 때 204개 조합의 진입·청산 시점, 가격과 청산 사유가 일치했다. 원본 모형과의 차이는 10월 27일 MRVL의 익절선에 고가가 사실상 닿은 한 사례에서 발생했다. 검증 범위는 로컬 실행까지다. [Pine의 소수 비교 규칙](https://www.tradingview.com/pine-script-docs/language/type-system/#float).
