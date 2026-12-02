@@ -31,12 +31,16 @@ BASES = ("drop10", "price_7")
 HORIZONS = (5, 10, 20)
 
 
-def download() -> None:
+def read_vix_daily() -> pd.DataFrame:
     response = requests.get(bottom_volatility.CBOE_CSV.format("VIX"), timeout=10)
     response.raise_for_status()
     vix = pd.read_csv(StringIO(response.text), usecols=["DATE", "HIGH", "CLOSE"])
     vix["DATE"] = pd.to_datetime(vix["DATE"], format="%m/%d/%Y")
-    vix = vix.drop_duplicates("DATE", keep="last").set_index("DATE").add_prefix("VIX_")
+    return vix.drop_duplicates("DATE", keep="last").set_index("DATE").add_prefix("VIX_")
+
+
+def download() -> None:
+    vix = read_vix_daily()
     prices = yf.download(bottom.SYMBOL, start=WARMUP, end=(pd.Timestamp(END) + pd.Timedelta(days=1)).date().isoformat(),
                          auto_adjust=False, progress=False, threads=False, multi_level_index=False)
     calendar = config.market_calendar()
@@ -48,7 +52,7 @@ def download() -> None:
     data.to_csv(HERE / "inputs.csv", index_label="date", lineterminator="\n", float_format="%.12g")
 
 
-def make_panel(data: pd.DataFrame) -> pd.DataFrame:
+def make_panel(data: pd.DataFrame, start: str = START, end: str = END) -> pd.DataFrame:
     close = data["VIX_CLOSE"]
     vix_move = close.pct_change(fill_method=None)
     rise = close.div(close.shift().rolling(10).min()).sub(1)
@@ -73,20 +77,20 @@ def make_panel(data: pd.DataFrame) -> pd.DataFrame:
     panel["three_day_strict"] = close.div(big_peak).sub(1).le(-0.25) & vix_move.le(-0.05)
     panel["intraday"] = high.ge(25) & high_up.ge(0.15) & high_off.le(-0.15) & vix_move.le(0)
     panel["intraday_strict"] = high.ge(30) & high_up.ge(0.20) & high_off.le(-0.20) & vix_move.le(0)
-    days_7 = {sig["date"] for sig in bottom.signals(panel, start=START)}
+    days_7 = {sig["date"] for sig in bottom.signals(panel, start=start)}
     panel["price_7"] = panel.index.strftime("%Y-%m-%d").isin(days_7)
     panel["hold_known"] = pd.Series(panel.index, index=panel.index).shift(-bottom.HOLD)
     entry = data["SOXX_Open"].shift(-1)
     for days in HORIZONS:
         panel[f"r{days}"] = data["SOXX_Open"].shift(-1 - days).div(entry).sub(1)
     panel["min5"] = data["SOXX_Low"].rolling(5).min().shift(-5).div(entry).sub(1)
-    return panel.loc[START:END].copy()
+    return panel.loc[start:end].copy()
 
 
-def spaced(panel: pd.DataFrame, selected: pd.Series) -> pd.DataFrame:
-    keep, last = [], -SPACING
+def spaced(panel: pd.DataFrame, selected: pd.Series, gap: int = SPACING) -> pd.DataFrame:
+    keep, last = [], -gap
     for pos in selected.to_numpy().nonzero()[0]:
-        if pos - last >= SPACING:
+        if pos - last >= gap:
             keep.append(pos)
             last = pos
     return panel.iloc[keep]

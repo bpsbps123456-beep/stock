@@ -147,7 +147,7 @@ def intraday_entry(daily, bars, day, entry):
             "mark_date": str(daily.index[min(len(daily) - 1, pos + 4)].date())}
 
 
-def intraday_test(daily: pd.DataFrame, panel: pd.DataFrame, bars: pd.DataFrame) -> dict:
+def complete_sessions(daily: pd.DataFrame, bars: pd.DataFrame) -> tuple[dict, dict]:
     date = bars.index.tz_convert(config.NY).normalize().tz_localize(None)
     complete, missing = {}, {}
     for day, rows in bars.groupby(date):
@@ -158,6 +158,11 @@ def intraday_test(daily: pd.DataFrame, panel: pd.DataFrame, bars: pd.DataFrame) 
         if abs(rows["SOXX_Open"].iloc[0] / daily.at[day, "SOXX_Open"] - 1) > 0.02:
             raise ValueError(f"SOXX 일봉과 5분봉 분할 단위가 다릅니다: {day}")
         complete[day] = rows
+    return complete, missing
+
+
+def intraday_test(daily: pd.DataFrame, panel: pd.DataFrame, bars: pd.DataFrame) -> dict:
+    complete, missing = complete_sessions(daily, bars)
     previous_vix = daily["VIX_CLOSE"].shift()
     results = {}
     for name, (level, rise) in RULES.items():
