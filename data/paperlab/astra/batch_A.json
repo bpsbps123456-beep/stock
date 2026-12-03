@@ -1,0 +1,175 @@
+[
+ {
+  "id": "arxiv:2611.27020",
+  "title": "Trust and Lottery-Related Anomalies",
+  "authors": [
+   "Reza Bradrania",
+   "Ya Gao"
+  ],
+  "published": "2026-11-20",
+  "url": "https://arxiv.org/abs/2611.27020",
+  "pdf_url": "https://arxiv.org/pdf/2611.27020",
+  "abstract": "We examine whether social trust shapes the pricing of lottery-like stocks by influencing investors' beliefs regarding optimistic information associated with extreme future payoffs. We argue that higher social trust reduces investors' skepticism toward optimistic information associated with extreme future payoffs, increasing demand for lottery-type stocks and leading to overpricing and lower subsequent returns. Using a sample of 8,875 firms across 49 US states over the period 1996-2018 and MAX as a proxy for lottery-like characteristics, we show that the MAX effect is concentrated in regions with relatively high trust and is weak or absent in regions with relatively low trust. We further find that this trust conditioning is stronger in regions with lower education or income levels, consistent with social trust playing a relatively more important role when investors have more limited access to private information. The results are robust to alternative lottery proxies and a range of robustness checks. Our findings identify social trust as a novel determinant of the pricing of lottery-like stocks and provide evidence that social capital may amplify belief-driven mispricing in assets with highly skewed payoffs.",
+  "rule_hint": "최근 최대 일수익(MAX) 높은 종목을 신뢰 높은 주 소재 기업에서 매도/낮은 종목 매수, 월 보유",
+  "triage_data": "other",
+  "triage_market": "us",
+  "duplicates": []
+ },
+ {
+  "id": "ssrn:7676359",
+  "title": "Not All Beats Are Equal: Anchoring on the Nominal Earnings Surprise",
+  "authors": [
+   "Petrus H. Ferreira",
+   "Clay Partridge",
+   "Shichu Wang"
+  ],
+  "published": "2026-11-04",
+  "url": "https://papers.ssrn.com/abstract=7676359",
+  "pdf_url": "",
+  "abstract": "The amount by which earnings beat or miss the analyst consensus is reported in cents per share. We ask whether the market anchors on that nominal surprise in the sense of Tversky and Kahneman (1974), starting from the figure investors are shown and adjusting for expected earnings only in part, and find that it does. Using quarterly earnings announcements from 1990 to 2024, we show that three-day abnormal returns rise with the nominal surprise, holding the percentage surprise fixed. The nominal surprise equals the percentage surprise times expected earnings per share, the earnings base, so the same percentage surprise represents a larger nominal surprise when the base is larger. Consistent with anchoring, the response to a given percentage surprise more than doubles from the lowest to the eighth decile of the base. Holding total expected earnings fixed, the response falls as the share count rises, including through stock splits, which change the nominal surprise without changing the firm. The pattern is not explained by firm-specific response slopes, analyst measurement error, earnings yields, persistence, smoothing, greater information about future earnings, or established scale effects, implying that investors anchor on the cents in which earnings news is reported.",
+  "rule_hint": "컨센서스 대비 명목 EPS 서프라이즈가 크고 EPS 기반 큰 종목에서 발표 후 3일 초과수익 기대, 롱 후보",
+  "triage_data": "fundamental",
+  "triage_market": "us",
+  "duplicates": []
+ },
+ {
+  "id": "ssrn:7683647",
+  "title": "Post-Earnings-Announcement Drift in Micro- and Small-Cap Equities: An Implementation Study with Return Attribution and Capacity Analysis",
+  "authors": [
+   "Rhys Noronha"
+  ],
+  "published": "2026-11-12",
+  "url": "https://papers.ssrn.com/abstract=7683647",
+  "pdf_url": "",
+  "abstract": "Post-earnings-announcement drift (PEAD) is one of the most widely studied anomalies in empirical finance. In liquid, heavily arbitraged markets the effect has been competed away, weakening the strategy's returns. In the least liquid parts of the market, like micro- and small-cap equities, institutional capital is constrained leading to different market conditions that are less explored. This paper studies a long-only PEAD strategy in US micro-and small-capitalization equities from the period 2015 to 2024, using a price-reaction surprise proxy and using the QuantConnect default fee model for US equities. The strategy produces economically meaningful returns of 8.9% and 12.2% as well as positive risk-adjusted alpha net of fees across versions. The return attribution analysis isolates the earnings surprise signal from broader market exposure. To fix the strategy's structural susceptibility to cash drag, it sweeps non-deployed capital into Treasury Bills. Measuring the returns of the deployed portion alone, returns are 13.5% and 16.5% respectively across versions. The illiquid nature of the strategy leads to capacity limits, which are estimated to link to the constraints that sustain the anomaly and limit institutional capital. This study executes a friction-sensitive strategy that generates economically meaningful returns while reserving the 2025+ period for out-of-sample future verification.",
+  "rule_hint": "실적 반응이 큰 소형주 매수 후 일정 기간 보유",
+  "triage_data": "price",
+  "triage_market": "us",
+  "duplicates": [
+   "ssrn:7689018"
+  ]
+ },
+ {
+  "id": "ssrn:7685359",
+  "title": "Do Machine Learning Rankers Rescue Calendar-Month Seasonality? A Point-in-Time Walk-Forward Evaluation of Seasonal Stock Selection",
+  "authors": [
+   "Vijayakumar Sitha Mohan"
+  ],
+  "published": "2026-11-11",
+  "url": "https://papers.ssrn.com/abstract=7685359",
+  "pdf_url": "",
+  "abstract": "Calendar-month seasonality, the tendency of a stock to earn similar returns in the same calendar month across years, is a widely used retail and practitioner screening signal and a documented cross-sectional anomaly. Practitioner systems typically turn per-stock seasonal statistics into a hand-weighted z-score composite and validate it on the single calendar month for which the strategy was designed. We ask whether machine learning (ML) rankers improve on such a rule-based composite, and whether single-month validation overstates its value. We build a strictly point-in-time panel of 43,319 stock-month observations for 210 large-cap U.S. equities and evaluate rule-based and learned rankers (logistic regression, gradient-boosted decision trees, and a multilayer perceptron), each trained on an expanding window and retrained annually, over 252 out-of-sample months (2005-2025). In the November-only setting the production composite was designed for, it earns 3.45% per month against 2.43% for SPY. Over all months, however, no ranker beats an equal-weight benchmark of the same universe at conventional significance levels after 15 bp transaction costs. The best performer, gradient boosting, adds 25 bp per month (Newey-West t = 1.30), and the seasonal filter on its own adds essentially nothing (t = 0.02). Rank information coefficients are small (0.013-0.017), and the scores are poorly calibrated as probabilities. We conclude that singlemonth backtests of seasonal screens are vulnerable to calendar data snooping, and that standard ML rankers extract at most a weak, regime-dependent signal from these features.",
+  "rule_hint": "종목별 같은 달 과거 수익 z점수 상위 매수(월)",
+  "triage_data": "price",
+  "triage_market": "us",
+  "duplicates": []
+ },
+ {
+  "id": "ssrn:7689878",
+  "title": "Twin Anomalies in the Stock Markets: Idiosyncratic Volatility and Short-term Idiosyncratic Momentum",
+  "authors": [
+   "Cheoljun Eom"
+  ],
+  "published": "2026-11-14",
+  "url": "https://papers.ssrn.com/abstract=7689878",
+  "pdf_url": "",
+  "abstract": "This study examines the role of short-term idiosyncratic momentum (SIMOM) as a return-based explanation for the idiosyncratic volatility (IVOL) anomaly by investigating why their respective portfolios exhibit closely related but opposite performance patterns. SIMOM and IVOL are return-and risk-based measures, respectively, constructed from the same daily residual returns estimated using the same pricing model over the previous month. The combination of the zero-mean distributional properties of residual returns and volatility drain implies that greater dispersion increases IVOL while lowering geometrically compounded SIMOM. In Korea and the U.S., SIMOM and IVOL portfolios show closely corresponding but opposite performance patterns and largely contain the same stocks, a relationship that persists beyond the previous month. Among the alternative return data examined, this relationship is reproduced only with mean-adjusted returns, which share the zero-mean distributional properties of residual returns. SIMOM's explanatory role is also evident: it almost completely subsumes the IVOL factor premium in Korea and provides substantial incremental explanatory power beyond existing factor premiums in the U.S. This evidence supports a return-based interpretation of IVOL: high-IVOL underperformance corresponds to that of loser stocks with low SIMOM, whereas low-IVOL outperformance corresponds to that of winner stocks with high SIMOM. This twin-anomaly perspective connects the return-based momentum and risk-based IVOL literatures and provides a new basis for understanding the IVOL puzzle and the low-IVOL effect.",
+  "rule_hint": "전월 일별 잔차수익 기반 SIMOM/IVOL 정렬 후 월 보유",
+  "triage_data": "price",
+  "triage_market": "us",
+  "duplicates": []
+ },
+ {
+  "id": "ssrn:7700338",
+  "title": "Coherent Momentum",
+  "authors": [
+   "Miguel C. Herculano",
+   "Hakkı Polat"
+  ],
+  "published": "2026-11-18",
+  "url": "https://papers.ssrn.com/abstract=7700338",
+  "pdf_url": "",
+  "abstract": "Two stocks with the same past return may have risen by gradually absorbing news or on noise that later reverts. We separate them with coherence, a wavelet semblance measure of whether a stock's recent return swings have advanced steadily or reversed. Coherent momentum earns 0.74% per month in equal-weighted portfolios of non-microcap stocks from 1931 to 2024, beating conventional momentum by 0.10% and fragile, low-coherence momentum by 0.19%. The premium arises in the first month after formation, a horizon at which existing path measures such as trend clarity are weakest. Coherence does not predict news. It predicts how prices absorb news, and the fragility discount is concentrated in months without earnings announcements.",
+  "rule_hint": "형성기 수익 높은 종목 중 웨이블릿 일관성 높은 종목 매수, 다음 달 보유",
+  "triage_data": "price",
+  "triage_market": "us",
+  "duplicates": []
+ },
+ {
+  "id": "ssrn:7714378",
+  "title": "Sector-Neutral Momentum with a Volatility Tilt",
+  "authors": [
+   "Alexander Rivet"
+  ],
+  "published": "2026-11-21",
+  "url": "https://papers.ssrn.com/abstract=7714378",
+  "pdf_url": "",
+  "abstract": "Does a long-only momentum book beat the US market on a risk-adjusted basis, not merely on raw return? We rank the 1,000 largest stocks on twelve-month momentum skipping the most recent month, demean the score within two-digit SIC industries, penalise the most volatile names by half a cross-sectional standard deviation, and hold the top 25 equal-weighted, rebalancing every ten days at 10 basis points a side. Over 1974-2025 the book compounds at 19.77% against 12.81% for the market, with a Sharpe ratio of 0.905 against 0.791 and a maximum drawdown of-55.6% against-54.6%. Sector neutralisation removes the industry bet that drives much of measured momentum, and the volatility tilt cuts the crash without cutting the return. The 2025 year, untouched until the end, is the honest counterweight: the book returns 22.77% against 18.75% but its Sharpe of 0.877 falls short of the market's 0.985, because it earned that return at 27.8% volatility against 19.3%. We also show where the case is weaker than it looks: on the mean rolling 200-day Sharpe the in-sample comparison is a tie (1.069 against 1.067), and the full-sample Sharpe advantage is not statistically significant (Jobson-Korkie z = 1.34).",
+  "rule_hint": "12-1 모멘텀을 업종 내 정규화, 변동성 높은 종목 감점, 상위 25 동일가중, 10일 리밸런싱",
+  "triage_data": "price",
+  "triage_market": "us",
+  "duplicates": []
+ },
+ {
+  "id": "ssrn:7714398",
+  "title": "A Crisis-resilient Momentum and Multi-asset Trend Strategy",
+  "authors": [
+   "Jacob Smith"
+  ],
+  "published": "2026-11-21",
+  "url": "https://papers.ssrn.com/abstract=7714398",
+  "pdf_url": "",
+  "abstract": "This paper describes and tests a long-only, unlevered strategy that holds the 15 strongest large-capitalization US stocks by price momentum and moves money into Treasuries or gold when the stock market's trend weakens. Each month the strategy ranks the 500 largest US stocks on blended 3-, 6-and 12-month momentum, removes the most volatile tenth, and weights the top 15 by inverse volatility under a 10% cap per stock and a 20% cap per industry. A four-horizon trend count on the market and a volatility crash brake set how much of the book stays in stocks; the rest goes to a safe haven chosen by the sign of the stock-bond correlation. On survivorship-free CRSP data from July 1964 to December 2025, the strategy earned 17.4% a year against 10.5% for SPY, with a maximum drawdown of-28.4% against-55.2% and a Sharpe ratio of 1.32 against 0.76. The result holds across random start dates, block-bootstrap resampling and random removal of half the stock universe, and leaves an annual alpha of 9.5% (t = 3.33) after the Fama-French five factors and momentum. Its main weaknesses are sensitivity to the rebalance day, trading costs and weaker relative results since 2021.",
+  "rule_hint": "3·6·12개월 모멘텀 상위 15 역변동성 비중, 시장 추세 약하면 국채/금",
+  "triage_data": "price",
+  "triage_market": "us",
+  "duplicates": []
+ },
+ {
+  "id": "ssrn:7731819",
+  "title": "Two Idiosyncratic Volatility Puzzles",
+  "authors": [
+   "Andrew L. Detzel"
+  ],
+  "published": "2026-11-30",
+  "url": "https://papers.ssrn.com/abstract=7731819",
+  "pdf_url": "",
+  "abstract": "The negative relation between idiosyncratic volatility (IVOL) and future stock returns combines two economically distinct e!ects. Decomposing realized IVOL into an out-ofsample forecast (expected IVOL) and a transitory component that the forecast expects to fade, I show that the expected component behaves as the arbitrage risk of Stambaugh, Yu, and Yuan (2015): over 1963-2025 it predicts sharply lower returns among overpriced stocks and higher returns among underpriced stocks, the e!ect is strongest after high investor sentiment, survives every leading factor model, and lasts up to two years. Mispricing absorbs most of the expected-IVOL slope that standard explanations leave unexplained. The transitory component is a di!erent phenomenon: it predicts lower returns in every mispricing group, is unrelated to mispricing, and is short-lived. It is largely short-term reversal, and what remains is concentrated in upside volatility above its expected level; it is not explained by bid-ask bounce, earnings news, or lottery measures. This decomposition reconciles conflicting conclusions about whether expected IVOL is priced and shows that a single resolution of \"the\" IVOL puzzle is unlikely to exist.",
+  "rule_hint": "기대 IVOL 높은 고평가 종목 회피, 저평가 종목 매수",
+  "triage_data": "price",
+  "triage_market": "us",
+  "duplicates": []
+ },
+ {
+  "id": "ssrn:7739258",
+  "title": "Co-Movement and Momentum Crashes: Three Pre-Registered Discovery-Confirmation Tests across 24 Equity Markets",
+  "authors": [
+   "Zongyuan GE"
+  ],
+  "published": "2026-12-02",
+  "url": "https://papers.ssrn.com/abstract=7739258",
+  "pdf_url": "",
+  "abstract": "Momentum strategies earn high average returns but suffer rare and severe crashes, and scaling positions by recent volatility is the standard defense. This paper asks whether co-movement within a market foreshadows weak momentum beyond what volatility scaling captures, in three pre-registered discovery-confirmation tests. Each test froze its rule before the confirmation data were used and ran it once. The first measures the phase synchronization of 49 U.S. industries with a Kuramoto order parameter, causal phase estimation and a finite-size correction. It fails out of sample, although it looked predictive in sample. The second measures the average correlation among size and book-to-market portfolios, discovered on U.S. data and tested on Europe, Japan and Asia Pacific excluding Japan. The third measures the absorption ratio of five equity factors in 24 countries that were split into discovery and test groups before any test-country return was read. For both co-movement measures, a one-standard-deviation increase is followed by next-month momentum returns about 0.23 to 0.26 percentage points lower in every discovery and test sample, with the predicted sign in all three regions and in 9 of 12 test countries. Neither test reaches its pre-registered 5% criterion, with 95% intervals of [-0.639, +0.035] and [-0.615, +0.099], and the trading overlays do not reliably raise Sharpe ratios. Gains found in discovery shrink under confirmation, from +0.117 to +0.0418 in Sharpe ratio in the third test. Because the samples overlap, the tests are not independent and are not combined. Volatility scaling remains the defense the evidence supports, and co-movement is a transparent overlay with a stable direction but an unproven benefit.",
+  "rule_hint": "49개 산업 동기화 지표가 높으면 모멘텀 노출 축소",
+  "triage_data": "price",
+  "triage_market": "global",
+  "duplicates": []
+ },
+ {
+  "id": "ssrn:7681385",
+  "title": "Momentum Timing and Leverage: Crash Signals, Exposure Caps, and Portfolio Performance",
+  "authors": [
+   "Xuan Feng",
+   "Linghan Huang",
+   "Zhuohang Li"
+  ],
+  "published": "2026-11-10",
+  "url": "https://papers.ssrn.com/abstract=7681385",
+  "pdf_url": "",
+  "abstract": "This study asks whether momentum timing adds value beyond leverage and volatility control. We examine monthly momentum returns from 2005 through April 2026 using fixed exposure, volatility targeting, and Daniel-Moskowitz (DM) forecasts. Constant leverage increases drawdowns without changing gross Sharpe. A DM warning rule cuts exposure in 28 months, including three of six pre-defined extreme losses. With a 15% annual risk target based on prior-month data, adding warnings raises sample Sharpe from 0.362 to 0.460 and reduces maximum drawdown from 36.8% to 32.2%. The Sharpe improvement is statistically uncertain. DM scores show preliminary crashranking information, but simple volatility measures also perform well. Exposure limits, false alarms, and financing costs are central to the investment decision.",
+  "rule_hint": "DM 경고 시 모멘텀 노출 축소, 연 15% 변동성 목표",
+  "triage_data": "price",
+  "triage_market": "us",
+  "duplicates": []
+ }
+]

@@ -1,0 +1,36 @@
+id: "ssrn:7707479"
+slug: trend_12m_market
+title: "Momentum as a Market Regularity: Historical Evidence, Distinct Signals, and Portfolio Value"
+authors: ["Sungkyu Lee"]
+source: ssrn
+url: "https://papers.ssrn.com/abstract=7707479"
+published: "2026-11-20"
+source_depth: abstract   # SSRN 전문은 자동 접근이 막혀 초록만 읽었다
+paper_sample: {start: "1927-07", end: "2026-09", market: "미국 주식시장 포트폴리오와 단기 국채, 월간"}
+claim: {metric: "CAGR", value: 0.1022, benchmark_value: 0.1026, note: "최대 낙폭 -44.50% 대 보유 -83.65%, 배분 변경 비용 10bp, 평균 주식 비중 75.6%"}
+formulas:
+  - name: 12개월 자체 추세
+    text: "R_m(t) = P_m(t) / P_m(t-12개월) - 1"
+  - name: 전환 규칙
+    text: "R_m(t) > 0 이면 시장 100%, 아니면 단기 국채 100%"
+variables:
+  - {name: R_m, definition: "시장 포트폴리오의 지난 12개월 수익", data: "SPY 배당 반영 일봉 종가(논문은 연구용 시장 포트폴리오)"}
+entry: "월 결정일에 12개월 수익이 0보다 크면 시장 보유"
+exit: "월 결정일에 12개월 수익이 0 이하면 단기 국채로 전환"
+timeframe: "월간 결정, 일봉 자료"
+rebalance: monthly
+data_required: ["SPY·BIL 일봉 종가(배당 반영)"]
+testable: true
+adaptation: >
+  논문의 연구용 시장 포트폴리오·T-bill을 SPY·BIL로 바꿨다(논문도 '실행 가능한 ETF 수익 이력이 아니다'라고 밝힘).
+  초록은 '12개월 자체 추세'만 적고 문턱을 밝히지 않아 0(양의 수익)으로 정했다. 12개월은 252거래일.
+  새 달 첫 거래일 종가에 결정하고 다음 날 시가에 체결한다.
+implementation:
+  module: paperlab.strategies.trend_12m_market
+  universe: {tickers: [SPY, BIL]}
+  benchmark: "ticker:SPY"
+  alt_universe: {tickers: [QQQ, BIL]}
+  alt_params: {market: QQQ}
+  alt_benchmark: "ticker:QQQ"
+  long_only: true
+extracted_by: claude

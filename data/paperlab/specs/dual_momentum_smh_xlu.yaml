@@ -1,0 +1,39 @@
+id: "ssrn:7697362"
+slug: dual_momentum_smh_xlu
+title: "Dual Momentum in Equity-utility Portfolios: Empirical Performance, Risk-adjusted Returns, and Volatility Dynamics"
+authors: ["Quang Thanh Ly"]
+source: ssrn
+url: "https://papers.ssrn.com/abstract=7697362"
+published: "2026-11-18"
+source_depth: abstract   # SSRN 전문은 자동 접근이 막혀 초록만 읽었다
+paper_sample: {start: "2007-05", end: "2026-07", market: "미국 ETF(SMH·XLU·BIL·GLD), 월간"}
+claim: {metric: "Sharpe", value: 0.93, benchmark_value: 0.85, note: "최대 낙폭 -22.5% 대 SMH 보유 -44.5%, 연 수익은 약 1.15%p 낮음, 전환 비용 10bp 반영"}
+formulas:
+  - name: 모멘텀
+    text: "R_a(t) = P_a(t) / P_a(t-L) - 1, L = 12개월"
+  - name: 상대 모멘텀
+    text: "winner = argmax(R_SMH, R_XLU)"
+  - name: 절대 모멘텀
+    text: "R_winner > R_BIL 이면 winner 보유. 아니면 R_GLD > R_BIL 이면 GLD, 그것도 아니면 BIL"
+variables:
+  - {name: R_a, definition: "자산 a의 지난 L기간 총수익", data: "배당 반영 일봉 종가"}
+  - {name: L, definition: "되돌아보는 기간(논문 기본 12개월, 민감도 6·9개월)", data: "-"}
+entry: "월 결정일에 상대·절대 모멘텀을 통과한 자산 하나를 100% 보유"
+exit: "다음 달 결정일에 다시 판단해 바뀌면 교체"
+timeframe: "월간 결정, 일봉 자료"
+rebalance: monthly
+data_required: ["SMH·XLU·BIL·GLD 일봉 종가(배당 반영)"]
+testable: true
+adaptation: >
+  초록에 절대 모멘텀이 실패했을 때 GLD와 BIL 중 고르는 방법이 적혀 있지 않아 'GLD의 12개월 수익이 BIL보다 높으면 GLD,
+  아니면 BIL'로 정했다(표준 듀얼 모멘텀 해석). 12개월은 252거래일로 옮겼다. 월말 종가 대신 새 달 첫 거래일 종가에 결정하고
+  다음 날 시가에 체결한다(월말 여부는 다음 날이 돼야 알 수 있어서). GARCH 변동성 예측은 매매 규칙이 아니라 뺐다.
+implementation:
+  module: paperlab.strategies.dual_momentum_smh_xlu
+  universe: {tickers: [SMH, XLU, BIL, GLD]}
+  benchmark: "ticker:SMH"            # 논문의 기준(SMH 보유)
+  alt_universe: {tickers: [QQQ, XLP, BIL, GLD]}
+  alt_params: {risky: QQQ, defensive: XLP}
+  alt_benchmark: "ticker:QQQ"
+  long_only: true
+extracted_by: claude
