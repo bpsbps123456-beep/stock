@@ -7,8 +7,14 @@ const { Indicator, PineTS } = require("pinets");
 const source = fs.readFileSync(path.join(__dirname, "recovery.pine"), "utf8");
 new Indicator(source).prepare();
 const args = process.argv.slice(2);
-const weakFile = args[0] === "--weakness" ? args.splice(0, 2)[1] : null;
-const weakness = weakFile ? JSON.parse(fs.readFileSync(weakFile, "utf8")) : null;
+function readOption(name) {
+    const index = args.indexOf(name);
+    if (index < 0) return null;
+    const [, file] = args.splice(index, 2);
+    return JSON.parse(fs.readFileSync(file, "utf8"));
+}
+const weakness = readOption("--weakness");
+const checkpoints = readOption("--checkpoints");
 
 // PineTS models its session namespace as a 24/7 market. Pass the two exchange
 // flags through the otherwise unused volume field. Prices, times and rule code
@@ -22,9 +28,10 @@ const instrumented = source
         'plot(pastWins, "audit_wins")',
         'plot(pastDips, "audit_dips")',
         weakness ? 'plot((weakMark ? 1 : 0) + (failToday ? 2 : 0) + (repairToday ? 4 : 0) + (failNext ? 8 : 0) + (repairNext ? 16 : 0), "audit_weakness")' : "",
+        checkpoints ? 'plot((checkpointStrong ? 1 : 0) + (checkpointWeak ? 2 : 0), "audit_check")' : "",
     ].join("\n");
 
-async function verify(symbol, mode) {
+async function verify(symbol, mode, setting) {
     const fixture = JSON.parse(fs.readFileSync(path.join(__dirname, "cache", "pine_" + symbol + ".json")));
     const candles = fixture.bars.map(([openTime, open, high, low, close, flag]) => ({
         openTime, closeTime: openTime + 300000, open, high, low, close, volume: flag,
@@ -37,7 +44,12 @@ async function verify(symbol, mode) {
         }),
     };
     const engine = new PineTS(provider, symbol, "5", candles.length);
-    const indicator = new Indicator(instrumented, { "하락을 찾는 시간대": mode === "full" ? "24시간" : "프리장만" });
+    const inputs = { "하락을 찾는 시간대": mode === "full" ? "24시간" : "프리장만" };
+    if (setting) {
+        const [minutes, portion] = setting.split("-");
+        inputs["연구용 회복 확인"] = minutes + "분 · " + portion + "%";
+    }
+    const indicator = new Indicator(instrumented, inputs);
     const { plots } = await engine.run(indicator);
     const target = fixture.expected[mode];
     const marks = Object.fromEntries(plots.audit_marks.data.filter(p => p.value > 0).map(p => [p.time, p.value]));
@@ -57,11 +69,20 @@ async function verify(symbol, mode) {
         const count = Object.values(losses).reduce((n, bits) => n + [1, 2, 4, 8, 16].filter(bit => bits & bit).length, 0);
         console.log(symbol, mode, "matched", count, "weakness and close marks");
     }
+    if (checkpoints) {
+        const actual = Object.fromEntries(plots.audit_check.data.filter(p => p.value > 0).map(p => [p.time, p.value]));
+        const expected = setting ? checkpoints[symbol][mode][setting] : {};
+        assert.deepEqual(actual, expected, [symbol, mode, setting, "checkpoint marks"].join(" "));
+        console.log(symbol, mode, setting || "off", "matched", Object.keys(actual).length, "checkpoint marks");
+    }
 }
 
 async function main() {
     for (const symbol of args.length ? args : ["SPY", "QQQ", "SOXX"]) {
-        for (const mode of ["full", "pre"]) await verify(symbol, mode);
+        for (const mode of ["full", "pre"]) {
+            await verify(symbol, mode);
+            for (const setting of Object.keys(checkpoints?.[symbol]?.[mode] || {})) await verify(symbol, mode, setting);
+        }
     }
 }
 
