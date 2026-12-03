@@ -1,0 +1,76 @@
+//@version=6
+indicator("반도체 뉴스와 하락 회복", overlay = true, max_labels_count = 200)
+// The archive contains only the reviewed 2026-06-01 through 2026-12-03 12:35 ET window.
+// Add this companion to the existing price recovery indicator on an extended-session five-minute chart.
+showLabels = input.bool(true, "기사 시각 표시")
+sideA = input.string("끔", "기사 1 방향", options = ["끔", "긍정", "부정"], group = "추가 기사 1")
+orgA = input.string("", "기사 1 원기관", group = "추가 기사 1")
+atA = input.time(timestamp("03 Dec 2026 12:35 -0500"), "기사 1 공개 시각", group = "추가 기사 1")
+sideB = input.string("끔", "기사 2 방향", options = ["끔", "긍정", "부정"], group = "추가 기사 2")
+orgB = input.string("", "기사 2 원기관", group = "추가 기사 2")
+atB = input.time(timestamp("03 Dec 2026 12:35 -0500"), "기사 2 공개 시각", group = "추가 기사 2")
+windowMs = 48 * 60 * 60 * 1000
+archiveStart = timestamp("03 Jun 2026 00:00 -0400")
+archiveEnd = timestamp("03 Dec 2026 12:35 -0500")
+var eventTime = array.from(1780498871000, 1780631999000, 1780750870000, 1781260260000, 1781524885000, 1781611289000, 1781618471000, 1782135073000, 1782383465000, 1782912670000, 1783344674000, 1783344675000, 1783465275000, 1784208673000, 1784210468000, 1784727081000, 1786368693000, 1786622475000, 1786714274000, 1787680886000, 1787740279000, 1788494399000, 1788863496000, 1790775108000, 1790881299000, 1791241293000, 1791286289000, 1791468086000, 1792053089000, 1792461690000, 1792503092000, 1793142096000, 1793395891000, 1793664092000, 1793791974000, 1794223928000, 1794337294000, 1794459599000, 1794483094000, 1794545999000, 1794545999000, 1794545999000, 1794545999000, 1794545999000, 1794545999000, 1794545999000, 1794545999000, 1794569507000, 1794632399000, 1794839485000, 1794918689000, 1795496399000, 1795519920000, 1795582799000, 1796151696000, 1796296674000)
+var eventSide = array.from(1, -1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, -1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, -1, 1, -1, 1, 1, -1, 1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 1, -1, 1, -1, 1, 1, 1)
+var eventOrg = array.from("Digi Power X", "Macquarie", "Erste Group", "Citigroup", "AT&S", "AMD", "Amkor", "Micron", "Micron", "Micron", "Broadcom", "Micron", "Erste Group", "Micron", "TSMC", "AMD", "Argus Research", "Larsen & Toubro", "New Street Research", "Raymond James", "AM Intelligence", "Macquarie", "CITIC Securities", "HPE", "Micron", "AM Intelligence", "Professional Diversity Network", "GlobalFoundries", "TSMC", "Broadcom", "Broadcom", "DA Davidson", "William Blair", "XMax", "Fox Advisors", "Oppenheimer", "Rackspace", "Baird", "William Blair", "Bernstein", "Craig-Hallum", "Evercore ISI Group", "Keybanc", "Melius Research", "Oppenheimer", "StoneX", "William Blair", "Rothschild & Co", "Truist Securities", "Corvex", "US Commerce", "Bernstein", "BNP Paribas", "StoneX", "Waymo", "Goldman Sachs")
+var eventNote = array.from("NVDA · Rubin 시스템 도입에 3,500만 달러 약정", "AVGO · Outperform → Neutral · 날짜만 확인, 뉴욕 일말 반영", "AVGO · Hold → Buy", "AMD · Neutral → Buy", "AMD · AMD 장기 공급계약 체결로 기판 생산 확대", "AMD · Rackspace와 30MW 컴퓨팅 공급 확정", "TSM · 애리조나 첨단 패키징 10년 계약", "MU · Anthropic과 차세대 메모리 공급 협약", "MU · 분기 발표에서 장기 고객 계약 16건으로 확대 확인", "MU · GM과 자동차용 메모리 장기 공급 협약", "AVGO · Apple 맞춤형 칩 공급을 2031년까지 연장", "MU · Ford 차량용 메모리 장기 공급 협약", "AVGO · Buy → Hold", "MU · 완성차 부품사들과 별도 메모리 공급 계약 체결", "TSM · 연간 달러 매출 증가율 전망을 30% 초과에서 40% 소폭 초과로 상향", "AMD · Anthropic에 MI450 최대 2GW 공급 합의", "SNDK · Hold → Buy", "NVDA · B300 기반 인도 AI 설비 수주 공시", "MU · Neutral → Buy", "AMD · Outperform → Strong Buy", "NVDA · 하이데라바드용 Rubin 9,000개 발주", "AVGO · Neutral → Outperform · 날짜만 확인, 뉴욕 일말 반영", "AVGO · Add → Buy", "AMD · Vultr에 최초 AMD Helios 랙 공급 수주", "MU · 새 분기에 확정 장기 고객 계약 수를 16건에서 26건으로 확대", "NVDA · 인도·말레이시아 설비에 별도 Rubin 추가 발주", "NVDA · B300 시스템 신규 발주", "TSM · 첨단 패키징용 미국산 실리콘 인터포저 5년 공급 계약", "TSM · 연간 달러 매출 증가율 전망을 40% 소폭 초과에서 약 44%로 상향", "AVGO · NTT DOCOMO에 10년간 VMware 기반 클라우드 제공", "AVGO · FedEx 글로벌 인프라 소프트웨어 공급 계약 연장", "AVGO · Neutral → Buy", "AVGO · Outperform → Market Perform", "NVDA · B300 512개를 배치하는 5년 GPU 인프라 계약", "SNDK · Overweight → Equal-Weight", "AMD · Perform → Outperform", "NVDA · Together AI와 GB300 인프라 신규 배치를 위한 다년 공급계약", "NVDA · Outperform → Neutral · 날짜만 확인, 뉴욕 일말 반영", "AMD · Market Perform → Outperform", "NVDA · Outperform → Market Perform · 날짜만 확인, 뉴욕 일말 반영", "NVDA · Buy → Hold · 날짜만 확인, 뉴욕 일말 반영", "NVDA · Outperform → In-Line · 날짜만 확인, 뉴욕 일말 반영", "NVDA · Overweight → Sector Weight · 날짜만 확인, 뉴욕 일말 반영", "NVDA · Buy → Hold · 날짜만 확인, 뉴욕 일말 반영", "NVDA · Outperform → Perform · 날짜만 확인, 뉴욕 일말 반영", "NVDA · Buy → Hold · 날짜만 확인, 뉴욕 일말 반영", "NVDA · Outperform → Market Perform · 날짜만 확인, 뉴욕 일말 반영", "AVGO · Buy → Neutral", "NVDA · Buy → Hold · 날짜만 확인, 뉴욕 일말 반영", "NVDA · 새 Blackwell 용량을 제공하는 1억300만 달러 의무인수계약", "AMD/NVDA · 동남아 4국과 브라질 등에 첨단 연산칩 추가 허가 요건 공표", "NVDA · Market Perform → Outperform · 날짜만 확인, 뉴욕 일말 반영", "MU · Outperform → Neutral, 목표가 1,700 → 775달러", "NVDA · Hold → Buy · 날짜만 확인, 뉴욕 일말 반영", "AMD · 자율주행 컴퓨팅용 AMD 칩 다년 채택", "MU · Neutral → Buy, 목표가 1,250 → 1,100달러")
+
+addOrigin(array<string> origins, string name) =>
+    key = str.lower(str.trim(name))
+    if not array.includes(origins, key)
+        array.push(origins, key)
+
+addManual(string side, string org, int at, int previous, array<string> positive, array<string> negative) =>
+    active = side != "끔" and str.length(str.trim(org)) > 0 and at <= time_close and at > time_close - windowMs
+    if active
+        if side == "긍정"
+            addOrigin(positive, org)
+        else
+            addOrigin(negative, org)
+    active and at > previous ? str.format_time(at, "MM/dd HH:mm", "America/New_York") + " ET · " + side + " · " + org + "\n" : ""
+
+var int first = 0
+var int afterLast = 0
+var int positiveCount = 0
+var int negativeCount = 0
+var int state = 0
+if barstate.isconfirmed and timeframe.isintraday
+    int previous = nz(time_close[1], time)
+    positive = array.new_string()
+    negative = array.new_string()
+    string details = ""
+    while afterLast < array.size(eventTime) and array.get(eventTime, afterLast) <= time_close
+        afterLast += 1
+    while first < afterLast and array.get(eventTime, first) <= time_close - windowMs
+        first += 1
+    if first < afterLast
+        for i = first to afterLast - 1
+            int at = array.get(eventTime, i)
+            string org = array.get(eventOrg, i)
+            int side = array.get(eventSide, i)
+            if side > 0
+                addOrigin(positive, org)
+            else
+                addOrigin(negative, org)
+            if at > previous
+                details += str.format_time(at, "MM/dd HH:mm", "America/New_York") + " ET · " + (side > 0 ? "긍정 · " : "부정 · ") + org + " · " + array.get(eventNote, i) + "\n"
+    details += addManual(sideA, orgA, atA, previous, positive, negative)
+    details += addManual(sideB, orgB, atB, previous, positive, negative)
+    positiveCount := array.size(positive)
+    negativeCount := array.size(negative)
+    manualA = sideA != "끔" and str.length(str.trim(orgA)) > 0 and atA <= time_close and atA > time_close - windowMs
+    manualB = sideB != "끔" and str.length(str.trim(orgB)) > 0 and atB <= time_close and atB > time_close - windowMs
+    bool covered = (time_close >= archiveStart and time_close <= archiveEnd) or manualA or manualB
+    state := covered and positiveCount >= 2 and positiveCount > negativeCount ? 1 : covered and negativeCount >= 2 and negativeCount > positiveCount ? -1 : 0
+    if not covered
+        positiveCount := na
+        negativeCount := na
+    if showLabels and str.length(details) > 0
+        label.new(bar_index, high, "뉴스", yloc = yloc.abovebar, style = label.style_label_down, color = color.new(color.gray, 25), textcolor = color.white, size = size.tiny, tooltip = details)
+
+bgcolor(state == 1 ? color.new(color.teal, 88) : state == -1 ? color.new(color.red, 88) : na, title = "48시간 같은 방향 기관 우세")
+plot(positiveCount, "48h 긍정 기관", display = display.data_window)
+plot(negativeCount, "48h 부정 기관", display = display.data_window)
+plot(state, "뉴스 방향", display = display.data_window)

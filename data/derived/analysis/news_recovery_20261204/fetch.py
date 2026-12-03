@@ -75,10 +75,13 @@ def ratings():
 if __name__ == "__main__":
     CACHE.mkdir(exist_ok=True)
     headers, pace = base.keys(), base.Pace()
-    with ThreadPoolExecutor(max_workers=3) as pool:
+    with ThreadPoolExecutor(max_workers=4) as pool:
         jobs = [pool.submit(news, headers, pace), pool.submit(ratings),
                 pool.submit(base.download, "sip", "5Min", headers, pace, symbols=("MU",),
-                            start=base.FIRST.isoformat(), cutoff=base.CUTOFF, destination=CACHE)]
+                            start=base.FIRST.isoformat(), cutoff=base.CUTOFF, destination=CACHE),
+                pool.submit(base.download, "sip", "1Day", headers, pace, symbols=(*SYMBOLS, "SOXX", "QQQ"),
+                            start=base.FIRST.isoformat(), cutoff=base.CUTOFF.tz_convert(base.ET).normalize(),
+                            destination=CACHE)]
         for job in jobs:
             print(job.result())
     (CACHE / "retrieved_at.txt").write_text(pd.Timestamp.now(tz="UTC").isoformat(), encoding="utf-8")
