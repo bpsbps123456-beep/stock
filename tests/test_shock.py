@@ -271,6 +271,47 @@ class Scoring(unittest.TestCase):
         self.assertIn("SOXS", text)
         self.assertIn("1/20", text)
 
+    def test_broad_market_proxy_keeps_its_own_ratio(self):
+        c = shock.conditions(event(theme="BROAD_MARKET"), NOW_REC, daily_fn_factory(spy_up=False))
+        self.assertEqual(list(c["proxy_vs_sma50"]), ["SPY"])
+        self.assertTrue(c["below50"])                                           # SPY 90 vs ~100 average
+        self.assertFalse(c["spy_ge50"])
+
+    def test_nan_price_never_freezes_or_breaks_report(self):
+        def nan_hourly(tickers, start):
+            out = hourly_fn(tickers, start)
+            out["SOXX"].loc[POST_1817, "Open"] = float("nan")                  # the entry bar has no price
+            out["SOXX"].loc[POST_1817, "Close"] = float("nan")
+            return out
+        data = shock.read_ledger(self.path)
+        sc, _ = shock.score_all(data, NOW_SCORE, self.scores, hourly_fn=nan_hourly, daily_fn=daily_fn_factory())
+        self.assertTrue(all(isinstance(v, float) for v in sc["T-001"]["fav"].values()))
+        self.assertEqual(sc["T-001"]["entry_bar_utc"], et("2026-11-17 19:00").isoformat())  # next clean bar
+        shock.report(self.path, days=30, now=NOW_SCORE, scores_path=self.scores, hourly_fn=nan_hourly, daily_fn=daily_fn_factory())
+
+    def test_unscorable_inverse_freezes_partial_and_stale_freezes_empty(self):
+        no_inv = lambda t, s: {k: v for k, v in hourly_fn(t, s).items() if k != "SOXS"}
+        data = shock.read_ledger(self.path)
+        later = datetime(2026, 12, 10, 0, 0, tzinfo=timezone.utc)               # > PARTIAL_DAYS after entry
+        sc, _ = shock.score_all(data, later, self.scores, hourly_fn=no_inv, daily_fn=daily_fn_factory())
+        frozen = shock.read_scores(self.scores)["scores"]["T-001"]
+        self.assertTrue(frozen["incomplete"])
+        self.assertIn("3", frozen["fav"])                                       # 1x result kept
+        self.assertEqual(frozen["sha256"], shock.digest(frozen))
+        other = Path(self.dir.name) / "scores2.json"
+        never = datetime(2027, 6, 1, tzinfo=timezone.utc)                       # > STALE_DAYS, prices never came
+        shock.score_all(data, never, other, hourly_fn=lambda *a: {}, daily_fn=lambda *a: {})
+        self.assertTrue(shock.read_scores(other)["scores"]["T-001"]["incomplete"])
+
+    def test_hand_edited_frozen_score_is_ignored(self):
+        data = shock.read_ledger(self.path)
+        shock.score_all(data, NOW_SCORE, self.scores, hourly_fn=hourly_fn, daily_fn=daily_fn_factory())
+        raw = json.loads(self.scores.read_text(encoding="utf-8"))
+        raw["scores"]["T-001"]["fav"]["3"] = 0.5
+        self.scores.write_text(json.dumps(raw), encoding="utf-8")
+        sc, _ = shock.score_all(data, NOW_SCORE, self.scores, hourly_fn=hourly_fn, daily_fn=daily_fn_factory(), save=False)
+        self.assertAlmostEqual(sc["T-001"]["fav"]["3"], -(95 / 89 - 1) - shock.COST)
+
     def test_union_review_counter(self):
         data = {"events": [], "fills": []}
         for i, (cv, cs) in enumerate(((True, False), (False, True), (False, False))):

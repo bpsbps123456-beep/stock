@@ -72,6 +72,8 @@ VIX_CALM = 20.0
 VIX_STALE_DAYS = 4
 BAD_PRINT = 0.08
 LOCK_STALE_SEC = 15 * 60
+PARTIAL_DAYS = 14      # still not fully scored this long after entry (e.g. a delisted inverse): freeze what exists
+STALE_DAYS = 120       # never scored this long after entry (prices blocked throughout): freeze as empty
 REVIEW_N = 20          # candidate events with a 3-day result before the user reviews (§13.8)
 TICKER_RE = re.compile(r"^[A-Z][A-Z0-9.\-]{0,9}$")
 
@@ -284,8 +286,8 @@ def conditions(ev: dict, at: datetime, daily_fn: Callable | None = None) -> dict
     if not len(done):
         raise ShockError("확정 세션 없음")
     as_of = done[-1]
-    ratios = {}
-    for s in syms + ["SPY"]:
+
+    def ratio(s: str) -> float:
         d = data.get(s)
         if d is None:
             raise ShockError(f"{s} 일봉 없음")
@@ -294,12 +296,14 @@ def conditions(ev: dict, at: datetime, daily_fn: Callable | None = None) -> dict
             raise ShockError(f"{s} 마지막 확정 종가가 {as_of.date()}가 아님")
         if len(c) < SMA:
             raise ShockError(f"{s} 일봉 {len(c)}개로 {SMA}일선 불가")
-        ratios[s] = float(c.iloc[-1] / c.iloc[-SMA:].mean())
+        return float(c.iloc[-1] / c.iloc[-SMA:].mean())
+
+    ratios = {s: ratio(s) for s in syms}
+    spy_ratio = ratio("SPY")
     vix = data.get("^VIX")
     vix = completed(vix, at, sess)["Close"].dropna() if vix is not None else None
     if vix is None or vix.empty or (as_of - vix.index[-1]).days > VIX_STALE_DAYS:
         raise ShockError("VIX 확정 종가 없음")
-    spy_ratio = ratios.pop("SPY")
     below = sum(r < 1.0 for r in ratios.values()) > len(ratios) / 2
     vix_close = float(vix.iloc[-1])
     out = {"as_of_close": as_of.date().isoformat(), "proxy_vs_sma50": ratios, "below50": bool(below),
@@ -411,6 +415,7 @@ def entry_bar(hourly: pd.DataFrame, daily: pd.DataFrame, after: datetime, sess: 
     daily close / last regular-session hourly close. A bar after the regular close belongs to the next
     session. An open that is more than BAD_PRINT away from both the previous bar's close and its own
     close is treated as a bad print and replaced by the bar close."""
+    hourly = hourly.dropna(subset=["Open", "Close"])
     h = hourly[hourly.index >= pd.Timestamp(after)]
     kst = (h.index.hour + 9) % 24
     h = h[(kst >= 8) & (kst <= 23)]
@@ -430,13 +435,16 @@ def entry_bar(hourly: pd.DataFrame, daily: pd.DataFrame, after: datetime, sess: 
         reg = hourly[(hourly.index >= sess.at[day, "open"]) & (hourly.index < sess.at[day, "close"])]
         if len(reg):
             factor = float(daily.at[day, "Close"] / reg["Close"].iloc[-1])
+    if not math.isfinite(factor) or factor <= 0:
+        return None
     o, c = float(h["Open"].iloc[0]), float(h["Close"].iloc[0])
     before = hourly[hourly.index < t]
     prev = float(before["Close"].iloc[-1]) if len(before) else None
     px = o
     if (prev is None or abs(o / prev - 1) > BAD_PRINT) and abs(o / c - 1) > BAD_PRINT:
         px = c
-    return k_day, px * factor, t
+    px *= factor
+    return (k_day, px, t) if math.isfinite(px) and px > 0 else None
 
 
 def _leg(syms: list[str], hourly: dict, daily: dict, after: datetime, sess: pd.DataFrame, k_target=None):
@@ -491,7 +499,7 @@ def score_event(ev: dict, now: datetime, hourly: dict, daily: dict, sess: pd.Dat
                     break
                 r = d.at[ex_day, "Open"] / px - 1.0
                 vals.append(-sign * r if leg == "fav" else r)
-            if len(vals) == len(e):
+            if len(vals) == len(e) and all(math.isfinite(v) for v in vals):
                 out[leg][str(hd)] = float(np.mean(vals)) - COST
     out["inverse_listed"] = bool(inv_syms)
     return out
@@ -500,9 +508,8 @@ def score_event(ev: dict, now: datetime, hourly: dict, daily: dict, sess: pd.Dat
 def _done(ev: dict, sc: dict) -> bool:
     if sc.get("entry_day") is None:
         return False
-    if any(str(h) not in sc["fav"] for h in HOLDS):
-        return False
-    return not sc.get("inverse_listed") or all(str(h) in sc["inverse"] for h in HOLDS)
+    finite = lambda leg: all(isinstance(sc[leg].get(str(h)), float) and math.isfinite(sc[leg][str(h)]) for h in HOLDS)
+    return finite("fav") and (not sc.get("inverse_listed") or finite("inverse"))
 
 
 def read_scores(path: Path | None = None) -> dict:
@@ -512,36 +519,62 @@ def read_scores(path: Path | None = None) -> dict:
     return json.loads(path.read_text(encoding="utf-8-sig"))
 
 
+def _valid_stored(data: dict, i: str, s: dict) -> bool:
+    """A frozen score counts only if its own hash holds and it belongs to the current event hash."""
+    return (isinstance(s, dict) and s.get("sha256") == digest(s)
+            and any(e["id"] == i and e["sha256"] == s.get("event_sha256") for e in data["events"]))
+
+
 def score_all(data: dict, now: datetime | None = None, scores_path: Path | None = None,
               hourly_fn: Callable | None = None, daily_fn: Callable | None = None, save: bool = True) -> tuple[dict, str | None]:
-    """Finished scores come from shock_scores.json (keyed to the event hash); open ones are computed
-    live and frozen there once all holds are done. Returns (scores, warning)."""
+    """Finished scores come from shock_scores.json (hashed, keyed to the event hash); open ones are
+    computed live and frozen once all holds are done, or as they stand (`incomplete`) PARTIAL_DAYS after
+    entry. An event never scored within STALE_DAYS is frozen empty, so one unscorable ticker never widens the price window
+    past Yahoo's 730-day 1h limit. Returns (scores, warning)."""
     now = now or datetime.now(timezone.utc)
     stored = read_scores(scores_path)
-    out = {i: s for i, s in stored["scores"].items()
-           if any(e["id"] == i and e["sha256"] == s.get("event_sha256") for e in data["events"])}
+    out = {i: s for i, s in stored["scores"].items() if _valid_stored(data, i, s)}
     todo = [e for e in data["events"] if e["id"] not in out]
     if not todo:
         return out, None
-    syms = sorted({s for e in todo for s in proxies(e)} | {s for e in todo for s in THEMES[e["theme"]]["inverse"]})
-    start = (min(_utc(e["entry_after_utc"], e["id"]) for e in todo) - timedelta(days=7)).strftime("%Y-%m-%d")
-    try:
-        hourly, daily = (hourly_fn or _yf_hourly)(syms, start), (daily_fn or _yf_daily)(syms, start)
-    except Exception as exc:
-        return out, f"시세 수신 실패: {str(exc)[:120]}"
-    if not hourly or not daily:
-        return out, "시세 수신 실패(Yahoo 차단 또는 휴장)"
-    sess = sessions(start, (pd.Timestamp(now) + pd.Timedelta(days=10)).strftime("%Y-%m-%d"))
-    fresh = {}
-    for e in todo:
-        sc = score_event(e, now, hourly, daily, sess)
-        out[e["id"]] = sc
-        if _done(e, sc):
-            fresh[e["id"]] = {**sc, "event_sha256": e["sha256"], "frozen_at": now.astimezone(timezone.utc).isoformat(timespec="seconds")}
+    live = [e for e in todo if _utc(e["entry_after_utc"], e["id"]) >= now - timedelta(days=STALE_DAYS)]
+    stale = [e for e in todo if e not in live]
+    warn, fresh = None, {}
+    stamp = now.astimezone(timezone.utc).isoformat(timespec="seconds")
+    if live:
+        syms = sorted({s for e in live for s in proxies(e)} | {s for e in live for s in THEMES[e["theme"]]["inverse"]})
+        start = (min(_utc(e["entry_after_utc"], e["id"]) for e in live) - timedelta(days=7)).strftime("%Y-%m-%d")
+        try:
+            hourly, daily = (hourly_fn or _yf_hourly)(syms, start), (daily_fn or _yf_daily)(syms, start)
+        except Exception as exc:
+            hourly, daily, warn = {}, {}, f"시세 수신 실패: {str(exc)[:120]}"
+        if not hourly or not daily:
+            warn = warn or "시세 수신 실패(Yahoo 차단 또는 휴장)"
+        else:
+            sess = sessions(start, (pd.Timestamp(now) + pd.Timedelta(days=10)).strftime("%Y-%m-%d"))
+            for e in live:
+                sc = score_event(e, now, hourly, daily, sess)
+                out[e["id"]] = sc
+                partial = _utc(e["entry_after_utc"], e["id"]) < now - timedelta(days=PARTIAL_DAYS)
+                if _done(e, sc) or (partial and sc.get("entry_day")):
+                    fresh[e["id"]] = {**sc, "event_sha256": e["sha256"], "frozen_at": stamp}
+                    if not _done(e, sc):
+                        fresh[e["id"]]["incomplete"] = True
+    for e in stale:  # past the window: keep what was measured (possibly nothing) and stop retrying
+        fresh[e["id"]] = {"entry_day": None, "fav": {}, "inverse": {}, "incomplete": True,
+                          "event_sha256": e["sha256"], "frozen_at": stamp}
+        out[e["id"]] = fresh[e["id"]]
     if fresh and save:
-        stored["scores"].update(fresh)
-        write_atomic(Path(scores_path or SCORES), clean(stored))
-    return out, None
+        path = Path(scores_path or SCORES)
+        with _Lock(path):
+            current = read_scores(path)
+            for i, sc in fresh.items():
+                sc = clean(sc)
+                sc["sha256"] = digest(sc)
+                current["scores"][i] = sc
+                out[i] = sc
+            write_atomic(path, current)
+    return out, warn
 
 
 def _stats(v: list[float]) -> dict:
