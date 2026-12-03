@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 from pathlib import Path
 
 import exchange_calendars as xcals
@@ -27,6 +28,7 @@ BTC_LAG = pd.Timedelta(minutes=60)
 DECLUSTER = 5
 YEAR_START, H2_START, RECENT_START = pd.Timestamp("2026-01-01"), pd.Timestamp("2026-07-01"), pd.Timestamp("2026-09-01")
 N_PERM = 20_000
+STRICT_TIME = True  # False reproduces the first run (before the 2026-12-03 audit)
 ET = "America/New_York"
 
 CAL = xcals.get_calendar("XNYS", start="2025-01-02", end="2027-12-31")
@@ -99,11 +101,16 @@ class Ticker:
             return self.c[k], "prev_close(date_only)"
         inside = np.where((OPEN_UTC <= t) & (t < CLOSE_UTC))[0]
         if len(inside):
-            if self.hourly is not None:
-                bars = self.hourly[self.hourly.index <= t]
-                if len(bars) and bars.index[-1] >= OPEN_UTC[inside[0]]:
-                    return float(bars["Open"].iloc[-1]), "hourly_open(intraday)"
-            return self.c[inside[0] - 1], "prev_close(intraday_fallback)"
+            i = inside[0]
+            if self.hourly is not None and np.isfinite(self.c[i]):
+                day = self.hourly[(self.hourly.index >= OPEN_UTC[i]) & (self.hourly.index < CLOSE_UTC[i])]
+                bars = day[day.index <= t]
+                if len(bars):
+                    # Yahoo hourly bars are not dividend-adjusted; rescale to the adjusted daily close
+                    # of the same session so the gap compares like with like (audit 2026-12-03).
+                    factor = self.c[i] / float(day["Close"].iloc[-1])
+                    return float(bars["Open"].iloc[-1]) * factor, "hourly_open(intraday,adj)"
+            return self.c[i - 1], "prev_close(intraday_fallback)"
         k = int(np.searchsorted(CLOSE_UTC.asi8, t.value, side="right")) - 1  # last close at or before t
         return self.c[k], "prev_close"
 
@@ -118,8 +125,25 @@ def tick(sym: str) -> Ticker:
 
 
 # ---------------------------------------------------------------- event timing
+UNVERIFIED_TIME = re.compile(r"not (?:been )?(?:verified|confirmed|found|fetched|pinned|established)|unverified|"
+                             r"time (?:is )?unknown|unknown time|no time of day|likely the evening|after the close", re.I)
+
+
+# Phrase matches whose recorded time is still a source-stamped time (the "not verified" part refers to
+# something else): arXiv submission stamp, The Block datePublished 08:09 ET, CoinDesk 17:12 EDT story
+# (later than the theft, so conservative), Sunday post (next session either way).
+TIME_OK = {"C02", "C03", "C10", "A08"}
+
+
+def time_unverified(e: dict) -> bool:
+    """PREREG: a time that cannot be established counts as date_only (audit 2026-12-03 found default
+    pre-open times whose own evidence says the time was never verified)."""
+    return (e["time_precision"] != "date_only" and e["id"] not in TIME_OK
+            and bool(UNVERIFIED_TIME.search(e.get("timestamp_evidence", ""))))
+
+
 def pub_time(e: dict) -> tuple[pd.Timestamp, bool]:
-    if e["time_precision"] == "date_only":
+    if e["time_precision"] == "date_only" or (STRICT_TIME and time_unverified(e)):
         return pd.Timestamp(f"{e['et_date']} 23:59", tz=ET).tz_convert("UTC"), True
     t = pd.Timestamp(e["first_public_utc"])
     t = t.tz_localize("UTC") if t.tzinfo is None else t.tz_convert("UTC")
@@ -268,7 +292,7 @@ def stats(x, cost=MAIN_COST) -> dict:
     net = x - cost
     sd = net.std(ddof=1) if len(x) > 1 else math.nan
     return {"n": int(len(x)), "mean_net": float(net.mean()), "median_net": float(np.median(net)),
-            "win": float((net > 0).mean()), "t": float(net.mean() / (sd / math.sqrt(len(x)))) if len(x) > 1 and sd > 0 else math.nan}
+            "win": float((net > 0).mean()), "t_net": float(net.mean() / (sd / math.sqrt(len(x)))) if len(x) > 1 and sd > 0 else math.nan}
 
 
 def ex_stats(x) -> dict:
@@ -276,7 +300,7 @@ def ex_stats(x) -> dict:
     if not len(x):
         return {"n": 0}
     sd = x.std(ddof=1) if len(x) > 1 else math.nan
-    return {"n": int(len(x)), "mean_excess": float(x.mean()), "t": float(x.mean() / (sd / math.sqrt(len(x)))) if len(x) > 1 and sd > 0 else math.nan}
+    return {"n_excess": int(len(x)), "mean_excess": float(x.mean()), "t_excess": float(x.mean() / (sd / math.sqrt(len(x)))) if len(x) > 1 and sd > 0 else math.nan}
 
 
 def gap_bucket(g: float) -> str:
@@ -355,7 +379,7 @@ def summarize(df: pd.DataFrame) -> dict:
     # ---- H2 delay hypothesis (gap buckets) and other ex-ante cells
     cells = []
     main = main.assign(gap_bucket=main["gap"].map(gap_bucket),
-                       regime=np.where(main["vs_sma50"] > 0, "above_sma50", "below_sma50"),
+                       regime=np.select([main["vs_sma50"] > 0, main["vs_sma50"] <= 0], ["above_sma50", "below_sma50"], "na"),
                        half=np.where(pd.to_datetime(main["entry_session"]) < H2_START, "H1", "H2"),
                        exact=np.where(main["precision"] == "date_only", "date_only", "exact_or_hour"))
     for dim in ("gap_bucket", "severity", "theme", "event_type", "regime", "exact", "price_reaction_in_sources"):
