@@ -1,8 +1,9 @@
 //@version=6
-indicator("한국 낮·프리장 낙폭 회복", shorttitle = "낙폭 회복", overlay = true)
+indicator("한국 낮·프리장 낙폭 회복과 약화", shorttitle = "낙폭 회복", overlay = true)
 
 string sourceMode = input.string("24시간", "하락을 찾는 시간대", options = ["24시간", "프리장만"], tooltip = "24시간 모드는 차트 세션도 24시간으로 설정하세요. 프리장만 모드는 확장 거래 시간 또는 24시간 차트에서 동작합니다.")
 bool full = sourceMode == "24시간"
+bool showWeak = input.bool(true, "회복력 약화와 하루·이틀 확인 표시")
 const string NY = "America/New_York"
 const string KR = "Asia/Seoul"
 const int STEP = 5 * 60 * 1000
@@ -21,12 +22,24 @@ int nyMinute = hour(time, NY) * 60 + minute(time, NY)
 bool night = nyMinute >= 1200 or nyMinute < 240
 bool pre = nyMinute >= 240 and nyMinute < 570
 bool regular = not night and not pre and session.ismarket
+bool lastRegular = regular and session.islastbar_regular
 int phase = night ? 1 : pre ? 2 : regular ? 3 : 0
 int dayStamp = nyMinute >= 1200 ? time + 8 * 60 * 60 * 1000 : time
 int tradeDate = year(dayStamp, NY) * 10000 + month(dayStamp, NY) * 100 + dayofmonth(dayStamp, NY)
 var int firstChartDate = tradeDate
 var bool chartBeganAtBoundary = (full and nyMinute == 1200) or (not full and (night or nyMinute == 240))
 var array<int> history = array.new_int()
+var array<int> halfHistory = array.new_int()
+var array<float> recentCloses = array.new_float()
+var float sessionClose = na
+var bool watchLoss = false
+var int dipEnd = na
+var int belowEnd = na
+var float runningLow = na
+var float warningLine = na
+var float priorWarningLine = na
+var int todayResult = 0
+var int carryResult = 0
 var int activeDate = na
 var int lastPhase = 0
 var int previousEnd = na
@@ -46,14 +59,44 @@ var bool regained = false
 bool dipMark = false
 bool confirmMark = false
 bool regainMark = false
+bool weakMark = false
+bool failToday = false
+bool repairToday = false
+bool failNext = false
+bool repairNext = false
 bool useBar = tradeDate >= 20260602 and phase > 0 and (full or not night)
 
 if barstate.isconfirmed and useBar
     if na(activeDate) or activeDate != tradeDate
         if sawRegular
             array.push(history, outcome)
+            array.push(halfHistory, not na(sessionClose) and armed ? (confirmed ? 1 : 0) : -1)
+            array.push(recentCloses, sessionClose)
             if array.size(history) > 10
                 array.shift(history)
+                array.shift(halfHistory)
+            if array.size(recentCloses) > 6
+                array.shift(recentCloses)
+        int dipDays = 0
+        int halfDays = 0
+        for halfResult in halfHistory
+            if halfResult >= 0
+                dipDays += 1
+                halfDays += halfResult
+        bool hasSix = array.size(recentCloses) == 6
+        for price in recentCloses
+            if na(price)
+                hasSix := false
+        bool rising = hasSix and array.last(recentCloses) > array.first(recentCloses) + EPS
+        watchLoss := rising and array.size(halfHistory) == 10 and dipDays >= 3 and halfDays * 2 > dipDays
+        priorWarningLine := todayResult == -1 ? warningLine : na
+        todayResult := 0
+        carryResult := 0
+        warningLine := na
+        runningLow := na
+        dipEnd := na
+        belowEnd := na
+        sessionClose := na
         pastDips := 0
         pastWins := 0
         for result in history
@@ -99,8 +142,29 @@ if barstate.isconfirmed and useBar
             if not regained and close >= peak - EPS
                 regained := true
                 regainMark := true
-        if regular and session.islastbar_regular and armed
+        if lastRegular and armed
             outcome := close >= peak - EPS ? 1 : 0
+        if watchLoss and dipMark
+            runningLow := close
+            dipEnd := time_close
+        else if watchLoss and armed and na(warningLine)
+            runningLow := math.min(runningLow, close)
+            float mid = (peak + runningLow) / 2
+            bool below = close < mid - EPS
+            if time_close >= dipEnd + 12 * STEP and below and not na(belowEnd) and belowEnd == time
+                weakMark := true
+                warningLine := mid
+            belowEnd := below ? time_close : na
+    if lastRegular
+        sessionClose := close
+        if not na(warningLine)
+            failToday := close < warningLine - EPS
+            repairToday := not failToday
+            todayResult := failToday ? -1 : 1
+        if not na(priorWarningLine)
+            failNext := close < priorWarningLine - EPS
+            repairNext := not failNext
+            carryResult := failNext ? -1 : 1
     lastPhase := phase
     previousEnd := time_close
 
@@ -113,7 +177,15 @@ plotshape(dipMark, title = "하락 감지", text = "하락", style = shape.trian
 plotshape(confirmMark, title = "절반 회복 확인", text = "½", style = shape.circle, location = location.belowbar, color = color.aqua, textcolor = color.aqua, size = size.tiny)
 plotshape(regainMark, title = "고점 재도달", text = "원점", style = shape.diamond, location = location.abovebar, color = color.lime, textcolor = color.lime, size = size.tiny)
 
-var table panel = table.new(position.top_right, 1, 3, bgcolor = color.new(color.black, 20))
+bool showLossLines = showWeak and activeDate == tradeDate and useBar
+plot(showLossLines ? warningLine : na, "장중 약화 때 고정한 절반선", color = color.fuchsia, linewidth = 2, style = plot.style_linebr)
+plot(showLossLines ? priorWarningLine : na, "전날 실패 후 추적하는 절반선", color = color.purple, linewidth = 2, style = plot.style_linebr)
+plotshape(showWeak and weakMark, title = "회복력 약화", text = "약화", style = shape.triangledown, location = location.abovebar, color = color.fuchsia, textcolor = color.fuchsia, size = size.tiny)
+plotshape(showWeak and failToday, title = "첫날 종가 실패", text = "1일", style = shape.square, location = location.belowbar, color = color.red, textcolor = color.red, size = size.tiny)
+plotshape(showWeak and failNext, title = "이틀 연속 종가 실패", text = "2일", style = shape.diamond, location = location.abovebar, color = color.red, textcolor = color.red, size = size.tiny)
+plotshape(showWeak and (repairToday or repairNext), title = "경고 후 종가 회복", text = "복귀", style = shape.circle, location = location.belowbar, color = color.teal, textcolor = color.teal, size = size.tiny)
+
+var table panel = table.new(position.top_right, 1, 5, bgcolor = color.new(color.black, 20))
 if barstate.islast
     string coverageText = full and not sawNight ? "한국 낮 봉 대기" : not full and not sawPre ? "프리장 봉 대기" : "하락 대기"
     string stage = regained ? "고점 재도달" : confirmed ? "절반 회복 확인" : armed ? "하락 관측 중" : coverageText
@@ -121,8 +193,17 @@ if barstate.islast
     table.cell(panel, 0, 0, sourceMode + " · " + stage, text_color = color.white)
     table.cell(panel, 0, 1, "직전 10거래일 · " + bias, text_color = state == 1 ? color.lime : color.silver)
     table.cell(panel, 0, 2, "하락 " + str.tostring(pastDips) + "일 중 종가 회복 " + str.tostring(pastWins) + "일", text_color = color.silver)
+    if showWeak
+        string current = todayResult == 1 ? "오늘 경고 · 종가 회복" : todayResult == -1 ? "오늘 경고 · 첫날 종가 실패" : not na(warningLine) ? "오늘 경고 · 종가 대기" : watchLoss ? "약화 경고 관찰 중" : "단기 상승·회복 조건 밖"
+        string carry = na(priorWarningLine) ? "" : carryResult == 0 ? "전날 경고 · 둘째 날 종가 대기" : carryResult == 1 ? "전날 경고 · 둘째 날 회복" : "전날 경고 · 이틀 연속 실패"
+        table.cell(panel, 0, 3, current, text_color = na(warningLine) ? color.silver : color.fuchsia)
+        table.cell(panel, 0, 4, carry, text_color = color.silver)
 
 alertcondition(dipMark, "하락 감지", "{{ticker}} · 한국 낮/프리장 기준 낙폭 도달 (5분봉 마감)")
 alertcondition(confirmMark, "절반 회복 확인", "{{ticker}} · 낙폭 절반 이상에 5분봉 두 개 연속 마감")
 alertcondition(regainMark, "고점 재도달", "{{ticker}} · 하락 직전 시간대 고점 회복 (5분봉 마감)")
 alertcondition(confirmMark and state == 1 and manual, "회복 우세일 · 자정 전 절반 회복", "{{ticker}} · 직전 10일 회복 우세 + 수동 관측 시간 내 절반 회복")
+alertcondition(showWeak and weakMark, "회복력 약화", "{{ticker}} · 최근 상승·회복 구간에서 하락 1시간 이후 절반선 아래 2봉")
+alertcondition(showWeak and failToday, "첫날 종가 실패", "{{ticker}} · 장중 경고 때 고정한 절반선 아래로 정규장 마감")
+alertcondition(showWeak and failNext, "이틀 연속 종가 실패", "{{ticker}} · 같은 절반선 아래로 두 거래일 연속 정규장 마감")
+alertcondition(showWeak and (repairToday or repairNext), "경고 후 종가 회복", "{{ticker}} · 장중 경고 때 고정한 절반선 이상으로 정규장 마감")

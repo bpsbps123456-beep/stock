@@ -6,6 +6,9 @@ const { Indicator, PineTS } = require("pinets");
 
 const source = fs.readFileSync(path.join(__dirname, "recovery.pine"), "utf8");
 new Indicator(source).prepare();
+const args = process.argv.slice(2);
+const weakFile = args[0] === "--weakness" ? args.splice(0, 2)[1] : null;
+const weakness = weakFile ? JSON.parse(fs.readFileSync(weakFile, "utf8")) : null;
 
 // PineTS models its session namespace as a 24/7 market. Pass the two exchange
 // flags through the otherwise unused volume field. Prices, times and rule code
@@ -18,6 +21,7 @@ const instrumented = source
         'plot(state, "audit_state")',
         'plot(pastWins, "audit_wins")',
         'plot(pastDips, "audit_dips")',
+        weakness ? 'plot((weakMark ? 1 : 0) + (failToday ? 2 : 0) + (repairToday ? 4 : 0) + (failNext ? 8 : 0) + (repairNext ? 16 : 0), "audit_weakness")' : "",
     ].join("\n");
 
 async function verify(symbol, mode) {
@@ -47,10 +51,16 @@ async function verify(symbol, mode) {
     assert.deepEqual(states, target.states, symbol + " " + mode + " prior-session regime");
     const signals = Object.values(marks).reduce((n, bits) => n + [1, 2, 4].filter(bit => bits & bit).length, 0);
     console.log(symbol, mode, "matched", signals, "signals and", Object.keys(states).length, "opening states");
+    if (weakness) {
+        const losses = Object.fromEntries(plots.audit_weakness.data.filter(p => p.value > 0).map(p => [p.time, p.value]));
+        assert.deepEqual(losses, weakness[symbol][mode], symbol + " " + mode + " weakness/first/second-close marks");
+        const count = Object.values(losses).reduce((n, bits) => n + [1, 2, 4, 8, 16].filter(bit => bits & bit).length, 0);
+        console.log(symbol, mode, "matched", count, "weakness and close marks");
+    }
 }
 
 async function main() {
-    for (const symbol of process.argv.slice(2).length ? process.argv.slice(2) : ["SPY", "QQQ", "SOXX"]) {
+    for (const symbol of args.length ? args : ["SPY", "QQQ", "SOXX"]) {
         for (const mode of ["full", "pre"]) await verify(symbol, mode);
     }
 }
