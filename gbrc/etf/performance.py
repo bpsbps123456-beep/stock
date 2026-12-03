@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from gbrc.config import performance_funds
 
@@ -55,11 +56,17 @@ def format_price(value):
 
 
 def performance_report(target_date: str | None = None,
-                       root: Path = NORMALIZED_HOLDINGS_DIR) -> str:
+                       root: Path = NORMALIZED_HOLDINGS_DIR,
+                       *, now: datetime | None = None) -> str:
     """Compare the two tracked funds by ETF market-price close returns."""
     target = target_date or default_target_date(root)
     if not target:
         return "  No ETF snapshots available for performance comparison."
+
+    kst = ZoneInfo("Asia/Seoul")
+    current = (now or datetime.now(kst)).astimezone(kst)
+    if target >= current.date().isoformat():
+        target = prices.completed_sessions(current, "XKRX", 1, prices.KRX_SETTLEMENT_MINUTES)[0]
 
     funds = performance_funds()
     base_dates = comparison_dates(target, HORIZONS, prices.krx_sessions(target, root), root)

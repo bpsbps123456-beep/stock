@@ -721,7 +721,7 @@ class TodayRunTests(unittest.TestCase):
         core = report.split("## 두 펀드 가격 성과 비교")[0]
         self.assertLess(core.index(entry_assessment.HEADING), core.index("[내 7종목 점검]"))
         self.assertLess(core.index("[내 7종목 점검]"), core.index(DIGEST_MARKER))
-        self.assertIn(f"**자료 대기** · fixture {manifest['requested_date']}", core)
+        self.assertIn(f"**판단 불가(자료 부족)** · fixture {manifest['requested_date']}", core)
         self.assertIn("내 7종목 점검과 실매매 합의", core)
 
     def test_partial_live_run_defers_entry_assessment(self) -> None:
@@ -734,7 +734,7 @@ class TodayRunTests(unittest.TestCase):
         self.assertEqual((code, manifest["status"]), (2, "partial_success"))
         self.assertEqual(manifest["entry_assessment"]["status"], "unavailable")
         self.assertIn(entry_assessment.HEADING, report)
-        self.assertIn("**자료 대기**", report)
+        self.assertIn("**판단 불가(자료 부족)**", report)
 
     def test_failing_entry_assessment_preserves_successful_briefing(self) -> None:
         engine = FakeEngine()

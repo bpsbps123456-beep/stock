@@ -6,8 +6,11 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest import mock
 
+import pandas as pd
+
 from gbrc.config import load_fund_configs
 from gbrc.etf import entry_assessment as entry
+from gbrc.etf import performance, prices
 
 
 class EntryAssessmentTests(unittest.TestCase):
@@ -20,14 +23,14 @@ class EntryAssessmentTests(unittest.TestCase):
         ]
         for at, exchange, buffer, expected in cases:
             with self.subTest(at=at, exchange=exchange):
-                days = entry._completed_sessions(datetime.fromisoformat(at), exchange, 2, buffer)
+                days = prices.completed_sessions(datetime.fromisoformat(at), exchange, 2, buffer)
                 self.assertEqual(days[-1], expected)
                 self.assertEqual(len(days), 2)
 
     def setUp(self) -> None:
         self.now = datetime.fromisoformat("2026-12-03T14:00:00+09:00")
-        self.krx_days = entry._completed_sessions(self.now, "XKRX", 60, 10)
-        us_days = entry._completed_sessions(self.now, "XNYS", 20, 20)
+        self.krx_days = prices.completed_sessions(self.now, "XKRX", 60, 10)
+        us_days = prices.completed_sessions(self.now, "XNYS", 20, 20)
         funds = load_fund_configs()
         self.time = funds["time"].listing_ticker
         self.koact = funds["koact"].listing_ticker
@@ -51,13 +54,15 @@ class EntryAssessmentTests(unittest.TestCase):
                          ("2026-12-02", "2026-12-02"))
         time = assessment["funds"]["time"]
         self.assertEqual((time["verdict"], time["close"], time["ma20"]), ("매수 검토", 159, 149.5))
-        self.assertEqual(assessment["funds"]["koact"]["verdict"], "매수 신중")
-        self.assertIn("20일선", "\n".join(entry.render(assessment)))
+        self.assertEqual(assessment["funds"]["koact"]["verdict"], "매수에 불리")
+        text = "\n".join(entry.render(assessment))
+        self.assertIn("20일선", text)
+        self.assertIn("매수 검토 → 매수 보류 → 매수에 불리", text)
 
     def test_overextension_waits_even_when_benchmarks_are_strong(self) -> None:
         self.history[self.time][self.krx_days[-1]] = 240
         time = self.evaluate()["funds"]["time"]
-        self.assertEqual(time["verdict"], "관망")
+        self.assertEqual(time["verdict"], "매수 보류")
         self.assertIn("상단선", time["reason"])
 
     def test_fund_gap_waits_for_that_fund_without_stale_fallback(self) -> None:
@@ -69,7 +74,7 @@ class EntryAssessmentTests(unittest.TestCase):
                 self.assertEqual(assessment["status"], "partial")
                 self.assertEqual(assessment["funds"]["time"]["verdict"], "매수 검토")
                 koact = assessment["funds"]["koact"]
-                self.assertEqual(koact["verdict"], "자료 대기")
+                self.assertEqual(koact["verdict"], "판단 불가(자료 부족)")
                 self.assertIn(missing_date, koact["reason"])
 
     def test_missing_benchmark_blocks_both_verdicts(self) -> None:
@@ -78,3 +83,19 @@ class EntryAssessmentTests(unittest.TestCase):
         self.assertEqual(assessment["status"], "unavailable")
         self.assertNotIn("funds", assessment)
         self.assertIn("SOXX 종가 2026-12-02", assessment["reason"])
+
+    def test_daily_performance_uses_previous_close_until_krx_price_settles(self) -> None:
+        today = "2026-12-03"
+        series = pd.Series({**self.history[self.time], today: 400})
+        series.index = pd.to_datetime(series.index)
+        with (
+            TemporaryDirectory() as root,
+            mock.patch.object(prices, "krx_sessions", return_value=[*self.krx_days, today]),
+            mock.patch.object(prices, "load_close_history", return_value={self.time: series}),
+        ):
+            open_report = performance.performance_report(today, Path(root), now=self.now)
+            close_report = performance.performance_report(today, Path(root), now=self.now.replace(hour=15, minute=40))
+        self.assertIn("기준일: 2026-12-02", open_report)
+        self.assertNotIn("->400", open_report)
+        self.assertIn("기준일: 2026-12-03", close_report)
+        self.assertIn("->400", close_report)

@@ -17,6 +17,26 @@ from . import market
 from .storage import NORMALIZED_HOLDINGS_DIR, snapshot_dates
 
 
+KRX_SETTLEMENT_MINUTES = 10
+
+
+def completed_sessions(now: datetime, exchange: str, count: int, buffer: int) -> list[str]:
+    """Latest exchange sessions with a regular close past the price publication buffer."""
+    import exchange_calendars
+
+    day = now.date()
+    calendar = exchange_calendars.get_calendar(
+        exchange, start=(day - timedelta(days=150)).isoformat(),
+        end=(day + timedelta(days=2)).isoformat(),
+    )
+    local_day = now.astimezone(calendar.tz).date().isoformat()
+    latest = calendar.date_to_session(local_day, direction="previous")
+    if now < calendar.session_close(latest) + timedelta(minutes=buffer):
+        latest = calendar.previous_session(latest)
+    first = calendar.session_offset(latest, 1 - count)
+    return [session.date().isoformat() for session in calendar.sessions_in_range(first, latest)]
+
+
 def load_close_history(tickers, start_date: str, end_date: str) -> dict[str, Any]:
     """{ticker: pandas Series of unadjusted closes} — the NAV's close-to-close basis.
 
