@@ -1,0 +1,24 @@
+
+=== 1일 숏 ===
+ 무필터 61 +0.32% 중앙 -0.27% 승률 0.43 | 비용0.3% +0.12% | 초과 H1 +0.60% H2 +0.08% 최근 15 -0.26% | p 0.1798 {'1': True, '2': True, '3': False, '4': False}
+ prereg_top1: below50 & not vix20 H1 11 +2.70% -> H2 8 +1.14% p 0.190 placebo p90 +2.14% rank 0.75 pass False
+ restricted_top1: below50 & not vix20 H1 11 +2.70% -> H2 8 +1.14% p 0.190 placebo p90 +1.72% rank 0.82 pass False
+ rolling 18 -0.06% ['below50 & not vix20', 'not below200 & not vix20', 'not finviz & drawdown']
+  below50 & not spy_below50 {'all': (15, '+2.13%'), 'H1': (11, '+2.27%'), 'H2': (4, '+1.74%'), 'recent': (2, '+2.07%')}
+  below50 & not vix20 {'all': (19, '+2.16%'), 'H1': (11, '+2.78%'), 'H2': (8, '+1.32%'), 'recent': (5, '+1.72%')}
+
+=== 2일 숏 ===
+ 무필터 61 -0.23% 중앙 -0.39% 승률 0.44 | 비용0.3% -0.43% | 초과 H1 -0.22% H2 +0.13% 최근 15 -0.63% | p 0.57335 {'1': False, '2': False, '3': False, '4': False}
+ prereg_top1: below50 & not spy_below50 H1 11 +2.89% -> H2 4 +3.20% p 0.152 placebo p90 +2.19% rank 0.97 pass False
+ restricted_top1: below50 & not spy_below50 H1 11 +2.89% -> H2 4 +3.20% p 0.152 placebo p90 +2.70% rank 0.93 pass False
+ rolling 13 -1.56% ['below50 & not kalman_sell', 'not below100 & gateSA', 'not finviz & drawdown']
+  below50 & not spy_below50 {'all': (15, '+3.17%'), 'H1': (11, '+2.89%'), 'H2': (4, '+3.93%'), 'recent': (2, '+3.52%')}
+  below50 & not vix20 {'all': (19, '+3.08%'), 'H1': (11, '+2.95%'), 'H2': (8, '+3.26%'), 'recent': (5, '+3.49%')}
+
+=== 3일 숏 ===
+ 무필터 61 -0.20% 중앙 -0.75% 승률 0.43 | 비용0.3% -0.40% | 초과 H1 +0.17% H2 -0.47% 최근 15 -1.22% | p 0.5403 {'1': False, '2': False, '3': False, '4': False}
+ prereg_top1: kalman_sell & not soxx_below20 H1 8 +5.14% -> H2 0 nan p nan placebo p90 +3.56% rank nan pass False
+ restricted_top1: below50 & not spy_below50 H1 11 +3.61% -> H2 4 +3.95% p 0.146 placebo p90 +2.42% rank 0.97 pass False
+ rolling 11 -1.47% ['gateD & not soxx_below20', 'not below100 & gateSA', 'not gateSA & not spy_below50']
+  below50 & not spy_below50 {'all': (15, '+4.01%'), 'H1': (11, '+3.67%'), 'H2': (4, '+4.97%'), 'recent': (2, '+3.54%')}
+  below50 & not vix20 {'all': (19, '+3.62%'), 'H1': (11, '+3.74%'), 'H2': (8, '+3.46%'), 'recent': (5, '+3.03%')}
