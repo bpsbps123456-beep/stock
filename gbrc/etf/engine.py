@@ -8,12 +8,13 @@ its fund explicitly; nothing is "active".
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
 from gbrc.config import FundConfig
 
-from . import digest, performance, prices, providers, report, storage
+from . import digest, entry_assessment, performance, prices, providers, report, storage
 from .storage import NORMALIZED_HOLDINGS_DIR
 
 
@@ -38,6 +39,9 @@ class BriefingEngine:
 
     def core_digest(self, target_date: str) -> str:
         return digest.core_digest(target_date, self.root)
+
+    def entry_assessment(self, target_date: str, now: datetime) -> dict[str, Any]:
+        return entry_assessment.evaluate(target_date, now, self.root)
 
     def performance_report(self, target_date: str | None = None) -> str:
         return performance.performance_report(target_date, self.root)

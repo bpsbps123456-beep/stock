@@ -8,6 +8,7 @@ from typing import Any
 
 from gbrc.config import FundConfig, load_fund_configs
 
+from . import entry_assessment
 from .engine import BriefingEngine
 from .report_contract import (
     validate_daily_report,
@@ -30,6 +31,7 @@ from .storage import (
 KST = timezone(timedelta(hours=9))
 BACKFILL_LIMIT = 10        # weekdays; a longer gap is filled from the most recent end
 BACKFILL_PAUSE_SEC = 1.0   # between provider calls (KoAct has answered HTTP 429 before)
+ENTRY_PENDING = "두 펀드의 당일 브리핑 검증이 끝나면 추가 매수 여건을 판단합니다."
 
 
 def _engine() -> BriefingEngine:
@@ -117,7 +119,7 @@ def backfill_range(fund: FundConfig, start: str, end: str,
 
 
 def _desk_digest(manifest: dict[str, Any]) -> list[str]:
-    """'내 7종목 점검' from the user's night desk, first under the core conclusion.
+    """'내 7종목 점검' from the user's night desk, under the core conclusion.
 
     The desk is optional here: without it, or when it fails, the briefing stands and the
     manifest records why.
@@ -154,9 +156,10 @@ def _core_summary(manifest: dict[str, Any]) -> str:
     first = ("내 7종목 점검과 실매매 합의·관찰군을" if manifest.get("desk_digest_status") == "generated"
              else "실매매 합의와 관찰군을")
     if status == "success":
+        entry_text = "오늘의 추가 매수 판단 뒤 " if "entry_assessment" in manifest else ""
         return (
             f"두 펀드 자료가 {date_text} 기준으로 검증됐습니다.{filled_text} "
-            f"아래 {first} 먼저 보고, 가격 성과는 흐름 해석 뒤 참고자료로 확인하세요."
+            f"아래 {entry_text}{first} 보고, 가격 성과는 흐름 해석 뒤 참고자료로 확인하세요."
         )
     if status == "stale":
         return (
@@ -176,12 +179,14 @@ def _assemble_report(
     digest_parts: list[str] | None = None,
 ) -> list[str]:
     digest = digest_parts if manifest.get("status") in {"success", "stale"} else []
+    assessment = manifest.get("entry_assessment")
     return [
         *header_parts,
         "## 핵심 결론",
         "",
         _core_summary(manifest),
         "",
+        *(entry_assessment.render(assessment) if assessment else []),
         *(digest or []),
         *performance_parts,
         *fund_parts,
@@ -204,6 +209,20 @@ def _core_digest(engine: BriefingEngine, target: str, manifest: dict[str, Any]) 
     return [text, ""] if text else []
 
 
+def _daily_entry_assessment(engine: BriefingEngine, now: datetime, manifest: dict[str, Any]) -> dict[str, Any]:
+    if manifest["status"] != "success":
+        return entry_assessment.unavailable(ENTRY_PENDING)
+    try:
+        return engine.entry_assessment(manifest["requested_date"], now)
+    except Exception as exc:  # the briefing stands when this price context is unavailable
+        manifest["errors"].append({
+            "stage": "entry_assessment",
+            "error_type": type(exc).__name__,
+            "error": str(exc),
+        })
+        return entry_assessment.unavailable("추가 매수 판단에 필요한 가격 자료를 확인하지 못했습니다.")
+
+
 def run_daily_etf_workflow(
     requested_date: str | None = None,
     *,
@@ -211,8 +230,7 @@ def run_daily_etf_workflow(
 ) -> tuple[int, dict[str, Any]]:
     engine = _engine()
     run_started = datetime.now(KST)
-    # Today's run (no --date) also fills skipped sessions and adds the desk block;
-    # explicit-date reruns reproduce the historical report and do neither.
+    # The date-less run fills skipped sessions and adds current-market sections.
     today_run = requested_date is None
     requested_date = requested_date or run_started.strftime("%Y-%m-%d")
     datetime.strptime(requested_date, "%Y-%m-%d")
@@ -368,8 +386,6 @@ def run_daily_etf_workflow(
     if today_run and "time" in report_aliases:
         digest_parts = [*_desk_digest(manifest), *digest_parts]
 
-    finished = datetime.now(KST)
-    manifest["finished_at"] = finished.isoformat(timespec="seconds")
     if (
         len(report_aliases) == 2
         and len(current_aliases) == 2
@@ -387,6 +403,8 @@ def run_daily_etf_workflow(
     else:
         manifest["status"] = "failed"
 
+    if today_run:
+        manifest["entry_assessment"] = _daily_entry_assessment(engine, run_started, manifest)
     report_parts = _assemble_report(
         header_parts, performance_parts, fund_parts, manifest, digest_parts,
     )
@@ -405,10 +423,13 @@ def run_daily_etf_workflow(
             "error": str(exc),
         })
         manifest["status"] = "partial_success" if report_aliases else "failed"
+        if today_run:
+            manifest["entry_assessment"] = entry_assessment.unavailable(ENTRY_PENDING)
         report_parts = _assemble_report(
             header_parts, performance_parts, fund_parts, manifest, digest_parts,
         )
 
+    manifest["finished_at"] = datetime.now(KST).isoformat(timespec="seconds")
     if manifest["status"] == "success":
         report_path = DERIVED_BRIEFINGS_DIR / f"{requested_date}.md"
     else:

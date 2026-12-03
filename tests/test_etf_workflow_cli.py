@@ -8,13 +8,14 @@ import os
 import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 from unittest import mock
 
 from gbrc import cli
 from gbrc.config import FundConfig, load_fund_configs
-from gbrc.etf import workflow
+from gbrc.etf import entry_assessment, workflow
 from gbrc.etf.snapshot import normalize_snapshot
 from gbrc.etf.storage import save_normalized_snapshot as save_to_root
 from gbrc.etf.storage import save_raw_capture as save_raw_to_root
@@ -117,6 +118,9 @@ class FakeEngine:
             raise self.digest_error
         return "\n".join(["### [두 펀드 실매매 합의] — fixture", DIGEST_MARKER])
 
+    def entry_assessment(self, target_date: str, now: datetime) -> dict[str, Any]:
+        return entry_assessment.unavailable(f"fixture {target_date}")
+
     def performance_report(self, report_date: str | None = None) -> str:
         self.performance_calls.append(report_date)
         if self.performance_error is not None:
@@ -137,7 +141,7 @@ def seed_normalized_snapshots(root: Path, snapshot_date: str) -> None:
 def run_isolated_workflow(
     engine: FakeEngine,
     base: Path,
-    requested_date: str,
+    requested_date: str | None,
     *,
     fetch: bool,
 ) -> tuple[int, dict[str, Any]]:
@@ -704,7 +708,7 @@ class TodayRunTests(unittest.TestCase):
         self.assertEqual([r["date"] for r in manifest["backfill"] if r["fund"] == "time"],
                          ["2026-09-25", "2026-09-28"])
 
-    def test_desk_block_opens_the_core_conclusion_on_todays_run(self) -> None:
+    def test_live_run_opens_with_entry_assessment_before_the_desk_block(self) -> None:
         def fake_desk(manifest: dict[str, Any]) -> list[str]:
             manifest["desk_digest_status"] = "generated"
             return ["### [내 7종목 점검] — fixture", "| DELL | 1 |", ""]
@@ -715,8 +719,32 @@ class TodayRunTests(unittest.TestCase):
             report = Path(manifest["report_path"]).read_text(encoding="utf-8")
         self.assertEqual((code, manifest["status"], manifest["report_contract_status"]), (0, "success", "passed"))
         core = report.split("## 두 펀드 가격 성과 비교")[0]
+        self.assertLess(core.index(entry_assessment.HEADING), core.index("[내 7종목 점검]"))
         self.assertLess(core.index("[내 7종목 점검]"), core.index(DIGEST_MARKER))
+        self.assertIn(f"**자료 대기** · fixture {manifest['requested_date']}", core)
         self.assertIn("내 7종목 점검과 실매매 합의", core)
+
+    def test_partial_live_run_defers_entry_assessment(self) -> None:
+        engine = FakeEngine(failing_alias="time")
+        with tempfile.TemporaryDirectory() as temp_dir, \
+                mock.patch.object(engine, "entry_assessment") as assess:
+            code, manifest = run_isolated_workflow(engine, Path(temp_dir), None, fetch=True)
+            report = Path(manifest["report_path"]).read_text(encoding="utf-8")
+        assess.assert_not_called()
+        self.assertEqual((code, manifest["status"]), (2, "partial_success"))
+        self.assertEqual(manifest["entry_assessment"]["status"], "unavailable")
+        self.assertIn(entry_assessment.HEADING, report)
+        self.assertIn("**자료 대기**", report)
+
+    def test_failing_entry_assessment_preserves_successful_briefing(self) -> None:
+        engine = FakeEngine()
+        with tempfile.TemporaryDirectory() as temp_dir, \
+                mock.patch.object(engine, "entry_assessment", side_effect=RuntimeError("fixture price error")), \
+                mock.patch.object(workflow, "_desk_digest", return_value=[]):
+            code, manifest = run_isolated_workflow(engine, Path(temp_dir), None, fetch=True)
+        self.assertEqual((code, manifest["status"]), (0, "success"))
+        self.assertEqual(manifest["entry_assessment"]["status"], "unavailable")
+        self.assertEqual([error["stage"] for error in manifest["errors"]], ["entry_assessment"])
 
     def test_a_failing_desk_block_leaves_the_briefing_standing(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir, \
@@ -727,12 +755,15 @@ class TodayRunTests(unittest.TestCase):
         self.assertEqual([e["stage"] for e in manifest["errors"]], ["desk_digest"])
         self.assertNotIn("[내 7종목 점검]", report)
 
-    def test_explicit_date_reruns_neither_backfill_nor_add_the_desk_block(self) -> None:
+    def test_explicit_date_rerun_skips_backfill_and_current_market_blocks(self) -> None:
         engine = FakeEngine(snapshot_dates={"time": ["2026-07-01"], "koact": ["2026-07-01"]})
         with tempfile.TemporaryDirectory() as temp_dir, \
                 mock.patch.object(workflow, "_desk_digest") as desk:
-            run_isolated_workflow(engine, Path(temp_dir), "2026-07-10", fetch=True)
+            _, manifest = run_isolated_workflow(engine, Path(temp_dir), "2026-07-10", fetch=True)
+            report = Path(manifest["report_path"]).read_text(encoding="utf-8")
         desk.assert_not_called()
+        self.assertNotIn("entry_assessment", manifest)
+        self.assertNotIn(entry_assessment.HEADING, report)
         self.assertEqual(engine.fetch_calls, [("time", "2026-07-10"), ("koact", "2026-07-10")])
 
 
