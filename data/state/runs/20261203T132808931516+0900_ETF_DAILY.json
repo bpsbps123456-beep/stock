@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "run_id": "20261203T132808931516+0900",
+  "workflow": "ETF_DAILY",
+  "requested_date": "2026-12-03",
+  "started_at": "2026-12-03T13:28:08+09:00",
+  "funds": {
+    "time": {
+      "fund_id": "456600",
+      "expected": true,
+      "fetch_requested": true,
+      "requested_date": "2026-12-03",
+      "as_of_date": "2026-12-03",
+      "holdings_count": 50,
+      "cash_weight_pct": 2.23752452,
+      "nav_weight_sum_pct": 100.00000002,
+      "quality_status": "valid",
+      "content_sha256": "d20b4635e9e1875cb578fba49e047e6f8e2962fc151d8b250ab8c4e1226f454b",
+      "raw_capture_status": "created",
+      "raw_capture_path": "C:\\Users\\geunt\\OneDrive\\Desktop\\주식\\data\\raw\\etf_holdings\\2026-12-03_456600_2a1d49d0587d.html",
+      "storage_status": "unchanged",
+      "snapshot_path": "C:\\Users\\geunt\\OneDrive\\Desktop\\주식\\data\\normalized\\etf_holdings\\2026-12-03_456600.json",
+      "report_status": "generated"
+    },
+    "koact": {
+      "fund_id": "2ETFQ1",
+      "expected": true,
+      "fetch_requested": true,
+      "requested_date": "2026-12-03",
+      "as_of_date": "2026-12-03",
+      "holdings_count": 43,
+      "cash_weight_pct": 0.05561782,
+      "nav_weight_sum_pct": 100.00000002,
+      "quality_status": "valid",
+      "content_sha256": "9abdc307181f7ce13dc3ef8e6774eb04fd0836ba8a7d33b13384709e9b1bffcf",
+      "raw_capture_status": "unchanged",
+      "raw_capture_path": "C:\\Users\\geunt\\OneDrive\\Desktop\\주식\\data\\raw\\etf_holdings\\2026-12-03_2ETFQ1_5373a4faa4b7.json",
+      "storage_status": "unchanged",
+      "snapshot_path": "C:\\Users\\geunt\\OneDrive\\Desktop\\주식\\data\\normalized\\etf_holdings\\2026-12-03_2ETFQ1.json",
+      "report_status": "generated"
+    }
+  },
+  "errors": [],
+  "backfill": [],
+  "core_digest_status": "generated",
+  "performance_status": "generated",
+  "desk_digest_status": "generated",
+  "status": "success",
+  "entry_assessment": {
+    "krx_close_date": "2026-12-02",
+    "us_close_date": "2026-12-02",
+    "status": "ready",
+    "market": "동반 강세",
+    "market_gaps_pct": {
+      "QQQ": 0.888717350200019,
+      "SOXX": 0.38734704481178106
+    },
+    "funds": {
+      "time": {
+        "verdict": "매수에 불리",
+        "reason": "ETF가 20·60일선 아래입니다. 먼저 20일선 회복을 확인합니다.",
+        "close": 42940.0,
+        "ma20": 43103.25,
+        "ma60": 51091.166666666664,
+        "upper20": 46791.99406133036,
+        "return_5d_pct": 7.34999999999999,
+        "cash_regime": "중립/혼조",
+        "cash_note": "연속 방향성 없음 (최근 현금 2.24%)"
+      },
+      "koact": {
+        "verdict": "매수에 불리",
+        "reason": "ETF가 20·60일선 아래입니다. 먼저 20일선 회복을 확인합니다.",
+        "close": 13575.0,
+        "ma20": 13745.0,
+        "ma60": 16631.833333333332,
+        "upper20": 15317.240439627476,
+        "return_5d_pct": 8.904933814681115,
+        "cash_regime": "리스크온",
+        "cash_note": "최근 5회 연속 현금 감소 (2026-11-26 3.44% → 2026-12-03 0.06%, -3.38%p)"
+      }
+    }
+  },
+  "report_contract_status": "passed",
+  "finished_at": "2026-12-03T13:28:22+09:00",
+  "report_path": "C:\\Users\\geunt\\OneDrive\\Desktop\\주식\\data\\derived\\briefings\\2026-12-03.md",
+  "manifest_path": "C:\\Users\\geunt\\OneDrive\\Desktop\\주식\\data\\state\\runs\\20261203T132808931516+0900_ETF_DAILY.json"
+}
