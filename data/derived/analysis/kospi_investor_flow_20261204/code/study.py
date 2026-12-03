@@ -3,39 +3,24 @@
 from __future__ import annotations
 
 import argparse
-import ast
+import sys
 from itertools import product
 from pathlib import Path
 
 import pandas as pd
 import requests
 
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[5]))
+
+from gbrc import kospi_market as market
+
 RESULTS = Path(__file__).resolve().parents[1] / "results"
 START = "2025-01-02"
 END = "2026-12-03"
-NAVER_FLOW = "https://stock.naver.com/api/domestic/market/trend/daily"
-NAVER_PRICE = "https://fchart.stock.naver.com/siseJson.nhn"
 ETF_PRICE = "https://query1.finance.yahoo.com/v8/finance/chart/226490.KS"
-REFERER = "https://stock.naver.com/market/stock/kr/trend/trader"
-INSTITUTIONS = ("1000", "2000", "3000", "3100", "4000", "5000", "6000")
 BUY_RULES = ("foreign_buy", "dual_buy")
 WINDOWS = (1, 3, 5)
-
-
-def fetch_prices(session: requests.Session) -> pd.DataFrame:
-    response = session.get(
-        NAVER_PRICE,
-        params={
-            "symbol": "KOSPI", "requestType": 1, "timeframe": "day",
-            "startTime": START.replace("-", ""), "endTime": END.replace("-", ""),
-        },
-        timeout=30,
-    )
-    response.raise_for_status()
-    rows = ast.literal_eval(response.text.strip())[1:]
-    prices = pd.DataFrame(rows, columns=["date", "open", "high", "low", "close", "volume", "frgn"])
-    prices["date"] = pd.to_datetime(prices["date"], format="%Y%m%d")
-    return prices.drop(columns=["volume", "frgn"]).set_index("date").sort_index()
 
 
 def fetch_etf(session: requests.Session) -> pd.DataFrame:
@@ -70,51 +55,6 @@ def fetch_etf(session: requests.Session) -> pd.DataFrame:
     return etf
 
 
-def fetch_flows(session: requests.Session, first: pd.Timestamp) -> pd.DataFrame:
-    rows = []
-    page = 0
-    while True:
-        response = session.get(
-            NAVER_FLOW,
-            params={
-                "tradeType": "KRX", "marketType": "KOSPI", "bizdate": END.replace("-", ""),
-                "startIdx": page, "pageSize": 200,
-            },
-            timeout=30,
-        )
-        response.raise_for_status()
-        batch = response.json()["content"]
-        if not batch:
-            break
-        for item in batch:
-            day = pd.to_datetime(item["bizdate"], format="%Y%m%d")
-            if day < first or day > pd.Timestamp(END):
-                continue
-            flows = {row["investorGubun"]: int(row["diffValue"]) for row in item["netAmounts"]}
-            if len(flows) != len(item["netAmounts"]):
-                raise ValueError(f"Unexpected investor records on {day.date()}")
-            institution = sum(flows[group] for group in INSTITUTIONS)
-            other = flows["7100"] + flows["9001"]
-            if flows.get("7000", 0):
-                raise ValueError(f"Government investor group must be classified for {day.date()}")
-            # The feed publishes each group rounded to the nearest million won.
-            if abs(flows["9000"] + institution + flows["8000"] + other) > 6_000_000:
-                raise ValueError(f"Investor net values do not balance on {day.date()}")
-            rows.append({
-                "date": day,
-                "foreign_krw": flows["9000"],
-                "institution_krw": institution,
-                "individual_krw": flows["8000"],
-                "other_krw": other,
-                "broker_krw": flows["1000"],
-                "pension_krw": flows["6000"],
-            })
-        if batch[-1]["bizdate"] <= first.strftime("%Y%m%d"):
-            break
-        page += 1
-    return pd.DataFrame(rows).set_index("date").sort_index()
-
-
 def check_daily(daily: pd.DataFrame) -> None:
     if daily.index.has_duplicates or not daily.index.is_monotonic_increasing:
         raise ValueError("Expected unique trading dates in ascending order")
@@ -131,9 +71,9 @@ def check_daily(daily: pd.DataFrame) -> None:
 
 def refresh_snapshot(path: Path) -> pd.DataFrame:
     with requests.Session() as session:
-        session.headers.update({"User-Agent": "Mozilla/5.0", "Referer": REFERER})
-        prices = fetch_prices(session)
-        flows = fetch_flows(session, prices.index[0])
+        session.headers.update(market.HEADERS)
+        prices = market.fetch_prices(session, pd.Timestamp(START), pd.Timestamp(END))
+        flows = market.fetch_flows(session, pd.Timestamp(START), pd.Timestamp(END))
         etf = fetch_etf(session)
     if not prices.index.equals(flows.index):
         raise ValueError(
@@ -150,7 +90,7 @@ def refresh_snapshot(path: Path) -> pd.DataFrame:
 
 def features(daily: pd.DataFrame) -> tuple[pd.DataFrame, dict, dict]:
     data = daily.copy()
-    data["drawdown20"] = data["close"] / data["close"].rolling(20).max() - 1
+    data["drawdown20"] = market.peak_drawdown(data["close"])
     data["from_low20"] = data["close"] / data["close"].rolling(20).min() - 1
     data["same_day"] = data["close"].pct_change()
     entry = data["open"].shift(-1)
@@ -163,7 +103,7 @@ def features(daily: pd.DataFrame) -> tuple[pd.DataFrame, dict, dict]:
         low = data["low"].rolling(horizon).min().shift(-horizon)
         data[f"low_return{horizon}"] = low / entry - 1
 
-    drawdown = data["drawdown20"] <= -0.08
+    drawdown = market.in_low_zone(data["drawdown20"])
     zones = {
         "all": dates.notna(),
         "drawdown_5": data["drawdown20"] <= -0.05,
@@ -184,9 +124,7 @@ def features(daily: pd.DataFrame) -> tuple[pd.DataFrame, dict, dict]:
             (window, "foreign_sell"): f < 0,
             (window, "dual_sell"): (f < 0) & (i < 0),
         })
-    rules[(1, "foreign_turn")] = (data["foreign_krw"] > 0) & (
-        data["foreign_krw"].shift(1).rolling(3).max() < 0
-    )
+    rules[(1, "foreign_turn")] = market.foreign_turn(data["foreign_krw"])
     return data, zones, rules
 
 
