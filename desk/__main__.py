@@ -1,4 +1,4 @@
-"""py -m desk [serve|open|validate [--skip-774]|digest|ant|news|bottom|forecast|erules]   (open = 야간데스크.cmd: reuse or start, then show the page)"""
+"""py -m desk [serve|open|validate [--skip-774]|digest|ant|news|bottom|forecast|erules|shock]   (open = 야간데스크.cmd: reuse or start, then show the page)"""
 
 import sys
 
@@ -25,6 +25,9 @@ def main() -> int:
         return run(sys.argv[2:])
     if command == "forecast":
         from .forecast import main as run
+        return run(sys.argv[2:])
+    if command == "shock":
+        from .shock import main as run
         return run(sys.argv[2:])
     if command == "erules":
         from .erules import main as run
