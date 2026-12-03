@@ -46,14 +46,15 @@ PERIODS = {
 }
 
 
-def download(feed, timeframe, headers, pace):
+def download(feed, timeframe, headers, pace, *, symbols=SYMBOLS, start="2026-08-28T04:00:00Z",
+             cutoff=CUTOFF, destination=HERE / "cache"):
     params = {
-        "symbols": ",".join(SYMBOLS), "timeframe": timeframe,
-        "start": "2026-08-28T04:00:00Z", "end": (CUTOFF - pd.Timedelta(seconds=1)).isoformat(),
+        "symbols": ",".join(symbols), "timeframe": timeframe,
+        "start": start, "end": (cutoff - pd.Timedelta(seconds=1)).isoformat(),
         "limit": 10000, "adjustment": "split", "feed": feed,
     }
     if timeframe == "5Min":
-        params["end"] = (CUTOFF - STEP).isoformat()
+        params["end"] = (cutoff - STEP).isoformat()
     rows = []
     with requests.Session() as session:
         while True:
@@ -81,12 +82,12 @@ def download(feed, timeframe, headers, pace):
     data = pd.DataFrame(rows).rename(columns={"t": "start", "o": "open", "h": "high", "l": "low", "c": "close", "v": "volume", "n": "trades"})
     data["start"] = pd.to_datetime(data["start"], utc=True)
     data = data.drop(columns="vw").sort_values(["symbol", "start"])
-    if set(data.symbol) != set(SYMBOLS) or data.duplicated(["symbol", "start"]).any():
+    if set(data.symbol) != set(symbols) or data.duplicated(["symbol", "start"]).any():
         raise ValueError(f"Missing symbols or duplicate bars in {feed}/{timeframe}")
     if not ((data.low > 0) & (data.low <= data[["open", "close"]].min(axis=1))
             & (data.high >= data[["open", "close"]].max(axis=1)) & (data.trades > 0)).all():
         raise ValueError(f"Invalid OHLC or trade counts in {feed}/{timeframe}")
-    path = HERE / "cache" / f"{feed}_{timeframe}.parquet"
+    path = destination / f"{feed}_{timeframe}.parquet"
     data.to_parquet(path)
     print(f"{feed}/{timeframe}: {len(data):,} bars", flush=True)
 
