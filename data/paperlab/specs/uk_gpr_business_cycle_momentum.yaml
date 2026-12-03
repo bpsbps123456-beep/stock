@@ -1,0 +1,36 @@
+id: "ssrn:7691978"
+slug: "uk_gpr_business_cycle_momentum"
+title: "When Does Momentum Thrive? Business Cycles, Geopolitical Risk, and over 150 Years of UK Equity Returns"
+authors: ["Gareth Campbell","Minyou Fan","Jiadong Liu","Le Zheng"]
+source: "ssrn"
+url: "https://papers.ssrn.com/abstract=7691978"
+published: "2026-11-16"
+source_depth: "abstract"
+paper_sample:
+  start: null
+  end: null
+  market: "영국 개별주 월별 수익률 150년 초과, 정확한 양끝 미기재"
+claim:
+  metric: "국면별 모멘텀"
+  note: "확장·침체 모두 수익. 침체 때 종종 패자 주식 부진으로 더 강했고, 낮은 지정학 위험이 다음 모멘텀 수익이 높을 것을 예측했다."
+formulas:
+  - name: "모멘텀"
+    text: "영국 과거 승자 집단 수익에서 패자 수익을 뺀다. 관측창·분위·지정학 위험의 문턱은 초록 미기재."
+  - name: "조건부 성과"
+    text: "영국 경기와 시장·모멘텀 변동성을 통제해 낮은 GPR 뒤의 수익을 비교한다. 매매 비중 함수는 미기재."
+variables:
+  - name: "GPR"
+    definition: "당시 이용 가능했던 지정학 위험지수. 공표 시점이 필요하다."
+    data: "영국 관련 원 계열"
+  - name: "cycle, W, L"
+    definition: "당시 영국 경기 및 과거 수익 순위"
+    data: "영국 장기 시점별 개별주 패널"
+entry: "영국 승자군 매수·패자군 매도. GPR은 조건부 분석 변수다."
+exit: "원 보유 주기 뒤 포트폴리오를 갱신한다."
+timeframe: "월별"
+rebalance: "원 연구 기준, 시간 단위 참조"
+data_required: ["영국 역사적 주가·상장폐지·시점별 구성","당시 영국 경기 및 지정학 위험 자료"]
+testable: false
+not_testable_reason: "영국 개별주·국내 경기와 패자 다리에 대한 장기 주장이라 미국 ETF나 미국 승자군으로 옮기면 검증 대상이 달라진다."
+adaptation: "초록에서 확인되는 조건만 기록했다."
+extracted_by: "codex-astra"

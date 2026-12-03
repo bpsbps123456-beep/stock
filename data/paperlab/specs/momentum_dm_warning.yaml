@@ -1,0 +1,61 @@
+id: ssrn:7681385
+title: 'Momentum Timing and Leverage: Crash Signals, Exposure Caps, and Portfolio Performance'
+authors:
+- Xuan Feng
+- Linghan Huang
+- Zhuohang Li
+url: https://papers.ssrn.com/abstract=7681385
+published: '2026-11-10'
+slug: momentum_dm_warning
+source: ssrn
+source_depth: abstract
+paper_sample:
+  start: '2005'
+  end: 2026-04
+  market: 월별 모멘텀 수익
+claim:
+  metric: 연 위험 목표 15%의 샤프와 최대 낙폭
+  before: 샤프 0.362, MDD 36.8%
+  after: DM 경고 추가 샤프 0.460, MDD 32.2%
+  note: 경고 28개월, 극단 손실 6회 중 3회. 샤프 개선의 통계적 불확실성. 2026년 1~4월은 원 표본과 겹침.
+formulas:
+- name: 위험 예산
+  text: w=min(1, 0.15/[sqrt(252) × 전월 일수익 표본표준편차]). 나머지는 현금.
+- name: DM 예보
+  text: I=1{전월 말 SPY가 24개월 전 월말보다 낮음}; V=252 × 직전 126거래일 SPY 일수익 표본분산; μ=0.01973−0.397×I×V.
+- name: 경고
+  text: μ<0이면 w를 절반으로 줄인다.
+variables:
+- name: ETF σ
+  definition: 전월 영업일의 총수익, 15개 이상 유효한 날 필요
+  data: 해당 월 마지막 종가 이후
+- name: DM
+  definition: Daniel·Moskowitz(2016) 표 5 모형(4)의 공개 고정 계수. Feng 외 연구의 실제 경보점과 축소 폭은 초록 미공개.
+  data: 시장 수익·변동성은 전월 말까지의 SPY, 계수는 2016년 공개됨.
+entry: 월 첫 거래일 종가에 다음 시가의 매수 목표 비중 결정
+exit: 다음 달 결정까지 유지하고 위험 예산 감소 시 비중 축소
+timeframe: 월간 결정, 조정 일봉
+rebalance: monthly
+data_required:
+- MTUM 또는 PDP 조정 종가
+- SPY 조정 종가, 24개월 전 월말 및 126거래일 수익
+adaptation: 롱숏 모멘텀 월수익을 미국 상장 롱온리 모멘텀 ETF MTUM, 대체 PDP로 번역하여 ETF 보유와 비교한다. 공매도 손실 반등과 차입 레버리지 효과는 재현하지 않는다. 현금 수익 0, 상한 100%,
+  최소 15일은 선택값. 월 첫 거래일 결정→다음 시가 체결. 경보 수식은 원천 저자 JFE 논문 표 5 열 (4)의 고정 계수, 음수 문턱·절반 축소는 별도 선택이다. Feng 등이 실제 사용한 예보를 그대로 복원했다는 주장이
+  아니다. https://doi.org/10.1016/j.jfineco.2015.12.002 평가 시작 2026년 1~4월은 논문과 겹친다.
+testable: true
+implementation:
+  module: paperlab.strategies.momentum_dm_warning
+  universe:
+    tickers:
+    - MTUM
+  alt_universe:
+    tickers:
+    - PDP
+  benchmark: ticker:MTUM
+  long_only: true
+  alt_params:
+    asset: PDP
+  alt_benchmark: ticker:PDP
+  extra_data:
+  - SPY
+extracted_by: codex-astra

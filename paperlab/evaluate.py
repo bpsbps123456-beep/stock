@@ -7,12 +7,14 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from datetime import date
 from pathlib import Path
 
 from . import config, data, engine, spec, store, verify
 
 MIN_ACTIVE_DAYS = 20       # 2026년에 기준과 다르게 움직인 날이 이보다 적으면 표본 부족
+MIN_TRADE_DAYS = 4         # 2026년에 매매한 날이 이보다 적으면 사건이 한두 번뿐이라 판정하지 않는다
 MIN_POST_DAYS = 20         # 공개 후 거래일이 이보다 적으면 공개 후 성적을 판정에 쓰지 않는다
 VERIFY_CASES = 200
 
@@ -36,6 +38,9 @@ def judge(base: dict, cost2: dict, neighbors: list[float], alt: dict) -> tuple[s
     if s["activity"]["days_differs"] < MIN_ACTIVE_DAYS:
         return ("NOT TESTABLE", f"2026년에 기준과 다르게 움직인 날이 {s['activity']['days_differs']}일뿐이라 판정할 표본이 없다"
                 "(급락 3건에서도 기준과 사실상 같은 길)", [])
+    if s["activity"].get("trade_days", MIN_TRADE_DAYS) < MIN_TRADE_DAYS:
+        return ("NOT TESTABLE", f"2026년에 매매한 날이 {s['activity']['trade_days']}일뿐이라 판정할 표본이 없다"
+                "(사건 한두 번의 결과는 우연과 구분할 수 없다)", [])
     crashes = [s[f"crash{i}_episode"]["excess"] for i in range(1, len(config.CRASHES) + 1)]
     share = sum(x > 0 for x in neighbors) / len(neighbors) if neighbors else 0.0
     gates = [
@@ -58,8 +63,27 @@ def judge(base: dict, cost2: dict, neighbors: list[float], alt: dict) -> tuple[s
     return "FAILED", "불통과: " + ", ".join(failed), gates
 
 
+_RELATIVE_IMPORT = re.compile(r"^from \.(\w*) import ([\w, ]+)", re.MULTILINE)
+
+
+def _code_files(path: Path, seen: set[Path]) -> set[Path]:
+    """전략 파일과 그 파일이 같은 폴더에서 불러 쓰는 전략 파일들(공통 수식 모듈)을 모은다."""
+    if path in seen or not path.exists():
+        return seen
+    seen.add(path)
+    for module, names in _RELATIVE_IMPORT.findall(path.read_text(encoding="utf-8")):
+        for name in ([module] if module else [n.strip() for n in names.split(",")]):
+            _code_files(path.with_name(f"{name}.py"), seen)
+    return seen
+
+
 def _file_hash(module) -> str:
-    return hashlib.sha256(Path(module.__file__).read_bytes()).hexdigest()[:16]
+    """전략 코드 잠금용 해시: 전략 파일 + 불러 쓰는 공통 전략 모듈 + paperlab/tools.py."""
+    files = _code_files(Path(module.__file__), set()) | {Path(__file__).with_name("tools.py")}
+    digest = hashlib.sha256()
+    for path in sorted(files):
+        digest.update(path.name.encode() + b"|" + path.read_bytes().replace(b"\r\n", b"\n"))
+    return digest.hexdigest()[:16]
 
 
 def run(item: dict, refresh: bool = False) -> dict:

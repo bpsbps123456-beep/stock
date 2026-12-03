@@ -1,0 +1,57 @@
+id: arxiv:2611.27020
+title: Trust and Lottery-Related Anomalies
+authors:
+- Reza Bradrania
+- Ya Gao
+url: https://arxiv.org/abs/2611.27020
+published: '2026-11-20'
+slug: lottery_trust_low_max
+source: arxiv
+source_depth: full
+paper_sample:
+  start: 1996-01
+  end: 2018-12
+  market: 미국 나스닥 보통주, 49개 주 8,875사
+claim:
+  metric: 고MAX−저MAX 시가총액 가중 월 수익률
+  high_trust: −1.34%
+  low_trust: −0.87%
+  note: 표 3, TRUST 지역별 시계열 중앙값 기준. 방향을 뒤집은 저MAX 매수 다리만 시험.
+formulas:
+- name: MAX
+  text: MAX_i,m = max_d (P_i,d/P_i,d-1 − 1), 직전 달 유효 일수익 중 최댓값
+- name: 지역 TRUST
+  text: WVS 신뢰 응답 1 평균. TRUST_(g,t−1) > median_t(TRUST_g)인 지역으로 제한하고 그 안에서 MAX를 정렬한다.
+- name: 매수
+  text: MAX가 낮은 10%를 동일 비중으로 매수, 올림
+variables:
+- name: P
+  definition: 배당·분할 조정 종가
+  data: 전월 마지막 거래일까지
+- name: EXCHANGE
+  definition: 전년 말 거래소와 당년 결정 시 유효 종가
+  data: SEC 티커·거래소 연결표
+- name: TRUST/HQ
+  definition: WVS 표 1 패널 A의 1995·1999·2006·2011·2017 조사값과 공시 사업장 주. 표 3 기준은 지역 간 순위가 아닌 지역별 시계열 중앙값이다.
+  data: WVS 1981–2020 공개 통합자료의 2017 미국 관측, 전년 12월 20일 이전 SEC 공시 주소
+entry: 신뢰가 높은 지역의 나스닥 종목 중 전월 MAX 하위 10% 매수
+exit: 다음 달 재선정해 교체
+timeframe: 월간 결정, 조정 일봉
+rebalance: monthly
+data_required:
+- 조정 종가
+- 미국 거래소·SEC 공시 분류
+- 지역별 WVS 공개 응답
+adaptation: 미국 종목의 주 표본은 현재 S&P 500, 대체 표본은 us_ai로 2026년 편출·상폐 생존편향이 있다. 달의 첫 거래일 종가에 판단하고 다음 시가에 집행한다. 순위 동점은 유니버스 열 순서, 비중은
+  엔진의 고정 목표 비중·한쪽 5bp다. 업종·거래소·본사 주소는 직전 연도 12월 20일까지의 SEC 10-K/Q 헤더 및 그날까지 공개된 SEC 티커 연결표를 연초 고정했다. 미확인 회사는 제외한다. 미국 기업 연차·분기
+  공시가 없는 해외 기업도 빠질 수 있다. Loughran–McDonald 10-X Header Data 1993–2025, jadchaar/sec-cik-mapper의 2024·2025년 12월 20일 이전 버전. 원문의
+  고−저 공매도 수익률과 매수 다리 성적은 별개다. CRSP 보통주 코드·전체 나스닥 대신 지정 표본 내 Nasdaq 등록 종목을 사용한다. 원문 §4·표 3. 미래 조사로 2026년 신뢰를 보간할 수 없어 2017년 마지막
+  관측을 고정한다. 문턱은 1995~2017년 각 연도의 선형보간값의 중앙값이다. 실제 2026 지역 신뢰와 본사 이전이 달라질 수 있다. WVS 수치는 표 1의 소수 셋째 자리 공개치다.
+testable: true
+implementation:
+  module: paperlab.strategies.lottery_trust_low_max
+  universe: sp500
+  alt_universe: us_ai
+  benchmark: equal_weight
+  long_only: true
+extracted_by: codex-astra

@@ -1,0 +1,50 @@
+id: ssrn:7683647
+title: 'Post-Earnings-Announcement Drift in Micro- and Small-Cap Equities: An Implementation Study with Return Attribution and
+  Capacity Analysis'
+authors:
+- Rhys Noronha
+url: https://papers.ssrn.com/abstract=7683647
+published: '2026-11-12'
+slug: microcap_pead
+source: ssrn
+source_depth: abstract
+paper_sample:
+  start: '2015'
+  end: '2024'
+  market: 미국 초소형·소형주
+claim:
+  metric: 수수료 반영 버전별 수익률
+  reported:
+  - 8.9%
+  - 12.2%
+  deployed:
+  - 13.5%
+  - 16.5%
+  note: 배치자금 기준과 전체 포트폴리오 기준을 구분했다. 초록은 수익률의 연율 여부를 명시하지 않았다.
+formulas:
+- name: 가격 반응
+  text: 실적 발표에 대한 주가 반응을 서프라이즈의 대용치로 쓴다. 반응 기간·경계·보유기간은 미공개.
+- name: 현금
+  text: 미배치 잔액을 미 단기 국채에 배치한다.
+variables:
+- name: 사건
+  definition: 실적이 공개된 시각 이후에만 첫 반응 관측 가능
+  data: 발표 전/후장까지 붙은 실적 일정
+- name: 크기
+  definition: 그날 시가총액으로 초소형·소형주 모집단을 복원해야 한다.
+  data: 당시 주식수·시장가격·퇴출 포함 구성 이력
+entry: 초소형·소형주에서 양의 실적 가격 반응 뒤 매수
+exit: 공개 초록에 보유 길이와 매각 규칙 미기재
+timeframe: 실적 사건, 보유기간 미기재
+rebalance: event
+data_required:
+- 당시 초소형·소형주 모집단
+- 상폐 포함 OHLCV
+- 실적 발표 시각
+- 단기 국채
+adaptation: 대형주로 옮기면 규모·유동성 제약으로 유지된다는 논문의 기제를 시험할 수 없다. 발표일을 얻을 수 있다는 사실만으로 당시 모집단이 복원되지 않는다.
+testable: false
+not_testable_reason: 지정 S&P 500에는 원문의 초소형주 모집단이 없고 무료 시점별 규모·상폐·발표 시각이 결합된 종목 패널도 확보되지 않았다.
+extracted_by: codex-astra
+duplicates:
+- ssrn:7689018

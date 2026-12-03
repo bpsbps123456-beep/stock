@@ -1,0 +1,47 @@
+id: ssrn:7689878
+title: 'Twin Anomalies in the Stock Markets: Idiosyncratic Volatility and Short-term Idiosyncratic Momentum'
+authors:
+- Cheoljun Eom
+url: https://papers.ssrn.com/abstract=7689878
+published: '2026-11-14'
+slug: twin_residual_momentum
+source: ssrn
+source_depth: abstract
+paper_sample:
+  start: null
+  end: null
+  market: 한국·미국. 초록은 표본 연도 미기재
+claim:
+  metric: SIMOM·IVOL 순위
+  note: 한국·미국에서 두 포트폴리오의 반대 방향 및 구성 중첩. 한국에서 SIMOM이 IVOL 프리미엄을 거의 흡수. 수익률 수치 미기재.
+formulas:
+- name: 잔차
+  text: 직전 달 내 r_i,d = a_i+b_i r_SPY,d+e_i,d 를 OLS 추정. 유효 동시 일수익 15개 이상.
+- name: 점수
+  text: SIMOM = ∏(1+e_d)−1, 큰 순서
+variables:
+- name: 주식·시장 수익
+  definition: 배당 반영 일수익, 현재 달의 실현 수익은 제외
+  data: 직전 달까지 조정 종가와 SPY
+- name: 잔차
+  definition: 월별 종목·시장 동시 유효일 OLS, 절편 포함
+  data: 결정일 전월 말에 관찰 완료
+entry: 점수순 상위 10%를 같은 비중으로 매수
+exit: 새 달에 순위를 갱신하여 교체
+timeframe: 월간 결정, 조정 일봉
+rebalance: monthly
+data_required:
+- 주식과 SPY 조정 일봉
+adaptation: 미국 종목의 주 표본은 현재 S&P 500, 대체 표본은 us_ai로 2026년 편출·상폐 생존편향이 있다. 달의 첫 거래일 종가에 판단하고 다음 시가에 집행한다. 순위 동점은 유니버스 열 순서, 비중은
+  엔진의 고정 목표 비중·한쪽 5bp다. 초록은 공통 가격결정 모형명을 제시하지 않아 절편과 SPY 한 요인으로 번역했다. 미국 표본만 검증하고 공매도를 제외했다. 15일 최소 자료, 하위/상위 10% 올림과 동점 12자리
+  반올림은 사전 선택이다.
+testable: true
+implementation:
+  module: paperlab.strategies.twin_residual_momentum
+  universe: sp500
+  alt_universe: us_ai
+  benchmark: equal_weight
+  long_only: true
+  extra_data:
+  - SPY
+extracted_by: codex-astra

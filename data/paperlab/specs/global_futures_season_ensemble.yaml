@@ -1,0 +1,43 @@
+id: "arxiv:2611.15657"
+slug: "global_futures_season_ensemble"
+title: "Global Seasonality Factor Investing"
+authors: ["Andrew Butler","Adam Butler","Maciej Zawadzki"]
+source: "arxiv"
+url: "https://arxiv.org/abs/2611.15657"
+published: "2026-11-11"
+source_depth: "full"
+paper_sample:
+  start: "1995-01-01"
+  end: "2026-06-30"
+  market: "글로벌 선물 50시장. CSI 학습 자료는 가장 이르면 1950-01부터, 시장별 관측 10년 이후 진입."
+claim:
+  metric: "표본외 순샤프"
+  note: "§3.6과 그림 16~18의 단독 앙상블 총/순 샤프 0.85/0.62. 캐리·모멘텀·왜도에 계절성을 같은 비중으로 더하면 순샤프가 0.80에서 1.04로 상승했다."
+formulas:
+  - name: "위험 조정 표적 · 본문 식 1~2"
+    text: "y_k(t)=Σ_{i=0}^{m−1} r_k(t+i+2)/σ̂_k(t+i)/√m. σ̂은 40일 지수이동 추정. 훈련 표본의 시장별 드리프트를 차감해 계절 반응을 표준화한다."
+  - name: "시장별 커널 · 식 3~5"
+    text: "ŝ_k(x)=Σ K_b(x_j−x)s_j / Σ K_b(x_j−x). 가우스 커널 b=0.50. 달력 특성별로 그 주기보다 짧은 m∈{1,5,21,42,63,84,105,126}만 짝짓는다."
+  - name: "전방 적합"
+    text: "시장별 최소 10년, 연 1회 과거 전부로 재적합, m+1일 경계 제거. 매일 예측을 m일 평균해 40일 변동성으로 나누고 다음 거래일 종가에 체결한다."
+  - name: "앙상블 · §3.6"
+    text: "회전율이 큰 요일을 제외. 월·분기·반기·연중 각각의 유효한 (특성,m) 쌍을 같은 비중으로 평균하므로 긴 주기에 실질적으로 큰 비중이 들어간다."
+variables:
+  - name: "x"
+    definition: "요일·월·분기·반기·연도 안에서 센 날. 관측일에 안다."
+    data: "거래 달력"
+  - name: "r_k, σ̂_k"
+    definition: "당일까지 근월물 달력 롤한 CSI 선물의 일별 변화와 40일 변동성"
+    data: "부록 B 표 A1, 전 세계 50개 시장 연속물"
+  - name: "s_j"
+    definition: "j+m+1일까지 지난 자료에서만 쓸 수 있는 훈련 표적"
+    data: "시장별 충분한 과거 계약가격"
+entry: "시장별 계절 앙상블 예측의 부호와 변동성에 따라 선물을 매수·매도한다."
+exit: "다음 일별 재평가에서 비중을 교체한다."
+timeframe: "일별 결정·다음 거래일 종가 체결·연별 재학습"
+rebalance: "원 연구 기준, 시간 단위 참조"
+data_required: ["시장별 과거 10년 이상 동일 롤 규약의 CSI 50시장 연속선물","계약 승수·틱·슬리피지·수수료 및 현지 종가"]
+testable: false
+not_testable_reason: "엔진의 2022년 가격 시작으로 시장별 10년 학습 표본을 확보할 수 없고 동일한 50개 CSI 선물 롤 시계열도 없다."
+adaptation: "초록의 단순 동일가중 설명을 전문 §3.6의 요일 제외 및 (특성,수평)별 평균으로 구체화했다."
+extracted_by: "codex-astra"

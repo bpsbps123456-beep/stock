@@ -1,0 +1,50 @@
+id: arxiv:2611.27020
+title: Trust and Lottery-Related Anomalies
+authors:
+- Reza Bradrania
+- Ya Gao
+url: https://arxiv.org/abs/2611.27020
+published: '2026-11-20'
+slug: lottery_low_max
+source: arxiv
+source_depth: full
+paper_sample:
+  start: 1996-01
+  end: 2018-12
+  market: 미국 나스닥 보통주, 49개 주 8,875사
+claim:
+  metric: 표 2 월평균 총수익률, 가치 가중
+  low_max: 1.28%
+  high_max: 0.25%
+  spread: 동일가중 고−저 −0.59%, t=−1.05
+formulas:
+- name: MAX
+  text: MAX_i,m = max_d (P_i,d/P_i,d-1 − 1), 직전 달 유효 일수익 중 최댓값
+- name: 매수
+  text: MAX가 낮은 10%를 동일 비중으로 매수, 올림
+variables:
+- name: P
+  definition: 배당·분할 조정 종가
+  data: 전월 마지막 거래일까지
+- name: EXCHANGE
+  definition: 전년 말 거래소와 당년 결정 시 유효 종가
+  data: SEC 티커·거래소 연결표
+entry: 나스닥 종목 중 전월 MAX 하위 10% 매수
+exit: 다음 달 재선정해 교체
+timeframe: 월간 결정, 조정 일봉
+rebalance: monthly
+data_required:
+- 조정 종가
+- 미국 거래소·SEC 공시 분류
+adaptation: 미국 종목의 주 표본은 현재 S&P 500, 대체 표본은 us_ai로 2026년 편출·상폐 생존편향이 있다. 달의 첫 거래일 종가에 판단하고 다음 시가에 집행한다. 순위 동점은 유니버스 열 순서, 비중은
+  엔진의 고정 목표 비중·한쪽 5bp다. 업종·거래소·본사 주소는 직전 연도 12월 20일까지의 SEC 10-K/Q 헤더 및 그날까지 공개된 SEC 티커 연결표를 연초 고정했다. 미확인 회사는 제외한다. 미국 기업 연차·분기
+  공시가 없는 해외 기업도 빠질 수 있다. Loughran–McDonald 10-X Header Data 1993–2025, jadchaar/sec-cik-mapper의 2024·2025년 12월 20일 이전 버전. 원문의
+  고−저 공매도 수익률과 매수 다리 성적은 별개다. CRSP 보통주 코드·전체 나스닥 대신 지정 표본 내 Nasdaq 등록 종목을 사용한다. 원문 §3·표 2에 따로 제시된 무조건부 MAX 대조 포트폴리오다.
+testable: true
+implementation:
+  module: paperlab.strategies.lottery_low_max
+  universe: sp500
+  alt_universe: us_ai
+  benchmark: equal_weight
+  long_only: true
+extracted_by: codex-astra

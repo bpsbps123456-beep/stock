@@ -68,7 +68,7 @@ def max_drawdown(series: pd.Series) -> float:
 
 def windows(index: pd.DatetimeIndex) -> dict[str, pd.DatetimeIndex]:
     """평가 구간별 날짜. 모두 2026년 안이다."""
-    year = index[index >= config.EVAL_START]
+    year = index[(index >= config.EVAL_START) & (index < config.EVAL_END)]
     out = {
         "full": year,
         "h1": year[year < config.HALF_SPLIT],

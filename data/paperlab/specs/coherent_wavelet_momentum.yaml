@@ -1,0 +1,50 @@
+id: ssrn:7700338
+title: Coherent Momentum
+authors:
+- Miguel C. Herculano
+- Hakkı Polat
+url: https://papers.ssrn.com/abstract=7700338
+published: '2026-11-18'
+slug: coherent_wavelet_momentum
+source: ssrn
+source_depth: abstract
+paper_sample:
+  start: '1931'
+  end: '2024'
+  market: 초소형주 제외 주식, 동일가중
+claim:
+  metric: 월평균 모멘텀 수익
+  value: 0.74%
+  relative: 기존 모멘텀 +0.10%p, 저일관성 모멘텀 +0.19%p
+  note: 형성 직후 첫 달에 차이가 발생. 저자의 수익과 아래 매수 다리 수익은 단위가 다르다.
+formulas:
+- name: 형성
+  text: M=P(t−21)/P(t−252)−1. M 상위 20%로 먼저 제한.
+- name: Haar 변환
+  text: H_k(d)=mean(logP[d−k+1:d])−mean(logP[d−2k+1:d−k]), k∈{2,4,8,16}
+- name: 일관성 대용식
+  text: 최근 126개 logP 안에서 C_k=Σ H_k(d)H_k(d−k)/sqrt(ΣH_k(d)^2 ΣH_k(d−k)^2), C=네 C_k의 평균. 유효 형성 종목 중 M 상위 20%의 C 상위 절반.
+variables:
+- name: M·H
+  definition: 형성 종료는 결정일보다 21거래일 전. 시간축의 미래 값을 쓰지 않음
+  data: 배당·분할 조정 종가
+- name: C
+  definition: Haar 세부계수와 자기시차 계수의 부호 보존 코사인 유사도
+  data: 126일 창에 포함된 완결 구간만
+entry: 형성 수익과 다중 스케일 방향 일관성 조건을 모두 통과한 주식 매수
+exit: 새 달에 재선정
+timeframe: 월간 결정, 조정 일봉
+rebalance: monthly
+data_required:
+- 주식 조정 종가
+adaptation: 미국 종목의 주 표본은 현재 S&P 500, 대체 표본은 us_ai로 2026년 편출·상폐 생존편향이 있다. 달의 첫 거래일 종가에 판단하고 다음 시가에 집행한다. 순위 동점은 유니버스 열 순서, 비중은
+  엔진의 고정 목표 비중·한쪽 5bp다. 초록은 웨이블릿 semblance의 비교 계열·기저·지연·척도·형성 창·정렬 경계를 밝히지 않는다. 원 논문 재현 여부를 단정할 수 없는 가격 기반 대용 규칙이다. Haar, 동일 계수
+  k일 시차 비교, 12−1, 126일, 상위 20% 중 절반은 이 시험의 사전 선택이다. 분모 0 또는 형성 자료 결측은 제외한다.
+testable: true
+implementation:
+  module: paperlab.strategies.coherent_wavelet_momentum
+  universe: sp500
+  alt_universe: us_ai
+  benchmark: equal_weight
+  long_only: true
+extracted_by: codex-astra

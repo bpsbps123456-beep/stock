@@ -1,0 +1,36 @@
+id: "ssrn:7692378"
+slug: "leveraged_etf_short_decay"
+title: "Shorting Leveraged ETFs: The Role of Borrowing Costs and Rebalancing in Volatility-Decay Strategies"
+authors: ["David Belobrad","Radovan Vojtko"]
+source: "ssrn"
+url: "https://papers.ssrn.com/abstract=7692378"
+published: "2026-11-16"
+source_depth: "abstract"
+paper_sample:
+  start: null
+  end: null
+  market: "미국 TQQQ와 SQQQ, 초록에 기간 없음"
+claim:
+  metric: "비용 후 수익"
+  note: "대차료 반영 시 겉보기 수익이 크게 줄었고 수익은 소수의 고변동성 시기에 집중되었다. 숫자는 미기재."
+formulas:
+  - name: "양방향 공매도"
+    text: "리밸런싱 직후 w_TQQQ=w_SQQQ=-0.5. 보유 중 두 숏의 손익에서 각 ETF 실제 대차료와 거래비용을 차감한다."
+  - name: "주기 비교"
+    text: "일간·주간, 체결 시각, 여러 번에 나누어 비중을 맞추는 5·10·20일 방식을 비교한다."
+variables:
+  - name: "r+, r−"
+    definition: "각 ETF의 분배·분할 반영 수익률"
+    data: "당일 ETF 가격"
+  - name: "borrow"
+    definition: "각 ETF를 그날 실제로 빌릴 때의 대차료·가용 물량"
+    data: "시점별 대차시장 호가"
+entry: "TQQQ와 SQQQ를 각각 절반 규모로 동시에 차입 매도한다."
+exit: "빌린 주식을 환매해 목표 공매도 비중에 맞춘다."
+timeframe: "일별/주별 및 5·10·20일 분할 리밸런싱"
+rebalance: "원 연구 기준, 시간 단위 참조"
+data_required: ["TQQQ·SQQQ 일봉과 원 체결 시각 가격","당시 두 ETF 대차료·대차 가능 물량"]
+testable: false
+not_testable_reason: "수익원이 두 ETF의 공매도이며 매수 다리가 없고 시점별 대차료도 필요하다."
+adaptation: "초록에서 확인되는 조건만 기록했다."
+extracted_by: "codex-astra"

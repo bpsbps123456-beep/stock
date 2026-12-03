@@ -1,0 +1,39 @@
+id: ssrn:7731819
+title: Two Idiosyncratic Volatility Puzzles
+authors:
+- Andrew L. Detzel
+url: https://papers.ssrn.com/abstract=7731819
+published: '2026-11-30'
+slug: expected_ivol_mispricing
+source: ssrn
+source_depth: abstract
+paper_sample:
+  start: '1963'
+  end: '2025'
+  market: 주식 오가격 집단별 횡단면
+claim:
+  metric: 오가격 조절 효과
+  note: 기대 IVOL은 고평가 집단에서 음, 저평가 집단에서 양. 최대 2년 지속. 수익률 수치 없음.
+formulas:
+- name: 분해
+  text: 기대 IVOL은 직전 정보로 예측한 실현 IVOL, 일시 성분=실현−예측.
+- name: 교호작용
+  text: 저평가 집단에서 기대 IVOL이 높은 종목의 미래 수익이 높다.
+variables:
+- name: Mispricing
+  definition: 형성 전에 공표된 입력으로 만든 저평가 집단
+  data: 당시 공시·오가격 복합지표, 초록은 구성과 가중치 미기재
+- name: 예측 IVOL
+  definition: 직전 자료만으로 표본외 추정
+  data: 종목·요인 일수익과 예측식
+entry: 저평가 집단 중 높은 기대 IVOL 매수 다리
+exit: 기대 IVOL·오가격 재분류 때 교체. 초록에 명시적인 청산 시점 없음
+timeframe: 월간 결정, 조정 일봉
+rebalance: monthly
+data_required:
+- 시점이 맞는 오가격 점수·구성 입력
+- 일별 주식·요인 수익
+adaptation: 가격 하락을 저평가와 동일시하지 않았다. 별도의 일시 IVOL 효과는 독립 설계도로 시험한다.
+testable: false
+not_testable_reason: 핵심인 저평가 집단을 구분할 발표 당시 복합 오가격 지표와 구성 자료가 확인되지 않아 매수 다리를 복원할 수 없다.
+extracted_by: codex-astra

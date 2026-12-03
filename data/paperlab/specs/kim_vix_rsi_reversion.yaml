@@ -1,0 +1,46 @@
+id: "ssrn:7728861"
+slug: "kim_vix_rsi_reversion"
+title: "Behavioral Economics in the Stock Market: The Deviation From Expected Utility Theory"
+authors: ["Michael Kim"]
+source: "ssrn"
+url: "https://papers.ssrn.com/abstract=7728861"
+published: "2026-12-01"
+source_depth: "abstract"
+paper_sample:
+  start: "2000"
+  end: "2025"
+  market: "11개 섹터의 55종목, 초록 표기 25년"
+timeframe: "일봉, 신호일 다음 미국 거래일 시가 체결"
+rebalance: "daily"
+claim:
+  metric: "샤프지수"
+  value: 0.491
+  benchmark_value: -0.154
+  note: "위기 VIX와 평온 VIX 구간의 동일 RSI 규칙 비교. 2026년 실현 수익률이나 보유 기준 성과가 아니다."
+formulas:
+  - name: "위기"
+    text: "V(t) >= q_0.80(t)"
+  - name: "RSI"
+    text: "d=C(t)-C(t-1). 최초 L=14개의 양·음 변화량 평균 G,D로 시작하고 이후 G=[(L-1)G+max(d,0)]/L, D=[(L-1)D+max(-d,0)]/L. RSI=100G/(G+D), 양쪽 0이면 50."
+  - name: "보유"
+    text: "위기이고 RSI<30이면 매수 상태. RSI>=50 또는 위기 종료 시 해제. 활성 종목에 각각 1/N."
+variables:
+  - name: "C_i(t)"
+    definition: "당일 종가에 알 수 있는 종목별 분할·배당 조정 종가. 수익률·가격비는 당시까지의 변화만 사용한다."
+    data: "Yahoo Finance 미국 일봉"
+  - name: "V(t), q_p(t)"
+    definition: "당일 VIX 공식 종가와 t-126…t-1 종가 126개의 선형보간 p분위수. VIX 산출 종료 후 다음 시가까지 둘 다 관측 가능하다."
+    data: "^VIX 종가"
+entry: "위기에서 RSI가 30 미만인 종목을 매수한다."
+exit: "RSI가 50 이상이거나 위기 종료·자료 결측이면 청산한다."
+data_required: ["미국 종목 조정 종가·체결용 시가","VIX 일별 종가"]
+testable: true
+adaptation: "저자는 과거 성과를 사후 국면별로 분해했다. 이를 당일 VIX로 거래 여부를 정하는 사전 규칙으로 바꾸었다. 초록에는 VIX 절단값과 거래 세부 설정이 없다. 직전 126거래일 내 상대적인 VIX 수준을 고정했고 수익률곡선·인플레이션 교차조건은 시험 대상에서 제외했다. 종목별 매수 상태에 같은 비중을 매일 주고 신호가 없으면 무이자 현금이다. 원 55개 대신 현재 S&P 500 구성 명단과 별도 미국 상장 AI 명단을 사용하므로 과거 편입·상장폐지 편향이 있다. Wilder 14일, 진입 30, 청산 50 및 VIX 상위 20%는 이 검증의 결정이다."
+implementation:
+  module: "paperlab.strategies.kim_vix_rsi_reversion"
+  universe: "sp500"
+  benchmark: "equal_weight"
+  alt_universe: "us_ai"
+  extra_data: ["^VIX"]
+  long_only: true
+extracted_by: "codex-astra"

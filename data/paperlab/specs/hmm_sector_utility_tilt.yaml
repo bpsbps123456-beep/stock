@@ -1,0 +1,52 @@
+id: "ssrn:7709899"
+slug: "hmm_sector_utility_tilt"
+title: "The Economic Value of Regime-conditioned Sector Tilts in Portfolio Allocation"
+authors: ["Eric André","Bertrand Tavin","Preslav Vachev"]
+source: "ssrn"
+url: "https://papers.ssrn.com/abstract=7709899"
+published: "2026-11-21"
+source_depth: "abstract"
+paper_sample:
+  start: null
+  end: null
+  market: "미국 주식·국채·섹터 ETF, 초록은 양끝 미기재"
+claim:
+  metric: "위험조정수익 및 확실성등가수익"
+  note: "전통적 60/40에 국면별 섹터 기울기를 추가하면 위험조정 지표와 확실성등가수익이 개선되고 여러 설정에서 유지되었다. 초록에 수치 없음."
+formulas:
+  - name: "잠재국면"
+    text: "월 첫 거래일 t 종가, 최근 126일의 (SPY, IEF) 수익률. 독립 가우스 방출을 갖는 3상태 HMM. 첫 관측 차원의 순위 3등분으로 초기화하고 Baum–Welch 2회, 상태별 분산 하한은 차원별 전체 분산의 5%(절대 1e−12), 전이 빈도에 1, 대각에 4 추가. 다음 상태확률 q=필터확률(t)×T."
+  - name: "조건부 표본"
+    text: "날짜 d의 각 상태 평활확률 g_ds와 상태별 질량 합으로 H_d=Σ_s q_s g_ds/(Σ_j g_js)를 구성한다. 모든 입력은 그 달 결정 시점 이전 또는 당일 종가이다."
+  - name: "효용"
+    text: "기본 P0=0.60·주식+0.40·국채. 각 섹터 j 후보 Pj=(0.60−a)·주식+0.40·국채+a·섹터j, a=0.20. H로 가중한 일별 U=평균−(γ/2)·분산, γ=5. 기본보다 높은 후보 중 U 최대 한 개, 동률은 기본 우선·그 다음 티커순."
+variables:
+  - name: "rE,rB"
+    definition: "미국 광범위 주식·중기 국채의 당일 조정 종가 수익률. 다음 시가 전에 이용 가능."
+    data: "주 SPY·IEF, 대체 VTI·VGIT"
+  - name: "r_j"
+    definition: "각 섹터 ETF의 조정 종가 수익률, 결정일에 창 전부가 있는 후보만 사용한다."
+    data: "주 기존 SPDR 9섹터, 대체 같은 분야 Vanguard 9섹터"
+  - name: "H,γ,a"
+    definition: "결정 시각 기준 조건부 관측일 비중, 위험회피계수, 주식 슬리브 안 대체할 비중"
+    data: "추정·사전 고정"
+entry: "월 첫 거래일 종가에 세 상태의 다음 확률과 후보 효용을 구하고 최고 후보의 비중을 다음 시가부터 보유한다."
+exit: "다음 달 같은 절차에서 바뀐 비중으로 교체한다. 훈련이 준비되기 전에는 현금이다."
+timeframe: "일봉 126거래일 추정·월별 결정·다음 시가 체결"
+rebalance: "monthly"
+data_required: ["미국 주식·국채·섹터 ETF 조정 시가와 종가","비교 ETF AOR의 조정 시가"]
+testable: true
+adaptation: "3상태 HMM, 주식·국채 수익, 60/40 및 효용 기반 섹터 선택은 초록에서 확인했다. ETF 명단, 월별 추정, 126일, 대각 가우스, 시드·전이 사전값·반복 2회, 평균−분산 효용 γ=5, 20%p를 단일 섹터로 옮기는 크기와 기업 간 동률 정책은 이 구현에서 정했다. 원 확실성등가수익의 숫자는 알려지지 않았다. 엔진이 고정 비중 60/40 바스켓을 기준으로 지원하지 않아 위험자산/채권 60/40 목표의 글로벌 ETF AOR를 대리 기준으로 사용한다. 별도로 동일한 미국 주식·국채 60/40과 비교한다. 일별 고정 목표비중 엔진이어서 월중 비중 표류는 반영하지 않는다."
+implementation:
+  module: "paperlab.strategies.hmm_sector_utility_tilt"
+  universe:
+    tickers: ["SPY","IEF","XLB","XLE","XLF","XLI","XLK","XLP","XLU","XLV","XLY"]
+  benchmark: "ticker:AOR"
+  alt_universe:
+    tickers: ["VTI","VGIT","VAW","VDE","VFH","VIS","VGT","VDC","VPU","VHT","VCR"]
+  alt_params:
+    equity: "VTI"
+    bonds: "VGIT"
+  alt_benchmark: "ticker:AOR"
+  long_only: true
+extracted_by: "codex-astra"

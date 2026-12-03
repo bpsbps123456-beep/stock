@@ -1,0 +1,42 @@
+id: ssrn:7676359
+title: 'Not All Beats Are Equal: Anchoring on the Nominal Earnings Surprise'
+authors:
+- Petrus H. Ferreira
+- Clay Partridge
+- Shichu Wang
+url: https://papers.ssrn.com/abstract=7676359
+published: '2026-11-04'
+slug: nominal_eps_anchor
+source: ssrn
+source_depth: abstract
+paper_sample:
+  start: '1990'
+  end: '2024'
+  market: 분기 실적 발표
+claim:
+  metric: 발표 3일 비정상수익 반응
+  note: 동일 비율 서프라이즈에서 예상 EPS 1분위 대비 8분위 반응이 두 배를 넘는다. 투자 수익률 수치는 초록에 없음.
+formulas:
+- name: 명목 서프라이즈
+  text: N=발표 EPS−직전 컨센서스 EPS. 초록의 표기로 N=비율 서프라이즈×예상 EPS.
+- name: 비교
+  text: 비율 서프라이즈가 같을 때 예상 EPS가 큰 집단의 발표 3일 비정상수익을 비교한다.
+variables:
+- name: 컨센서스
+  definition: 발표 직전 시장에 표시된 분할 전 주당 이익 예측
+  data: 정확한 당시 시각·분할 단위가 있는 시점별 애널리스트 자료
+- name: 실제 EPS
+  definition: 발표 시점부터 이용, 발표 전후 3일 창은 일부 거래 불가
+  data: 분기 실적 원본과 발표시각
+entry: 발표 직후 양의 명목 서프라이즈 집단 비교, 논문 초록에 매수 문턱 없음
+exit: 발표 주변 3일 사건창의 종료, 초록에서 정확한 거래 진입·청산일 미확인
+timeframe: 분기 실적 발표 주변 3거래일
+rebalance: event
+data_required:
+- 시점별 예상·발표 EPS
+- 액면분할·주식수
+- 가격·발표 시각
+adaptation: 사건창 수익과 발표 뒤 다음 시가부터의 투자 수익을 구분한다.
+testable: false
+not_testable_reason: 분할 전 단위의 발표 직전 컨센서스와 당시 EPS를 검증할 무료 시점별 자료가 없어 명목 효과를 분리할 수 없다.
+extracted_by: codex-astra

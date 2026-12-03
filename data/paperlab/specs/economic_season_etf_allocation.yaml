@@ -1,0 +1,36 @@
+id: "ssrn:7683443"
+slug: "economic_season_etf_allocation"
+title: "Using Economic Regimes to Inform a Rules-Based ETF Allocation"
+authors: ["Manuel Bossi"]
+source: "ssrn"
+url: "https://papers.ssrn.com/abstract=7683443"
+published: "2026-11-10"
+source_depth: "abstract"
+paper_sample:
+  start: "2017-04"
+  end: "2026-09"
+  market: "미국 대학 기금과 별도인 모의 계정. 계절 바스켓 계수 표본외는 2019-04~2026-09."
+claim:
+  metric: "순연환산 수익·낙폭"
+  note: "2019-04~2026-09 선별 주식 슬리브 연 21.57%, 최대 낙폭 16.23%. 2017-04~2026-09 예측 위험을 맞춘 글로벌 주식 계정보다 연 8.38%p 높았다. 개발 때 2019~2026 기록을 검토한 역사적 재구성이다."
+formulas:
+  - name: "계절 점수"
+    text: "성장·인플레이션 점수에서 네 계절 ETF 바스켓의 혼합 비중을 산출한다. 원 계수와 ETF 명단은 초록 미기재."
+  - name: "최종 비중"
+    text: "혼합 비중에 가격 통제 및 예측 변동성 상한을 적용한다. 원 가격 규칙·상한·주식 선별 조건은 미기재."
+variables:
+  - name: "g, π"
+    definition: "각 결정 시점에 공개돼 있던 성장·물가 점수"
+    data: "초록에 관측 계열·공표 시차·원계수 없음"
+  - name: "B_s, controls"
+    definition: "네 바스켓 구성 및 가격 통제"
+    data: "원 펀드 모의 포트폴리오"
+entry: "계절 점수에 따라 혼합한 바스켓에 가격 규칙을 적용한 뒤 보유한다."
+exit: "점수·가격 통제·위험 한도에 따라 비중을 조정한다."
+timeframe: "초록은 리밸런싱 간격 미기재. 선별 힌트의 월간 주기는 원문 확인 전 확정하지 않는다."
+rebalance: "원 연구 기준, 시간 단위 참조"
+data_required: ["네 바스켓의 시점별 구성과 비중","발표 당시 거시 계열·점수 계수","가격 통제·변동성 상한"]
+testable: false
+not_testable_reason: "네 원 바스켓·계수·가격 통제를 초록에서 식별할 수 없어 임의의 거시 ETF 조합으로는 보고 수익을 검증할 수 없다."
+adaptation: "초록에서 확인되는 조건만 기록했다."
+extracted_by: "codex-astra"

@@ -1,0 +1,52 @@
+id: "ssrn:7700618"
+slug: "copula_bayesian_pair_long"
+title: "Beyond Linear Cointegration: A Copula-Implied Pseudo Cointegration Framework for Non-linear Pair Selection and Statistical Arbitrage"
+authors: ["Subhajit Chattopadhyay"]
+source: "ssrn"
+url: "https://papers.ssrn.com/abstract=7700618"
+published: "2026-11-18"
+source_depth: "abstract"
+paper_sample:
+  start: null
+  end: null
+  market: "4개 주식시장 일봉. 초록에 국가·기간·원 종목 미기재."
+claim:
+  metric: "포트폴리오 노출·변동성·위험조정수익"
+  note: "시장·섹터·코퓰러 종류별로 성과가 달랐고 국면 배분은 여러 실험에서 노출·변동성을 낮췄다. 일부 위험조정 지표만 개선되었다. 원 수익·샤프 수치 미기재."
+formulas:
+  - name: "선정"
+    text: "새 달 첫 거래일 t에서 완료된 조정 수익률로 형성 126일·보정 63일을 분리한다. 보정 전 20일 평균 거래대금 상위 최대 6종목, 모든 쌍(최대 15, 종목 코드순 X,Y)에 두 코퓰러를 각각 적합한다. 선형 상관 예선은 두지 않는다."
+  - name: "코퓰러 잔차"
+    text: "가우스 가족은 원 형성 표본의 순위정규점수 상관 ρ와 Q_Y(Φ(ρΦ⁻¹(F_X(x))))로, 경험적 가족은 X의 4개 순위구간별 Y조건부 중앙값으로 Y를 추정한다. e=실현 Y 일수익−예측 중앙값. 형성 잔차의 절편 포함 DF(시차 0) t 통계<−2.86인 쌍만 쓴다. z=(e−형성평균)/형성표준편차."
+  - name: "매매 문턱"
+    text: "표준점수 z≤−h면 Y를 매수, z≥h면 X를 매수. Y 보유 후 z≥−b 또는 X 보유 후 z≤b이면 해제하며 반대 극단은 즉시 방향을 바꾼다. h∈{1,1.5,2}×배율, b∈{0,0.5}. 보정 중 다음 시가→차다음 시가의 50/50 롱숏 순손익을 계산한다."
+  - name: "사후 양의 기대손익"
+    text: "보정의 일별 순손익에 정규-역감마 사전 (μ0=0,κ0=1,α0=2,β0=0.0001). μ의 Student-t 사후 P(μ>0) 최대인 조합을 택한다. 0.60 이하 또는 비거래 후보는 제외. 동률이면 낮은 h,b 우선. 보정 마지막 시가는 t 시가이며 미래가격이 없다."
+  - name: "국면별 가족 배분"
+    text: "SPY 일수익과 절대 일수익 각각을 별도 2상태 가우스 HMM에 적합해 상태확률의 곱을 구한다. 4개 공동상태별 과거 보정손익을 다음 상태확률로 섞는다. 가족별 선정된 쌍을 같은 비중으로 둔 매수 다리의 조건부 일평균−5/2·분산을, 각 가족 0·25·50·75·100% 및 합≤100% 격자에서 극대화한다. 월중 가족 비중 고정, 각 쌍의 매수 상태는 매일 갱신한다."
+variables:
+  - name: "X,Y, 거래대금"
+    definition: "분할·배당 조정 종가 일수익, 보정 직전까지의 조정종가×거래량으로 유동성 순위. 보정 손익은 t 시가까지 알려져 있다."
+    data: "미국 주식 OHLCV"
+  - name: "z,h,b"
+    definition: "분포·조건부 중앙값은 형성 표본에 고정. 문턱은 이어지는 과거 보정 표본에서만 선택. t 종가부터 다음 월까지 적용."
+    data: "각 종목 쌍 일봉"
+  - name: "가족 상태·HMM"
+    definition: "형성창 뒤 보정 시작일부터 t까지 관측된 SPY 수익 및 절대 수익. 각 모형의 다음 상태확률 사용."
+    data: "SPY 조정 종가"
+entry: "월별 선발한 쌍과 문턱을 고정하고 이탈한 날의 매수 쪽만 다음 시가에 실행한다. 쌍마다 배정된 자본에서 대기 자금은 현금이다."
+exit: "잔차 회귀·반대 극단·중간 결측·월별 재선발 때 청산 또는 재진입한다."
+timeframe: "미국 일봉, 월별 재적합·일별 진입/청산"
+rebalance: "daily"
+data_required: ["시점별 미국 주식 조정 시가·종가·거래량","SPY 조정 종가"]
+testable: true
+adaptation: "초록이 제시한 비선형 코퓰러 선정→잔차 정상성→Bayes 문턱→국면별 Markowitz 가족 배분 네 단계를 보존한 미국 매수 다리 변형이다. 원 4개 시장·섹터·가족·잔차식·HMM 관측·모수와 비용 세부는 미확인이다. 수익률 잔차 DF는 가격수준 공적분을 보장하지 않는다. 두 가족, 4분위 빈, 조건부 중앙값, DF 절단값, 126+63일, 유동성 상위 6개, 6개 문턱, NIG 사전값·확률 60%, HMM 두 관측과 2상태·Baum–Welch 2회, 평균−분산 효용·격자, 두 가족 모두에 같은 쌍 허용 및 형성/보정 방식을 정했다. 보정에서만 가상 쌍의 두 다리를 함께 쓰며 한쪽 비용 5bp와 종료 청산을 반영한다. 현물 백테스트는 매수 다리만 엔진 비용을 낸다. 쌍 선택·문턱 및 가족 비중 추정에 같은 보정창을 쓰므로 선택편향이 있다. 현재 구성 종목 편향도 있다. 판정은 이 제한된 구현에 한한다."
+implementation:
+  module: "paperlab.strategies.copula_bayesian_pair_long"
+  universe: "sp500"
+  benchmark: "equal_weight"
+  alt_universe: "us_ai"
+  extra_data: ["SPY"]
+  long_only: true
+extracted_by: "codex-astra"
+duplicates: ["ssrn:7700698", "ssrn:7713958"]   # 같은 논문의 중복 게재

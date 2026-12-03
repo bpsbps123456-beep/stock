@@ -105,7 +105,10 @@
    "rule_hint": "당일 장중 수익이 낮은 종목 매수/높은 종목 매도, 마지막 30분 보유",
    "score": 6,
    "source": "arxiv",
-   "stage": "triage_keep"
+   "stage": "verdict",
+   "verdicts": {
+    "nt_the_end_of_day_reversal_after_2019": "NOT TESTABLE"
+   }
   },
   "arxiv:2611.09834": {
    "data": "other",
@@ -344,7 +347,11 @@
    "rule_hint": "시장·변수별 계절 패턴으로 월/기간 방향 결정(비선형 모델 포함)",
    "score": 18,
    "source": "arxiv",
-   "stage": "triage_keep"
+   "stage": "verdict",
+   "verdicts": {
+    "global_futures_calendar_factors": "NOT TESTABLE",
+    "global_futures_season_ensemble": "NOT TESTABLE"
+   }
   },
   "arxiv:2611.16471": {
    "fetched": "2026-12-04",
@@ -797,7 +804,11 @@
    "rule_hint": "최근 최대 일수익(MAX) 높은 종목을 신뢰 높은 주 소재 기업에서 매도/낮은 종목 매수, 월 보유",
    "score": 4,
    "source": "arxiv",
-   "stage": "triage_keep"
+   "stage": "verdict",
+   "verdicts": {
+    "lottery_low_max": "FAILED",
+    "lottery_trust_low_max": "FAILED"
+   }
   },
   "arxiv:2611.27210": {
    "fetched": "2026-12-04",
@@ -1310,7 +1321,10 @@
    "rule_hint": "월간 거시·금융 12개 지표로 학생t HMM 체제 식별, 체제별 3자산 배분, 월 리밸런싱",
    "score": 4,
    "source": "arxiv",
-   "stage": "triage_keep"
+   "stage": "verdict",
+   "verdicts": {
+    "nt_anchored_identification_of_market": "NOT TESTABLE"
+   }
   },
   "arxiv:2611.41373": {
    "data": "other",
@@ -2472,7 +2486,10 @@
    "rule_hint": "컨센서스 대비 명목 EPS 서프라이즈가 크고 EPS 기반 큰 종목에서 발표 후 3일 초과수익 기대, 롱 후보",
    "score": 4,
    "source": "ssrn",
-   "stage": "triage_keep"
+   "stage": "verdict",
+   "verdicts": {
+    "nominal_eps_anchor": "NOT TESTABLE"
+   }
   },
   "ssrn:7676458": {
    "fetched": "2026-12-04",
@@ -2603,7 +2620,11 @@
    "rule_hint": "DM 경고 시 모멘텀 노출 축소, 연 15% 변동성 목표",
    "score": 7,
    "source": "ssrn",
-   "stage": "triage_keep"
+   "stage": "verdict",
+   "verdicts": {
+    "momentum_dm_warning": "FAILED",
+    "momentum_vol_target": "FAILED"
+   }
   },
   "ssrn:7681567": {
    "fetched": "2026-12-04",
@@ -2732,7 +2753,10 @@
    "rule_hint": "IV 스프레드 높은 종목 매수, 특히 평가 어려운 종목(월)",
    "score": 10,
    "source": "ssrn",
-   "stage": "triage_keep"
+   "stage": "verdict",
+   "verdicts": {
+    "nt_option_implied_information_and_the": "NOT TESTABLE"
+   }
   },
   "ssrn:7682274": {
    "data": "other",
@@ -2803,7 +2827,10 @@
    "rule_hint": "곡선 기울기 높으면 장기채 비중 확대",
    "score": 12,
    "source": "ssrn",
-   "stage": "triage_keep"
+   "stage": "verdict",
+   "verdicts": {
+    "nt_a_tale_of_two_agents_rethinking_th": "NOT TESTABLE"
+   }
   },
   "ssrn:7682542": {
    "data": "other",
@@ -2860,10 +2887,14 @@
    "rule_hint": "OFF 낮은(미국 인력) 기업 매수·높은 기업 회피(업종 내)",
    "score": 8,
    "source": "ssrn",
-   "stage": "triage_keep"
+   "stage": "verdict",
+   "verdicts": {
+    "nt_large_us_staffed_firms_outperforme": "NOT TESTABLE"
+   }
   },
   "ssrn:7682698": {
    "data": "intraday",
+   "duplicate_of": "arxiv:2611.09286",
    "fetched": "2026-12-04",
    "market": "us",
    "priority": 3,
@@ -2872,7 +2903,7 @@
    "rule_hint": "당일 장중 수익이 낮은 종목 매수/높은 종목 매도, 마지막 30분 보유",
    "score": 6,
    "source": "ssrn",
-   "stage": "triage_keep"
+   "stage": "duplicate"
   },
   "ssrn:7682718": {
    "fetched": "2026-12-04",
@@ -3061,7 +3092,11 @@
    "rule_hint": "ETF 바스켓 성장·인플레 점수로 주식 슬리브 선택, 가격 통제와 변동성 상한을 적용해 월간 리밸런싱",
    "score": 5,
    "source": "ssrn",
-   "stage": "triage_keep"
+   "stage": "verdict",
+   "verdicts": {
+    "economic_season_etf_allocation": "NOT TESTABLE",
+    "economic_season_price_controls": "NOT TESTABLE"
+   }
   },
   "ssrn:7683450": {
    "fetched": "2026-12-04",
@@ -3087,7 +3122,10 @@
    "rule_hint": "실적 반응이 큰 소형주 매수 후 일정 기간 보유",
    "score": 14,
    "source": "ssrn",
-   "stage": "triage_keep"
+   "stage": "verdict",
+   "verdicts": {
+    "microcap_pead": "NOT TESTABLE"
+   }
   },
   "ssrn:7683758": {
    "fetched": "2026-12-04",
@@ -3263,7 +3301,10 @@
    "rule_hint": "60일 기준 대비 구글 검색 관심 급증 종목을 6~40일 보유 회피/매도",
    "score": 4,
    "source": "ssrn",
-   "stage": "triage_keep"
+   "stage": "verdict",
+   "verdicts": {
+    "nt_does_investor_attention_predict_tr": "NOT TESTABLE"
+   }
   },
   "ssrn:7685027": {
    "data": "fundamental",
@@ -3308,7 +3349,14 @@
    "rule_hint": "종목별 같은 달 과거 수익 z점수 상위 매수(월)",
    "score": 11,
    "source": "ssrn",
-   "stage": "triage_keep"
+   "stage": "verdict",
+   "verdicts": {
+    "seasonal_boost": "DECAYED",
+    "seasonal_composite": "DECAYED",
+    "seasonal_logistic": "DECAYED",
+    "seasonal_mean_rank": "DECAYED",
+    "seasonal_mlp": "DECAYED"
+   }
   },
   "ssrn:7685372": {
    "data": "intraday",
@@ -3645,7 +3693,10 @@
    "rule_hint": "매일 아침 SPY 0DTE 풋 크레딧 스프레드 매도, 만기까지",
    "score": 7,
    "source": "ssrn",
-   "stage": "triage_keep"
+   "stage": "verdict",
+   "verdicts": {
+    "nt_the_zero_days_to_expiry_put_credit": "NOT TESTABLE"
+   }
   },
   "ssrn:7687582": {
    "data": "other",
@@ -3690,7 +3741,10 @@
    "rule_hint": "6월 업종 내 1인당 매출과 미국 인력비중 상위 3분위 보유",
    "score": 15,
    "source": "ssrn",
-   "stage": "triage_keep"
+   "stage": "verdict",
+   "verdicts": {
+    "nt_productive_at_home_why_revenue_per": "NOT TESTABLE"
+   }
   },
   "ssrn:7688088": {
    "fetched": "2026-12-04",
@@ -3723,7 +3777,10 @@
    "rule_hint": "베이시스 모멘텀 양이면 롱(월)",
    "score": 8,
    "source": "ssrn",
-   "stage": "triage_keep"
+   "stage": "verdict",
+   "verdicts": {
+    "nt_the_asymmetry_of_basis_momentum_in": "NOT TESTABLE"
+   }
   },
   "ssrn:7688307": {
    "fetched": "2026-12-04",
@@ -3762,6 +3819,7 @@
   },
   "ssrn:7689018": {
    "data": "price",
+   "duplicate_of": "ssrn:7683647",
    "fetched": "2026-12-04",
    "market": "us",
    "priority": 2,
@@ -3770,7 +3828,7 @@
    "rule_hint": "실적 반응이 큰 소형주 매수 후 일정 기간 보유",
    "score": 14,
    "source": "ssrn",
-   "stage": "triage_keep"
+   "stage": "duplicate"
   },
   "ssrn:7689020": {
    "data": "other",
@@ -3801,7 +3859,10 @@
    "rule_hint": "매일 1일 만기 NDX ATM 스트래들(또는 스트랭글) 매수, 만기 보유",
    "score": 4,
    "source": "ssrn",
-   "stage": "triage_keep"
+   "stage": "verdict",
+   "verdicts": {
+    "nt_long_1_day_ndx_straddles_and_stran": "NOT TESTABLE"
+   }
   },
   "ssrn:7689183": {
    "fetched": "2026-12-04",
@@ -3906,7 +3967,11 @@
    "rule_hint": "전월 일별 잔차수익 기반 SIMOM/IVOL 정렬 후 월 보유",
    "score": 11,
    "source": "ssrn",
-   "stage": "triage_keep"
+   "stage": "verdict",
+   "verdicts": {
+    "twin_low_ivol": "FAILED",
+    "twin_residual_momentum": "FAILED"
+   }
   },
   "ssrn:7689922": {
    "fetched": "2026-12-04",
@@ -4121,7 +4186,10 @@
    "rule_hint": "모멘텀 전략, 지정학 위험 낮을 때 비중 확대",
    "score": 7,
    "source": "ssrn",
-   "stage": "triage_keep"
+   "stage": "verdict",
+   "verdicts": {
+    "uk_gpr_business_cycle_momentum": "NOT TESTABLE"
+   }
   },
   "ssrn:7692000": {
    "data": "price",
@@ -4197,7 +4265,10 @@
    "rule_hint": "TQQQ·SQQQ 동일가 공매도, 일/주 리밸런싱",
    "score": 7,
    "source": "ssrn",
-   "stage": "triage_keep"
+   "stage": "verdict",
+   "verdicts": {
+    "leveraged_etf_short_decay": "NOT TESTABLE"
+   }
   },
   "ssrn:7692700": {
    "fetched": "2026-12-04",
@@ -4305,7 +4376,10 @@
    "rule_hint": "큰 부정 공시 반응 후 비지수 종목 회피·공매도(9일)",
    "score": 7,
    "source": "ssrn",
-   "stage": "triage_keep"
+   "stage": "verdict",
+   "verdicts": {
+    "oslo_nonindex_bad_news_drift": "NOT TESTABLE"
+   }
   },
   "ssrn:7695338": {
    "data": "other",
@@ -4374,7 +4448,10 @@
    "rule_hint": "비율 높으면 주식 비중 확대, 낮으면 축소",
    "score": 10,
    "source": "ssrn",
-   "stage": "triage_keep"
+   "stage": "verdict",
+   "verdicts": {
+    "nt_treasury_debt_equity_value_and_exp": "NOT TESTABLE"
+   }
   },
   "ssrn:7696818": {
    "fetched": "2026-12-04",
@@ -4639,7 +4716,10 @@
    "rule_hint": "형성기 수익 높은 종목 중 웨이블릿 일관성 높은 종목 매수, 다음 달 보유",
    "score": 4,
    "source": "ssrn",
-   "stage": "triage_keep"
+   "stage": "verdict",
+   "verdicts": {
+    "coherent_wavelet_momentum": "DECAYED"
+   }
   },
   "ssrn:7700398": {
    "fetched": "2026-12-04",
@@ -4672,7 +4752,10 @@
    "rule_hint": "코퓰러 유사 공적분으로 페어 선정, 스프레드 이탈 시 진입",
    "score": 13,
    "source": "ssrn",
-   "stage": "triage_keep"
+   "stage": "verdict",
+   "verdicts": {
+    "copula_bayesian_pair_long": "DECAYED"
+   }
   },
   "ssrn:7700660": {
    "fetched": "2026-12-04",
@@ -4695,6 +4778,7 @@
   },
   "ssrn:7700698": {
    "data": "price",
+   "duplicate_of": "ssrn:7700618",
    "fetched": "2026-12-04",
    "market": "other",
    "priority": 2,
@@ -4703,7 +4787,7 @@
    "rule_hint": "코퓰러 유사 공적분으로 페어 선정, 스프레드 이탈 시 진입",
    "score": 13,
    "source": "ssrn",
-   "stage": "triage_keep"
+   "stage": "duplicate"
   },
   "ssrn:7700882": {
    "fetched": "2026-12-04",
@@ -4791,7 +4875,10 @@
    "rule_hint": "리더 ETF 직전 1분 수익으로 지연 ETF 방향 진입(QQQ/QQQM)",
    "score": 10,
    "source": "ssrn",
-   "stage": "triage_keep"
+   "stage": "verdict",
+   "verdicts": {
+    "nt_same_exposure_different_clocks_pri": "NOT TESTABLE"
+   }
   },
   "ssrn:7703198": {
    "fetched": "2026-12-04",
@@ -4831,7 +4918,11 @@
    "rule_hint": "12-1 모멘텀 vs 1주 반전을 시장 변동성 상태로 전환",
    "score": 17,
    "source": "ssrn",
-   "stage": "triage_keep"
+   "stage": "verdict",
+   "verdicts": {
+    "nifty_volatility_momentum": "NOT TESTABLE",
+    "nifty_volatility_reversal": "NOT TESTABLE"
+   }
   },
   "ssrn:7704440": {
    "fetched": "2026-12-04",
@@ -4864,7 +4955,10 @@
    "rule_hint": "저변동·비유동 대출 매수, 모멘텀은 par 이하 대출 중심",
    "score": 13,
    "source": "ssrn",
-   "stage": "triage_keep"
+   "stage": "verdict",
+   "verdicts": {
+    "nt_leveraged_loan_factors_from_public": "NOT TESTABLE"
+   }
   },
   "ssrn:7704941": {
    "data": "other",
@@ -4958,7 +5052,10 @@
    "rule_hint": "라마단 시작 전 마지막 종가 매수, 마지막 날 종가 매도",
    "score": 8,
    "source": "ssrn",
-   "stage": "triage_keep"
+   "stage": "verdict",
+   "verdicts": {
+    "ramadan_index_window": "NOT TESTABLE"
+   }
   },
   "ssrn:7706298": {
    "fetched": "2026-12-04",
@@ -5119,7 +5216,10 @@
    "rule_hint": "선물 모멘텀·변동성·석탄·배출권 점수로 매수·매도",
    "score": 10,
    "source": "ssrn",
-   "stage": "triage_keep"
+   "stage": "verdict",
+   "verdicts": {
+    "nt_a_market_scoring_mechanism_for_tra": "NOT TESTABLE"
+   }
   },
   "ssrn:7709838": {
    "fetched": "2026-12-04",
@@ -5138,7 +5238,10 @@
    "rule_hint": "주식·국채 수익률로 3상태 HMM 체제 추정, 체제별 섹터 ETF 비중 틸트(효용 점수로 선택), 월 단위 리밸런싱",
    "score": 6,
    "source": "ssrn",
-   "stage": "triage_keep"
+   "stage": "verdict",
+   "verdicts": {
+    "hmm_sector_utility_tilt": "FAILED"
+   }
   },
   "ssrn:7709999": {
    "fetched": "2026-12-04",
@@ -5183,7 +5286,10 @@
    "rule_hint": "수수료 최저 십분위 매수·최고 십분위 매도(월 리밸런싱)",
    "score": 16,
    "source": "ssrn",
-   "stage": "triage_keep"
+   "stage": "verdict",
+   "verdicts": {
+    "nt_pricing_the_short_seller_s_signal": "NOT TESTABLE"
+   }
   },
   "ssrn:7710720": {
    "data": "other",
@@ -5283,6 +5389,7 @@
   },
   "ssrn:7713958": {
    "data": "price",
+   "duplicate_of": "ssrn:7700618",
    "fetched": "2026-12-04",
    "market": "other",
    "priority": 2,
@@ -5291,7 +5398,7 @@
    "rule_hint": "코퓰러 유사 공적분으로 페어 선정, 스프레드 이탈 시 진입",
    "score": 13,
    "source": "ssrn",
-   "stage": "triage_keep"
+   "stage": "duplicate"
   },
   "ssrn:7714378": {
    "data": "price",
@@ -5303,7 +5410,10 @@
    "rule_hint": "12-1 모멘텀을 업종 내 정규화, 변동성 높은 종목 감점, 상위 25 동일가중, 10일 리밸런싱",
    "score": 10,
    "source": "ssrn",
-   "stage": "triage_keep"
+   "stage": "verdict",
+   "verdicts": {
+    "industry_neutral_vol_tilt": "DECAYED"
+   }
   },
   "ssrn:7714398": {
    "data": "price",
@@ -5315,7 +5425,10 @@
    "rule_hint": "3·6·12개월 모멘텀 상위 15 역변동성 비중, 시장 추세 약하면 국채/금",
    "score": 10,
    "source": "ssrn",
-   "stage": "triage_keep"
+   "stage": "verdict",
+   "verdicts": {
+    "crisis_momentum_havens": "FAILED"
+   }
   },
   "ssrn:7714619": {
    "fetched": "2026-12-04",
@@ -5348,7 +5461,10 @@
    "rule_hint": "감마 부호와 당일·20일 수익을 조합해 QQQ 롱/숏/현금",
    "score": 9,
    "source": "ssrn",
-   "stage": "triage_keep"
+   "stage": "verdict",
+   "verdicts": {
+    "nt_does_option_gamma_exposure_add_any": "NOT TESTABLE"
+   }
   },
   "ssrn:7715338": {
    "fetched": "2026-12-04",
@@ -5464,7 +5580,10 @@
    "rule_hint": "연보고서 정책 잔차 이질성 지수 상위 보유(1년)",
    "score": 14,
    "source": "ssrn",
-   "stage": "triage_keep"
+   "stage": "verdict",
+   "verdicts": {
+    "nt_beyond_policy_alignment_residual_h": "NOT TESTABLE"
+   }
   },
   "ssrn:7718658": {
    "fetched": "2026-12-04",
@@ -5941,7 +6060,16 @@
    "rule_hint": "VIX 위기 구간에서만 RSI/볼린저 평균회귀 매수",
    "score": 17,
    "source": "ssrn",
-   "stage": "triage_keep"
+   "stage": "verdict",
+   "verdicts": {
+    "kim_calm_ma_cross": "FAILED",
+    "kim_calm_time_momentum": "FAILED",
+    "kim_regime_ff_value": "NOT TESTABLE",
+    "kim_regime_low_pe": "NOT TESTABLE",
+    "kim_regime_stat_arb": "NOT TESTABLE",
+    "kim_vix_bollinger_reversion": "FAILED",
+    "kim_vix_rsi_reversion": "FAILED"
+   }
   },
   "ssrn:7728862": {
    "fetched": "2026-12-04",
@@ -6094,7 +6222,11 @@
    "rule_hint": "기대 IVOL 높은 고평가 종목 회피, 저평가 종목 매수",
    "score": 7,
    "source": "ssrn",
-   "stage": "triage_keep"
+   "stage": "verdict",
+   "verdicts": {
+    "expected_ivol_mispricing": "NOT TESTABLE",
+    "transitory_low_ivol": "DECAYED"
+   }
   },
   "ssrn:7731820": {
    "fetched": "2026-12-04",
@@ -6263,7 +6395,10 @@
    "rule_hint": "R&D 가산 영업현금흐름을 10-K 유사 25개 피어 중앙값 대비로 정렬",
    "score": 12,
    "source": "ssrn",
-   "stage": "triage_keep"
+   "stage": "verdict",
+   "verdicts": {
+    "nt_peer_relative_cash_flows_and_the_c": "NOT TESTABLE"
+   }
   },
   "ssrn:7734981": {
    "fetched": "2026-12-04",
@@ -6365,7 +6500,10 @@
    "rule_hint": "저변동·모멘텀 정렬 롱숏, 펀딩비 반영",
    "score": 7,
    "source": "ssrn",
-   "stage": "triage_keep"
+   "stage": "verdict",
+   "verdicts": {
+    "nt_what_funding_does_to_crypto_factor": "NOT TESTABLE"
+   }
   },
   "ssrn:7736458": {
    "data": "other",
@@ -6464,7 +6602,12 @@
    "rule_hint": "49개 산업 동기화 지표가 높으면 모멘텀 노출 축소",
    "score": 9,
    "source": "ssrn",
-   "stage": "triage_keep"
+   "stage": "verdict",
+   "verdicts": {
+    "global_factor_absorption": "NOT TESTABLE",
+    "industry_phase_overlay": "FAILED",
+    "size_value_correlation_overlay": "FAILED"
+   }
   },
   "ssrn:7739459": {
    "fetched": "2026-12-04",
@@ -6552,7 +6695,10 @@
    "rule_hint": "나스닥100 선물 개장 갭 방향으로 개장범위 이탈 시 진입, 종가 청산; 첫 분의 방향·거래량으로 날 선택",
    "score": 7,
    "source": "ssrn",
-   "stage": "triage_keep"
+   "stage": "verdict",
+   "verdicts": {
+    "nt_the_opening_gap_and_intraday_break": "NOT TESTABLE"
+   }
   },
   "ssrn:7740602": {
    "fetched": "2026-12-04",
@@ -6667,7 +6813,10 @@
    "rule_hint": "FOMC 발표 전 1주 동안 장기 듀레이션 자산·이상현상 포트폴리오 보유, 발표일 정리",
    "score": 6,
    "source": "ssrn",
-   "stage": "triage_keep"
+   "stage": "verdict",
+   "verdicts": {
+    "fomc_equity_duration_anomalies": "NOT TESTABLE"
+   }
   },
   "ssrn:7753459": {
    "data": "other",

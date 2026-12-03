@@ -1,0 +1,36 @@
+id: "ssrn:7745098"
+slug: "fomc_equity_duration_anomalies"
+title: "Duration-Driven Returns and Institutional Constraints"
+authors: ["Song Xiao"]
+source: "ssrn"
+url: "https://papers.ssrn.com/abstract=7745098"
+published: "2026-11-24"
+source_depth: "abstract"
+paper_sample:
+  start: null
+  end: null
+  market: "예정된 미국 FOMC 발표와 주요 주식 이상현상, 표본 양끝 미기재"
+claim:
+  metric: "연 위험조정수익 기여"
+  note: "주요 이상현상의 FOMC 전 수익이 연 위험조정수익의 절반 넘게 기여하고 듀레이션 관련 수익은 통화정책 불확실성이 클수록 커지며 발표일 반전했다. 각 종목군의 방향·수익 수치는 미기재."
+formulas:
+  - name: "사건 창"
+    text: "사전 공지된 FOMC 발표 직전 한 주의 주식 듀레이션 관련 수익과 발표 당일 반전을 비교한다."
+  - name: "기여"
+    text: "주요 주식 이상현상의 연간 위험조정수익 중 발표 전 구간이 차지한 비중을 측정한다."
+variables:
+  - name: "F_t"
+    definition: "사전 발표된 FOMC 일정. 당시에 공개된 일정만 사용 가능."
+    data: "연준 달력"
+  - name: "duration_i, anomaly_i"
+    definition: "시점별 주식 듀레이션과 이상현상 포트폴리오의 정의·입력. 가격기반 베타인지 현금흐름인지 초록 미기재."
+    data: "원 종목별 노출·구성 필요"
+entry: "FOMC 전 주 해당 듀레이션 노출을 원 이상현상 포트폴리오에서 관찰한다. 초록으로 개별 매수 대상은 불명이다."
+exit: "발표일에 수익 반전을 분석한다. 청산 시각 미기재."
+timeframe: "예정된 발표 직전 1주·발표일"
+rebalance: "원 연구 기준, 시간 단위 참조"
+data_required: ["사전 FOMC 달력","시점별 종목 듀레이션 정의와 이상현상별 매수·매도 구성","당시 불확실성 척도와 위험조정 모형"]
+testable: false
+not_testable_reason: "행사 달력은 공개되지만 원 주식 듀레이션·이상현상 매수 다리가 미식별이고 국채 ETF는 다른 노출이다."
+adaptation: "초록에서 확인되는 조건만 기록했다."
+extracted_by: "codex-astra"

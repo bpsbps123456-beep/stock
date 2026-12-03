@@ -1,0 +1,39 @@
+id: ssrn:7739258
+title: 'Co-Movement and Momentum Crashes: Three Pre-Registered Discovery-Confirmation Tests across 24 Equity Markets'
+authors:
+- Zongyuan GE
+url: https://papers.ssrn.com/abstract=7739258
+published: '2026-12-02'
+slug: global_factor_absorption
+source: ssrn
+source_depth: abstract
+paper_sample:
+  start: null
+  end: null
+  market: 주식시장 24개국, 초록에 표본 연도 미기재
+claim:
+  metric: 사전 등록 3번 시장 간 재확인
+  note: 검증국 12개 중 9개국에서 예측 방향, 95% 구간 [−0.615,+0.099]. 샤프 개선 발견 +0.117, 확인 +0.0418.
+formulas:
+- name: 흡수율
+  text: 다섯 주식 요인의 공분산 고유값 중 선택한 성분의 합 / 전체 합. 성분 수·창·요인명은 초록 미기재.
+- name: 오버레이
+  text: 흡수율 증가 뒤 다음 달 모멘텀 약화를 예측. 발견국과 사전 봉인 검증국은 분리.
+variables:
+- name: 요인 수익
+  definition: 국가별 동일 정의의 다섯 요인과 발표일
+  data: 사전 등록 24개국의 각 월 당시 자료
+- name: 검증국 목록
+  definition: 검증 표본을 읽기 전에 고정한 독립 국가 목록
+  data: 초록은 12개 검증국 수만 제시
+entry: 흡수율이 높으면 모멘텀 노출을 줄이는 확인 검정
+exit: 다음 달 결정일에 노출 갱신
+timeframe: 월간 결정, 조정 일봉
+rebalance: monthly
+data_required:
+- 국가별 다섯 요인
+- 사전 등록 국가 분할·요인·창·노출식
+adaptation: 한 개 미국 시장으로 12개 미열람 국가의 외부 확인을 대체할 수 없다. 첫 번째 미국 위상 측정과 두 번째 미국 발견 규칙은 별도 설계도로 시험한다.
+testable: false
+not_testable_reason: 24개국 다섯 요인의 시점별 패널과 사전 고정한 검증국 분할을 확인할 수 없어 미국 ETF만으로 국가 외부 확인을 재현할 수 없다.
+extracted_by: codex-astra

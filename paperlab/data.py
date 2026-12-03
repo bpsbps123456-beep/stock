@@ -74,9 +74,23 @@ def download(tickers: list[str], refresh: bool = False) -> dict[str, pd.DataFram
     return fields
 
 
+def stock_sessions(fields: dict[str, pd.DataFrame], tradable: list[str]) -> dict[str, pd.DataFrame]:
+    """거래 종목의 시가가 있는 날만 남긴다.
+
+    ^VIX 같은 보조 지수는 미국 증시 휴장일에도 값이 찍힌다. 그 행이 끼면 휴장 전후의 시가→시가 수익이
+    빠지고 없는 매매 비용이 생긴다(2026-12-04 Codex 지적: 5/25·9/7·11/26)."""
+    columns = [t for t in tradable if t in fields["open"].columns]
+    count = fields["open"][columns].notna().sum(axis=1)
+    listed = count[count > 0]
+    if listed.empty:
+        return fields
+    keep = count >= max(1.0, 0.5 * float(listed.median()))
+    return {name: frame.loc[keep] for name, frame in fields.items()}
+
+
 def panel(tradable: list[str], extra: list[str] = (), refresh: bool = False) -> Panel:
     fields = download(list(tradable) + list(extra), refresh=refresh)
-    return Panel(fields, list(tradable))
+    return Panel(stock_sessions(fields, list(tradable)), list(tradable))
 
 
 def synthetic(tickers: list[str], tradable: list[str], days: int, rng: np.random.Generator) -> Panel:

@@ -1,0 +1,51 @@
+id: ssrn:7685359
+title: Do Machine Learning Rankers Rescue Calendar-Month Seasonality? A Point-in-Time Walk-Forward Evaluation of Seasonal Stock
+  Selection
+authors:
+- Vijayakumar Sitha Mohan
+url: https://papers.ssrn.com/abstract=7685359
+published: '2026-11-11'
+slug: seasonal_logistic
+source: ssrn
+source_depth: abstract
+paper_sample:
+  start: '2005'
+  end: '2025'
+  market: 미국 대형주 210개, 252개 표본외 월, 43,319 종목-월
+claim:
+  metric: 전체 월 동일가중 기준과 비교
+  note: 초록에 이 모델의 개별 수익률 수치가 없다. 전체 랭커의 순위 IC 0.013~0.017.
+formulas:
+- name: 입력
+  text: 과거 동일 역월의 월말 대비 월말 수익을 모아 평균·양수비율·표본표준편차를 계산한다. 2개 이상 유효 관측.
+- name: 순위
+  text: 입력 3개를 로지스틱 회귀로 학습하여 산출한 기준 초과 확률
+- name: 학습
+  text: 이전 연도 12월까지 완료된 종목-월만 누적 학습. y=1{그 달 수익>그 달 종목의 동일가중 평균수익}. 매년 첫 결정 때 재학습.
+variables:
+- name: R
+  definition: 과거의 같은 달 월수익; 상장 이전·결측 월 배제
+  data: 전월 말까지 확인된 월말 종가
+- name: 횡단면
+  definition: 해당 결정일 거래 가능한 종목만 특징 계산. 분산 0인 특징 z값은 0.
+  data: 각 형성일의 첫 거래일 종가
+- name: 학습 표적
+  definition: 과거 해당 월 말에 확정. 현재 연도의 라벨은 재학습에서 배제.
+  data: 완료된 전년도 12월 말까지의 종가
+entry: 매월 로지스틱 회귀 기준 상위 10% 동일 비중 매수
+exit: 다음 달 교체
+timeframe: 월간 결정, 조정 일봉
+rebalance: monthly
+data_required:
+- 2022년 이후 미국 주식의 조정 종가
+adaptation: 미국 종목의 주 표본은 현재 S&P 500, 대체 표본은 us_ai로 2026년 편출·상폐 생존편향이 있다. 달의 첫 거래일 종가에 판단하고 다음 시가에 집행한다. 순위 동점은 유니버스 열 순서, 비중은
+  엔진의 고정 목표 비중·한쪽 5bp다. 저자의 비공개 변수·보유수·학습 구성을 그대로 알 수 없어 과거 동일 달 2개 이상, 상위 10% 올림, 특징·모델·학습 라벨을 사전 고정했다. L2 로지스틱, C=1, LBFGS 최대
+  300회. 모든 달을 평가한다. 2026년에는 같은 역월 표본이 종목당 최대 4개뿐이다. 저자의 2005~2025 장기 학습과 거래비용 15bp와 다르다.
+testable: true
+implementation:
+  module: paperlab.strategies.seasonal_logistic
+  universe: sp500
+  alt_universe: us_ai
+  benchmark: equal_weight
+  long_only: true
+extracted_by: codex-astra

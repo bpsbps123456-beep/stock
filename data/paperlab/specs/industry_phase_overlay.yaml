@@ -1,0 +1,152 @@
+id: ssrn:7739258
+title: 'Co-Movement and Momentum Crashes: Three Pre-Registered Discovery-Confirmation Tests across 24 Equity Markets'
+authors:
+- Zongyuan GE
+url: https://papers.ssrn.com/abstract=7739258
+published: '2026-12-02'
+slug: industry_phase_overlay
+source: ssrn
+source_depth: abstract
+paper_sample:
+  start: null
+  end: null
+  market: '사전 등록 1차: 미국 49개 산업, 초록은 연도 미기재'
+claim:
+  metric: 표본외 위상 신호
+  note: 발견 구간에서 예측한 Kuramoto 신호는 표본외에서 실패. 수익률 수치 미기재.
+formulas:
+- name: 위상 동조
+  text: 업종별 직전 20일 수익의 1주기 후행 복소 푸리에 계수 Z_j의 위상 φ_j를 구한다. R²_corr=(|Σ exp(iφ_j)|²−N)/(N(N−1)), N≥25.
+- name: 적용
+  text: 당월 직전 말의 지표가 직전 12개의 월별 지표 중앙값을 넘으면 위험 목표 비중을 절반으로 줄임. 한도 1, 연 15% 위험 목표.
+variables:
+- name: 동조 입력
+  definition: Fama–French SIC 49산업 정의. 2024-12-20까지의 10-K/Q의 4자리 SIC, 당시 Nasdaq·NYSE 연결표·당시 S&P 500 구성, 산업당 2개사 동가중 일수익.
+  data: 각 월말까지 관찰. 12개월 문턱에 현재 점수 제외.
+- name: 모멘텀 자산
+  definition: 롱온리 MTUM 또는 PDP, 전월 유효 일수익 15일 이상으로 σ를 계산
+  data: 전월 종가까지
+entry: 새 달 첫 거래일에 변동성 목표와 동조 경보로 산출한 비중만큼 매수
+exit: 다음 달 재결정, 현금 수익 0
+timeframe: 월간 결정, 조정 일봉
+rebalance: monthly
+data_required:
+- 49산업 대표주 98개와 모멘텀 ETF 조정 종가
+adaptation: 원문의 산업별 전체 포트폴리오 원시계열 대신 2024-12-20 당시 NYSE·Nasdaq 종목 중 최근 1년 SEC 공시 SIC를 FF49에 대응해 산업별 2개사(당시 S&P 500 우선, 티커 사전순,
+  CIK 중복 제외)를 고정했다. 결측일에는 관측 가능 대표주로만 평균을 낸다. 공식 분류 https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Siccodes49.zip
+  . 산업당 2개사, 20일 단일 주파수, 유효 25산업 문턱은 근사다. 2024-12-20 이전에는 신호를 사용하지 않는다. 초록에 없는 비교창 12개월·중앙값 문턱·경보시 절반·연 15%와 1배 상한을 고정했다. 자기자금
+  롱온리 ETF는 원문의 롱숏 모멘텀과 손익이 다르다. 엔진은 ETF 보유와 비교하므로 경보만의 증분은 별도 무경보 산식과 비교한다.
+testable: true
+implementation:
+  module: paperlab.strategies.industry_phase_overlay
+  universe:
+    tickers:
+    - MTUM
+  alt_universe:
+    tickers:
+    - PDP
+  benchmark: ticker:MTUM
+  long_only: true
+  alt_params:
+    asset: PDP
+  alt_benchmark: ticker:PDP
+  extra_data:
+  - CTVA
+  - AGFY
+  - ADM
+  - BG
+  - MNST
+  - CELH
+  - KDP
+  - KO
+  - MO
+  - PM
+  - HAS
+  - AOUT
+  - DIS
+  - LYV
+  - NWS
+  - ACCO
+  - AOS
+  - CHD
+  - CTAS
+  - DECK
+  - DGX
+  - DVA
+  - ALGN
+  - BAX
+  - ABBV
+  - ABT
+  - ALB
+  - APD
+  - ATR
+  - AWI
+  - MHK
+  - AIN
+  - MAS
+  - PH
+  - DHI
+  - J
+  - GLW
+  - HWM
+  - AZZ
+  - GTLS
+  - BKR
+  - CARR
+  - EMR
+  - GE
+  - APTV
+  - BWA
+  - BA
+  - HON
+  - GD
+  - HII
+  - AXON
+  - LMT
+  - NEM
+  - AUMN
+  - FCX
+  - MLM
+  - AMR
+  - ARCH
+  - APA
+  - COP
+  - AEE
+  - AEP
+  - CHTR
+  - CMCSA
+  - AIHS
+  - APEI
+  - ABNB
+  - ACN
+  - AAPL
+  - ANET
+  - ADBE
+  - ADSK
+  - ADI
+  - AMAT
+  - A
+  - AME
+  - AVY
+  - IP
+  - BALL
+  - PKG
+  - BKNG
+  - CCL
+  - CAH
+  - COR
+  - AMZN
+  - AZO
+  - CMG
+  - CZR
+  - AXP
+  - BAC
+  - ACGL
+  - AFL
+  - CBRE
+  - INVH
+  - AMP
+  - AMT
+  - AES
+  - RSG
+extracted_by: codex-astra

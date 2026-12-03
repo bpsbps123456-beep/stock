@@ -33,6 +33,12 @@ def build(day: date) -> str:
     works = [r for r in results if r["verdict"] == "WORKS"]
     head = ("검증을 통과한 전략: " + ", ".join(r["slug"] for r in works)) if works else "검증을 통과한 전략(WORKS)은 없다."
     lines += [head, ""]
+    near = sorted((r for r in results if r.get("gates") and r["verdict"] != "WORKS"),
+                  key=lambda r: -sum(g["pass"] for g in r["gates"]))[:3]
+    if near:
+        lines += ["가장 가까웠던 전략(통과 관문 수): " + "; ".join(
+            f"`{r['slug']}` {sum(g['pass'] for g in r['gates'])}/{len(r['gates'])}"
+            f"(걸린 곳: {', '.join(g['key'] for g in r['gates'] if not g['pass'])})" for r in near), ""]
     lines += ["## 흐름", "", "| 단계 | 건수 |", "|---|---|",
               f"| 이번 수집에서 새로 들어온 논문 | {new_today} |",
               f"| 누적 수집 | {len(state['papers'])} |",

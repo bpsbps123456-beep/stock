@@ -1,0 +1,84 @@
+id: ssrn:7739258
+title: 'Co-Movement and Momentum Crashes: Three Pre-Registered Discovery-Confirmation Tests across 24 Equity Markets'
+authors:
+- Zongyuan GE
+url: https://papers.ssrn.com/abstract=7739258
+published: '2026-12-02'
+slug: size_value_correlation_overlay
+source: ssrn
+source_depth: abstract
+paper_sample:
+  start: null
+  end: null
+  market: '사전 등록 2차: 미국 발견, 유럽·일본·일본 제외 아시아태평양 확인, 연도 미기재'
+claim:
+  metric: 다음 달 모멘텀 예측
+  note: 2·3차 규칙에서 동조 1표준편차 상승 후 다음 달 모멘텀 −0.23~−0.26%p. 2차 95% 구간 [−0.639,+0.035], 사전 5% 문턱 미통과.
+formulas:
+- name: 평균 상관
+  text: 직전 63일 크기×가치/성장 ETF 일수익의 비대각 Pearson 상관 평균. 전체 창 유효·비상수인 셀이 4개 이상.
+- name: 적용
+  text: 당월 직전 말의 지표가 직전 12개의 월별 지표 중앙값을 넘으면 위험 목표 비중을 절반으로 줄임. 한도 1, 연 15% 위험 목표.
+variables:
+- name: 동조 입력
+  definition: 주식 스타일 ETF에서 당일 종가 후 알 수 있는 조정 수익. 크기 3×가치/성장 2.
+  data: 각 월말까지 관찰. 12개월 문턱에 현재 점수 제외.
+- name: 모멘텀 자산
+  definition: 롱온리 MTUM 또는 PDP, 전월 유효 일수익 15일 이상으로 σ를 계산
+  data: 전월 종가까지
+entry: 새 달 첫 거래일에 변동성 목표와 동조 경보로 산출한 비중만큼 매수
+exit: 다음 달 재결정, 현금 수익 0
+timeframe: 월간 결정, 조정 일봉
+rebalance: monthly
+data_required:
+- IVE
+- IVW
+- IJJ
+- IJK
+- IJS
+- IJT
+- VTV
+- VUG
+- VOE
+- VOT
+- VBR
+- VBK
+- MTUM·PDP 조정 종가
+adaptation: 원문 규모×장부가/시가 포트폴리오를 S&P 대·중·소형 가치/성장 ETF 6개로 번역했다. 대체는 같은 셀의 Vanguard 6개. 미국 발견 규칙의 대용 시험이며 해외 3개 지역의 사전 등록 성과는 검증할
+  수 없다. 63일, 최소 4셀은 사전 선택. 초록에 없는 비교창 12개월·중앙값 문턱·경보시 절반·연 15%와 1배 상한을 고정했다. 자기자금 롱온리 ETF는 원문의 롱숏 모멘텀과 손익이 다르다. 엔진은 ETF 보유와 비교하므로
+  경보만의 증분은 별도 무경보 산식과 비교한다.
+testable: true
+implementation:
+  module: paperlab.strategies.size_value_correlation_overlay
+  universe:
+    tickers:
+    - MTUM
+  alt_universe:
+    tickers:
+    - PDP
+  benchmark: ticker:MTUM
+  long_only: true
+  alt_params:
+    asset: PDP
+    styles:
+    - VTV
+    - VUG
+    - VOE
+    - VOT
+    - VBR
+    - VBK
+  alt_benchmark: ticker:PDP
+  extra_data:
+  - IVE
+  - IVW
+  - IJJ
+  - IJK
+  - IJS
+  - IJT
+  - VTV
+  - VUG
+  - VOE
+  - VOT
+  - VBR
+  - VBK
+extracted_by: codex-astra

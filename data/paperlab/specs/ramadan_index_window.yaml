@@ -1,0 +1,47 @@
+id: "ssrn:7706198"
+slug: "ramadan_index_window"
+title: "Did the Ramadan Effect Survive Its Own Discovery? Out-of-Sample Evidence from Turkey, Malaysia, Indonesia and the United States, 1990–2026"
+authors: ["Mohammad Azhan Chowdhry"]
+source: "ssrn"
+url: "https://papers.ssrn.com/abstract=7706198"
+published: "2026-11-20"
+source_depth: "abstract"
+paper_sample:
+  start: "1989"
+  end: "2026"
+  market: "튀르키예·말레이시아·인도네시아 1989~2007 재검토, 2008~2026 표본외. 미국 SPY 대조 1994~2026."
+claim:
+  metric: "라마단 기간 수익률 대 무작위 동일 길이 구간"
+  note: "3국 동일가중 1989~2007 +5.27% 대 +1.69%(p=0.025), 2008~2026 −0.06% 대 +0.82%(p=0.867). 미국 SPY +0.81% 대 +0.94%(p=0.57). 시장별 동일 길이 무작위 구간 5,000세트를 사용했다."
+formulas:
+  - name: "금식월"
+    text: "S=라마단 첫 금식일, E=이드 첫날. 의사결정 세션 A=첫 금식일 전 마지막 XNYS 거래일, B=이드 전 마지막 XNYS 거래일. A≤t<B인 종가에서 다음 시가 목표를 1로 정한다."
+  - name: "가격 결측"
+    text: "해당일 종가가 유효한 거래 대상에 동일 배분하고 월 밖에는 현금이다."
+variables:
+  - name: "S,E"
+    definition: "사전에 계산·발표한 북미 달력. 2026년 2월 18일~3월 19일 금식, 이드 3월 20일. 2025-12-11 공지로 2026 신호 전 이용 가능."
+    data: "https://iccl.alminaret.com/announcement/ramadan-2026-1447-ah"
+  - name: "달력"
+    definition: "북미 천문력 계산표와 예정된 뉴욕 증시 휴장일. 미래 실현 가격이나 거래일 배열의 다음 행을 보지 않는다."
+    data: "https://hisabmu.com/fcna.html"
+  - name: "C_i"
+    definition: "당일까지 거래 가능한 ETF의 조정 종가, 체결은 다음 실제 시가"
+    data: "미국 ETF 일봉"
+entry: "기본은 첫 금식일 전 마지막 거래일 종가 결정, 다음 시가 보유 시작."
+exit: "이드 전 마지막 거래일 종가에 청산 결정, 다음 시가 현금."
+timeframe: "일봉·연 1회 안팎의 외생 사건"
+rebalance: "event"
+data_required: ["SPY와 TUR·EWM·EIDO 조정 시가·종가","북미 천문력 식으로 사전 공지된 라마단 시작과 이드","XNYS 예정 거래일"]
+testable: true
+adaptation: "논문에 직접 나온 미국 대조군 SPY를 주 시험으로 삼는다. 다른 종목 시험은 논문의 주 3개국을 미국 상장 TUR·EWM·EIDO 동일가중으로 대리한다. 해당 ETF는 미국 달러·미국 시가·자체 추종지수이며 각국의 현지 지수·통화·달 관측일과 다를 수 있다. 원 종가 두 번을 각각 다음 시가로 옮겼다. 엔진 기준은 연중 SPY(대체는 동일가중 보유)이며 원 논문의 길이 일치 무작위 창과 다르다. 월의 100%를 보유하는 원 기본값에 대해 달력일 기간만 70%,80%,120%,130%로 바꾼다. 2026년 1회만으로 계절성의 반복 유무를 추정할 수 없다."
+implementation:
+  module: "paperlab.strategies.ramadan_index_window"
+  universe:
+    tickers: ["SPY"]
+  benchmark: "ticker:SPY"
+  alt_universe:
+    tickers: ["TUR","EWM","EIDO"]
+  alt_benchmark: "equal_weight"
+  long_only: true
+extracted_by: "codex-astra"

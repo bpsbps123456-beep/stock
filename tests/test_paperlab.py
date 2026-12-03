@@ -60,6 +60,16 @@ class EngineTest(unittest.TestCase):
         self.assertGreater(engine.bootstrap_p(noise - noise.mean()), 0.3)
         self.assertLess(engine.bootstrap_p(noise + 0.004), 0.01)
 
+    def test_index_only_holiday_rows_do_not_break_open_to_open(self):
+        index = pd.to_datetime(["2026-11-24", "2026-11-25", "2026-11-26", "2026-11-27", "2026-11-30"])
+        opens = pd.DataFrame({"A": [100, 110, np.nan, 121, 133.1], "^VIX": [20, 21, 22, 23, 24]}, index=index)
+        fields = data.stock_sessions({f: opens.copy() for f in data.FIELDS}, ["A"])
+        panel = data.Panel(fields, ["A"])
+        self.assertNotIn(pd.Timestamp("2026-11-26"), panel.dates)       # 보조 지수만 있는 휴장일
+        sim = engine.simulate(panel, pd.DataFrame({"A": 1.0}, index=panel.dates), cost_per_side=0.001)
+        self.assertAlmostEqual(sim["gross"].loc["2026-11-25"], 0.10)    # 휴장을 건너뛴 시가→시가 수익이 살아 있다
+        self.assertEqual(int((sim["turnover"] > 0).sum()), 1)           # 휴장 전후로 없는 매매가 생기지 않는다
+
     def test_unfinished_session_is_dropped(self):
         frame = pd.DataFrame({"x": [1, 2]}, index=pd.to_datetime(["2026-12-02", "2026-12-03"]))
         during = datetime(2026, 12, 3, 11, 0, tzinfo=ZoneInfo("America/New_York"))
@@ -107,6 +117,12 @@ class VerdictTest(unittest.TestCase):
                                                 kwargs.get("neighbors", [0.1] * 4), kwargs.get("alt", self.good))
             self.assertEqual(verdict, "FAILED", label)
             self.assertIn(label, reason)
+
+    def test_one_or_two_trades_is_not_testable(self):
+        rare = dict(self.good, activity={"days_differs": 200, "trade_days": 2})
+        verdict, reason, _ = evaluate.judge(rare, rare, [0.1] * 4, rare)
+        self.assertEqual(verdict, "NOT TESTABLE")
+        self.assertIn("매매한 날", reason)
 
     def test_no_activity_is_not_testable(self):
         idle = _summary(0.0, 0.0, 0.0, 0.0, [0, 0, 0], 1.0, differs=3)

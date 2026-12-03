@@ -1,0 +1,36 @@
+id: "ssrn:7704338"
+slug: "nifty_volatility_reversal"
+title: "Momentum vs Mean-Reversion Across Volatility Regimes: Evidence from Nifty 50 Stocks, 2010-2025"
+authors: ["Yashvasin Agarwal"]
+source: "ssrn"
+url: "https://papers.ssrn.com/abstract=7704338"
+published: "2026-11-20"
+source_depth: "abstract"
+paper_sample:
+  start: "2010"
+  end: "2025"
+  market: "인도 Nifty 50. 114번의 지수 변경과 16건의 기업 분할을 복원. 2010~2019 발견, 2020~2025 확인."
+claim:
+  metric: "변동성 국면별 샤프 차이"
+  note: "인도 거래비용 반영 후 롱숏 반전은 손실이었다. 두 전략의 샤프 차이의 차이는 2010~2019 비용 20bp 반영 +2.54(p=0.0059), 2020~2025 +1.19(p=0.21)."
+formulas:
+  - name: "1주 반전"
+    text: "지난 1주 수익률 하위 종목 매수·상위 종목 매도."
+  - name: "비교"
+    text: "시점 t까지의 변동성 상태별로 샤프 차이를 정상 블록 부트스트랩 검정한다. 초록에서 별도의 국면 전환 매매 문턱은 확인되지 않는다."
+variables:
+  - name: "순위 입력"
+    definition: "그 시점의 Nifty 50 안의 직전 가격과 기업 분할 조정"
+    data: "NSE 구성 이력, 분할 복원 가격"
+  - name: "vol_state(t)"
+    definition: "t까지 알려진 시장 변동성 상태"
+    data: "구체적 창과 문턱 미기재"
+entry: "지난 1주 수익률 하위 종목 매수·상위 종목 매도."
+exit: "다음 재구성에서 순위가 바뀌면 교체한다."
+timeframe: "일봉 기반 국면 조건부 비교. 보유·재구성 주기 미기재."
+rebalance: "원 연구 기준, 시간 단위 참조"
+data_required: ["시점별 Nifty 50 명단","분할·합병 반영 일봉","인도 거래비용과 국면 자료"]
+testable: false
+not_testable_reason: "인도 당시 구성·분할·거래비용이 원 결론의 핵심이며 미국 현재 구성 종목 시험은 그 효과를 검증하지 못한다."
+adaptation: "초록에서 확인되는 조건만 기록했다."
+extracted_by: "codex-astra"
