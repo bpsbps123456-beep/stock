@@ -15,6 +15,7 @@ function readOption(name) {
 }
 const weakness = readOption("--weakness");
 const checkpoints = readOption("--checkpoints");
+const onset = readOption("--onset");
 
 // PineTS models its session namespace as a 24/7 market. Pass the two exchange
 // flags through the otherwise unused volume field. Prices, times and rule code
@@ -29,6 +30,7 @@ const instrumented = source
         'plot(pastDips, "audit_dips")',
         weakness ? 'plot((weakMark ? 1 : 0) + (failToday ? 2 : 0) + (repairToday ? 4 : 0) + (failNext ? 8 : 0) + (repairNext ? 16 : 0), "audit_weakness")' : "",
         checkpoints ? 'plot((checkpointStrong ? 1 : 0) + (checkpointWeak ? 2 : 0), "audit_check")' : "",
+        onset ? 'plot((onsetMark ? 1 : 0) + (repeatOnset ? 2 : 0), "audit_onset")' : "",
     ].join("\n");
 
 async function verify(symbol, mode, setting) {
@@ -45,6 +47,7 @@ async function verify(symbol, mode, setting) {
     };
     const engine = new PineTS(provider, symbol, "5", candles.length);
     const inputs = { "하락을 찾는 시간대": mode === "full" ? "24시간" : "프리장만" };
+    if (onset) inputs["회복장 초입 관찰 (QQQ 프리장)"] = true;
     if (setting) {
         const [minutes, portion] = setting.split("-");
         inputs["연구용 회복 확인"] = minutes + "분 · " + portion + "%";
@@ -63,6 +66,14 @@ async function verify(symbol, mode, setting) {
     assert.deepEqual(states, target.states, symbol + " " + mode + " prior-session regime");
     const signals = Object.values(marks).reduce((n, bits) => n + [1, 2, 4].filter(bit => bits & bit).length, 0);
     console.log(symbol, mode, "matched", signals, "signals and", Object.keys(states).length, "opening states");
+    if (onset) {
+        const expected = symbol === "QQQ" && mode === "pre" ? Object.fromEntries(
+            Object.entries(onset).filter(([time]) => Number(time) <= candles.at(-1).openTime)) : {};
+        const actual = Object.fromEntries(plots.audit_onset.data.filter(p => p.value > 0).map(p => [p.time, p.value]));
+        assert.deepEqual(actual, expected, symbol + " " + mode + " onset and repeat marks");
+        console.log(symbol, mode, "matched", Object.keys(actual).length, "onset days of which",
+            Object.values(actual).filter(bits => bits & 2).length, "repeat days");
+    }
     if (weakness) {
         const losses = Object.fromEntries(plots.audit_weakness.data.filter(p => p.value > 0).map(p => [p.time, p.value]));
         assert.deepEqual(losses, weakness[symbol][mode], symbol + " " + mode + " weakness/first/second-close marks");

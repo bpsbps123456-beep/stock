@@ -4,6 +4,7 @@ indicator("한국 낮·프리장 낙폭 회복과 약화", shorttitle = "낙폭 
 string sourceMode = input.string("24시간", "하락을 찾는 시간대", options = ["24시간", "프리장만"], tooltip = "24시간 모드는 차트 세션도 24시간으로 설정하세요. 프리장만 모드는 확장 거래 시간 또는 24시간 차트에서 동작합니다.")
 bool full = sourceMode == "24시간"
 bool showWeak = input.bool(true, "회복력 약화와 하루·이틀 확인 표시")
+bool showOnset = input.bool(false, "회복장 초입 관찰 (QQQ 프리장)", tooltip = "QQQ 확장 거래 시간 5분봉에서 '프리장만'을 선택하세요. 최근 약세 뒤 낙폭 절반을 두 봉 연속 회복하면 관찰, 최근 세 거래일 중 서로 다른 두 날에서 회복하면 2일로 표시합니다.")
 string checkpointChoice = input.string("끔", "연구용 회복 확인", options = ["끔", "60분 · 50%", "60분 · 75%", "120분 · 50%", "120분 · 75%"], tooltip = "QQQ·SOXX에서 첫 하락 후 지정 시각에만 표시합니다. 두 연속 종가가 선택한 회복선 위이면 강함, 기존 상승·회복 조건에서 두 종가가 아래이면 약함입니다.")
 bool checkpointEnabled = checkpointChoice != "끔" and syminfo.ticker != "SPY"
 int checkpointMinutes = str.contains(checkpointChoice, "120분") ? 120 : 60
@@ -37,6 +38,11 @@ var array<int> halfHistory = array.new_int()
 var array<float> recentCloses = array.new_float()
 var float sessionClose = na
 var bool watchLoss = false
+var float firstJuneClose = na
+var bool weakAtLastOpen = false
+var bool weakAtPreviousOpen = false
+var bool recentWeakOpen = false
+var bool halfInPreviousTwo = false
 var int dipEnd = na
 var int belowEnd = na
 var int checkpointSide = 0
@@ -73,6 +79,9 @@ bool failNext = false
 bool repairNext = false
 bool useBar = tradeDate >= 20260602 and phase > 0 and (full or not night)
 
+if barstate.isconfirmed and tradeDate == 20260601 and lastRegular
+    firstJuneClose := close
+
 if barstate.isconfirmed and useBar
     if na(activeDate) or activeDate != tradeDate
         if sawRegular
@@ -95,6 +104,13 @@ if barstate.isconfirmed and useBar
             if na(price)
                 hasSix := false
         bool rising = hasSix and array.last(recentCloses) > array.first(recentCloses) + EPS
+        float fiveSessionsBack = hasSix ? array.first(recentCloses) : array.size(recentCloses) == 5 and firstChartDate <= 20260601 ? firstJuneClose : na
+        bool weakNow = not na(fiveSessionsBack) and array.last(recentCloses) < fiveSessionsBack - EPS
+        recentWeakOpen := weakNow or weakAtLastOpen or weakAtPreviousOpen
+        weakAtPreviousOpen := weakAtLastOpen
+        weakAtLastOpen := weakNow
+        int dayCount = array.size(halfHistory)
+        halfInPreviousTwo := (dayCount >= 1 and array.get(halfHistory, dayCount - 1) == 1) or (dayCount >= 2 and array.get(halfHistory, dayCount - 2) == 1)
         watchLoss := rising and array.size(halfHistory) == 10 and dipDays >= 3 and halfDays * 2 > dipDays
         priorWarningLine := todayResult == -1 ? warningLine : na
         todayResult := 0
@@ -187,10 +203,14 @@ if barstate.isconfirmed and useBar
 int krMinute = hour(time_close, KR) * 60 + minute(time_close, KR)
 bool manual = krMinute >= 480 and krMinute <= 1425
 bool displayLines = activeDate == tradeDate and armed and useBar
+bool onsetMark = showOnset and syminfo.ticker == "QQQ" and not full and recentWeakOpen and confirmMark
+bool repeatOnset = onsetMark and halfInPreviousTwo
 plot(displayLines ? peak : na, "하락 직전 고점", color = color.orange, linewidth = 2, style = plot.style_linebr)
 plot(displayLines ? (peak + lowClose) / 2 : na, "절반 회복선 (확인 시 고정)", color = color.aqua, style = plot.style_linebr)
 plotshape(dipMark, title = "하락 감지", text = "하락", style = shape.triangledown, location = location.abovebar, color = color.orange, textcolor = color.orange, size = size.tiny)
-plotshape(confirmMark, title = "절반 회복 확인", text = "½", style = shape.circle, location = location.belowbar, color = color.aqua, textcolor = color.aqua, size = size.tiny)
+plotshape(confirmMark and not onsetMark, title = "절반 회복 확인", text = "½", style = shape.circle, location = location.belowbar, color = color.aqua, textcolor = color.aqua, size = size.tiny)
+plotshape(onsetMark and not repeatOnset, title = "약세 후 절반 회복 관찰", text = "관찰", style = shape.circle, location = location.belowbar, color = color.aqua, textcolor = color.aqua, size = size.tiny)
+plotshape(repeatOnset, title = "최근 세 거래일 중 두 날 회복", text = "2일", style = shape.diamond, location = location.belowbar, color = color.teal, textcolor = color.teal, size = size.tiny)
 plotshape(regainMark, title = "고점 재도달", text = "원점", style = shape.diamond, location = location.abovebar, color = color.lime, textcolor = color.lime, size = size.tiny)
 plotshape(checkpointStrong, title = "지정 시각 회복 유지", text = "유지", style = shape.triangleup, location = location.belowbar, color = color.blue, textcolor = color.blue, size = size.tiny)
 plotshape(checkpointWeak, title = "지정 시각 회복 미달", text = "미달", style = shape.triangledown, location = location.abovebar, color = color.maroon, textcolor = color.maroon, size = size.tiny)
@@ -219,6 +239,8 @@ if barstate.islast
 
 alertcondition(dipMark, "하락 감지", "{{ticker}} · 한국 낮/프리장 기준 낙폭 도달 (5분봉 마감)")
 alertcondition(confirmMark, "절반 회복 확인", "{{ticker}} · 낙폭 절반 이상에 5분봉 두 개 연속 마감")
+alertcondition(onsetMark, "QQQ 약세 후 절반 회복 관찰", "QQQ · 최근 약세 뒤 프리장 낙폭 절반 이상에 두 봉 연속 마감")
+alertcondition(repeatOnset, "QQQ 최근 세 거래일 중 두 날 회복", "QQQ · 최근 세 거래일 중 오늘 포함 두 날에 프리장 낙폭 절반 회복")
 alertcondition(regainMark, "고점 재도달", "{{ticker}} · 하락 직전 시간대 고점 회복 (5분봉 마감)")
 alertcondition(confirmMark and state == 1 and manual, "회복 우세일 · 자정 전 절반 회복", "{{ticker}} · 직전 10일 회복 우세 + 수동 관측 시간 내 절반 회복")
 alertcondition(showWeak and weakMark, "회복력 약화", "{{ticker}} · 최근 상승·회복 구간에서 하락 1시간 이후 절반선 아래 2봉")
