@@ -1,0 +1,62 @@
+//@version=6
+// 연속 음봉 숏 관찰 지표 (2026-12-07 연구 data/derived/analysis/red_run_short_20261207, 판정: 기각 — 관찰용)
+// 트레이딩뷰 24시간 40분봉 SOXL·SOXX 차트에 얹는다(SOXS 매수 관찰). 연구 정의와 같게 빨간 봉 = 종가<시가, 음봉 수는 봉 마감 기준,
+// 필터는 마지막 완성 봉 값, 일봉·주봉은 끝난 봉만 쓴다.
+// 기본값 = 연구에서 가장 가까웠던(약함) 규칙: 4번째 음봉 '이탈'(음봉 3개 뒤 다음 봉이 직전 봉 저가 아래로) + EMA20/60 데드크로스 20봉 안,
+//          그날 정규장 종가 청산. 2026 순차 +199.6%(42건)이지만 상반기 +6%(사실상 0)·사후 선택이고,
+//          봉 경계를 10분만 옮겨도 +8.7%로 줄었다. 이 지표의 봉 경계(차트 세션 설정)가 연구(20:00 ET 기준)와 다르면 신호도 다르다.
+// 주의: 연구의 일봉은 정규장 종가(16:00 ET)에 확정되지만 request.security("D")[1]은 차트 세션일 기준이라
+//       애프터장(16:00~20:00 ET)에서는 하루 앞 일봉을 쓴다. 이탈 경보는 틱이 직전 저가 아래로 가면 울린다(연구는 5분봉 종가 기준).
+indicator("연속 음봉 숏 관찰(검증 실패·관찰용)", overlay = true, max_labels_count = 500)
+
+k        = input.int(4, "몇 번째 연속 음봉에서 보나", minval = 2, maxval = 8)
+useDead  = input.bool(true,  "EMA20/60 데드크로스 20봉 안(가장 가까웠던 후보, 약함)")
+useFlip  = input.bool(false, "EMA60 기울기 최근 6봉 안 양→음 전환(사용자 아이디어, 반박됨)")
+useBody  = input.bool(false, "마지막 음봉 몸통이 EMA60 관통(EMA60 깨기, 반박됨)")
+useDGrn  = input.bool(false, "직전 일봉 양봉(반박됨)")
+useWkBlw = input.bool(false, "직전 주봉 종가 < 주봉 EMA10(QQQ 사전 등록 1위의 재료, 반박됨)")
+useDRsi  = input.bool(false, "직전 일봉 RSI14 < 40")
+showEma  = input.bool(true,  "EMA20·60 표시")
+
+ema20 = ta.ema(close, 20)
+ema60 = ta.ema(close, 60)
+plot(showEma ? ema20 : na, "EMA20", color.new(color.orange, 20))
+plot(showEma ? ema60 : na, "EMA60", color.new(color.blue, 20))
+
+var int run = 0
+run := close < open ? run + 1 : 0
+
+s3 = ema60 - ema60[3]
+prevPos = false
+for q = 1 to 6
+    prevPos := prevPos or (s3[q] > 0)
+flip = s3 < 0 and prevPos
+
+body = open > ema60 and close < ema60
+
+d2060 = ema20 - ema60
+dead = false
+for q = 0 to 19
+    dead := dead or (d2060[q] < 0 and d2060[q + 1] >= 0)
+
+[dO, dC] = request.security(syminfo.tickerid, "D", [open[1], close[1]], lookahead = barmerge.lookahead_on)
+dGreen = dC > dO
+dRsi = request.security(syminfo.tickerid, "D", ta.rsi(close, 14)[1], lookahead = barmerge.lookahead_on)
+[wC, wE] = request.security(syminfo.tickerid, "W", [close[1], ta.ema(close, 10)[1]], lookahead = barmerge.lookahead_on)
+wBelow = wC < wE
+
+okF = (not useFlip or flip) and (not useBody or body) and (not useDead or dead) and (not useDGrn or dGreen) and (not useWkBlw or wBelow) and (not useDRsi or dRsi < 40)
+
+// ① 이탈 감시: 음봉 k−1개가 닫히고 필터를 통과하면, 다음 봉 동안 직전 봉 저가를 감시선으로 긋는다.
+armed = run[1] == k - 1 and okF[1]
+watch = armed ? low[1] : na
+plot(watch, "이탈 감시선(직전 봉 저가)", color.new(color.red, 30), 2, plot.style_linebr)
+brk = armed and low < low[1]
+plotshape(brk, "이탈(k번째 음봉 진입 관찰)", shape.triangledown, location.abovebar, color.new(color.red, 0), size = size.small, text = "B")
+alertcondition(brk, "연속 음봉 이탈 관찰", "{{ticker}} 연속 음봉 이탈 — 관찰용(검증 실패)")
+
+// ② 마감 기준: k번째 음봉이 필터를 통과한 채 닫힘
+sig = run == k and okF and barstate.isconfirmed
+plotshape(run == k and not okF, "음봉 k개(필터 불통과)", shape.circle, location.abovebar, color.new(color.gray, 40), size = size.tiny)
+plotshape(sig, "k번째 음봉 마감(필터 통과)", shape.xcross, location.abovebar, color.new(color.maroon, 0), size = size.tiny)
+alertcondition(sig, "연속 음봉 마감 관찰", "{{ticker}} k번째 음봉 마감 — 관찰용(검증 실패)")
