@@ -89,4 +89,5 @@
 | `results/combine_*_{reliability.csv,walkforward.json,counts.json}` | 결합 결과(상위 표 parquet는 Git 제외, `py combine.py wide`로 재생성) |
 | `results/lift_*.csv`, `exit_*.csv`, `costs*.json`, `verify_*` | 계열 개선폭·청산 분석·실측 호가·반박 검증 |
 | `red_run_short.pine` | 트레이딩뷰 관찰 지표(이름에 '검증 실패' 표시) |
+| `red_run_short_trades.pine` | 매수·매도 지점 표시 지표(2026-12-08, SOXS 차트에 얹음, 미리 설정 R1·본안). 사용자 트레이딩뷰 계정에 '연속 음봉 숏 매수·매도 표시 (관찰용)'으로 저장(USER;ed8032799f464c25a88f896d85fa20bd). 트레이딩뷰 컴파일 통과 |
 | 재생성 | `py fetch.py` → `py landscape.py` → `py combine.py focus|wide` → `py user_table.py` → `py report.py` (`code/`에서) |
