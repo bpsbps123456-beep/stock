@@ -120,6 +120,7 @@
 - KRX 종목에 `get_forecasts`를 쓰지 않는다. EPS가 USD 환산값인데 KRW로 표기되고 목표가가 빠진다.
 - `get_financial_history`의 분기 라벨은 달력 분기다. 회사 회계분기명과 대조한 뒤 쓴다(MU 5월 분기 = "Q2 2026", 회사 표기 FQ3).
 - 데이터는 미국 15분·KRX 20분 지연이다. 장중 가격 판단에 쓰지 않는다.
+  - 2026-12-08 확인: 사용자 계정 재연결 뒤 미국 종목 `get_symbol_data_batch` 시세는 `update_mode: streaming`(실시간)으로 왔다. `get_ohlcv`는 정규장 봉만 준다(프리·애프터·23시간 야간 봉 없음). 24시간 봉은 Alpaca SIP·BOATS로 본다. 위 '장중 가격 판단 금지'는 사용자 결정 전까지 그대로다.
 
 ---
 
