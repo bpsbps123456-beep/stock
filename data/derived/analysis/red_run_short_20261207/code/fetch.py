@@ -46,6 +46,10 @@ def _get(session, url, params, headers, pace):
     raise RuntimeError(f"재시도 초과: {params.get('symbols')}")
 
 
+# 미국 주식 23시간 거래(거래소 야간 세션 21:00~04:00 ET) 시작: 2026-12-06(일) 밤. 그 뒤 야간은 SIP 에 실린다(Blue Ocean SOXL·SOXS 체결 0건).
+SIP_NIGHT_FROM = pd.Timestamp("2026-12-06 20:00", tz=ET)
+
+
 def download(url, symbols, feed, headers, pace, name):
     params = {"symbols": ",".join(symbols), "timeframe": "5Min",
               "start": START.tz_convert("UTC").isoformat(),
@@ -72,8 +76,8 @@ def download(url, symbols, feed, headers, pace, name):
     d = d.drop_duplicates(["symbol", "start"])
     loc = d["start"].dt.tz_convert(ET)
     mins = loc.dt.hour * 60 + loc.dt.minute
-    if feed == "sip":            # 프리·정규·애프터만(야간은 BOATS가 맡는다)
-        d = d[(mins >= 240) & (mins < 1200)]
+    if feed == "sip":            # 프리·정규·애프터만(야간은 BOATS가 맡는다). 23시간 거래 시작 뒤 야간은 SIP 를 남긴다
+        d = d[((mins >= 240) & (mins < 1200)) | (loc >= SIP_NIGHT_FROM)]
     elif feed == "boats":        # 야간만
         d = d[(mins >= 1200) | (mins < 240)]
     bad = ~((d.low > 0) & (d.low <= d[["open", "close"]].min(axis=1)) & (d.high >= d[["open", "close"]].max(axis=1)))

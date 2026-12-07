@@ -38,6 +38,11 @@ def fetch_live():
     headers, pace = keys(), Pace(3.0)
     F.download(F.URL, F.SYMBOLS, "sip", headers, pace, "sip_5Min_live")
     F.download(F.URL, F.SYMBOLS, "boats", headers, pace, "boats_5Min_live")
+    # 23시간 거래 뒤 같은 5분봉이 SIP(거래소 야간)·BOATS 둘 다 있으면 SIP 를 쓴다(거래량이 훨씬 크다)
+    sip = pd.read_parquet(E.CACHE / "sip_5Min_live.parquet")
+    boats = pd.read_parquet(E.CACHE / "boats_5Min_live.parquet")
+    key = set(zip(sip.symbol, sip.start))
+    boats[[k not in key for k in zip(boats.symbol, boats.start)]].to_parquet(E.CACHE / "boats_5Min_live.parquet")
     return end + pd.Timedelta(minutes=5)
 
 
