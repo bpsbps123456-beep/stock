@@ -73,12 +73,21 @@ DEFAULT_COSTS = {  # 반 호가(가격 비율). 정규장 값은 sox_open_switch
 }
 
 _TRUNC = {"ns": None}   # 미래정보 점검용 자료 잘라내기(set_truncation)
+_OFFSET = {"min": 0}    # 봉 경계 이동(분). 0 = 세션 기준점(24h 20:00, ext 04:00, reg 09:30, BTC 00:00 UTC)
 
 
 def set_truncation(ns=None):
     """ns 이후 5분봉을 모두 버린 세계로 바꾼다(None = 원래대로). 캐시를 비운다."""
     _TRUNC["ns"] = ns
     for f in (base5, bars, _daily, events, exec_arrays, _ind):
+        f.cache_clear()
+
+
+def set_bar_offset(minutes=0):
+    """봉 경계를 세션 기준점 + minutes 로 옮긴다(첫 minutes 분은 짧은 봉 하나). 차트마다 봉 경계가 다를 때의 강건성 점검용
+    (대전제 연구 관문 ⑤, 2026-12-07). 시간봉에 의존하는 캐시를 비운다."""
+    _OFFSET["min"] = int(minutes)
+    for f in (bars, events, _ind):
         f.cache_clear()
 
 
@@ -194,6 +203,8 @@ def bars(sym, size, mode):
         grp = b["sd"][rows]
         sdc = np.clip(grp, 0, len(ends) - 1)
         sess_end = closes[sdc] if mode == "reg" else ends[sdc]
+    if _OFFSET["min"]:
+        m = m - _OFFSET["min"]          # 음수 구간은 봉 번호 −1(세션 첫 짧은 봉)
     t = b["t"][rows]
     binno = m // size
     key = grp * 100000 + binno

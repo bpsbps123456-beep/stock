@@ -2,6 +2,7 @@
 
 combo = dict(pair, size, mode, red, entry, exec, k, filt('ALL' | 원자 | '원자 & 원자'), exit)
 """
+import importlib
 import os
 for _v in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(_v, "1")   # 여러 프로세스 동시 실행 때 BLAS 스레드 경합 방지(계열 에이전트 보고)
@@ -21,6 +22,18 @@ def mods():
     if _MODS is None:
         _MODS = C.atom_modules()
     return _MODS
+
+
+def set_offset(minutes):
+    """봉 경계 이동(engine.set_bar_offset)과 함께 그 봉에 기대는 모든 캐시(scan.load, 원자 모듈 메모)를 비운다."""
+    E.set_bar_offset(minutes)
+    S.load.cache_clear()
+    for m in mods() + [importlib.import_module("atoms_regime")] if (E.HERE / "atoms_regime.py").exists() else mods():
+        for v in vars(m).values():
+            if callable(getattr(v, "cache_clear", None)):
+                v.cache_clear()
+            elif isinstance(v, dict) and v is getattr(m, "_MEMO", None):
+                v.clear()
 
 
 def base_of(c):
