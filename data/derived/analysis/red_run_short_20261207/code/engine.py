@@ -64,8 +64,11 @@ WINDOWS = {
     "q4": ("2026-09-01", "2026-12-04"),
     "s1": ("2026-07-01", "2026-09-30"),   # 7월 이후 연구(h/protocol.md): 고르기
     "s2": ("2026-10-01", "2026-12-04"),   # 7월 이후 연구: 확인
+    "bear25": ("2025-01-23", "2025-04-08"),  # 2025 하락장(SOXX 1/22 고점 → 4/8 저점, 사후 구간), set_era("2025a") 필요
+    "below25": ("2025-01-02", "2025-06-02"), # 2025 SOXX < 200일선 구간(규칙 기반, 반등 포함)
 }
 EVENT_START = pd.Timestamp("2025-09-02")
+_ERA = {"name": None}   # None = 기본(2025-06~). "2025a" = 2024-11~2025-05 자료를 더하고 사건을 2025-01-02부터(2025 하락장 확인)
 CUTOFF_NS = pd.Timestamp("2026-12-04 20:00", tz=ET).value
 
 DEFAULT_COSTS = {  # 반 호가(가격 비율). 정규장 값은 sox_open_switch 실측(SOXS 5~6bp), 나머지는 보수 가정 → costs.json 이 덮는다.
@@ -96,8 +99,8 @@ def set_bar_offset(minutes=0):
 # ---------------------------------------------------------------- 달력
 @lru_cache(None)
 def calendar():
-    cal = xcals.get_calendar("XNYS", start="2025-01-01", end="2027-03-31")
-    sch = cal.schedule.loc["2025-01-01":"2027-03-30"]
+    cal = xcals.get_calendar("XNYS", start="2024-06-01", end="2027-03-31")
+    sch = cal.schedule.loc["2024-06-01":"2027-03-30"]
     days = sch.index.values.astype("datetime64[D]")
     opens = pd.DatetimeIndex(sch["open"]).as_unit("ns").asi8
     closes = pd.DatetimeIndex(sch["close"]).as_unit("ns").asi8
@@ -124,10 +127,22 @@ def month_of(sd):
 # ---------------------------------------------------------------- 5분봉
 @lru_cache(None)
 def _raw():
-    sip = pd.read_parquet(CACHE / "sip_5Min.parquet")
-    boats = pd.read_parquet(CACHE / "boats_5Min.parquet")
-    crypto = pd.read_parquet(CACHE / "crypto_5Min.parquet")
-    return pd.concat([sip, boats, crypto], ignore_index=True)
+    names = ["sip_5Min", "boats_5Min", "crypto_5Min"]
+    if _ERA["name"]:
+        names += [f"{n}_{_ERA['name']}" for n in names]
+    d = pd.concat([pd.read_parquet(CACHE / f"{n}.parquet") for n in names], ignore_index=True)
+    return d.drop_duplicates(["symbol", "start"], keep="last")
+
+
+def event_start():
+    return pd.Timestamp("2025-01-02") if _ERA["name"] == "2025a" else EVENT_START
+
+
+def set_era(name=None):
+    """자료 시대를 바꾼다(None = 기본, '2025a' = 2025 하락장 확인). 모든 캐시를 비운다."""
+    _ERA["name"] = name
+    for f in (_raw, base5, bars, _daily, events, exec_arrays, _ind):
+        f.cache_clear()
 
 
 @lru_cache(None)
@@ -398,7 +413,7 @@ def events(src, size, mode, red, entry):
         sd = b["sd"].to_numpy()[ev["i_bar"].to_numpy()]
     ev["sd"] = sd
     ev["ph"] = phase_of_time(t)
-    ev = ev[(ev["sd"] >= session_index(EVENT_START)) & (t < CUTOFF_NS)].reset_index(drop=True)
+    ev = ev[(ev["sd"] >= session_index(event_start())) & (t < CUTOFF_NS)].reset_index(drop=True)
     return ev
 
 

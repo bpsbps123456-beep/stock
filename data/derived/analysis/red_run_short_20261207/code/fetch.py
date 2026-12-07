@@ -100,10 +100,18 @@ def vix():
 if __name__ == "__main__":
     CACHE.mkdir(exist_ok=True)
     headers, pace = keys(), Pace(3.0)
+    suffix = ""
+    if len(sys.argv) > 1 and sys.argv[1] == "2025a":
+        # 2025 하락장 확인용(2026-12-07 사용자 요청 "작년 큰 하락장에서도"): 2024-11-01~2025-06-01, 별도 파일.
+        # 2024-11~12 는 지표 예열에만 쓴다. engine.set_era("2025a") 가 읽는다.
+        START = pd.Timestamp("2024-11-01 00:00", tz=ET)
+        CUTOFF = pd.Timestamp("2025-06-01 00:00", tz=ET)
+        suffix = "_2025a"
     with ThreadPoolExecutor(3) as ex:
-        jobs = [ex.submit(download, URL, SYMBOLS, "sip", headers, pace, "sip_5Min"),
-                ex.submit(download, URL, SYMBOLS, "boats", headers, pace, "boats_5Min"),
-                ex.submit(download, CRYPTO_URL, ("BTC/USD",), None, headers, pace, "crypto_5Min")]
+        jobs = [ex.submit(download, URL, SYMBOLS, "sip", headers, pace, "sip_5Min" + suffix),
+                ex.submit(download, URL, SYMBOLS, "boats", headers, pace, "boats_5Min" + suffix),
+                ex.submit(download, CRYPTO_URL, ("BTC/USD",), None, headers, pace, "crypto_5Min" + suffix)]
         for j in jobs:
             j.result()
-    vix()
+    if not suffix:
+        vix()
