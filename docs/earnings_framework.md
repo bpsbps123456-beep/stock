@@ -115,7 +115,9 @@
 
 ### TradingView MCP 사용 규칙
 
-- 대화 중 조회해 사람이 읽는 용도로만 쓴다. 스크립트 입력 연결 금지는 `AGENTS.md`를 따른다.
+- 대화 중 조회해 사람이 읽는 용도로 쓴다. 스크립트 입력 연결 금지는 `AGENTS.md`를 따른다.
+- 쓰기(2026-12-08 사용자 결정): 사용자가 대화에서 요청하면 사용자 계정에 Pine 지표를 저장·수정하고(`create_pine_script`·`update_pine_script`, 먼저 `validate_pine_script`), 가격 알림·워치리스트를 만들거나 고친다. 요청 없이 쓰지 않는다. 저장한 지표의 원본은 해당 연구 폴더에 같은 이름으로 두고 script_id를 보고서에 적는다.
+- Pine 함정(2026-12-08): `request.security("AMEX:SOXL", …)`처럼 종목 문자열만 넘기면 차트가 연장 세션이어도 **정규장** 봉이 온다 → `ticker.modify(sym, session.extended)`를 쓴다. 연장 세션은 04:00~20:00 ET이고 23시간 거래의 야간 봉은 없다. MCP 계산 서버에서는 `input.symbol` 입력이 `symbol_not_auth`로 실패해 `input.string`으로 받는다.
 - `get_earnings_calendar` 도구는 쓰지 않는다. 회계분기 말일(`earnings_release_next_calendar_date`)을 발표일로 섞어 반환한다. 날짜는 `get_symbol_data`로 원시 컬럼을 조회한다.
 - KRX 종목에 `get_forecasts`를 쓰지 않는다. EPS가 USD 환산값인데 KRW로 표기되고 목표가가 빠진다.
 - `get_financial_history`의 분기 라벨은 달력 분기다. 회사 회계분기명과 대조한 뒤 쓴다(MU 5월 분기 = "Q2 2026", 회사 표기 FQ3).

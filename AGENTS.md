@@ -11,7 +11,7 @@
 - Path-B와 Path-F에서는 PER 검색·계산을 실행하지 않는다.
 - 옵션은 Path-O 또는 사용자의 명시적 옵션 요청에서만 다룬다(옵션 도구는 보관 상태, Gate B Path-O). 실적은 Path-E/V/S/I, 뉴스는 Path-N, 애널리스트 추적은 Path-A에서만 수행한다.
 - 섹터·종목 분류의 코드 정본은 `watchlist.py`다. 문서에 워치리스트를 중복 기재하지 않는다.
-- TradingView MCP는 대화 중 조회(Path-E/V/Q)에만 쓴다. 스크립트, `automation/` 프롬프트, 옵션 스코어 입력에 연결하지 않는다(약관 3조 display-only·25조 비자동화 개인 용도). 사용 규칙은 `docs/earnings_framework.md`를 따른다.
+- TradingView MCP는 대화 중 조회(Path-E/V/Q)에 쓰고, 사용자가 대화에서 요청하면 사용자 계정에 Pine 지표 저장·수정과 가격 알림·워치리스트 쓰기도 한다(2026-12-08 사용자 결정). 스크립트, `automation/` 프롬프트, 옵션 스코어 입력에 연결하지 않는다(약관 3조 display-only·25조 비자동화 개인 용도). 사용 규칙은 `docs/earnings_framework.md`를 따른다.
 
 ## 정본 문서
 
