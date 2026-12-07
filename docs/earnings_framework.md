@@ -119,8 +119,13 @@
 - `get_earnings_calendar` 도구는 쓰지 않는다. 회계분기 말일(`earnings_release_next_calendar_date`)을 발표일로 섞어 반환한다. 날짜는 `get_symbol_data`로 원시 컬럼을 조회한다.
 - KRX 종목에 `get_forecasts`를 쓰지 않는다. EPS가 USD 환산값인데 KRW로 표기되고 목표가가 빠진다.
 - `get_financial_history`의 분기 라벨은 달력 분기다. 회사 회계분기명과 대조한 뒤 쓴다(MU 5월 분기 = "Q2 2026", 회사 표기 FQ3).
-- 데이터는 미국 15분·KRX 20분 지연이다. 장중 가격 판단에 쓰지 않는다.
-  - 2026-12-08 확인: 사용자 계정 재연결 뒤 미국 종목 `get_symbol_data_batch` 시세는 `update_mode: streaming`(실시간)으로 왔다. `get_ohlcv`는 정규장 봉만 준다(프리·애프터·23시간 야간 봉 없음). 24시간 봉은 Alpaca SIP·BOATS로 본다. 위 '장중 가격 판단 금지'는 사용자 결정 전까지 그대로다.
+- 장중 가격 판단(2026-12-08 사용자 결정 "장중판단에도 써야지"): 시세를 쓸 때마다 `update_mode`를 함께 조회한다.
+  | `update_mode` | 쓰임 |
+  |---|---|
+  | `streaming`(실시간) | 장중 가격 판단에 쓴다. 답에 '트레이딩뷰 실시간'과 조회 시각(ET·한국)을 적는다 |
+  | `delayed_streaming_900`(미국 15분)·`_1200`(KRX 20분) 등 지연 | 장중 가격 판단에 쓰지 않는다. 지연 분을 적고 참고로만 |
+  - 2026-12-08 확인: 사용자 계정 재연결 뒤 미국 종목 `get_symbol_data_batch` 시세가 `streaming`으로 왔다(SOXS·SOXL·SOXX). `get_ohlcv`·`run_pine_indicator`는 정규장 봉만 준다(프리·애프터·23시간 야간 봉 없음). 24시간 봉·신호 계산은 Alpaca SIP(야간 포함)·BOATS로 하고(15분 지연), 그 사이 현재가 확인에 트레이딩뷰 실시간 시세를 쓴다.
+  - 대화 중 조회에만 쓰고 스크립트·자동화 입력에 연결하지 않는 원칙(`AGENTS.md`, 약관 3조·25조)은 그대로다.
 
 ---
 
