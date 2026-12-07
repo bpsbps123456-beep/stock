@@ -130,8 +130,17 @@ def _raw():
     names = ["sip_5Min", "boats_5Min", "crypto_5Min"]
     if _ERA["name"]:
         names += [f"{n}_{_ERA['name']}" for n in names]
-    d = pd.concat([pd.read_parquet(CACHE / f"{n}.parquet") for n in names], ignore_index=True)
+    d = pd.concat([pd.read_parquet(CACHE / f"{n}.parquet") for n in names if (CACHE / f"{n}.parquet").exists()],
+                  ignore_index=True)
     return d.drop_duplicates(["symbol", "start"], keep="last")
+
+
+def set_cutoff(ts=None):
+    """자료 끝 시각을 바꾼다(None = 연구 고정값 2026-12-04 20:00 ET). '오늘도 먹혔나' 확인(live_check.py)용. 캐시를 비운다."""
+    global CUTOFF_NS
+    CUTOFF_NS = pd.Timestamp("2026-12-04 20:00", tz=ET).value if ts is None else pd.Timestamp(ts).value
+    for f in (_raw, base5, bars, _daily, events, exec_arrays, _ind):
+        f.cache_clear()
 
 
 def event_start():
