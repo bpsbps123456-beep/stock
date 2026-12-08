@@ -1,7 +1,7 @@
 """Desk robustness fixes of 2026-11-21 (no network): shared file helpers, the XNYS calendar, test-server
 record folders, journal gaps and input checks, price-cache meta, §6 validate without the #774 input,
-digest timing, the briefing lock and the season residual line. (The news, bottom-outlook and dip-cache
-cases left with those tabs on 2026-12-08.)"""
+digest timing, the briefing lock and the season paper ledger. (The news, bottom-outlook and dip-cache
+cases left with those tabs on 2026-12-08; the season residual line left with the crash alert the same day.)"""
 
 from __future__ import annotations
 
@@ -289,8 +289,8 @@ class BriefingLockTest(unittest.TestCase):
         self.assertIsNone(desk.busy)
 
 
-class SeasonResidualLineTest(unittest.TestCase):
-    def test_momentum_ic_can_score_the_live_rule_field(self):
+class SeasonLedgerTest(unittest.TestCase):
+    def test_momentum_ic_scores_the_fixed_120_day_definition(self):
         from desk import season
         n_days, names = 30, [f"K{i}" for i in range(9)]
         growth = np.linspace(0.0, 0.02, len(names))  # K8 rises fastest
@@ -299,9 +299,7 @@ class SeasonResidualLineTest(unittest.TestCase):
         ranked = [{"key": k, "score": float(i), "mom120": float(-i)} for i, k in enumerate(names)]
         days = book.days[5:20]
         rankings = [ranked] * len(days)
-        by_score = season.momentum_ic(book, days, rankings, 5, field="score")
-        by_ret = season.momentum_ic(book, days, rankings, 5)
-        self.assertTrue(np.allclose(by_score[np.isfinite(by_score)], 1.0))
+        by_ret = season.momentum_ic(book, days, rankings, 5)  # the live score field is ignored (§11.2 정의 고정)
         self.assertTrue(np.allclose(by_ret[np.isfinite(by_ret)], -1.0))
 
     def test_unreadable_paper_ledger_is_an_error_not_a_reset(self):
