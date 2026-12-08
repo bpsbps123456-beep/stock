@@ -17,7 +17,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from . import bottom, config, dip, erules, finviz_score, forecast, journal, news, season, tour, value
+from . import bottom, config, dip, erules, finviz_score, journal, news, season, tour, value
 from .common import clean
 from .state import Desk
 
@@ -70,7 +70,7 @@ class Handler(BaseHTTPRequestHandler):
         try:
             fn()
         except (journal.JournalError, dip.DipError, news.NewsError, bottom.BottomError,
-                forecast.ForecastError, erules.ErulesError, season.SeasonError) as exc:
+                erules.ErulesError, season.SeasonError) as exc:
             self._json({"error": str(exc)}, 400)
         except Exception as exc:
             traceback.print_exc()
@@ -92,9 +92,6 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/bottom":  # 바닥 감지기(§13.6): 일봉 30분 캐시 + 실시간 잠정, ?refresh=1이면 다시 받음
             force = parse_qs(urlparse(self.path).query).get("refresh") == ["1"]
             return self._guard(lambda: self._json(bottom.payload(force=force)))
-        if path == "/api/forecast":  # 예측 점검(§14): 가격 60분·전망치 24시간 캐시, ?refresh=1이면 다시 받음
-            force = parse_qs(urlparse(self.path).query).get("refresh") == ["1"]
-            return self._guard(lambda: self._json(forecast.payload(force=force)))
         if path == "/api/erules":  # 실적 뒤 흐름(§15): 60분 캐시, ?refresh=1이면 달력·접수 시각·가격을 다시 받음
             force = parse_qs(urlparse(self.path).query).get("refresh") == ["1"]
             return self._guard(lambda: self._json(erules.payload(force=force)))

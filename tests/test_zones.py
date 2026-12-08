@@ -1,17 +1,12 @@
-"""160-minute support zones and the earnings-reaction draft (desk_system.md §14.2)."""
+"""160-minute support zones (desk/zones.py, the Python canon of dip_scalper.pine's zone rules)."""
 from __future__ import annotations
 
-import math
 import unittest
-from types import SimpleNamespace
-from unittest import mock
 
 import numpy as np
 import pandas as pd
 
-from desk import earnings_prep as ep
 from desk import zones
-from desk.news import market_calendar
 
 NY = "America/New_York"
 
@@ -63,43 +58,6 @@ class ZoneTests(unittest.TestCase):
         ends = len([1 for d, g in zip(b["day"], b["g"]) if pd.Timestamp(d).tz_localize(NY)
                     + pd.Timedelta(minutes=zones.ENDS[int(g)]) <= at])
         self.assertEqual(ends, 4)
-
-
-class PrepTests(unittest.TestCase):
-    def test_reaction_day(self):
-        cal = market_calendar()
-        at = lambda s: pd.Timestamp(s, tz=NY)
-        self.assertEqual(ep.reaction_day(at("2026-10-29 16:05"), cal), "2026-10-30")
-        self.assertEqual(ep.reaction_day(at("2026-10-29 07:00"), cal), "2026-10-29")
-        self.assertIsNone(ep.reaction_day(at("2026-10-29 12:00"), cal))
-        self.assertEqual(ep.reaction_day(at("2026-10-31 09:00"), cal), "2026-11-02")  # 토요일 발표
-
-    def test_touch_table_interpolates_and_clamps(self):
-        self.assertAlmostEqual(ep.p_touch(0.07, 0.07), ep.TOUCH[1.0])
-        self.assertAlmostEqual(ep.p_touch(1.125 * 0.07, 0.07), round((ep.TOUCH[1.0] + ep.TOUCH[1.25]) / 2, 3))
-        self.assertEqual(ep.p_touch(0.001, 0.07), ep.TOUCH[0.25])  # 0.25s 안쪽은 0.70에 머문다
-        self.assertEqual(ep.p_touch(0.5, 0.07), ep.TOUCH[3.0])
-        self.assertIsNone(ep.p_touch(-0.01, 0.07))
-        values = [ep.TOUCH[k] for k in sorted(ep.TOUCH)]
-        self.assertTrue(all(b < a for a, b in zip(values, values[1:])))
-
-    def test_distribution_scales_the_2026_quantiles(self):
-        d = ep.distribution(0.1)
-        self.assertEqual(d["p_up"], 0.5)
-        self.assertAlmostEqual(d["q"]["0.1"], -0.167)
-        self.assertAlmostEqual(d["q"]["0.9"], 0.184)
-
-    def test_implied_move_removes_normal_days(self):
-        chain = lambda price: pd.DataFrame({"strike": [95.0, 100.0, 105.0], "bid": [0.0] * 3, "ask": [0.0] * 3,
-                                            "lastPrice": price})
-        fake = SimpleNamespace(options=("2026-10-30", "2026-11-06"),
-                               option_chain=lambda e: SimpleNamespace(calls=chain([7.0, 4.0, 2.0]), puts=chain([2.0, 4.0, 7.0])))
-        with mock.patch("yfinance.Ticker", return_value=fake):
-            im = ep.implied_move("XYZ", "2026-10-30", 100.0, "2026-10-28", sigma=0.03)
-        self.assertEqual(im["expiry"], "2026-10-30")
-        self.assertAlmostEqual(im["implied_move"], 0.08)
-        self.assertEqual(im["normal_days"], 1)  # 10/29 하루가 평소 날
-        self.assertAlmostEqual(im["implied_move_event"], round(0.8 * math.sqrt((0.08 / 0.8) ** 2 - 0.03 ** 2), 4))
 
 
 if __name__ == "__main__":

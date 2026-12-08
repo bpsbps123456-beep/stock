@@ -304,11 +304,19 @@ class Sec:
         return out
 
 
+CLOSE_GRACE_SEC = 20 * 60  # Yahoo 일봉은 종가 동시호가 뒤 몇 분 지나야 확정된다
+
+
+def final_close(day: str, at: datetime) -> bool:
+    """`day`가 거래일이고 `at` 시각에 그 종가가 확정됐으면 True(마감 20분 뒤부터). 장중 봉은 원장에 넣지 않는다."""
+    cal = market_calendar()
+    return cal.is_session(day) and (at - cal.session_close(day).to_pydatetime()).total_seconds() >= CLOSE_GRACE_SEC
+
+
 def fetch_prices(tickers: list[str], start: str, fetched: datetime) -> dict[str, pd.DataFrame]:
     """일봉 OHLCV(배당·분할 수정, 연구와 같음). 아직 확정되지 않은 오늘 봉은 뺀다."""
     import yfinance as yf
 
-    from .forecast import final_close
     parts = {k: [] for k in ("Open", "Close", "High", "Low", "Volume")}
     allt = sorted(set(tickers) | {BENCH})
     for i in range(0, len(allt), 200):

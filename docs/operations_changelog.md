@@ -2,6 +2,12 @@
 
 이 문서는 변경의 시행일과 이유를 보존한다. 현재 실행 규칙은 `AGENTS.md`와 해당 도메인 정본 문서를 따른다. 과거 항목이 활성 정본보다 우선하지 않는다.
 
+## 2026-12-08 — 예측 점검 탭 삭제(실적 반응 예측 포함), 탑픽 예측 예외 삭제
+
+사용자가 "예측점검 너무 안맞으면 그냥 삭제도 생각하고있어"라고 한 뒤 채점 결과를 보고 권장안(전부 삭제)을 골랐다("너 권장대로할게"). 잠근 예측 4건을 11/27 마감으로 채점하니 판정된 주장 172개의 Brier가 0.278로, 모두 50%로 적었을 때(0.250)보다 나빴다. SOXX가 한 달에 −22.9% 빠진 동안 탑픽 10은 −29.4%(SOXX를 이긴 종목 1/10)였고, 115종목 점수 순위 상관은 −0.53이었다. 실적 반응 예측은 10/29에 한 번(10건)만 기록했고, 판단 Brier 0.254로 기계 기준 0.250보다 나빴다. [채점](../data/derived/analysis/semi_rebound/review_2026-11-27.md)
+
+`desk/forecast.py`·`desk/earnings_prep.py`·`desk/static/forecast.js`·`forecast.css`·`/api/forecast`·`py -m desk forecast`·`tests/test_forecast.py`·`tests/test_earnings_prep.py`, 원장 `data/forecast/ledger.json`과 캐시 `forecast_prices`·`forecast_estimates`·`forecast_market` JSON(과 그 `.gitignore` 줄)을 지웠다. 실적 뒤 흐름이 쓰던 종가 확정 판정 `final_close`는 `desk/erules.py`로, 시험은 `tests/test_erules.py`로 옮겼다. `desk/zones.py`는 연구 `earnings_support/`가 써서 남기고, 시험은 `tests/test_zones.py`로 옮겼다. `AGENTS.md`에서 트리거 '예측 점검'·'실적 반응 예측', Path-Q 안내, 2026-10-28 탑픽 예측 예외, 기본 위치의 예측 원장을 지웠다. 데스크 탭은 다섯 개다. 되살리기는 `git show 96dbb45d:<경로>`이며 명시적 요청 없이 쓰지 않는다. [데스크 정본](desk_system.md) §14
+
 ## 2026-12-08 — 추세 등급 탭 삭제, 시즌 계기판은 내 계좌·주문 탭으로
 
 사용자가 같은 날 두 연구를 본 뒤 선택지 2(등급표·계산은 지우고 시즌 계기판은 남김)를 골랐다. 추세 S는 2026 +10.4%로 자기 모집단(펀드 보유 +23.1%)보다 못했고 7월·10~11월 하락장을 방어하지 못했다([탭 맞대결](../data/derived/analysis/tab_compare_20261208/report.md)). 7종목에 추세 등급 필터·기울이기·D 제외를 이식한 갈래도 모두 무작위 대조 이하였다([7종목 상위 N·단타·추세 이식](../data/derived/analysis/core_swing_20261208/report.md)).

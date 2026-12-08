@@ -1,4 +1,7 @@
-"""Support/resistance zones of the user's TradingView indicator on 160-minute bars (desk_system.md §14.2).
+"""Support/resistance zones of the user's TradingView indicator on 160-minute bars (research helper).
+
+Kept when the forecast tab and its earnings-reaction draft were deleted (desk_system.md §14, 2026-12-08);
+the earnings support research still imports it.
 
 Python canon of the zone part of `data/derived/analysis/kalman_zones/dip_scalper.pine` ('이격매수매도'):
 - 160-minute bars, regular session only. Built from Yahoo 1-hour bars as [09:30,12:30) [12:30,14:30)

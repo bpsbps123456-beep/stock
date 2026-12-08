@@ -179,6 +179,15 @@ class ReactionDayTests(unittest.TestCase):
         self.assertEqual(erules.reaction_day(self.cal, None, "2026-10-22", "time-not-supplied"), (None, "unknown"))
 
 
+class FinalCloseTests(unittest.TestCase):
+    def test_bar_counts_twenty_minutes_after_the_close(self) -> None:
+        at = lambda s: pd.Timestamp(s).to_pydatetime()
+        self.assertFalse(erules.final_close("2026-10-28", at("2026-10-28T19:00:00Z")))
+        self.assertFalse(erules.final_close("2026-10-28", at("2026-10-28T20:10:00Z")), "auction still settling")
+        self.assertTrue(erules.final_close("2026-10-28", at("2026-10-28T20:20:00Z")))
+        self.assertFalse(erules.final_close("2026-11-26", at("2026-11-30T00:00:00Z")), "Thanksgiving")
+
+
 class LedgerTests(unittest.TestCase):
     def setUp(self) -> None:
         self.cal = market_calendar()
