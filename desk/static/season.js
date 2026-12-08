@@ -84,14 +84,16 @@ function ssRender() {
     ? `최근 ${md(p.switches[p.switches.length - 1].date)} → ${SS_PICK[p.switches[p.switches.length - 1].to]}`
     : "전환 없음");
   const seasonTone = d.season.label === "모멘텀 시즌" ? "mom" : d.season.label === "급락 경계" ? "down" : "rev";
-  const seasonWhy = SS_WHY[d.season.label] || d.season.why;
+  const soxxText = d.soxx.up == null
+    ? ""
+    : `SOXX 20일선 ${d.soxx.up ? "위" : "아래"} (${usd(d.soxx.close)} / ${usd(d.soxx.sma20)})`;
+  const seasonSub = d.season.label === "급락 경계"
+    ? `${soxxText} · 변동성 주의`
+    : `${SS_WHY[d.season.label] || d.season.why}${soxxText ? ` · ${soxxText}` : ""}`;
 
   const kpis = h("div", { class: "ui-kpis ss-kpis" },
-    tile("지금 장세", d.season.label, seasonWhy, `ss-season ss-${seasonTone}`),
     tile("추세 지속력 (20일)", ssNum(d.ic.h20_k20), "양수면 추세 우세 (−1~+1)", cls(d.ic.h20_k20)),
     tile("단기 추세 (10일)", ssNum(d.ic.h10_k10), "10일 빠른 장세 신호", cls(d.ic.h10_k10)),
-    tile("SOXX 20일선", d.soxx.up == null ? "—" : d.soxx.up ? "평균 위" : "평균 아래",
-      `${usd(d.soxx.close)} / 20일 ${usd(d.soxx.sma20)}`, d.soxx.up ? "up" : "down"),
     tile(`성격 전환 모의 (${md(d.session)})`, SS_PICK[p1.pick], lastSwitch(p1)),
     tile(`안전장치 모의 (${md(d.session)})`, SS_PICK[p2.pick], lastSwitch(p2)));
 
@@ -134,7 +136,7 @@ function ssRender() {
         h("div", {},
           h("div", { class: "eyebrow" }, `시즌 계기판 · ${md(d.as_of)} 종가`),
           h("h2", {}, "지금 장세: ", h("span", { class: `ss-season ss-${seasonTone}` }, d.season.label)),
-          h("p", {}, seasonWhy))),
+          h("p", {}, seasonSub))),
       h("div", { class: "ss-head-actions" },
         h("span", { class: "status-pill" }, "관찰·주문 미반영"),
         h("button", { class: "btn", type: "button", onclick: (e) => { e.currentTarget.disabled = true; ssLoad(true); } }, "↻ 다시 계산"))),

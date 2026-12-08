@@ -12,7 +12,7 @@ let accountSource = "auto"; // "auto" | "real" | "sim"
 let accountCur = "krw";     // "krw" | "usd"
 let simSeedKrw = 70_000_000;
 let riskDrawerOpen = false;
-const tableMode = { model: false, account: false };
+const tableMode = { account: false };
 const tabScroll = new Map();
 const navObservers = new WeakMap();
 const capPct = (key) => (S && S.rule && S.rule[key] != null ? `${Math.round(S.rule[key] * 100)}%` : "—");
@@ -231,6 +231,8 @@ function activePortfolio() {
       unrealizedUsd: a.unrealized,
       etfReturnKrw: null,
       vsEtfKrw: null,
+      ddNowKrw: null,
+      mddKrw: null,
       seedKrw: a.contributed > 0 ? a.contributed * fx : null,
       seedUsd: a.contributed > 0 ? a.contributed : null,
       positions: a.positions.map((p) => ({
@@ -265,6 +267,8 @@ function activePortfolio() {
     unrealizedUsd: sim.unrealized * scale,
     etfReturnKrw: sim.etf_return_krw,
     vsEtfKrw: sim.vs_etf_krw,
+    ddNowKrw: sim.dd_now_krw,
+    mddKrw: sim.mdd_krw,
     seedKrw: simSeedKrw,
     seedUsd: sim.seed_usd * scale,
     positions: (sim.positions || []).map((p) => ({
@@ -370,8 +374,6 @@ function render() {
   renderPrice();
   renderRank();
   renderFinvizLab();
-  renderModel();
-  renderResearchComparison();
   renderNotes();
   bindSectionSpy($("#records-nav"));
   bindSectionSpy($("#lab-nav"));
@@ -505,8 +507,6 @@ function soxxGauge(route) {
 /* ------------------------------------------------------------------ tiles */
 function renderTiles() {
   const pf = activePortfolio();
-  const route = S.finviz_switch;
-  const mm = modeMeta(route, pf);
   const hasBook = pf.isSim || pf.positions.length > 0 || S.account.funded;
   const alertCount = S.risk.length;
 
@@ -549,13 +549,15 @@ function renderTiles() {
       pnlFoot),
 
     tileCard(90,
-      [icon(mm.ico), "현재 전략 모드"],
-      h("span", { class: mm.pillCls }, mm.key === "desk" ? "공격" : mm.key === "finviz" ? "방어" : "대기"),
-      h("span", { class: "sm" }, mm.title),
-      mm.gap != null
-        ? [h("span", { class: mm.gap >= 0 ? "ok mono" : "down mono" }, `SOXX 100일선 ${pct(mm.gap, 1)}`),
-           h("span", { class: "muted" }, `· 기준 ${md(route.signal_date)}`)]
-        : h("span", { class: "muted" }, "SOXX 종가 확인 중")),
+      "고점 대비 낙폭",
+      pf.isSim ? h("span", { class: "status-pill is-subtle" }, `${md(pf.startDate)}~`) : null,
+      pf.ddNowKrw != null
+        ? h("span", { class: pf.ddNowKrw < -0.05 ? "down" : "" }, pf.ddNowKrw > -0.0005 ? "고점 부근" : pct(pf.ddNowKrw, 1))
+        : h("span", { class: "muted" }, "—"),
+      pf.mddKrw != null
+        ? [h("span", { class: "muted" }, "기간 최악 "), h("span", { class: "down mono" }, pct(pf.mddKrw, 1)),
+           pf.etfReturnKrw != null ? h("span", { class: "muted" }, ` · TIME ETF ${pct(pf.etfReturnKrw, 1)}`) : null]
+        : h("span", { class: "muted" }, "종가 기준")),
 
     tileCard(125,
       [icon(alertCount ? "alert" : "check"), "투자 점검"],
@@ -1186,58 +1188,6 @@ function renderAccount() {
   });
 }
 
-function renderModel() {
-  const ser = S.model.series, st = S.model.stats;
-  const kpi = (label, value, sub, klass = "") => h("div", { class: "ui-kpi" },
-    h("div", { class: "ui-kpi-label" }, label),
-    h("div", { class: `ui-kpi-value ${klass}` }, value),
-    h("div", { class: "ui-kpi-sub" }, sub));
-  mount($("#model-kpis"),
-    kpi(`7종목 모의 (${md(S.model.start)}~)`, pct(st.total), `TIME ETF ${pct(S.model.etf_total)}`, cls(st.total)),
-    kpi("고점 대비", st.dd_now > -0.0005 ? "고점 부근" : pct(st.dd_now), `연중 최악 ${pct(st.mdd)}`, st.dd_now < -0.15 ? "down" : ""),
-    kpi("최근 20일 ETF 대비", S.model.vs_etf_20d == null ? "—" : pct(S.model.vs_etf_20d) + "p", "단기 초과수익", cls(S.model.vs_etf_20d)));
-
-  const series = [
-    { label: "7종목 모의", values: ser.model, color: "var(--s-strategy)" },
-    { label: "TIME ETF", values: ser.etf, color: "var(--s-etf)" },
-  ];
-  $("#model-sub").textContent = `${md(S.model.start)}~ 원화 누적 (과거 모의)`;
-  const host = $("#model-chart");
-  if (tableMode.model) {
-    tableView(host, S.model.dates, series.map((s) => ({ label: s.label, values: s.values, fmt: (v) => pct(v / 100 - 1) })));
-    return;
-  }
-  lineChart(host, {
-    dates: S.model.dates, series, fmtY: (v) => pct(v / 100 - 1, 0), fmtTip: (v) => pct(v / 100 - 1),
-    endLabels: true, baseline: 100, height: 270, aria: "TIME 7종목 과거 모의 성과와 TIME ETF 비교",
-  });
-}
-
-function renderResearchComparison() {
-  const host = $("#research-comparison");
-  const data = S.research_comparison;
-  host.hidden = !data?.rows?.length;
-  if (host.hidden) { mount(host); return; }
-  const labelMap = {
-    "재무 강화 FINVIZ 전환": "현재 전략 (재무 우량 방어)",
-    "30·40·175 FINVIZ 후보": "대안 실험 (30·40·175일선 방어)",
-    "기존 FINVIZ 전환": "예전 방어 전환",
-    "대피 때 달러 현금": "하락장 달러 현금 보유",
-    "주간 모델만": "전환 없이 TIME 7종목만",
-    "TIME": "TIME ETF 보유",
-    "KoAct": "KoAct ETF 보유",
-  };
-  const rows = data.rows.map((r) => h("tr", null,
-    h("td", null, labelMap[r.label] || r.label),
-    h("td", { class: `r ${cls(r.ytd)}` }, pct(r.ytd, 1)),
-    h("td", { class: `r ${cls(r.h2)}` }, pct(r.h2, 1))));
-  mount(host,
-    h("h3", null, "전환 전략 vs ETF 과거 비교 (원화)"),
-    h("p", null, `미국 ${md(data.through_us)} · 한국 ${md(data.through_krx)} 기준 (매매 비용 0.1% 반영)`),
-    table([["전략 · ETF"], ["연초 이후", 1], ["7월 이후", 1]], rows),
-    data.note ? h("p", null, "참고: 방어 전환 이익은 10/13 구간(+22.6%) 비중이 크며 앞선 4회는 합계 −6.5%였어요.") : null);
-}
-
 function renderPrice() {
   const tks = Object.keys(S.series);
   const pf = activePortfolio();
@@ -1394,10 +1344,9 @@ function wire() {
     const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
     document.documentElement.dataset.theme = next;
     try { localStorage.setItem("desk-theme", next); } catch (_) { /* storage unavailable */ }
-    if (S) { renderModel(); renderPrice(); renderAccount(); }
+    if (S) { renderPrice(); renderAccount(); }
     window.dispatchEvent(new CustomEvent("desk:theme", { detail: next }));
   });
-  $("#model-table").addEventListener("click", (e) => { tableMode.model = !tableMode.model; e.target.textContent = tableMode.model ? "차트" : "표로 보기"; renderModel(); });
   $("#acct-table").addEventListener("click", (e) => { tableMode.account = !tableMode.account; e.target.textContent = tableMode.account ? "차트" : "표로 보기"; renderAccount(); });
 
   const f = $("#jform");
@@ -1414,7 +1363,7 @@ function wire() {
     } catch (err) { $("#jerr").textContent = err.message; }
   });
   let rt;
-  window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (S) { renderModel(); renderPrice(); renderAccount(); } }, 150); });
+  window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (S) { renderPrice(); renderAccount(); } }, 150); });
   setInterval(() => { if (!document.hidden && !offline) load(); }, 120000);
 }
 
@@ -1436,7 +1385,7 @@ function showTab() {
   if (S) {
     if (name === "desk") { renderAccount(); }
     if (name === "records") { renderPrice(); bindSectionSpy($("#records-nav")); }
-    if (name === "lab") { renderModel(); bindSectionSpy($("#lab-nav")); }
+    if (name === "lab") { bindSectionSpy($("#lab-nav")); }
   }
   window.dispatchEvent(new CustomEvent("desk:tab", { detail: name }));
   if (previous !== name) scrollTo({ top: tabScroll.get(name) || 0, behavior: "instant" });
