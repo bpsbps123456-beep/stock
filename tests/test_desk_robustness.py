@@ -395,10 +395,6 @@ class RegenerableCacheTest(unittest.TestCase):
         from desk import dip
         self._check(dip, extra=[mock.patch.object(dip, "research", return_value={})])
 
-    def test_giant(self):
-        from desk import giant
-        self._check(giant, extra=[mock.patch.object(giant, "add_comparison_views", side_effect=lambda d: d)])
-
 
 if __name__ == "__main__":
     unittest.main()

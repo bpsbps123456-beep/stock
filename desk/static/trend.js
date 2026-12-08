@@ -1,6 +1,6 @@
 "use strict";
 /* 추세 등급 — renders /api/trend (정본 docs/desk_system.md §11). Reuses h()/svg()/$/mount/md/toast/
-   sectionNav/lineChart/table from app.js and the gi-* controls from giant.css. 관찰용 화면이다: 매수 추천·
+   sectionNav/lineChart/table from app.js and the shared ui-* controls from style.css. 관찰용 화면이다: 매수 추천·
    목표 비중·주문 수량이 없다. 등급은 순서가 있는 값이라 브라스 한 색조의 밝기 단계로 칠하고(검증 통과,
    trend.css), 글자(S~D)를 항상 함께 쓴다. 상승 = red, 하락 = blue, 부호와 ▲▼를 함께 쓴다. */
 
@@ -12,10 +12,23 @@ const TG_RANK = { S: 0, A: 1, B: 2, C: 3, D: 4 };
 const TG_MARKETS = [["all", "전체"], ["us", "미국"], ["intl", "미국 밖"]];
 const TG_FUNDS = [["all", "두 펀드"], ["TIME", "TIME"], ["KoAct", "KoAct"], ["both", "둘 다 보유"]];
 
-function tgSegment(label, items, cur, set) {  // 거인의 어깨와 같은 모양(gi-seg)
-  return h("div", { class: "gi-ctl" }, h("span", { class: "gi-ctl-label" }, label),
-    h("div", { class: "gi-seg", role: "radiogroup", "aria-label": label }, items.map(([k, text]) =>
+function tgSegment(label, items, cur, set) {  // 공용 구간 버튼(ui-seg, style.css)
+  return h("div", { class: "ui-ctl" }, h("span", { class: "ui-ctl-label" }, label),
+    h("div", { class: "ui-seg", role: "radiogroup", "aria-label": label }, items.map(([k, text]) =>
       h("button", { role: "radio", "aria-checked": String(cur === k), onclick: () => set(k) }, text))));
+}
+function tgSearch(id, label, placeholder, value, update) {
+  const changed = (e) => {
+    if (e.isComposing) return;
+    const input = e.currentTarget, start = input.selectionStart, end = input.selectionEnd;
+    update(input.value);
+    // Filters replace their section. Keep typing and the caret in the new search input.
+    const next = document.getElementById(id);
+    next.focus({ preventScroll: true });
+    if (start != null) next.setSelectionRange(start, end);
+  };
+  return h("label", { class: "ui-ctl ui-search" }, h("span", { class: "ui-ctl-label" }, label),
+    h("input", { id, type: "search", value, placeholder, autocomplete: "off", oninput: changed, oncompositionend: changed }));
 }
 const tgPct = (v, d = 1) => (v == null ? "—" : `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toFixed(d)}%`);
 const tgDir = (v) => (v == null || v === 0 ? "" : v > 0 ? "up" : "down");
@@ -160,7 +173,7 @@ function tgRender() {
         ["tg-table", "전체 표"], ["tg-evidence", "등급 검증"]]),
       h("section", { class: "alerts", id: "tg-alerts", "aria-live": "polite" }),
       h("section", { class: "card tg-season", id: "tg-season", "aria-label": "시즌 계기판" }),  // season.js(§11.2)
-      h("section", { class: "gi-kpis tg-kpis", id: "tg-kpis", "aria-label": "추세 등급 요약" }),
+      h("section", { class: "ui-kpis tg-kpis", id: "tg-kpis", "aria-label": "추세 등급 요약" }),
       h("section", { class: "card tg-board", id: "tg-board" }),
       h("section", { class: "card tg-detail", id: "tg-detail" }),
       h("section", { class: "card tg-table", id: "tg-table" }),
@@ -181,7 +194,7 @@ function tgRenderHead() {
     h("div", {},
       h("div", { class: "eyebrow" }, `시세 기준 ${md(d.as_of)} 종가 · 펀드 보유 내역 ${funds} · 계산 ${d.computed_at.slice(5, 16).replace("T", " ")} (한국시간)`),
       h("h1", {}, "추세 등급 ", h("span", { class: "tg-h1-sub" }, `두 펀드 보유 ${d.stocks.length}종목의 이평선 추세`)),
-      h("p", {}, "지금 가격이 이평선들 위에서 얼마나 강한 모양인지 S~D로 나눕니다. 거인의 어깨 회복 등급(급락에서 되찾은 정도)과 달리 오늘의 추세 상태만 봅니다. 매수 추천이나 주문 수량은 없습니다.")),
+      h("p", {}, "지금 가격이 이평선들 위에서 얼마나 강한 모양인지 S~D로 나눕니다. 거래량·실적·뉴스 없이 오늘의 가격 추세만 봅니다. 매수 추천이나 주문 수량은 없습니다.")),
     h("div", { class: "page-meta tg-head-tools" },
       tgSegment("등급 기준", [["day", "일별"], ["week", d.week_from ? `주간 (${md(d.week_from)} 종가)` : "주간"]], TG.basis, (k) => {
         TG.basis = k;
@@ -201,8 +214,8 @@ function tgRenderAlerts() {
 
 function tgRenderKpis() {
   const d = TG.data, b = d.breadth;
-  const tile = (label, value, sub, extra) => h("div", { class: "gi-kpi" },
-    h("div", { class: "gi-kpi-label" }, label), h("div", { class: "gi-kpi-value" }, value), h("div", { class: "gi-kpi-sub" }, sub), extra || null);
+  const tile = (label, value, sub, extra) => h("div", { class: "ui-kpi" },
+    h("div", { class: "ui-kpi-label" }, label), h("div", { class: "ui-kpi-value" }, value), h("div", { class: "ui-kpi-sub" }, sub), extra || null);
   const dist = tgDist();
   const graded = TG_GRADES.reduce((n, g) => n + (dist[g] || 0), 0);
   const bar = h("div", { class: "tg-distbar", role: "img",
@@ -245,7 +258,7 @@ function tgRenderBoard() {
       h("span", { class: "sub" }, tgWeek() ? `주간 등급(${md(d.week_from)} 종가로 정해 한 주 동안 고정) · ▲▼는 지난주 등급 · 종목을 누르면 차트를 엽니다`
         : `점수 높은 순 · ▲▼는 어제 등급 · 종목을 누르면 차트를 엽니다`)),
     h("div", { class: "tg-cols" }, cols),
-    none.length ? h("p", { class: "gi-foot" }, "등급 미산정: ", none.map((s, i) => [i ? ", " : "",
+    none.length ? h("p", { class: "ui-foot" }, "등급 미산정: ", none.map((s, i) => [i ? ", " : "",
       h("button", { class: "linkbtn", onclick: () => tgSelect(s.symbol) }, `${s.symbol}(${s.why || "자료 없음"})`)])) : null);
   $$("#tg-board .tg-col-list").forEach((el, i) => { if (kept[i]) el.scrollTop = kept[i]; });
 }
@@ -282,10 +295,10 @@ function tgRenderDetail() {
       fact("정배열", s.order == null ? "—" : s.order ? "종가>20>50>200" : "아님"),
       fact("52주 고점 대비", tgPct(s.h52), tgDir(s.h52))),
     tgG(s) === "S" && d.check?.risk ? h("p", { class: "tg-risk" }, d.check.risk) : null,
-    h("div", { class: "tg-parts" }, h("span", { class: "gi-ctl-label" }, "점수 재료(그날 보유 종목 안 백분위)"),
+    h("div", { class: "tg-parts" }, h("span", { class: "ui-ctl-label" }, "점수 재료(그날 보유 종목 안 백분위)"),
       Object.entries(s.parts || {}).map(([k, v]) => h("span", { class: "tg-part", title: d.rules.part_notes[k] || "" },
         `${k} `, h("b", {}, v == null ? "—" : v.toFixed(0))))),
-    h("div", { class: "tg-hist" }, h("span", { class: "gi-ctl-label" }, `최근 ${d.days.length}거래일 ${tgWeek() ? "주간 " : ""}등급`), tgStrip(tgHist(s), d.days)),
+    h("div", { class: "tg-hist" }, h("span", { class: "ui-ctl-label" }, `최근 ${d.days.length}거래일 ${tgWeek() ? "주간 " : ""}등급`), tgStrip(tgHist(s), d.days)),
     h("div", { class: "legend tg-legend", id: "tg-legend" }),
     h("div", { class: "chart tg-chart", id: "tg-chart" }));
   tgDrawChart();
@@ -313,7 +326,7 @@ function tgDrawChart() {
   const W = Math.max(280, host.clientWidth), n = c.dates.length;
   const ml = W < 560 ? 48 : 58, span = W - ml - 14, cell = n > 1 ? span / (n - 1) : span;
   host.appendChild(h("div", { class: "tg-chart-strip" },
-    h("span", { class: "gi-ctl-label", style: `margin-left:${ml}px` }, tgWeek() ? "같은 날짜에 쓰던 주간 등급" : "같은 날짜의 등급"),
+    h("span", { class: "ui-ctl-label", style: `margin-left:${ml}px` }, tgWeek() ? "같은 날짜에 쓰던 주간 등급" : "같은 날짜의 등급"),
     h("span", { class: "tg-strip wide", role: "img", "aria-label": "차트 기간의 날짜별 등급",
       style: `margin-left:${ml - cell / 2}px;width:${span + cell}px` },
     ((tgWeek() && c.wgrades) || c.grades).map((g, i) => h("i", { class: g ? `g-${g}` : "none", title: `${md(c.dates[i])} ${g || "—"}` })))));
@@ -362,7 +375,7 @@ function tgSorted(rows) {
 
 function tgRenderTable() {
   const d = TG.data, mine = tgMine();
-  const old = $("#tg-table .gi-scroll");
+  const old = $("#tg-table .ui-scroll");
   const scroll = old ? [old.scrollTop, old.scrollLeft] : [0, 0];
   const rows = tgSorted(tgFiltered());
   const [skey, sdir] = TG.sort || ["grade", 1];
@@ -387,16 +400,16 @@ function tgRenderTable() {
   mount($("#tg-table"),
     h("header", {}, h("h2", {}, "전체 종목"),
       h("span", { class: "sub" }, `${rows.length}/${d.stocks.length}종목 · 이평선 대비는 종가 기준 % · 52주 고점은 장중 고가 기준`)),
-    h("div", { class: "gi-filters" },
+    h("div", { class: "ui-filters" },
       tgSegment(tgWeek() ? "주간 등급" : "등급", [["all", `전체 ${d.stocks.length}`], ...TG_GRADES.map((g) => [g, `${g} ${tgDist()[g] || 0}`]),
         ...(tgDist().none ? [["none", `미산정 ${tgDist().none}`]] : [])], TG.grade, (k) => { TG.grade = k; tgRenderTable(); }),
       tgSegment("시장", TG_MARKETS, TG.market, (k) => { TG.market = k; tgRenderTable(); }),
       tgSegment("펀드", TG_FUNDS, TG.fund, (k) => { TG.fund = k; tgRenderTable(); }),
-      giSearch("tg-q", "종목 찾기", "티커·회사명·분야", TG.query, (v) => { TG.query = v; tgRenderTable(); })),
-    rows.length ? h("div", { class: "gi-scroll tg-scroll" }, h("table", { class: "gi-table tg-tbl" },
+      tgSearch("tg-q", "종목 찾기", "티커·회사명·분야", TG.query, (v) => { TG.query = v; tgRenderTable(); })),
+    rows.length ? h("div", { class: "ui-scroll tg-scroll" }, h("table", { class: "ui-table tg-tbl" },
       h("thead", {}, h("tr", {}, head)), h("tbody", {}, body)))
       : h("p", { class: "muted" }, "조건에 맞는 종목이 없습니다."));
-  const nu = $("#tg-table .gi-scroll");
+  const nu = $("#tg-table .ui-scroll");
   if (nu) { nu.scrollTop = scroll[0]; nu.scrollLeft = scroll[1]; }
 }
 
@@ -408,11 +421,11 @@ function tgRealized(r) {
     return h("div", {}, h("span", {}, `${g} (${x.n})`), h("b", { class: tgDir(x.ret) }, tgPct(x.ret)));
   };
   return h("div", { class: "tg-realized" },
-    h("div", { class: "gi-ctl-label" }, `최근 ${r.days}거래일 성적 — ${md(r.from)} 종가 등급별로 그 뒤 오늘 종가까지 평균 수익(사후 확인)`),
+    h("div", { class: "ui-ctl-label" }, `최근 ${r.days}거래일 성적 — ${md(r.from)} 종가 등급별로 그 뒤 오늘 종가까지 평균 수익(사후 확인)`),
     h("div", { class: "dp-facts tg-facts" }, TG_GRADES.map(cell),
       h("div", {}, h("span", {}, "등급 대상 전체"), h("b", { class: tgDir(r.all) }, tgPct(r.all))),
       h("div", {}, h("span", {}, "QQQ"), h("b", { class: tgDir(r.bench) }, tgPct(r.bench)))),
-    h("p", { class: "gi-foot" }, "지난 성적일 뿐 다음 기간을 맞히는 값이 아닙니다. 2026년 시험에서는 최근 성적이 좋았던 직후(6월) 오히려 크게 뒤집혔습니다."));
+    h("p", { class: "ui-foot" }, "지난 성적일 뿐 다음 기간을 맞히는 값이 아닙니다. 2026년 시험에서는 최근 성적이 좋았던 직후(6월) 오히려 크게 뒤집혔습니다."));
 }
 
 function tgRenderEvidence() {
@@ -423,11 +436,11 @@ function tgRenderEvidence() {
     h("header", {}, h("h2", {}, "등급 검증"), h("span", { class: "sub" }, c.subtitle)),
     h("p", { class: "tg-verdict" }, c.verdict),
     tgRealized(TG.data.realized),
-    c.tables.map((t) => h("div", { class: "tg-check" }, h("div", { class: "gi-ctl-label" }, t.title),
+    c.tables.map((t) => h("div", { class: "tg-check" }, h("div", { class: "ui-ctl-label" }, t.title),
       h("div", { class: "scroll" }, table([["구간"], ...t.columns.map((x) => [x, 1])],
         t.rows.map(([label, vals]) => h("tr", {}, h("td", {}, label), vals.map(signed))))))),
     h("ul", { class: "tg-points" }, c.points.map((p) => h("li", {}, p))),
-    h("p", { class: "gi-foot" }, `근거 보고서: ${c.report}`));
+    h("p", { class: "ui-foot" }, `근거 보고서: ${c.report}`));
 }
 
 function tgRenderNotes() {

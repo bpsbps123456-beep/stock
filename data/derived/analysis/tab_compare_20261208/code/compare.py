@@ -20,6 +20,7 @@
 
 실행(저장소 루트): py data/derived/analysis/tab_compare_20261208/code/compare.py [--refresh]
 가격 캐시는 ../cache/(Git 제외), 결과는 ../results/.
+desk/giant.py는 이 결과로 2026-12-08에 지웠다. 다시 돌리려면 `git show 612d9a0d:desk/giant.py > desk/giant.py`로 잠시 되살린다.
 """
 
 from __future__ import annotations

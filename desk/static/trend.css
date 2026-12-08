@@ -1,4 +1,4 @@
-/* 추세 등급 — style.css 토큰과 거인의 어깨의 타일(gi-kpi)·구간 버튼(gi-seg)·표(gi-table)를 같이 쓴다.
+/* 추세 등급 — style.css 토큰과 공용 타일(ui-kpi)·구간 버튼(ui-seg)·표(ui-table)를 같이 쓴다.
    등급은 순서가 있는 값이라 브라스 한 색조 5단계(S가 가장 진함)로 칠한다. 두 테마 모두 dataviz
    validate_palette --ordinal 통과(밝기 단조·인접 간격·가장 옅은 칸 2:1 이상): 어두운 화면은 밝을수록 강함,
    밝은 화면은 어두울수록 강함. 색만으로 읽지 않게 칸·칩에는 S~D 글자나 마우스 설명을 함께 단다.
@@ -49,7 +49,7 @@
 
 /* 요약 타일 */
 .tg-kpis { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }  /* 타일 6개가 한 줄에 */
-.tg-kpis .gi-kpi-value { font-size: 20px; }
+.tg-kpis .ui-kpi-value { font-size: 20px; }
 .tg-distbar { display: flex; gap: 2px; height: 8px; margin-top: 8px; }
 .tg-distbar i { border-radius: 2px; min-width: 2px; }
 
@@ -104,9 +104,9 @@
 
 /* 검증 표·최근 성적 */
 .tg-check { margin-top: 14px; }
-.tg-check .gi-ctl-label { display: block; margin-bottom: 6px; }
+.tg-check .ui-ctl-label { display: block; margin-bottom: 6px; }
 .tg-realized { margin: 4px 0 6px; }
-.tg-realized .gi-ctl-label { display: block; margin-bottom: 6px; }
+.tg-realized .ui-ctl-label { display: block; margin-bottom: 6px; }
 .tg-risk { margin: 0 0 10px; font-size: 12.5px; color: var(--ink-2); padding-left: 10px; border-left: 3px solid var(--warn); }
 .tg-raw { font: 500 11px var(--mono); white-space: nowrap; border: 1px dashed var(--line-2); border-radius: 5px; padding: 0 4px; }
 .tg-raw.up { color: var(--up); }

@@ -17,7 +17,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from . import bottom, config, dip, erules, finviz_score, forecast, giant, journal, news, season, tour, trend, value
+from . import bottom, config, dip, erules, finviz_score, forecast, journal, news, season, tour, trend, value
 from .common import clean
 from .state import Desk
 
@@ -106,9 +106,6 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/value":  # 저평가 표시(§8.4): 6시간 캐시, ?refresh=1이면 다시 계산(20~40초)
             force = parse_qs(urlparse(self.path).query).get("refresh") == ["1"]
             return self._guard(lambda: self._json(value.payload(force=force)))
-        if path == "/api/giant":  # 거인의 어깨: 60분 캐시, ?refresh=1이면 다시 계산(30~60초)
-            force = parse_qs(urlparse(self.path).query).get("refresh") == ["1"]
-            return self._guard(lambda: self._json(giant.payload(force=force)))
         if path.startswith("/api/trend"):  # 추세 등급(§11): 60분 캐시, ?refresh=1이면 다시 계산(10~20초)
             q = parse_qs(urlparse(self.path).query)
             if path == "/api/trend":

@@ -29,11 +29,11 @@ function ssRender() {
   const d = SS.data;
   if (!d) { mount(host, h("div", { class: "eyebrow" }, "시즌 계기판"), h("p", { class: "muted" }, "7종목 계산을 읽어 시즌을 판정하는 중입니다…")); return; }
   if (d.error) { mount(host, h("div", { class: "eyebrow" }, "시즌 계기판"), h("p", { class: "err" }, d.error)); return; }
-  const tile = (label, value, sub, klass) => h("div", { class: "gi-kpi" }, h("div", { class: "gi-kpi-label" }, label),
-    h("div", { class: `gi-kpi-value ${klass || ""}` }, value), h("div", { class: "gi-kpi-sub" }, sub));
+  const tile = (label, value, sub, klass) => h("div", { class: "ui-kpi" }, h("div", { class: "ui-kpi-label" }, label),
+    h("div", { class: `ui-kpi-value ${klass || ""}` }, value), h("div", { class: "ui-kpi-sub" }, sub));
   const p1 = d.picks.dial1, p2 = d.picks.dial2;
   const lastSwitch = (p) => (p.switches.length ? `최근 전환 ${md(p.switches[p.switches.length - 1].date)} → ${SS_PICK[p.switches[p.switches.length - 1].to]}` : "2026 전환 없음");
-  const kpis = h("div", { class: "gi-kpis tg-kpis ss-kpis" },
+  const kpis = h("div", { class: "ui-kpis tg-kpis ss-kpis" },
     tile("지금 시즌", d.season.label, d.season.why, `ss-season ss-${d.season.label === "모멘텀 시즌" ? "mom" : d.season.label === "급락 경계" ? "down" : "rev"}`),
     tile("모멘텀 성적 h20·K20 · 120일", ssNum(d.ic.h20_k20), "많이 오른 종목이 그 뒤 20일에도 더 올랐나(최근 20개 확정값 평균, −1~+1)", cls(d.ic.h20_k20)),
     tile("모멘텀 성적 h10·K10 · 120일", ssNum(d.ic.h10_k10), "같은 값을 10일 뒤 수익·최근 10개로 잰 빠른 판", cls(d.ic.h10_k10)),
@@ -41,7 +41,7 @@ function ssRender() {
       `${md(d.as_of)} 종가 ${d.soxx.close.toFixed(2)} · 20일선 ${d.soxx.sma20.toFixed(2)}`, d.soxx.up ? "up" : "down"),
     tile(`${p1.name}의 ${md(d.session)} 선택`, SS_PICK[p1.pick], `${p1.rule}. ${lastSwitch(p1)}`),
     tile(`${p2.name}의 ${md(d.session)} 선택`, SS_PICK[p2.pick], `${p2.rule}. ${lastSwitch(p2)}`));
-  const basket = (title, obj) => h("div", { class: "ss-basket" }, h("div", { class: "gi-ctl-label" }, title),
+  const basket = (title, obj) => h("div", { class: "ss-basket" }, h("div", { class: "ui-ctl-label" }, title),
     Object.keys(obj).length ? h("div", { class: "ss-tags" }, Object.entries(obj).sort((a, b) => b[1] - a[1])
       .map(([t, w]) => h("span", { class: "tag", title: `비중 ${pctAbs(w)}` }, `${t} ${pctAbs(w, 0)}`))) : h("p", { class: "muted" }, "없음"));
   const hist = table([["2026 사후 재생"], ["1/2 이후", 1], ["7/1 이후", 1], ["최대 낙폭", 1]],
@@ -65,7 +65,7 @@ function ssRender() {
       h("b", { class: cls(d.ic_res.h10_k10) }, ssNum(d.ic_res.h10_k10)),
       " — 같은 방식으로 잰 관찰값이며 다이얼 선택에는 쓰지 않습니다(다이얼은 120일 수익률 성적 기준).") : null,
     h("div", { class: "ss-grid" },
-      h("div", {}, h("div", { class: "gi-ctl-label" }, "확정된 모멘텀 성적(최근 90거래일) · 0 아래면 많이 오른 종목이 그 뒤에 덜 오른 구간"),
+      h("div", {}, h("div", { class: "ui-ctl-label" }, "확정된 모멘텀 성적(최근 90거래일) · 0 아래면 많이 오른 종목이 그 뒤에 덜 오른 구간"),
         h("div", { class: "legend" }, h("span", {}, swatch("var(--tg-ma20)", "height:3px"), "h20·K20(성격 다이얼)"),
           h("span", {}, swatch("var(--tg-ma50)", "height:3px"), "h10·K10(두 다이얼)")),
         h("div", { class: "chart", id: "ss-chart" })),

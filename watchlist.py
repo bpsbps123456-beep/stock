@@ -1,34 +1,5 @@
 import re
 
-
-def ai_tour_sectors(tour_map, symbol_key):
-    """AI 탐방의 사업 역할을 유니버스 심볼로 연결한다(관찰용, 중복 소속 허용).
-
-    대상 종목은 AI_UNIVERSE, 사업 역할은 탐방 지도에서 읽어 별도 명단을 복제하지 않는다.
-    symbol_key는 거래소 접미사를 지도 키로 바꾸는 함수다. 별칭은 지도 회사 정보로 해석한다.
-    ETF 분류와 ◆ 선정에 사용하는 대표 소분류에는 이 중복 소속을 합치지 않는다.
-    """
-    aliases = {a: t for t, c in tour_map["companies"].items() for a in c.get("aliases", [])}
-    lookup = {}
-    for subs in AI_UNIVERSE.values():
-        for symbols in subs.values():
-            for sym in symbols:
-                key = symbol_key(sym)
-                key = aliases.get(key, key)
-                if key in lookup and lookup[key] != sym:
-                    raise ValueError(f"탐방 회사 키 중복: {key}")
-                lookup[key] = sym
-    rows = []
-    for stop in tour_map.get("stops", []):
-        for zone in stop.get("zones", []):
-            if zone.get("special"):
-                continue
-            symbols = list(dict.fromkeys(lookup[m["t"]] for m in zone["members"] if m["t"] in lookup))
-            if symbols:
-                rows.append({"key": "tour:" + zone["id"], "group": stop["name"],
-                             "sub": zone["name"], "symbols": symbols})
-    return rows
-
 PROFIT_SECTORS = {
     "빅테크":        ["AAPL", "MSFT", "AMZN", "META", "GOOGL"],
     "AI 반도체":     ["NVDA", "AVGO", "AMD", "MRVL", "CRDO", "ALAB"],

@@ -26,9 +26,9 @@ function dpKst(et, shift) {
   return `${String(k).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
 }
 const dpTable = (head, rows) => table(head.map((x) => (Array.isArray(x) ? x : [x])), rows);
-function dpSegment(label, items, cur, set) {  // 거인의 어깨와 같은 모양(gi-seg)
-  return h("div", { class: "gi-ctl" }, h("span", { class: "gi-ctl-label" }, label),
-    h("div", { class: "gi-seg", role: "radiogroup", "aria-label": label }, items.map(([k, text]) =>
+function dpSegment(label, items, cur, set) {  // 공용 구간 버튼(ui-seg, style.css)
+  return h("div", { class: "ui-ctl" }, h("span", { class: "ui-ctl-label" }, label),
+    h("div", { class: "ui-seg", role: "radiogroup", "aria-label": label }, items.map(([k, text]) =>
       h("button", { role: "radio", "aria-checked": String(cur === k), onclick: () => set(k) }, text))));
 }
 const dpTag = (text, cls = "", tip = null) => h("span", { class: `tag ${cls}`, title: tip }, text);
@@ -130,8 +130,8 @@ function dpRenderHead() {
     if (!t) return;
     dpSelect(t, e.currentTarget.day.value || null);
   } },
-  h("label", {}, h("span", { class: "gi-ctl-label" }, "종목"), h("input", { name: "t", placeholder: "STX", autocomplete: "off", required: true, maxlength: 10 })),
-  h("label", {}, h("span", { class: "gi-ctl-label" }, "날짜(최근 30일, 비우면 최근 거래일)"), h("input", { name: "day", type: "date" })),
+  h("label", {}, h("span", { class: "ui-ctl-label" }, "종목"), h("input", { name: "t", placeholder: "STX", autocomplete: "off", required: true, maxlength: 10 })),
+  h("label", {}, h("span", { class: "ui-ctl-label" }, "날짜(최근 30일, 비우면 최근 거래일)"), h("input", { name: "day", type: "date" })),
   h("button", { class: "btn", type: "submit" }, "3분봉 보기"));
   mount($("#dp-head"),
     h("div", {},
@@ -151,8 +151,8 @@ function dpRenderKpis() {
   const f08 = rows.filter((r) => r.flag08).length, f0929 = rows.filter((r) => r.flag0929).length;
   const fHold = rows.filter((r) => r.flag_hold).length;
   const shift = d.kst_shift, open = dpKst("09:30", shift);
-  const tile = (label, value, sub, cls = "") => h("div", { class: "gi-kpi" },
-    h("div", { class: "gi-kpi-label" }, label), h("div", { class: `gi-kpi-value ${cls}` }, value), h("div", { class: "gi-kpi-sub" }, sub));
+  const tile = (label, value, sub, cls = "") => h("div", { class: "ui-kpi" },
+    h("div", { class: "ui-kpi-label" }, label), h("div", { class: `ui-kpi-value ${cls}` }, value), h("div", { class: "ui-kpi-sub" }, sub));
   mount($("#dp-kpis"),
     tile("지금 미국장", d.session || "—", `뉴욕 ${d.now_et.slice(11)} · 한국 ${dpKst(d.now_et.slice(11), shift)} · 정규장 ${open} 시작(한국)`),
     tile("시장(SPY)", dpPct(d.spy?.chg, 2), d.spy && d.spy.chg <= ru.market ? `시장 동반 급락(${ru.market}% 이하)` : `전일 종가 대비 · ${ru.market}% 이하면 시장 동반 급락`, dpDir(d.spy?.chg)),
@@ -206,7 +206,7 @@ function dpRenderList() {
   mount($("#dp-list"),
     h("header", {}, h("h2", {}, "급락 종목"),
       h("span", { class: "sub" }, `기준 종가 대비 -${ru.drop}% 이하 · 하락 큰 순 ${ru.max_detail}개까지 1분봉으로 프리장 흐름 계산 · 행을 누르면 3분봉`)),
-    h("div", { class: "gi-filters" }, seg),
+    h("div", { class: "ui-filters" }, seg),
     rows.length ? h("div", { class: "scroll dp-scroll" }, dpTable(head, body))
       : h("p", { class: "muted" }, DP.data.rows.length ? "이 보기에 해당하는 종목이 없습니다." : "지금은 크게 빠진 종목이 없습니다."));
 }

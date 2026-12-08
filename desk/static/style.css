@@ -356,6 +356,43 @@ main [id] { scroll-margin-top: calc(var(--bar-height) + 78px); }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 .loading { opacity: 0.55; transition: opacity .2s; }
 
+/* ---------------------------------------------------- shared panel controls */
+/* 추세 등급·시즌 계기판·급락 후 담기가 같이 쓰는 조작부·타일·표. 2026-12-08 거인의 어깨 탭을 지우며
+   giant.css에서 옮기고 이름을 gi-에서 ui-로 바꿨다. */
+.ui-ctl { display: grid; gap: 6px; }
+.ui-ctl-label { font: 500 12px/1 var(--sans); color: var(--muted); }
+.ui-filters { display: flex; flex-wrap: wrap; gap: 12px 20px; margin: 4px 0 14px; }
+.ui-search { flex: 1; max-width: 320px; min-width: 200px; }
+.ui-search input { min-width: 0; width: 100%; border: 1px solid var(--line-2); border-radius: 9px; background: var(--surface-2); padding: 8px 11px; font-size: 13px; }
+.ui-seg { display: inline-flex; flex-wrap: wrap; padding: 3px; gap: 2px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--surface); }
+.ui-seg button {
+  border: 0; background: transparent; color: var(--muted); font: 500 12.5px var(--sans);
+  padding: 6px 10px; border-radius: 7px; cursor: pointer; white-space: nowrap;
+}
+.ui-seg button:hover { color: var(--ink); }
+.ui-seg button[aria-checked="true"] { background: var(--raise); color: var(--ink); font-weight: 600; box-shadow: 0 0 0 1px var(--line-2); }
+.ui-kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.ui-kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+.ui-kpi-label { color: var(--muted); font-size: 12px; }
+.ui-kpi-value { font-size: 26px; font-weight: 600; margin: 6px 0 4px; letter-spacing: -0.01em; }
+.ui-kpi-sub { color: var(--muted); font-size: 12px; }
+.ui-foot { color: var(--muted); font-size: 12px; margin: 12px 0 0; line-height: 1.55; }
+.ui-scroll { max-height: 480px; overflow: auto; scrollbar-gutter: stable; border: 1px solid var(--line); border-radius: 9px; }
+.ui-scroll thead th { position: sticky; top: 0; z-index: 3; }
+.ui-scroll th:first-child, .ui-scroll td:first-child { position: sticky; left: 0; z-index: 1; background: var(--surface); }
+.ui-scroll th:first-child { z-index: 4; background: var(--surface-2); }
+.ui-table { font-size: 13px; border-collapse: separate; border-spacing: 0; }
+.ui-table td { padding: 10px; }
+@media (max-width: 1180px) {
+  .ui-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .ui-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ui-kpi-value { font-size: 22px; }
+  .ui-search { max-width: none; width: 100%; }
+  .ui-scroll { max-height: 440px; }
+}
+
 /* ------------------------------------------------------------- small screens */
 .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .chart-legend { margin-bottom: 8px; }
@@ -367,7 +404,7 @@ main [id] { scroll-margin-top: calc(var(--bar-height) + 78px); }
   .chips { width: 100%; margin-left: 0; gap: 6px; }
   .tools { grid-column: 2; grid-row: 1; width: auto; margin-left: 0; }
   .tools .btn { justify-content: center; }
-  .tabs { grid-column: 1 / -1; width: 100%; flex-wrap: wrap; }  /* 탭 5개: 휴대폰에서는 두 줄(3+2) */
+  .tabs { grid-column: 1 / -1; width: 100%; flex-wrap: wrap; }  /* 탭 7개: 휴대폰에서는 세 줄(3+3+1) */
   .tab { flex: 1 1 30%; padding: 7px 8px; text-align: center; }
   .page-meta { width: 100%; justify-items: start; }
   .page-heading h1 { font-size: 26px; }

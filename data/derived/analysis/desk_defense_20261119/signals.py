@@ -15,7 +15,7 @@ ROOT = HERE.parents[3]
 sys.path.insert(0, str(ROOT))
 
 import watchlist
-from desk import giant, strategies, trend
+from desk import strategies, trend
 from gbrc.etf.market import is_cash_holding, listing_market, yahoo_ticker
 from gbrc.etf.storage import NORMALIZED_HOLDINGS_DIR
 
@@ -136,6 +136,8 @@ def grade_trend(book, bars, histories, days):
 
 
 def grade_giant(symbols, bars, days):
+    # desk/giant.py는 2026-12-08에 지웠다. 다시 계산하려면 `git show 612d9a0d:desk/giant.py > desk/giant.py`.
+    from desk import giant
     universe = set(watchlist.AI_SUBSECTOR)
     names = {s: watchlist.AI_UNIVERSE_ALIASES.get(s, s) for s in symbols}
     names = {s: sym for s, sym in names.items() if sym in universe and sym in bars}
@@ -160,7 +162,7 @@ def build_signals(book, rebuild=False):
         if all(g.index.tolist() == days and g.columns.tolist() == symbols for g in grades):
             return tuple(grades)
     histories, held = holdings_history()
-    prices = bars_for(held | set(symbols) | set(watchlist.AI_UNIVERSE_ALIASES.values()) | {"QQQ", giant.ANCHOR})
+    prices = bars_for(held | set(symbols) | set(watchlist.AI_UNIVERSE_ALIASES.values()) | {"QQQ", "SOXX"})  # SOXX = 거인 기준 지수
     trend_df, stats = grade_trend(book, prices, histories, days)
     giant_df = grade_giant(symbols, prices, days)
     for frame, name in zip((trend_df, giant_df), SAVED):
