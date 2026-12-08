@@ -1,0 +1,8651 @@
+{
+ "protocol": "protocol.md §6·§7 — 검증 C(완결성·일관성 비평) 최종 표",
+ "cost_basis": "gate_matrix·headline = protocol §1 비용(실측 반 호가, SOXL 은 SOXS 대리값). AGENTS.md 본값(비용 0%) 재판정은 cost0 블록.",
+ "cost0": {
+  "summary": {
+   "A": {
+    "pool": 22,
+    "known_gates_pass_all": [],
+    "fail_counts": {
+     "G1": 1,
+     "G2": 6,
+     "G3": 22,
+     "G5": 6,
+     "G6": 2,
+     "G8": 5
+    },
+    "top1": "K25760",
+    "top1_label": "L[LC|RS2|QQQ|full|C4] S[R1|S0] P[F]",
+    "overlap_with_costed_top20": 19
+   },
+   "B": {
+    "pool": 22,
+    "known_gates_pass_all": [],
+    "fail_counts": {
+     "G1": 0,
+     "G2": 0,
+     "G3": 19,
+     "G5": 1,
+     "G6": 12,
+     "G8": 21
+    },
+    "top1": "K15504",
+    "top1_label": "L[LC|RS2|SOXX|pre|SL2TP0|C1] S[J1|S0] P[F]",
+    "overlap_with_costed_top20": 20
+   }
+  },
+  "baselines": {
+   "R1_alone": {
+    "y2026": 2.9145666757434157,
+    "A_sel": 0.2874852555970131,
+    "A_conf": 2.040474955907913,
+    "B_sel": 0.19711176187271495,
+    "B_conf": 1.5398421874591812,
+    "recent_q": 1.2864770552464573,
+    "aux2025": 0.5439112215771882
+   },
+   "U3_C0_kst_alone": {
+    "y2026": -0.7947004154117252,
+    "A_sel": -0.8856895794653205,
+    "A_conf": 0.7959831100961681,
+    "B_sel": 0.29546678003413573,
+    "B_conf": 0.3863598339811112,
+    "recent_q": -0.10366500538589007,
+    "aux2025": -0.7909274048051362
+   },
+   "U4_C0_kst_alone": {
+    "y2026": 0.27753892044215545,
+    "A_sel": -0.5899600996059668,
+    "A_conf": 2.1156453779607505,
+    "B_sel": 0.8200614125718637,
+    "B_conf": 0.7118353020616717,
+    "recent_q": 0.4429550277444261,
+    "aux2025": -0.6291786646729838
+   },
+   "J1_alone": {
+    "y2026": 2.806013900646344,
+    "A_sel": -0.028422871947232586,
+    "A_conf": 2.917356420559578,
+    "B_sel": 1.158057959121273,
+    "B_conf": 0.8152229897266818,
+    "recent_q": 1.1172760952172016,
+    "aux2025": -0.5660328099859636
+   },
+   "best_long_alone_by_A_sel": {
+    "id": "K16511",
+    "label": "L[LC|RS2|SOXX|pre|RL|C2] S[none|S0] P[NA]",
+    "y2026": 1.1801305845035732,
+    "A_sel": 2.213207682272105,
+    "A_conf": -0.32150959412558977,
+    "B_sel": -0.09123520143305186,
+    "B_conf": -0.2533927294011199,
+    "recent_q": -0.189741253844398
+   },
+   "best_long_alone_by_B_sel": {
+    "id": "K15491",
+    "label": "L[LC|RS2|SOXX|pre|SL2TP0|C1] S[none|S0] P[NA]",
+    "y2026": 0.02562013178595146,
+    "A_sel": -0.09640201945422433,
+    "A_conf": 0.13504030981396653,
+    "B_sel": 0.26344864760553777,
+    "B_conf": -0.10163320688571575,
+    "recent_q": 0.18264541608277352
+   }
+  },
+  "not_recomputed": {
+   "G4": "무작위 500벌은 비용 포함으로만 돌렸다(실제·무작위 모두 같은 비용이라 대부분 상쇄)",
+   "G7": "10분 지연 + 반 호가 3배 = 그 자체가 비용 민감도 → 비용 포함 결과(verify_robust) 그대로 봄",
+   "search_width": "가짜 세계 200벌은 비용 포함으로만 돌렸다"
+  },
+  "checks": {
+   "short_main_events": {
+    "costed": 1131,
+    "zero": 1131,
+    "matched": 1131,
+    "same_exit": 1087,
+    "zero_ge_costed_when_same_exit": true,
+    "median_ret_gain_bp": 5.449717050662883
+   },
+   "grid_y2026_zero_minus_costed": {
+    "median": 0.10882428419085755,
+    "share_zero_ge": 0.9993562813389348
+   }
+  },
+  "rows": [
+   {
+    "id": "K03865",
+    "label": "L[LC|RS1|SOXX|full|K_END] S[R1|S0] P[X]",
+    "why": [
+     "user_R1",
+     "costed_candidate"
+    ],
+    "windows": {
+     "y2026": 2.254952,
+     "A_sel": 0.112775,
+     "A_conf": 1.925076,
+     "B_sel": 0.151676,
+     "B_conf": 1.539842,
+     "recent_q": 1.199695
+    },
+    "aux2025": 0.588001,
+    "gates": {
+     "A": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": null,
+      "G5": true,
+      "G6": true,
+      "G7": null,
+      "G8": true,
+      "known_pass_all": false
+     },
+     "B": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": null,
+      "G5": true,
+      "G6": true,
+      "G7": null,
+      "G8": true,
+      "known_pass_all": false
+     }
+    }
+   },
+   {
+    "id": "K03869",
+    "label": "L[LC|RS1|SOXX|full|K_END] S[U3_C0_kst|S0] P[X]",
+    "why": [
+     "user_U3",
+     "costed_candidate"
+    ],
+    "windows": {
+     "y2026": -0.841188,
+     "A_sel": -0.905109,
+     "A_conf": 0.673632,
+     "B_sel": 0.207213,
+     "B_conf": 0.38636,
+     "recent_q": -0.164728
+    },
+    "aux2025": -0.773565,
+    "gates": {
+     "A": {
+      "G1": false,
+      "G2": true,
+      "G3": false,
+      "G4": null,
+      "G5": false,
+      "G6": false,
+      "G7": null,
+      "G8": false,
+      "known_pass_all": false
+     },
+     "B": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": null,
+      "G5": false,
+      "G6": false,
+      "G7": null,
+      "G8": false,
+      "known_pass_all": false
+     }
+    }
+   },
+   {
+    "id": "K15504",
+    "label": "L[LC|RS2|SOXX|pre|SL2TP0|C1] S[J1|S0] P[F]",
+    "why": [
+     "cost0_B_top1",
+     "costed_candidate"
+    ],
+    "windows": {
+     "y2026": 2.877968,
+     "A_sel": -0.227397,
+     "A_conf": 4.019355,
+     "B_sel": 1.839021,
+     "B_conf": 0.767988,
+     "recent_q": 1.714737
+    },
+    "aux2025": -0.599722,
+    "gates": {
+     "A": {
+      "G1": false,
+      "G2": true,
+      "G3": true,
+      "G4": null,
+      "G5": true,
+      "G6": false,
+      "G7": null,
+      "G8": false,
+      "known_pass_all": false
+     },
+     "B": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": null,
+      "G5": true,
+      "G6": false,
+      "G7": null,
+      "G8": false,
+      "known_pass_all": false
+     }
+    }
+   },
+   {
+    "id": "K15589",
+    "label": "L[LC|RS2|SOXX|pre|SL2TP12|C1] S[J1|S0] P[F]",
+    "why": [
+     "cost0_B_top12",
+     "costed_candidate"
+    ],
+    "windows": {
+     "y2026": 2.769464,
+     "A_sel": -0.189996,
+     "A_conf": 3.653638,
+     "B_sel": 1.632166,
+     "B_conf": 0.767988,
+     "recent_q": 1.516938
+    },
+    "aux2025": -0.599722,
+    "gates": {
+     "A": {
+      "G1": false,
+      "G2": true,
+      "G3": true,
+      "G4": null,
+      "G5": true,
+      "G6": false,
+      "G7": null,
+      "G8": false,
+      "known_pass_all": false
+     },
+     "B": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": null,
+      "G5": true,
+      "G6": false,
+      "G7": null,
+      "G8": false,
+      "known_pass_all": false
+     }
+    }
+   },
+   {
+    "id": "K16511",
+    "label": "L[LC|RS2|SOXX|pre|RL|C2] S[none|S0] P[NA]",
+    "why": [
+     "cost0_A_top9",
+     "costed_candidate"
+    ],
+    "windows": {
+     "y2026": 1.180131,
+     "A_sel": 2.213208,
+     "A_conf": -0.32151,
+     "B_sel": -0.091235,
+     "B_conf": -0.253393,
+     "recent_q": -0.189741
+    },
+    "aux2025": -0.338707,
+    "gates": {
+     "A": {
+      "G1": true,
+      "G2": false,
+      "G3": false,
+      "G4": null,
+      "G5": false,
+      "G6": true,
+      "G7": null,
+      "G8": false,
+      "known_pass_all": false
+     },
+     "B": {
+      "G1": false,
+      "G2": false,
+      "G3": false,
+      "G4": null,
+      "G5": false,
+      "G6": true,
+      "G7": null,
+      "G8": false,
+      "known_pass_all": false
+     }
+    }
+   },
+   {
+    "id": "K16512",
+    "label": "L[LC|RS2|SOXX|pre|RL|C2] S[R1|S0] P[F]",
+    "why": [
+     "cost0_A_top2",
+     "costed_candidate"
+    ],
+    "windows": {
+     "y2026": 4.683896,
+     "A_sel": 2.959733,
+     "A_conf": 0.435424,
+     "B_sel": -0.04873,
+     "B_conf": 0.508955,
+     "recent_q": 0.477933
+    },
+    "aux2025": 0.413767,
+    "gates": {
+     "A": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": null,
+      "G5": true,
+      "G6": true,
+      "G7": null,
+      "G8": true,
+      "known_pass_all": false
+     },
+     "B": {
+      "G1": false,
+      "G2": true,
+      "G3": false,
+      "G4": null,
+      "G5": true,
+      "G6": true,
+      "G7": null,
+      "G8": true,
+      "known_pass_all": false
+     }
+    }
+   },
+   {
+    "id": "K16513",
+    "label": "L[LC|RS2|SOXX|pre|RL|C2] S[R1|S0] P[X]",
+    "why": [
+     "cost0_A_top8",
+     "costed_candidate"
+    ],
+    "windows": {
+     "y2026": 4.025397,
+     "A_sel": 2.222581,
+     "A_conf": 0.559432,
+     "B_sel": -0.101744,
+     "B_conf": 0.736068,
+     "recent_q": 0.668393
+    },
+    "aux2025": 0.244399,
+    "gates": {
+     "A": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": null,
+      "G5": true,
+      "G6": true,
+      "G7": null,
+      "G8": true,
+      "known_pass_all": false
+     },
+     "B": {
+      "G1": false,
+      "G2": true,
+      "G3": false,
+      "G4": null,
+      "G5": true,
+      "G6": true,
+      "G7": null,
+      "G8": true,
+      "known_pass_all": false
+     }
+    }
+   },
+   {
+    "id": "K16514",
+    "label": "L[LC|RS2|SOXX|pre|RL|C2] S[R1|S1] P[F]",
+    "why": [
+     "cost0_A_top4",
+     "costed_candidate"
+    ],
+    "windows": {
+     "y2026": 2.534416,
+     "A_sel": 2.618667,
+     "A_conf": -0.023282,
+     "B_sel": -0.046016,
+     "B_conf": 0.023831,
+     "recent_q": 0.055561
+    },
+    "aux2025": -0.232388,
+    "gates": {
+     "A": {
+      "G1": true,
+      "G2": false,
+      "G3": false,
+      "G4": null,
+      "G5": true,
+      "G6": true,
+      "G7": null,
+      "G8": true,
+      "known_pass_all": false
+     },
+     "B": {
+      "G1": false,
+      "G2": true,
+      "G3": false,
+      "G4": null,
+      "G5": true,
+      "G6": true,
+      "G7": null,
+      "G8": true,
+      "known_pass_all": false
+     }
+    }
+   },
+   {
+    "id": "K16515",
+    "label": "L[LC|RS2|SOXX|pre|RL|C2] S[R1|S1] P[X]",
+    "why": [
+     "cost0_A_top11",
+     "costed_candidate"
+    ],
+    "windows": {
+     "y2026": 2.181284,
+     "A_sel": 1.994965,
+     "A_conf": 0.062211,
+     "B_sel": -0.224505,
+     "B_conf": 0.369721,
+     "recent_q": 0.385608
+    },
+    "aux2025": -0.002741,
+    "gates": {
+     "A": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": null,
+      "G5": true,
+      "G6": true,
+      "G7": null,
+      "G8": true,
+      "known_pass_all": false
+     },
+     "B": {
+      "G1": false,
+      "G2": true,
+      "G3": false,
+      "G4": null,
+      "G5": true,
+      "G6": true,
+      "G7": null,
+      "G8": true,
+      "known_pass_all": false
+     }
+    }
+   },
+   {
+    "id": "K16525",
+    "label": "L[LC|RS2|SOXX|pre|RL|C2] S[J1|S0] P[X]",
+    "why": [
+     "cost0_A_top17",
+     "costed_candidate"
+    ],
+    "windows": {
+     "y2026": 5.714037,
+     "A_sel": 1.699833,
+     "A_conf": 1.486835,
+     "B_sel": 1.131661,
+     "B_conf": 0.166618,
+     "recent_q": 0.571214
+    },
+    "aux2025": -0.696739,
+    "gates": {
+     "A": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": null,
+      "G5": true,
+      "G6": true,
+      "G7": null,
+      "G8": false,
+      "known_pass_all": false
+     },
+     "B": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": null,
+      "G5": true,
+      "G6": true,
+      "G7": null,
+      "G8": false,
+      "known_pass_all": false
+     }
+    }
+   },
+   {
+    "id": "K17340",
+    "label": "L[LB|RS2|SOXX|pre|SL2TP0|C1] S[J1|S0] P[F]",
+    "why": [
+     "cost0_B_top9",
+     "costed_candidate"
+    ],
+    "windows": {
+     "y2026": 2.169685,
+     "A_sel": -0.307053,
+     "A_conf": 3.57421,
+     "B_sel": 1.709059,
+     "B_conf": 0.688486,
+     "recent_q": 1.790898
+    },
+    "aux2025": -0.597097,
+    "gates": {
+     "A": {
+      "G1": false,
+      "G2": true,
+      "G3": true,
+      "G4": null,
+      "G5": true,
+      "G6": false,
+      "G7": null,
+      "G8": false,
+      "known_pass_all": false
+     },
+     "B": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": null,
+      "G5": true,
+      "G6": false,
+      "G7": null,
+      "G8": false,
+      "known_pass_all": false
+     }
+    }
+   },
+   {
+    "id": "K18258",
+    "label": "L[LB|RS2|SOXX|pre|TR3|C1] S[J1|S0] P[F]",
+    "why": [
+     "cost0_B_top18",
+     "costed_candidate"
+    ],
+    "windows": {
+     "y2026": 2.115729,
+     "A_sel": -0.292019,
+     "A_conf": 3.400863,
+     "B_sel": 1.586652,
+     "B_conf": 0.701374,
+     "recent_q": 1.680851
+    },
+    "aux2025": -0.592106,
+    "gates": {
+     "A": {
+      "G1": false,
+      "G2": true,
+      "G3": true,
+      "G4": null,
+      "G5": true,
+      "G6": true,
+      "G7": null,
+      "G8": false,
+      "known_pass_all": false
+     },
+     "B": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": null,
+      "G5": true,
+      "G6": true,
+      "G7": null,
+      "G8": false,
+      "known_pass_all": false
+     }
+    }
+   },
+   {
+    "id": "K18309",
+    "label": "L[LB|RS2|SOXX|pre|TR3|C2] S[J1|S0] P[F]",
+    "why": [
+     "cost0_B_top17",
+     "costed_candidate"
+    ],
+    "windows": {
+     "y2026": 2.130218,
+     "A_sel": -0.292019,
+     "A_conf": 3.421328,
+     "B_sel": 1.598681,
+     "B_conf": 0.701374,
+     "recent_q": 1.693318
+    },
+    "aux2025": -0.592106,
+    "gates": {
+     "A": {
+      "G1": false,
+      "G2": true,
+      "G3": true,
+      "G4": null,
+      "G5": true,
+      "G6": true,
+      "G7": null,
+      "G8": false,
+      "known_pass_all": false
+     },
+     "B": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": null,
+      "G5": true,
+      "G6": true,
+      "G7": null,
+      "G8": false,
+      "known_pass_all": false
+     }
+    }
+   },
+   {
+    "id": "K20167",
+    "label": "L[LC|RS2|SOXX|full|RL|C1] S[R1|S0] P[F]",
+    "why": [
+     "cost0_A_top19"
+    ],
+    "windows": {
+     "y2026": 3.01788,
+     "A_sel": 1.639706,
+     "A_conf": 0.522094,
+     "B_sel": 0.144818,
+     "B_conf": 0.329551,
+     "recent_q": 0.359002
+    },
+    "aux2025": 0.431751,
+    "gates": {
+     "A": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": null,
+      "G5": true,
+      "G6": true,
+      "G7": null,
+      "G8": true,
+      "known_pass_all": false
+     },
+     "B": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": null,
+      "G5": true,
+      "G6": true,
+      "G7": null,
+      "G8": true,
+      "known_pass_all": false
+     }
+    }
+   },
+   {
+    "id": "K20168",
+    "label": "L[LC|RS2|SOXX|full|RL|C1] S[R1|S0] P[X]",
+    "why": [
+     "cost0_A_top16",
+     "costed_candidate"
+    ],
+    "windows": {
+     "y2026": 2.255127,
+     "A_sel": 1.718793,
+     "A_conf": 0.197269,
+     "B_sel": -0.033595,
+     "B_conf": 0.23889,
+     "recent_q": 0.266332
+    },
+    "aux2025": 0.571304,
+    "gates": {
+     "A": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": null,
+      "G5": true,
+      "G6": true,
+      "G7": null,
+      "G8": true,
+      "known_pass_all": false
+     },
+     "B": {
+      "G1": false,
+      "G2": true,
+      "G3": false,
+      "G4": null,
+      "G5": true,
+      "G6": true,
+      "G7": null,
+      "G8": true,
+      "known_pass_all": false
+     }
+    }
+   },
+   {
+    "id": "K20180",
+    "label": "L[LC|RS2|SOXX|full|RL|C1] S[J1|S0] P[X]",
+    "why": [
+     "cost0_A_top15",
+     "costed_candidate"
+    ],
+    "windows": {
+     "y2026": 3.678289,
+     "A_sel": 1.769589,
+     "A_conf": 0.689164,
+     "B_sel": 0.592068,
+     "B_conf": 0.060987,
+     "recent_q": 0.405116
+    },
+    "aux2025": -0.481883,
+    "gates": {
+     "A": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": null,
+      "G5": true,
+      "G6": true,
+      "G7": null,
+      "G8": false,
+      "known_pass_all": false
+     },
+     "B": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": null,
+      "G5": true,
+      "G6": true,
+      "G7": null,
+      "G8": false,
+      "known_pass_all": false
+     }
+    }
+   },
+   {
+    "id": "K20183",
+    "label": "L[LC|RS2|SOXX|full|RL|C2] S[none|S0] P[NA]",
+    "why": [
+     "cost0_A_top12",
+     "costed_candidate"
+    ],
+    "windows": {
+     "y2026": 0.328268,
+     "A_sel": 1.930756,
+     "A_conf": -0.546783,
+     "B_sel": -0.150603,
+     "B_conf": -0.466425,
+     "recent_q": -0.409708
+    },
+    "aux2025": -0.092095,
+    "gates": {
+     "A": {
+      "G1": true,
+      "G2": false,
+      "G3": false,
+      "G4": null,
+      "G5": false,
+      "G6": true,
+      "G7": null,
+      "G8": true,
+      "known_pass_all": false
+     },
+     "B": {
+      "G1": false,
+      "G2": false,
+      "G3": false,
+      "G4": null,
+      "G5": false,
+      "G6": true,
+      "G7": null,
+      "G8": true,
+      "known_pass_all": false
+     }
+    }
+   },
+   {
+    "id": "K20184",
+    "label": "L[LC|RS2|SOXX|full|RL|C2] S[R1|S0] P[F]",
+    "why": [
+     "cost0_A_top5",
+     "costed_candidate"
+    ],
+    "windows": {
+     "y2026": 4.383789,
+     "A_sel": 2.431077,
+     "A_conf": 0.569125,
+     "B_sel": 0.191744,
+     "B_conf": 0.316663,
+     "recent_q": 0.311313
+    },
+    "aux2025": 0.459447,
+    "gates": {
+     "A": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": null,
+      "G5": true,
+      "G6": true,
+      "G7": null,
+      "G8": true,
+      "known_pass_all": false
+     },
+     "B": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": null,
+      "G5": true,
+      "G6": true,
+      "G7": null,
+      "G8": true,
+      "known_pass_all": false
+     }
+    }
+   },
+   {
+    "id": "K20185",
+    "label": "L[LC|RS2|SOXX|full|RL|C2] S[R1|S0] P[X]",
+    "why": [
+     "cost0_A_top10",
+     "costed_candidate"
+    ],
+    "windows": {
+     "y2026": 2.597515,
+     "A_sel": 2.06783,
+     "A_conf": 0.172658,
+     "B_sel": -0.05838,
+     "B_conf": 0.245361,
+     "recent_q": 0.2403
+    },
+    "aux2025": 0.773713,
+    "gates": {
+     "A": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": null,
+      "G5": true,
+      "G6": true,
+      "G7": null,
+      "G8": true,
+      "known_pass_all": false
+     },
+     "B": {
+      "G1": false,
+      "G2": true,
+      "G3": false,
+      "G4": null,
+      "G5": true,
+      "G6": true,
+      "G7": null,
+      "G8": true,
+      "known_pass_all": false
+     }
+    }
+   },
+   {
+    "id": "K20186",
+    "label": "L[LC|RS2|SOXX|full|RL|C2] S[R1|S1] P[F]",
+    "why": [
+     "cost0_A_top7",
+     "costed_candidate"
+    ],
+    "windows": {
+     "y2026": 1.462705,
+     "A_sel": 2.300574,
+     "A_conf": -0.253856,
+     "B_sel": -0.101315,
+     "B_conf": -0.169737,
+     "recent_q": -0.129591
+    },
+    "aux2025": 0.003688,
+    "gates": {
+     "A": {
+      "G1": true,
+      "G2": false,
+      "G3": false,
+      "G4": null,
+      "G5": false,
+      "G6": true,
+      "G7": null,
+      "G8": true,
+      "known_pass_all": false
+     },
+     "B": {
+      "G1": false,
+      "G2": false,
+      "G3": false,
+      "G4": null,
+      "G5": false,
+      "G6": true,
+      "G7": null,
+      "G8": true,
+      "known_pass_all": false
+     }
+    }
+   },
+   {
+    "id": "K20187",
+    "label": "L[LC|RS2|SOXX|full|RL|C2] S[R1|S1] P[X]",
+    "why": [
+     "cost0_A_top18",
+     "costed_candidate"
+    ],
+    "windows": {
+     "y2026": 1.275469,
+     "A_sel": 1.674341,
+     "A_conf": -0.149148,
+     "B_sel": -0.167842,
+     "B_conf": 0.022464,
+     "recent_q": 0.071904
+    },
+    "aux2025": 0.303963,
+    "gates": {
+     "A": {
+      "G1": true,
+      "G2": false,
+      "G3": false,
+      "G4": null,
+      "G5": true,
+      "G6": false,
+      "G7": null,
+      "G8": true,
+      "known_pass_all": false
+     },
+     "B": {
+      "G1": false,
+      "G2": true,
+      "G3": false,
+      "G4": null,
+      "G5": true,
+      "G6": false,
+      "G7": null,
+      "G8": true,
+      "known_pass_all": false
+     }
+    }
+   },
+   {
+    "id": "K20197",
+    "label": "L[LC|RS2|SOXX|full|RL|C2] S[J1|S0] P[X]",
+    "why": [
+     "cost0_A_top6",
+     "costed_candidate"
+    ],
+    "windows": {
+     "y2026": 4.382761,
+     "A_sel": 2.331736,
+     "A_conf": 0.615602,
+     "B_sel": 0.657327,
+     "B_conf": -0.025176,
+     "recent_q": 0.257897
+    },
+    "aux2025": -0.506441,
+    "gates": {
+     "A": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": null,
+      "G5": true,
+      "G6": true,
+      "G7": null,
+      "G8": false,
+      "known_pass_all": false
+     },
+     "B": {
+      "G1": true,
+      "G2": false,
+      "G3": false,
+      "G4": null,
+      "G5": true,
+      "G6": true,
+      "G7": null,
+      "G8": false,
+      "known_pass_all": false
+     }
+    }
+   },
+   {
+    "id": "K21505",
+    "label": "L[LB|RS2|SOXX|full|SL2TP0|C2] S[J1|S0] P[F]",
+    "why": [
+     "cost0_B_top20",
+     "costed_candidate"
+    ],
+    "windows": {
+     "y2026": 1.830903,
+     "A_sel": -0.302696,
+     "A_conf": 3.059785,
+     "B_sel": 1.576265,
+     "B_conf": 0.544325,
+     "recent_q": 1.477029
+    },
+    "aux2025": -0.597097,
+    "gates": {
+     "A": {
+      "G1": false,
+      "G2": true,
+      "G3": true,
+      "G4": null,
+      "G5": true,
+      "G6": false,
+      "G7": null,
+      "G8": false,
+      "known_pass_all": false
+     },
+     "B": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": null,
+      "G5": true,
+      "G6": false,
+      "G7": null,
+      "G8": false,
+      "known_pass_all": false
+     }
+    }
+   },
+   {
+    "id": "K22951",
+    "label": "L[LC|RS2|QQQ|pre|SL3TP0|C1] S[J1|S0] P[X]",
+    "why": [
+     "cost0_B_top11",
+     "costed_candidate"
+    ],
+    "windows": {
+     "y2026": 2.13563,
+     "A_sel": -0.254298,
+     "A_conf": 3.204938,
+     "B_sel": 1.658643,
+     "B_conf": 0.581611,
+     "recent_q": 0.803864
+    },
+    "aux2025": -0.613308,
+    "gates": {
+     "A": {
+      "G1": false,
+      "G2": true,
+      "G3": true,
+      "G4": null,
+      "G5": true,
+      "G6": false,
+      "G7": null,
+      "G8": false,
+      "known_pass_all": false
+     },
+     "B": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": null,
+      "G5": true,
+      "G6": false,
+      "G7": null,
+      "G8": false,
+      "known_pass_all": false
+     }
+    }
+   },
+   {
+    "id": "K23903",
+    "label": "L[LB|RS2|QQQ|pre|C1] S[J1|S0] P[X]",
+    "why": [
+     "cost0_B_top10",
+     "costed_candidate"
+    ],
+    "windows": {
+     "y2026": 1.630455,
+     "A_sel": -0.396782,
+     "A_conf": 3.360704,
+     "B_sel": 1.659567,
+     "B_conf": 0.639629,
+     "recent_q": 1.271502
+    },
+    "aux2025": -0.481132,
+    "gates": {
+     "A": {
+      "G1": false,
+      "G2": true,
+      "G3": true,
+      "G4": null,
+      "G5": true,
+      "G6": false,
+      "G7": null,
+      "G8": false,
+      "known_pass_all": false
+     },
+     "B": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": null,
+      "G5": true,
+      "G6": false,
+      "G7": null,
+      "G8": false,
+      "known_pass_all": false
+     }
+    }
+   },
+   {
+    "id": "K23915",
+    "label": "L[LB|RS2|QQQ|pre|C2] S[U4_C0_kst|S0] P[F]",
+    "why": [
+     "cost0_B_top8",
+     "costed_candidate"
+    ],
+    "windows": {
+     "y2026": 1.126533,
+     "A_sel": -0.510508,
+     "A_conf": 3.344371,
+     "B_sel": 1.709202,
+     "B_conf": 0.603562,
+     "recent_q": 1.012017
+    },
+    "aux2025": -0.567819,
+    "gates": {
+     "A": {
+      "G1": false,
+      "G2": true,
+      "G3": true,
+      "G4": null,
+      "G5": true,
+      "G6": false,
+      "G7": null,
+      "G8": false,
+      "known_pass_all": false
+     },
+     "B": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": null,
+      "G5": true,
+      "G6": false,
+      "G7": null,
+      "G8": false,
+      "known_pass_all": false
+     }
+    }
+   },
+   {
+    "id": "K23937",
+    "label": "L[LB|RS2|QQQ|pre|C4] S[J1|S0] P[X]",
+    "why": [
+     "cost0_B_top5",
+     "costed_candidate"
+    ],
+    "windows": {
+     "y2026": 2.470142,
+     "A_sel": 0.153005,
+     "A_conf": 2.00965,
+     "B_sel": 1.733837,
+     "B_conf": 0.100888,
+     "recent_q": 0.442292
+    },
+    "aux2025": -0.345302,
+    "gates": {
+     "A": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": null,
+      "G5": true,
+      "G6": false,
+      "G7": null,
+      "G8": false,
+      "known_pass_all": false
+     },
+     "B": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": null,
+      "G5": true,
+      "G6": false,
+      "G7": null,
+      "G8": false,
+      "known_pass_all": false
+     }
+    }
+   },
+   {
+    "id": "K24889",
+    "label": "L[LB|RS2|QQQ|pre|SL5TP0|C1] S[J1|S0] P[X]",
+    "why": [
+     "cost0_B_top2",
+     "costed_candidate"
+    ],
+    "windows": {
+     "y2026": 2.997706,
+     "A_sel": -0.194972,
+     "A_conf": 3.965924,
+     "B_sel": 1.82365,
+     "B_conf": 0.758689,
+     "recent_q": 1.287262
+    },
+    "aux2025": -0.600785,
+    "gates": {
+     "A": {
+      "G1": false,
+      "G2": true,
+      "G3": true,
+      "G4": null,
+      "G5": true,
+      "G6": true,
+      "G7": null,
+      "G8": false,
+      "known_pass_all": false
+     },
+     "B": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": null,
+      "G5": true,
+      "G6": true,
+      "G7": null,
+      "G8": false,
+      "known_pass_all": false
+     }
+    }
+   },
+   {
+    "id": "K24991",
+    "label": "L[LB|RS2|QQQ|pre|SL8TP0|C1] S[J1|S0] P[X]",
+    "why": [
+     "cost0_B_top6",
+     "costed_candidate"
+    ],
+    "windows": {
+     "y2026": 1.794034,
+     "A_sel": -0.357773,
+     "A_conf": 3.350537,
+     "B_sel": 1.723712,
+     "B_conf": 0.597283,
+     "recent_q": 1.212836
+    },
+    "aux2025": -0.553802,
+    "gates": {
+     "A": {
+      "G1": false,
+      "G2": true,
+      "G3": true,
+      "G4": null,
+      "G5": true,
+      "G6": false,
+      "G7": null,
+      "G8": false,
+      "known_pass_all": false
+     },
+     "B": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": null,
+      "G5": true,
+      "G6": false,
+      "G7": null,
+      "G8": false,
+      "known_pass_all": false
+     }
+    }
+   },
+   {
+    "id": "K25382",
+    "label": "L[LB|RS2|QQQ|pre|SL5TP0|C2] S[J1|S0] P[X]",
+    "why": [
+     "cost0_B_top3",
+     "costed_candidate"
+    ],
+    "windows": {
+     "y2026": 4.172975,
+     "A_sel": 0.034811,
+     "A_conf": 3.998956,
+     "B_sel": 1.778699,
+     "B_conf": 0.799028,
+     "recent_q": 1.504904
+    },
+    "aux2025": -0.529898,
+    "gates": {
+     "A": {
+      "G1": true,
+      "G2": true,
+      "G3": true,
+      "G4": null,
+      "G5": true,
+      "G6": true,
+      "G7": null,
+      "G8": false,
+      "known_pass_all": false
+     },
+     "B": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": null,
+      "G5": true,
+      "G6": true,
+      "G7": null,
+      "G8": false,
+      "known_pass_all": false
+     }
+    }
+   },
+   {
+    "id": "K25759",
+    "label": "L[LC|RS2|QQQ|full|C4] S[none|S0] P[NA]",
+    "why": [
+     "costed_candidate"
+    ],
+    "windows": {
+     "y2026": 0.046783,
+     "A_sel": 1.560903,
+     "A_conf": -0.591245,
+     "B_sel": 0.043742,
+     "B_conf": -0.608375,
+     "recent_q": -0.666028
+    },
+    "aux2025": 0.199986,
+    "gates": {
+     "A": {
+      "G1": true,
+      "G2": false,
+      "G3": false,
+      "G4": null,
+      "G5": false,
+      "G6": true,
+      "G7": null,
+      "G8": true,
+      "known_pass_all": false
+     },
+     "B": {
+      "G1": true,
+      "G2": false,
+      "G3": false,
+      "G4": null,
+      "G5": false,
+      "G6": true,
+      "G7": null,
+      "G8": true,
+      "known_pass_all": false
+     }
+    }
+   },
+   {
+    "id": "K25760",
+    "label": "L[LC|RS2|QQQ|full|C4] S[R1|S0] P[F]",
+    "why": [
+     "cost0_A_top1",
+     "costed_candidate"
+    ],
+    "windows": {
+     "y2026": 5.040034,
+     "A_sel": 3.271736,
+     "A_conf": 0.413953,
+     "B_sel": 0.491538,
+     "B_conf": -0.052017,
+     "recent_q": -0.233916
+    },
+    "aux2025": 0.798609,
+    "gates": {
+     "A": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": null,
+      "G5": false,
+      "G6": true,
+      "G7": null,
+      "G8": true,
+      "known_pass_all": false
+     },
+     "B": {
+      "G1": true,
+      "G2": false,
+      "G3": false,
+      "G4": null,
+      "G5": false,
+      "G6": true,
+      "G7": null,
+      "G8": true,
+      "known_pass_all": false
+     }
+    }
+   },
+   {
+    "id": "K25761",
+    "label": "L[LC|RS2|QQQ|full|C4] S[R1|S0] P[X]",
+    "why": [
+     "cost0_A_top20",
+     "costed_candidate"
+    ],
+    "windows": {
+     "y2026": 2.663539,
+     "A_sel": 1.602795,
+     "A_conf": 0.40754,
+     "B_sel": 0.086222,
+     "B_conf": 0.295813,
+     "recent_q": 0.12358
+    },
+    "aux2025": 1.162116,
+    "gates": {
+     "A": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": null,
+      "G5": true,
+      "G6": true,
+      "G7": null,
+      "G8": true,
+      "known_pass_all": false
+     },
+     "B": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": null,
+      "G5": true,
+      "G6": true,
+      "G7": null,
+      "G8": true,
+      "known_pass_all": false
+     }
+    }
+   },
+   {
+    "id": "K25762",
+    "label": "L[LC|RS2|QQQ|full|C4] S[R1|S1] P[F]",
+    "why": [
+     "cost0_A_top3",
+     "costed_candidate"
+    ],
+    "windows": {
+     "y2026": 1.024439,
+     "A_sel": 2.690086,
+     "A_conf": -0.451384,
+     "B_sel": -0.039191,
+     "B_conf": -0.429006,
+     "recent_q": -0.538569
+    },
+    "aux2025": 0.289007,
+    "gates": {
+     "A": {
+      "G1": true,
+      "G2": false,
+      "G3": false,
+      "G4": null,
+      "G5": false,
+      "G6": true,
+      "G7": null,
+      "G8": true,
+      "known_pass_all": false
+     },
+     "B": {
+      "G1": false,
+      "G2": false,
+      "G3": false,
+      "G4": null,
+      "G5": false,
+      "G6": true,
+      "G7": null,
+      "G8": true,
+      "known_pass_all": false
+     }
+    }
+   },
+   {
+    "id": "K26623",
+    "label": "L[LC|RS2|QQQ|full|SL3TP0|C1] S[J1|S0] P[X]",
+    "why": [
+     "cost0_B_top4",
+     "costed_candidate"
+    ],
+    "windows": {
+     "y2026": 2.228902,
+     "A_sel": -0.209097,
+     "A_conf": 3.082552,
+     "B_sel": 1.77333,
+     "B_conf": 0.472076,
+     "recent_q": 0.698821
+    },
+    "aux2025": -0.475197,
+    "gates": {
+     "A": {
+      "G1": false,
+      "G2": true,
+      "G3": true,
+      "G4": null,
+      "G5": true,
+      "G6": true,
+      "G7": null,
+      "G8": false,
+      "known_pass_all": false
+     },
+     "B": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": null,
+      "G5": true,
+      "G6": true,
+      "G7": null,
+      "G8": false,
+      "known_pass_all": false
+     }
+    }
+   },
+   {
+    "id": "K26928",
+    "label": "L[LC|RS2|QQQ|full|SL0TP2|C2] S[J1|S0] P[F]",
+    "why": [
+     "cost0_B_top19",
+     "costed_candidate"
+    ],
+    "windows": {
+     "y2026": 2.374647,
+     "A_sel": -0.145444,
+     "A_conf": 2.949007,
+     "B_sel": 1.579079,
+     "B_conf": 0.53117,
+     "recent_q": 0.933176
+    },
+    "aux2025": -0.545273,
+    "gates": {
+     "A": {
+      "G1": false,
+      "G2": true,
+      "G3": true,
+      "G4": null,
+      "G5": true,
+      "G6": false,
+      "G7": null,
+      "G8": false,
+      "known_pass_all": false
+     },
+     "B": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": null,
+      "G5": true,
+      "G6": false,
+      "G7": null,
+      "G8": false,
+      "known_pass_all": false
+     }
+    }
+   },
+   {
+    "id": "K28561",
+    "label": "L[LB|RS2|QQQ|full|SL5TP0|C1] S[J1|S0] P[X]",
+    "why": [
+     "cost0_B_top13",
+     "costed_candidate"
+    ],
+    "windows": {
+     "y2026": 1.416474,
+     "A_sel": -0.127414,
+     "A_conf": 1.769326,
+     "B_sel": 1.623433,
+     "B_conf": 0.055611,
+     "recent_q": 0.394155
+    },
+    "aux2025": -0.385563,
+    "gates": {
+     "A": {
+      "G1": false,
+      "G2": true,
+      "G3": false,
+      "G4": null,
+      "G5": true,
+      "G6": true,
+      "G7": null,
+      "G8": false,
+      "known_pass_all": false
+     },
+     "B": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": null,
+      "G5": true,
+      "G6": true,
+      "G7": null,
+      "G8": false,
+      "known_pass_all": false
+     }
+    }
+   },
+   {
+    "id": "K28939",
+    "label": "L[LB|RS2|QQQ|full|SL3TP0|C2] S[R1|S0] P[F]",
+    "why": [
+     "cost0_A_top14",
+     "costed_candidate"
+    ],
+    "windows": {
+     "y2026": 6.123816,
+     "A_sel": 1.867837,
+     "A_conf": 1.484038,
+     "B_sel": 0.213474,
+     "B_conf": 1.047046,
+     "recent_q": 1.215572
+    },
+    "aux2025": 1.649739,
+    "gates": {
+     "A": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": null,
+      "G5": true,
+      "G6": true,
+      "G7": null,
+      "G8": true,
+      "known_pass_all": false
+     },
+     "B": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": null,
+      "G5": true,
+      "G6": true,
+      "G7": null,
+      "G8": true,
+      "known_pass_all": false
+     }
+    }
+   },
+   {
+    "id": "K28940",
+    "label": "L[LB|RS2|QQQ|full|SL3TP0|C2] S[R1|S0] P[X]",
+    "why": [
+     "cost0_A_top13",
+     "costed_candidate"
+    ],
+    "windows": {
+     "y2026": 6.144554,
+     "A_sel": 1.877765,
+     "A_conf": 1.482674,
+     "B_sel": 0.182391,
+     "B_conf": 1.099707,
+     "recent_q": 1.27257
+    },
+    "aux2025": 1.724932,
+    "gates": {
+     "A": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": null,
+      "G5": true,
+      "G6": true,
+      "G7": null,
+      "G8": true,
+      "known_pass_all": false
+     },
+     "B": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": null,
+      "G5": true,
+      "G6": true,
+      "G7": null,
+      "G8": true,
+      "known_pass_all": false
+     }
+    }
+   },
+   {
+    "id": "K29274",
+    "label": "L[LB|RS2|QQQ|full|TR3|C1] S[J1|S0] P[F]",
+    "why": [
+     "cost0_B_top15",
+     "costed_candidate"
+    ],
+    "windows": {
+     "y2026": 3.547672,
+     "A_sel": -0.049098,
+     "A_conf": 3.782481,
+     "B_sel": 1.605442,
+     "B_conf": 0.835574,
+     "recent_q": 1.628465
+    },
+    "aux2025": -0.577484,
+    "gates": {
+     "A": {
+      "G1": false,
+      "G2": true,
+      "G3": true,
+      "G4": null,
+      "G5": true,
+      "G6": true,
+      "G7": null,
+      "G8": false,
+      "known_pass_all": false
+     },
+     "B": {
+      "G1": true,
+      "G2": true,
+      "G3": true,
+      "G4": null,
+      "G5": true,
+      "G6": true,
+      "G7": null,
+      "G8": false,
+      "known_pass_all": false
+     }
+    }
+   },
+   {
+    "id": "K29325",
+    "label": "L[LB|RS2|QQQ|full|TR3|C2] S[J1|S0] P[F]",
+    "why": [
+     "cost0_B_top14",
+     "costed_candidate"
+    ],
+    "windows": {
+     "y2026": 3.914773,
+     "A_sel": 0.022905,
+     "A_conf": 3.80472,
+     "B_sel": 1.617557,
+     "B_conf": 0.835574,
+     "recent_q": 1.640688
+    },
+    "aux2025": -0.541564,
+    "gates": {
+     "A": {
+      "G1": true,
+      "G2": true,
+      "G3": true,
+      "G4": null,
+      "G5": true,
+      "G6": true,
+      "G7": null,
+      "G8": false,
+      "known_pass_all": false
+     },
+     "B": {
+      "G1": true,
+      "G2": true,
+      "G3": true,
+      "G4": null,
+      "G5": true,
+      "G6": true,
+      "G7": null,
+      "G8": false,
+      "known_pass_all": false
+     }
+    }
+   },
+   {
+    "id": "K29393",
+    "label": "L[LH|RS1|SOXX|pre|LH] S[J1|S0] P[F]",
+    "why": [
+     "cost0_B_top7",
+     "costed_candidate"
+    ],
+    "windows": {
+     "y2026": 2.843846,
+     "A_sel": -0.21898,
+     "A_conf": 3.921575,
+     "B_sel": 1.711278,
+     "B_conf": 0.886779,
+     "recent_q": 1.660042
+    },
+    "aux2025": -0.396659,
+    "gates": {
+     "A": {
+      "G1": false,
+      "G2": true,
+      "G3": true,
+      "G4": null,
+      "G5": true,
+      "G6": true,
+      "G7": null,
+      "G8": false,
+      "known_pass_all": false
+     },
+     "B": {
+      "G1": true,
+      "G2": true,
+      "G3": true,
+      "G4": null,
+      "G5": true,
+      "G6": true,
+      "G7": null,
+      "G8": false,
+      "known_pass_all": false
+     }
+    }
+   },
+   {
+    "id": "K29427",
+    "label": "L[LH|RS1|QQQ|pre|LH] S[J1|S0] P[F]",
+    "why": [
+     "cost0_B_top16",
+     "costed_candidate"
+    ],
+    "windows": {
+     "y2026": 0.949606,
+     "A_sel": -0.587727,
+     "A_conf": 3.728914,
+     "B_sel": 1.605142,
+     "B_conf": 0.815223,
+     "recent_q": 1.117276
+    },
+    "aux2025": -0.534872,
+    "gates": {
+     "A": {
+      "G1": false,
+      "G2": true,
+      "G3": true,
+      "G4": null,
+      "G5": true,
+      "G6": false,
+      "G7": null,
+      "G8": false,
+      "known_pass_all": false
+     },
+     "B": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": null,
+      "G5": true,
+      "G6": false,
+      "G7": null,
+      "G8": false,
+      "known_pass_all": false
+     }
+    }
+   }
+  ]
+ },
+ "world": "main: era live, cutoff 2026-12-07 20:00 ET; aux2025: era 2025a",
+ "gate_sources": {
+  "G1,G2,G3,G5": "candidates.json gates[split]",
+  "G4": "verify_null.json G4 (500벌, p ≤ 0.10)",
+  "G6,G7": "verify_robust.json (y2026, 분할 무관)",
+  "G8": "candidates.json = verify_robust.json (교차 확인)",
+  "search_width": "verify_null.json search_width (200벌, 실제 1위만)"
+ },
+ "verdict": {
+  "A": {
+   "survivors": [],
+   "best_surviving_combo": null,
+   "reason": "G1~G8 를 모두 통과한 조합이 없다",
+   "closest_non_survivor": {
+    "id": "K03865",
+    "label": "L[LC|RS1|SOXX|full|K_END] S[R1|S0] P[X]",
+    "n_pass": 6,
+    "failed": [
+     "G3",
+     "G4"
+    ]
+   }
+  },
+  "B": {
+   "survivors": [],
+   "best_surviving_combo": null,
+   "reason": "G1~G8 를 모두 통과한 조합이 없다",
+   "closest_non_survivor": {
+    "id": "K29393",
+    "label": "L[LH|RS1|SOXX|pre|LH] S[J1|S0] P[F]",
+    "n_pass": 6,
+    "failed": [
+     "G4",
+     "G8"
+    ]
+   }
+  }
+ },
+ "gate_matrix": {
+  "A": {
+   "select_window": [
+    "2026-01-02",
+    "2026-06-30"
+   ],
+   "confirm_window": [
+    "2026-07-01",
+    "2026-12-07"
+   ],
+   "rows": [
+    {
+     "id": "K25382",
+     "label": "L[LB|RS2|QQQ|pre|SL5TP0|C2] S[J1|S0] P[X]",
+     "why": [
+      "B_top3"
+     ],
+     "gates": {
+      "G1": false,
+      "G2": true,
+      "G3": true,
+      "G4": true,
+      "G5": true,
+      "G6": true,
+      "G7": true,
+      "G8": false
+     },
+     "n_pass": 6,
+     "all_G1_G8": false,
+     "failed": [
+      "G1",
+      "G8"
+     ],
+     "values": {
+      "select": -0.021785,
+      "confirm": 3.955233,
+      "confirm_n": 38,
+      "G3_long_only_confirm": 0.165958,
+      "G3_short_only_confirm": 2.91236,
+      "G4_p": 0.018,
+      "G4_random_median": 0.236531,
+      "recent_q": 1.490445,
+      "G6_y2026_off10_20_30": [
+       0.502436,
+       0.213981,
+       3.847284
+      ],
+      "G7_y2026_delay10_hs3x": 2.727852,
+      "G8_aux2025": -0.543644,
+      "aux2025_n": 56
+     },
+     "notes": [
+      "G6: J1 은 30분봉이라 +30분 이동 = 이동 없음 → 실질 +10·+20 두 경우",
+      "분할 B 선택 창(7~9월)으로 뽑힌 조합 — 분할 A 확인 창(7/1~12/7)이 그 선택 창을 포함하므로 A 의 G2·G3·G4 는 표본 밖 검증이 아니다"
+     ],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K24889",
+     "label": "L[LB|RS2|QQQ|pre|SL5TP0|C1] S[J1|S0] P[X]",
+     "why": [
+      "B_top2"
+     ],
+     "gates": {
+      "G1": false,
+      "G2": true,
+      "G3": true,
+      "G4": true,
+      "G5": true,
+      "G6": true,
+      "G7": true,
+      "G8": false
+     },
+     "n_pass": 6,
+     "all_G1_G8": false,
+     "failed": [
+      "G1",
+      "G8"
+     ],
+     "values": {
+      "select": -0.239001,
+      "confirm": 3.920531,
+      "confirm_n": 40,
+      "G3_long_only_confirm": 0.220585,
+      "G3_short_only_confirm": 2.91236,
+      "G4_p": 0.008,
+      "G4_random_median": 0.062975,
+      "recent_q": 1.273459,
+      "G6_y2026_off10_20_30": [
+       0.238707,
+       0.107345,
+       2.74452
+      ],
+      "G7_y2026_delay10_hs3x": 1.833558,
+      "G8_aux2025": -0.613205,
+      "aux2025_n": 59
+     },
+     "notes": [
+      "G6: J1 은 30분봉이라 +30분 이동 = 이동 없음 → 실질 +10·+20 두 경우",
+      "분할 B 선택 창(7~9월)으로 뽑힌 조합 — 분할 A 확인 창(7/1~12/7)이 그 선택 창을 포함하므로 A 의 G2·G3·G4 는 표본 밖 검증이 아니다"
+     ],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K29393",
+     "label": "L[LH|RS1|SOXX|pre|LH] S[J1|S0] P[F]",
+     "why": [
+      "B_top7"
+     ],
+     "gates": {
+      "G1": false,
+      "G2": true,
+      "G3": true,
+      "G4": true,
+      "G5": true,
+      "G6": true,
+      "G7": true,
+      "G8": false
+     },
+     "n_pass": 6,
+     "all_G1_G8": false,
+     "failed": [
+      "G1",
+      "G8"
+     ],
+     "values": {
+      "select": -0.244712,
+      "confirm": 3.899632,
+      "confirm_n": 26,
+      "G3_long_only_confirm": 0.252347,
+      "G3_short_only_confirm": 2.91236,
+      "G4_p": 0.01,
+      "G4_random_median": 0.476046,
+      "recent_q": 1.649374,
+      "G6_y2026_off10_20_30": [
+       0.526909,
+       1.718736,
+       2.700632
+      ],
+      "G7_y2026_delay10_hs3x": 2.190565,
+      "G8_aux2025": -0.41153,
+      "aux2025_n": 43
+     },
+     "notes": [
+      "G6: J1 은 30분봉이라 +30분 이동 = 이동 없음 → 실질 +10·+20 두 경우",
+      "분할 B 선택 창(7~9월)으로 뽑힌 조합 — 분할 A 확인 창(7/1~12/7)이 그 선택 창을 포함하므로 A 의 G2·G3·G4 는 표본 밖 검증이 아니다"
+     ],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K29325",
+     "label": "L[LB|RS2|QQQ|full|TR3|C2] S[J1|S0] P[F]",
+     "why": [
+      "B_top14"
+     ],
+     "gates": {
+      "G1": false,
+      "G2": true,
+      "G3": true,
+      "G4": true,
+      "G5": true,
+      "G6": true,
+      "G7": true,
+      "G8": false
+     },
+     "n_pass": 6,
+     "all_G1_G8": false,
+     "failed": [
+      "G1",
+      "G8"
+     ],
+     "values": {
+      "select": -0.046469,
+      "confirm": 3.726779,
+      "confirm_n": 40,
+      "G3_long_only_confirm": -0.016903,
+      "G3_short_only_confirm": 2.91236,
+      "G4_p": 0.004,
+      "G4_random_median": 0.246876,
+      "recent_q": 1.616075,
+      "G6_y2026_off10_20_30": [
+       0.232281,
+       0.47476,
+       3.507132
+      ],
+      "G7_y2026_delay10_hs3x": 2.106082,
+      "G8_aux2025": -0.556647,
+      "aux2025_n": 58
+     },
+     "notes": [
+      "G6: J1 은 30분봉이라 +30분 이동 = 이동 없음 → 실질 +10·+20 두 경우",
+      "분할 B 선택 창(7~9월)으로 뽑힌 조합 — 분할 A 확인 창(7/1~12/7)이 그 선택 창을 포함하므로 A 의 G2·G3·G4 는 표본 밖 검증이 아니다"
+     ],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K29274",
+     "label": "L[LB|RS2|QQQ|full|TR3|C1] S[J1|S0] P[F]",
+     "why": [
+      "B_top16"
+     ],
+     "gates": {
+      "G1": false,
+      "G2": true,
+      "G3": true,
+      "G4": true,
+      "G5": true,
+      "G6": true,
+      "G7": true,
+      "G8": false
+     },
+     "n_pass": 6,
+     "all_G1_G8": false,
+     "failed": [
+      "G1",
+      "G8"
+     ],
+     "values": {
+      "select": -0.113619,
+      "confirm": 3.70619,
+      "confirm_n": 40,
+      "G3_long_only_confirm": -0.050944,
+      "G3_short_only_confirm": 2.91236,
+      "G4_p": 0.002,
+      "G4_random_median": 0.281957,
+      "recent_q": 1.60468,
+      "G6_y2026_off10_20_30": [
+       0.140511,
+       0.364931,
+       3.171476
+      ],
+      "G7_y2026_delay10_hs3x": 2.094249,
+      "G8_aux2025": -0.591384,
+      "aux2025_n": 58
+     },
+     "notes": [
+      "G6: J1 은 30분봉이라 +30분 이동 = 이동 없음 → 실질 +10·+20 두 경우",
+      "분할 B 선택 창(7~9월)으로 뽑힌 조합 — 분할 A 확인 창(7/1~12/7)이 그 선택 창을 포함하므로 A 의 G2·G3·G4 는 표본 밖 검증이 아니다"
+     ],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K26623",
+     "label": "L[LC|RS2|QQQ|full|SL3TP0|C1] S[J1|S0] P[X]",
+     "why": [
+      "B_top4"
+     ],
+     "gates": {
+      "G1": false,
+      "G2": true,
+      "G3": true,
+      "G4": true,
+      "G5": true,
+      "G6": true,
+      "G7": true,
+      "G8": false
+     },
+     "n_pass": 6,
+     "all_G1_G8": false,
+     "failed": [
+      "G1",
+      "G8"
+     ],
+     "values": {
+      "select": -0.255533,
+      "confirm": 3.042633,
+      "confirm_n": 42,
+      "G3_long_only_confirm": 0.219916,
+      "G3_short_only_confirm": 2.91236,
+      "G4_p": 0.006,
+      "G4_random_median": 0.210888,
+      "recent_q": 0.686309,
+      "G6_y2026_off10_20_30": [
+       0.07144,
+       0.125175,
+       2.009606
+      ],
+      "G7_y2026_delay10_hs3x": 2.09512,
+      "G8_aux2025": -0.492592,
+      "aux2025_n": 65
+     },
+     "notes": [
+      "G6: J1 은 30분봉이라 +30분 이동 = 이동 없음 → 실질 +10·+20 두 경우",
+      "분할 B 선택 창(7~9월)으로 뽑힌 조합 — 분할 A 확인 창(7/1~12/7)이 그 선택 창을 포함하므로 A 의 G2·G3·G4 는 표본 밖 검증이 아니다"
+     ],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K03865",
+     "label": "L[LC|RS1|SOXX|full|K_END] S[R1|S0] P[X]",
+     "why": [
+      "user_R1"
+     ],
+     "gates": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": false,
+      "G5": true,
+      "G6": true,
+      "G7": true,
+      "G8": true
+     },
+     "n_pass": 6,
+     "all_G1_G8": false,
+     "failed": [
+      "G3",
+      "G4"
+     ],
+     "values": {
+      "select": 0.094486,
+      "confirm": 1.574537,
+      "confirm_n": 134,
+      "G3_long_only_confirm": -0.038881,
+      "G3_short_only_confirm": 1.678687,
+      "G4_p": 0.294,
+      "G4_random_median": 1.049339,
+      "recent_q": 0.963794,
+      "G6_y2026_off10_20_30": [
+       0.213529,
+       0.040061,
+       0.161244
+      ],
+      "G7_y2026_delay10_hs3x": 0.759444,
+      "G8_aux2025": 0.48421,
+      "aux2025_n": 97
+     },
+     "notes": [],
+     "search_width_percentile": 0.76,
+     "search_width_note": "고정 조합을 가짜 세계 50벌에서 같은 조합으로 잰 A_conf 백분위(선택 절차 보정 아님)"
+    },
+    {
+     "id": "K28939",
+     "label": "L[LB|RS2|QQQ|full|SL3TP0|C2] S[R1|S0] P[F]",
+     "why": [
+      "A_top13"
+     ],
+     "gates": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": false,
+      "G5": true,
+      "G6": true,
+      "G7": true,
+      "G8": true
+     },
+     "n_pass": 6,
+     "all_G1_G8": false,
+     "failed": [
+      "G3",
+      "G4"
+     ],
+     "values": {
+      "select": 1.742245,
+      "confirm": 1.405358,
+      "confirm_n": 140,
+      "G3_long_only_confirm": -0.182887,
+      "G3_short_only_confirm": 1.678687,
+      "G4_p": 0.37,
+      "G4_random_median": 1.016168,
+      "recent_q": 1.182097,
+      "G6_y2026_off10_20_30": [
+       2.690111,
+       2.24555,
+       0.876012
+      ],
+      "G7_y2026_delay10_hs3x": 2.340773,
+      "G8_aux2025": 1.451652,
+      "aux2025_n": 116
+     },
+     "notes": [],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K28940",
+     "label": "L[LB|RS2|QQQ|full|SL3TP0|C2] S[R1|S0] P[X]",
+     "why": [
+      "A_top14"
+     ],
+     "gates": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": false,
+      "G5": true,
+      "G6": true,
+      "G7": true,
+      "G8": true
+     },
+     "n_pass": 6,
+     "all_G1_G8": false,
+     "failed": [
+      "G3",
+      "G4"
+     ],
+     "values": {
+      "select": 1.739983,
+      "confirm": 1.133494,
+      "confirm_n": 158,
+      "G3_long_only_confirm": -0.182887,
+      "G3_short_only_confirm": 1.678687,
+      "G4_p": 0.41,
+      "G4_random_median": 0.913805,
+      "recent_q": 1.012752,
+      "G6_y2026_off10_20_30": [
+       1.204413,
+       1.20853,
+       1.645023
+      ],
+      "G7_y2026_delay10_hs3x": 2.274984,
+      "G8_aux2025": 1.478101,
+      "aux2025_n": 128
+     },
+     "notes": [],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K16513",
+     "label": "L[LC|RS2|SOXX|pre|RL|C2] S[R1|S0] P[X]",
+     "why": [
+      "A_top8"
+     ],
+     "gates": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": false,
+      "G5": true,
+      "G6": true,
+      "G7": true,
+      "G8": true
+     },
+     "n_pass": 6,
+     "all_G1_G8": false,
+     "failed": [
+      "G3",
+      "G4"
+     ],
+     "values": {
+      "select": 2.057782,
+      "confirm": 0.531284,
+      "confirm_n": 150,
+      "G3_long_only_confirm": -0.325594,
+      "G3_short_only_confirm": 1.678687,
+      "G4_p": 0.616,
+      "G4_random_median": 0.779729,
+      "recent_q": 0.673382,
+      "G6_y2026_off10_20_30": [
+       1.386789,
+       0.826519,
+       0.842051
+      ],
+      "G7_y2026_delay10_hs3x": 1.976523,
+      "G8_aux2025": 0.157084,
+      "aux2025_n": 101
+     },
+     "notes": [],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K20184",
+     "label": "L[LC|RS2|SOXX|full|RL|C2] S[R1|S0] P[F]",
+     "why": [
+      "A_top5"
+     ],
+     "gates": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": false,
+      "G5": true,
+      "G6": true,
+      "G7": true,
+      "G8": true
+     },
+     "n_pass": 6,
+     "all_G1_G8": false,
+     "failed": [
+      "G3",
+      "G4"
+     ],
+     "values": {
+      "select": 2.194899,
+      "confirm": 0.369976,
+      "confirm_n": 138,
+      "G3_long_only_confirm": -0.554337,
+      "G3_short_only_confirm": 1.678687,
+      "G4_p": 0.654,
+      "G4_random_median": 0.737036,
+      "recent_q": 0.165782,
+      "G6_y2026_off10_20_30": [
+       1.444415,
+       0.772276,
+       1.611174
+      ],
+      "G7_y2026_delay10_hs3x": 2.019606,
+      "G8_aux2025": 0.360532,
+      "aux2025_n": 97
+     },
+     "notes": [],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K25761",
+     "label": "L[LC|RS2|QQQ|full|C4] S[R1|S0] P[X]",
+     "why": [
+      "A_top16"
+     ],
+     "gates": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": false,
+      "G5": true,
+      "G6": true,
+      "G7": true,
+      "G8": true
+     },
+     "n_pass": 6,
+     "all_G1_G8": false,
+     "failed": [
+      "G3",
+      "G4"
+     ],
+     "values": {
+      "select": 1.513388,
+      "confirm": 0.346749,
+      "confirm_n": 147,
+      "G3_long_only_confirm": -0.59355,
+      "G3_short_only_confirm": 1.678687,
+      "G4_p": 0.77,
+      "G4_random_median": 0.9594,
+      "recent_q": 0.097758,
+      "G6_y2026_off10_20_30": [
+       1.089728,
+       0.921832,
+       0.551899
+      ],
+      "G7_y2026_delay10_hs3x": 0.77446,
+      "G8_aux2025": 0.974814,
+      "aux2025_n": 119
+     },
+     "notes": [],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K16512",
+     "label": "L[LC|RS2|SOXX|pre|RL|C2] S[R1|S0] P[F]",
+     "why": [
+      "A_top2"
+     ],
+     "gates": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": false,
+      "G5": true,
+      "G6": true,
+      "G7": true,
+      "G8": true
+     },
+     "n_pass": 6,
+     "all_G1_G8": false,
+     "failed": [
+      "G3",
+      "G4"
+     ],
+     "values": {
+      "select": 2.762775,
+      "confirm": 0.13092,
+      "confirm_n": 130,
+      "G3_long_only_confirm": -0.325594,
+      "G3_short_only_confirm": 1.678687,
+      "G4_p": 0.706,
+      "G4_random_median": 0.659786,
+      "recent_q": 0.182646,
+      "G6_y2026_off10_20_30": [
+       1.867463,
+       1.038559,
+       1.904199
+      ],
+      "G7_y2026_delay10_hs3x": 2.411994,
+      "G8_aux2025": 0.320515,
+      "aux2025_n": 98
+     },
+     "notes": [],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K20168",
+     "label": "L[LC|RS2|SOXX|full|RL|C1] S[R1|S0] P[X]",
+     "why": [
+      "A_top15"
+     ],
+     "gates": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": false,
+      "G5": true,
+      "G6": true,
+      "G7": true,
+      "G8": true
+     },
+     "n_pass": 6,
+     "all_G1_G8": false,
+     "failed": [
+      "G3",
+      "G4"
+     ],
+     "values": {
+      "select": 1.527147,
+      "confirm": 0.130284,
+      "confirm_n": 162,
+      "G3_long_only_confirm": -0.565406,
+      "G3_short_only_confirm": 1.678687,
+      "G4_p": 0.836,
+      "G4_random_median": 0.96501,
+      "recent_q": 0.231273,
+      "G6_y2026_off10_20_30": [
+       0.525078,
+       0.560258,
+       0.225598
+      ],
+      "G7_y2026_delay10_hs3x": 0.651697,
+      "G8_aux2025": 0.459112,
+      "aux2025_n": 104
+     },
+     "notes": [],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K20185",
+     "label": "L[LC|RS2|SOXX|full|RL|C2] S[R1|S0] P[X]",
+     "why": [
+      "A_top10"
+     ],
+     "gates": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": false,
+      "G5": true,
+      "G6": true,
+      "G7": true,
+      "G8": true
+     },
+     "n_pass": 6,
+     "all_G1_G8": false,
+     "failed": [
+      "G3",
+      "G4"
+     ],
+     "values": {
+      "select": 1.856371,
+      "confirm": 0.106412,
+      "confirm_n": 162,
+      "G3_long_only_confirm": -0.554337,
+      "G3_short_only_confirm": 1.678687,
+      "G4_p": 0.868,
+      "G4_random_median": 1.009672,
+      "recent_q": 0.205268,
+      "G6_y2026_off10_20_30": [
+       0.674139,
+       0.708825,
+       0.34172
+      ],
+      "G7_y2026_delay10_hs3x": 0.804028,
+      "G8_aux2025": 0.647068,
+      "aux2025_n": 104
+     },
+     "notes": [],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K16515",
+     "label": "L[LC|RS2|SOXX|pre|RL|C2] S[R1|S1] P[X]",
+     "why": [
+      "A_top11"
+     ],
+     "gates": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": false,
+      "G5": true,
+      "G6": true,
+      "G7": true,
+      "G8": true
+     },
+     "n_pass": 6,
+     "all_G1_G8": false,
+     "failed": [
+      "G3",
+      "G4"
+     ],
+     "values": {
+      "select": 1.849884,
+      "confirm": 0.028562,
+      "confirm_n": 125,
+      "G3_long_only_confirm": -0.325594,
+      "G3_short_only_confirm": 0.698278,
+      "G4_p": 0.808,
+      "G4_random_median": 0.682708,
+      "recent_q": 0.365382,
+      "G6_y2026_off10_20_30": [
+       0.551535,
+       0.176978,
+       0.309561
+      ],
+      "G7_y2026_delay10_hs3x": 1.46479,
+      "G8_aux2025": -0.069496,
+      "aux2025_n": 92
+     },
+     "notes": [],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K15504",
+     "label": "L[LC|RS2|SOXX|pre|SL2TP0|C1] S[J1|S0] P[F]",
+     "why": [
+      "B_top1"
+     ],
+     "gates": {
+      "G1": false,
+      "G2": true,
+      "G3": true,
+      "G4": true,
+      "G5": true,
+      "G6": false,
+      "G7": true,
+      "G8": false
+     },
+     "n_pass": 5,
+     "all_G1_G8": false,
+     "failed": [
+      "G1",
+      "G6",
+      "G8"
+     ],
+     "values": {
+      "select": -0.261847,
+      "confirm": 3.997175,
+      "confirm_n": 34,
+      "G3_long_only_confirm": 0.129818,
+      "G3_short_only_confirm": 2.91236,
+      "G4_p": 0.004,
+      "G4_random_median": 0.245895,
+      "recent_q": 1.707497,
+      "G6_y2026_off10_20_30": [
+       -0.074058,
+       0.694115,
+       2.688677
+      ],
+      "G7_y2026_delay10_hs3x": 1.289774,
+      "G8_aux2025": -0.607584,
+      "aux2025_n": 42
+     },
+     "notes": [
+      "G6: J1 은 30분봉이라 +30분 이동 = 이동 없음 → 실질 +10·+20 두 경우",
+      "분할 B 선택 창(7~9월)으로 뽑힌 조합 — 분할 A 확인 창(7/1~12/7)이 그 선택 창을 포함하므로 A 의 G2·G3·G4 는 표본 밖 검증이 아니다"
+     ],
+     "search_width_percentile": 0.78,
+     "search_width_note": "고정 조합을 가짜 세계 50벌에서 같은 조합으로 잰 A_conf 백분위(선택 절차 보정 아님)"
+    },
+    {
+     "id": "K29427",
+     "label": "L[LH|RS1|QQQ|pre|LH] S[J1|S0] P[F]",
+     "why": [
+      "B_top13"
+     ],
+     "gates": {
+      "G1": false,
+      "G2": true,
+      "G3": true,
+      "G4": true,
+      "G5": true,
+      "G6": false,
+      "G7": true,
+      "G8": false
+     },
+     "n_pass": 5,
+     "all_G1_G8": false,
+     "failed": [
+      "G1",
+      "G6",
+      "G8"
+     ],
+     "values": {
+      "select": -0.604778,
+      "confirm": 3.703877,
+      "confirm_n": 24,
+      "G3_long_only_confirm": 0.202312,
+      "G3_short_only_confirm": 2.91236,
+      "G4_p": 0.002,
+      "G4_random_median": 0.255617,
+      "recent_q": 1.115527,
+      "G6_y2026_off10_20_30": [
+       -0.625568,
+       -0.139464,
+       0.859074
+      ],
+      "G7_y2026_delay10_hs3x": 0.459123,
+      "G8_aux2025": -0.546981,
+      "aux2025_n": 43
+     },
+     "notes": [
+      "G6: J1 은 30분봉이라 +30분 이동 = 이동 없음 → 실질 +10·+20 두 경우",
+      "분할 B 선택 창(7~9월)으로 뽑힌 조합 — 분할 A 확인 창(7/1~12/7)이 그 선택 창을 포함하므로 A 의 G2·G3·G4 는 표본 밖 검증이 아니다"
+     ],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K15589",
+     "label": "L[LC|RS2|SOXX|pre|SL2TP12|C1] S[J1|S0] P[F]",
+     "why": [
+      "B_top12"
+     ],
+     "gates": {
+      "G1": false,
+      "G2": true,
+      "G3": true,
+      "G4": true,
+      "G5": true,
+      "G6": false,
+      "G7": true,
+      "G8": false
+     },
+     "n_pass": 5,
+     "all_G1_G8": false,
+     "failed": [
+      "G1",
+      "G6",
+      "G8"
+     ],
+     "values": {
+      "select": -0.225265,
+      "confirm": 3.63414,
+      "confirm_n": 34,
+      "G3_long_only_confirm": 0.047739,
+      "G3_short_only_confirm": 2.91236,
+      "G4_p": 0.01,
+      "G4_random_median": 0.337649,
+      "recent_q": 1.510803,
+      "G6_y2026_off10_20_30": [
+       -0.09877,
+       0.648901,
+       2.59023
+      ],
+      "G7_y2026_delay10_hs3x": 1.848984,
+      "G8_aux2025": -0.607584,
+      "aux2025_n": 42
+     },
+     "notes": [
+      "G6: J1 은 30분봉이라 +30분 이동 = 이동 없음 → 실질 +10·+20 두 경우",
+      "분할 B 선택 창(7~9월)으로 뽑힌 조합 — 분할 A 확인 창(7/1~12/7)이 그 선택 창을 포함하므로 A 의 G2·G3·G4 는 표본 밖 검증이 아니다"
+     ],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K17340",
+     "label": "L[LB|RS2|SOXX|pre|SL2TP0|C1] S[J1|S0] P[F]",
+     "why": [
+      "B_top8"
+     ],
+     "gates": {
+      "G1": false,
+      "G2": true,
+      "G3": true,
+      "G4": true,
+      "G5": true,
+      "G6": false,
+      "G7": true,
+      "G8": false
+     },
+     "n_pass": 5,
+     "all_G1_G8": false,
+     "failed": [
+      "G1",
+      "G6",
+      "G8"
+     ],
+     "values": {
+      "select": -0.392644,
+      "confirm": 3.545646,
+      "confirm_n": 38,
+      "G3_long_only_confirm": -0.127387,
+      "G3_short_only_confirm": 2.91236,
+      "G4_p": 0.008,
+      "G4_random_median": 0.260339,
+      "recent_q": 1.781327,
+      "G6_y2026_off10_20_30": [
+       -0.286769,
+       0.297127,
+       1.760823
+      ],
+      "G7_y2026_delay10_hs3x": 1.367225,
+      "G8_aux2025": -0.60517,
+      "aux2025_n": 44
+     },
+     "notes": [
+      "G6: J1 은 30분봉이라 +30분 이동 = 이동 없음 → 실질 +10·+20 두 경우",
+      "분할 B 선택 창(7~9월)으로 뽑힌 조합 — 분할 A 확인 창(7/1~12/7)이 그 선택 창을 포함하므로 A 의 G2·G3·G4 는 표본 밖 검증이 아니다"
+     ],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K18309",
+     "label": "L[LB|RS2|SOXX|pre|TR3|C2] S[J1|S0] P[F]",
+     "why": [
+      "B_top17"
+     ],
+     "gates": {
+      "G1": false,
+      "G2": true,
+      "G3": true,
+      "G4": true,
+      "G5": true,
+      "G6": false,
+      "G7": true,
+      "G8": false
+     },
+     "n_pass": 5,
+     "all_G1_G8": false,
+     "failed": [
+      "G1",
+      "G6",
+      "G8"
+     ],
+     "values": {
+      "select": -0.342934,
+      "confirm": 3.377478,
+      "confirm_n": 40,
+      "G3_long_only_confirm": -0.066568,
+      "G3_short_only_confirm": 2.91236,
+      "G4_p": 0.014,
+      "G4_random_median": 0.279837,
+      "recent_q": 1.679144,
+      "G6_y2026_off10_20_30": [
+       -0.164957,
+       0.26939,
+       1.87629
+      ],
+      "G7_y2026_delay10_hs3x": 1.348968,
+      "G8_aux2025": -0.601543,
+      "aux2025_n": 44
+     },
+     "notes": [
+      "G6: J1 은 30분봉이라 +30분 이동 = 이동 없음 → 실질 +10·+20 두 경우",
+      "분할 B 선택 창(7~9월)으로 뽑힌 조합 — 분할 A 확인 창(7/1~12/7)이 그 선택 창을 포함하므로 A 의 G2·G3·G4 는 표본 밖 검증이 아니다"
+     ],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K18258",
+     "label": "L[LB|RS2|SOXX|pre|TR3|C1] S[J1|S0] P[F]",
+     "why": [
+      "B_top19"
+     ],
+     "gates": {
+      "G1": false,
+      "G2": true,
+      "G3": true,
+      "G4": true,
+      "G5": true,
+      "G6": false,
+      "G7": true,
+      "G8": false
+     },
+     "n_pass": 5,
+     "all_G1_G8": false,
+     "failed": [
+      "G1",
+      "G6",
+      "G8"
+     ],
+     "values": {
+      "select": -0.342934,
+      "confirm": 3.35841,
+      "confirm_n": 40,
+      "G3_long_only_confirm": -0.068584,
+      "G3_short_only_confirm": 2.91236,
+      "G4_p": 0.006,
+      "G4_random_median": 0.314801,
+      "recent_q": 1.667475,
+      "G6_y2026_off10_20_30": [
+       -0.168594,
+       0.263861,
+       1.863761
+      ],
+      "G7_y2026_delay10_hs3x": 1.34002,
+      "G8_aux2025": -0.601543,
+      "aux2025_n": 44
+     },
+     "notes": [
+      "G6: J1 은 30분봉이라 +30분 이동 = 이동 없음 → 실질 +10·+20 두 경우",
+      "분할 B 선택 창(7~9월)으로 뽑힌 조합 — 분할 A 확인 창(7/1~12/7)이 그 선택 창을 포함하므로 A 의 G2·G3·G4 는 표본 밖 검증이 아니다"
+     ],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K23903",
+     "label": "L[LB|RS2|QQQ|pre|C1] S[J1|S0] P[X]",
+     "why": [
+      "B_top11"
+     ],
+     "gates": {
+      "G1": false,
+      "G2": true,
+      "G3": true,
+      "G4": true,
+      "G5": true,
+      "G6": false,
+      "G7": true,
+      "G8": false
+     },
+     "n_pass": 5,
+     "all_G1_G8": false,
+     "failed": [
+      "G1",
+      "G6",
+      "G8"
+     ],
+     "values": {
+      "select": -0.434276,
+      "confirm": 3.307747,
+      "confirm_n": 40,
+      "G3_long_only_confirm": -0.310807,
+      "G3_short_only_confirm": 2.91236,
+      "G4_p": 0.014,
+      "G4_random_median": -0.159706,
+      "recent_q": 1.255057,
+      "G6_y2026_off10_20_30": [
+       -0.337625,
+       -0.523906,
+       1.436997
+      ],
+      "G7_y2026_delay10_hs3x": 0.93084,
+      "G8_aux2025": -0.497607,
+      "aux2025_n": 57
+     },
+     "notes": [
+      "G6: J1 은 30분봉이라 +30분 이동 = 이동 없음 → 실질 +10·+20 두 경우",
+      "분할 B 선택 창(7~9월)으로 뽑힌 조합 — 분할 A 확인 창(7/1~12/7)이 그 선택 창을 포함하므로 A 의 G2·G3·G4 는 표본 밖 검증이 아니다"
+     ],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K24991",
+     "label": "L[LB|RS2|QQQ|pre|SL8TP0|C1] S[J1|S0] P[X]",
+     "why": [
+      "B_top6"
+     ],
+     "gates": {
+      "G1": false,
+      "G2": true,
+      "G3": true,
+      "G4": true,
+      "G5": true,
+      "G6": false,
+      "G7": true,
+      "G8": false
+     },
+     "n_pass": 5,
+     "all_G1_G8": false,
+     "failed": [
+      "G1",
+      "G6",
+      "G8"
+     ],
+     "values": {
+      "select": -0.393155,
+      "confirm": 3.298536,
+      "confirm_n": 40,
+      "G3_long_only_confirm": -0.025144,
+      "G3_short_only_confirm": 2.91236,
+      "G4_p": 0.012,
+      "G4_random_median": 0.002657,
+      "recent_q": 1.19672,
+      "G6_y2026_off10_20_30": [
+       -0.154678,
+       -0.293937,
+       1.608544
+      ],
+      "G7_y2026_delay10_hs3x": 0.974821,
+      "G8_aux2025": -0.567415,
+      "aux2025_n": 57
+     },
+     "notes": [
+      "G6: J1 은 30분봉이라 +30분 이동 = 이동 없음 → 실질 +10·+20 두 경우",
+      "분할 B 선택 창(7~9월)으로 뽑힌 조합 — 분할 A 확인 창(7/1~12/7)이 그 선택 창을 포함하므로 A 의 G2·G3·G4 는 표본 밖 검증이 아니다"
+     ],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K22951",
+     "label": "L[LC|RS2|QQQ|pre|SL3TP0|C1] S[J1|S0] P[X]",
+     "why": [
+      "B_top9"
+     ],
+     "gates": {
+      "G1": false,
+      "G2": true,
+      "G3": true,
+      "G4": true,
+      "G5": true,
+      "G6": false,
+      "G7": true,
+      "G8": false
+     },
+     "n_pass": 5,
+     "all_G1_G8": false,
+     "failed": [
+      "G1",
+      "G6",
+      "G8"
+     ],
+     "values": {
+      "select": -0.283707,
+      "confirm": 3.188086,
+      "confirm_n": 32,
+      "G3_long_only_confirm": 0.112341,
+      "G3_short_only_confirm": 2.91236,
+      "G4_p": 0.008,
+      "G4_random_median": 0.166636,
+      "recent_q": 0.800295,
+      "G6_y2026_off10_20_30": [
+       -0.060715,
+       -0.113118,
+       1.999899
+      ],
+      "G7_y2026_delay10_hs3x": 2.614689,
+      "G8_aux2025": -0.623073,
+      "aux2025_n": 53
+     },
+     "notes": [
+      "G6: J1 은 30분봉이라 +30분 이동 = 이동 없음 → 실질 +10·+20 두 경우",
+      "분할 B 선택 창(7~9월)으로 뽑힌 조합 — 분할 A 확인 창(7/1~12/7)이 그 선택 창을 포함하므로 A 의 G2·G3·G4 는 표본 밖 검증이 아니다"
+     ],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K23915",
+     "label": "L[LB|RS2|QQQ|pre|C2] S[U4_C0_kst|S0] P[F]",
+     "why": [
+      "B_top10"
+     ],
+     "gates": {
+      "G1": false,
+      "G2": true,
+      "G3": true,
+      "G4": true,
+      "G5": true,
+      "G6": false,
+      "G7": true,
+      "G8": false
+     },
+     "n_pass": 5,
+     "all_G1_G8": false,
+     "failed": [
+      "G1",
+      "G6",
+      "G8"
+     ],
+     "values": {
+      "select": -0.575664,
+      "confirm": 3.178169,
+      "confirm_n": 60,
+      "G3_long_only_confirm": -0.335976,
+      "G3_short_only_confirm": 1.993701,
+      "G4_p": 0.03,
+      "G4_random_median": -0.067727,
+      "recent_q": 0.974261,
+      "G6_y2026_off10_20_30": [
+       -0.46431,
+       -0.162362,
+       -0.617635
+      ],
+      "G7_y2026_delay10_hs3x": 0.181821,
+      "G8_aux2025": -0.606597,
+      "aux2025_n": 126
+     },
+     "notes": [
+      "분할 B 선택 창(7~9월)으로 뽑힌 조합 — 분할 A 확인 창(7/1~12/7)이 그 선택 창을 포함하므로 A 의 G2·G3·G4 는 표본 밖 검증이 아니다"
+     ],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K21505",
+     "label": "L[LB|RS2|SOXX|full|SL2TP0|C2] S[J1|S0] P[F]",
+     "why": [
+      "B_top20"
+     ],
+     "gates": {
+      "G1": false,
+      "G2": true,
+      "G3": true,
+      "G4": true,
+      "G5": true,
+      "G6": false,
+      "G7": true,
+      "G8": false
+     },
+     "n_pass": 5,
+     "all_G1_G8": false,
+     "failed": [
+      "G1",
+      "G6",
+      "G8"
+     ],
+     "values": {
+      "select": -0.444747,
+      "confirm": 3.026959,
+      "confirm_n": 41,
+      "G3_long_only_confirm": -0.18072,
+      "G3_short_only_confirm": 2.91236,
+      "G4_p": 0.02,
+      "G4_random_median": 0.338121,
+      "recent_q": 1.463252,
+      "G6_y2026_off10_20_30": [
+       -0.250198,
+       0.151621,
+       1.235981
+      ],
+      "G7_y2026_delay10_hs3x": 0.567088,
+      "G8_aux2025": -0.605104,
+      "aux2025_n": 44
+     },
+     "notes": [
+      "G6: J1 은 30분봉이라 +30분 이동 = 이동 없음 → 실질 +10·+20 두 경우",
+      "분할 B 선택 창(7~9월)으로 뽑힌 조합 — 분할 A 확인 창(7/1~12/7)이 그 선택 창을 포함하므로 A 의 G2·G3·G4 는 표본 밖 검증이 아니다"
+     ],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K26928",
+     "label": "L[LC|RS2|QQQ|full|SL0TP2|C2] S[J1|S0] P[F]",
+     "why": [
+      "B_top18"
+     ],
+     "gates": {
+      "G1": false,
+      "G2": true,
+      "G3": true,
+      "G4": true,
+      "G5": true,
+      "G6": false,
+      "G7": true,
+      "G8": false
+     },
+     "n_pass": 5,
+     "all_G1_G8": false,
+     "failed": [
+      "G1",
+      "G6",
+      "G8"
+     ],
+     "values": {
+      "select": -0.170406,
+      "confirm": 2.941345,
+      "confirm_n": 35,
+      "G3_long_only_confirm": -0.299445,
+      "G3_short_only_confirm": 2.91236,
+      "G4_p": 0.012,
+      "G4_random_median": 0.194802,
+      "recent_q": 0.930294,
+      "G6_y2026_off10_20_30": [
+       -0.09894,
+       0.443299,
+       2.269715
+      ],
+      "G7_y2026_delay10_hs3x": 1.356188,
+      "G8_aux2025": -0.553959,
+      "aux2025_n": 51
+     },
+     "notes": [
+      "G6: J1 은 30분봉이라 +30분 이동 = 이동 없음 → 실질 +10·+20 두 경우",
+      "분할 B 선택 창(7~9월)으로 뽑힌 조합 — 분할 A 확인 창(7/1~12/7)이 그 선택 창을 포함하므로 A 의 G2·G3·G4 는 표본 밖 검증이 아니다"
+     ],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K23937",
+     "label": "L[LB|RS2|QQQ|pre|C4] S[J1|S0] P[X]",
+     "why": [
+      "B_top5"
+     ],
+     "gates": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": true,
+      "G5": true,
+      "G6": false,
+      "G7": true,
+      "G8": false
+     },
+     "n_pass": 5,
+     "all_G1_G8": false,
+     "failed": [
+      "G3",
+      "G6",
+      "G8"
+     ],
+     "values": {
+      "select": 0.07964,
+      "confirm": 1.973361,
+      "confirm_n": 36,
+      "G3_long_only_confirm": -0.682365,
+      "G3_short_only_confirm": 2.91236,
+      "G4_p": 0.058,
+      "G4_random_median": -0.011564,
+      "recent_q": 0.432158,
+      "G6_y2026_off10_20_30": [
+       -0.012031,
+       -0.266847,
+       2.210159
+      ],
+      "G7_y2026_delay10_hs3x": 1.666969,
+      "G8_aux2025": -0.365223,
+      "aux2025_n": 53
+     },
+     "notes": [
+      "G6: J1 은 30분봉이라 +30분 이동 = 이동 없음 → 실질 +10·+20 두 경우",
+      "분할 B 선택 창(7~9월)으로 뽑힌 조합 — 분할 A 확인 창(7/1~12/7)이 그 선택 창을 포함하므로 A 의 G2·G3·G4 는 표본 밖 검증이 아니다"
+     ],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K16525",
+     "label": "L[LC|RS2|SOXX|pre|RL|C2] S[J1|S0] P[X]",
+     "why": [
+      "A_top18"
+     ],
+     "gates": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": false,
+      "G5": true,
+      "G6": true,
+      "G7": true,
+      "G8": false
+     },
+     "n_pass": 5,
+     "all_G1_G8": false,
+     "failed": [
+      "G3",
+      "G4",
+      "G8"
+     ],
+     "values": {
+      "select": 1.503102,
+      "confirm": 1.452718,
+      "confirm_n": 45,
+      "G3_long_only_confirm": -0.325594,
+      "G3_short_only_confirm": 2.91236,
+      "G4_p": 0.104,
+      "G4_random_median": 0.056536,
+      "recent_q": 0.558034,
+      "G6_y2026_off10_20_30": [
+       0.864049,
+       1.082259,
+       5.139405
+      ],
+      "G7_y2026_delay10_hs3x": 4.770708,
+      "G8_aux2025": -0.703268,
+      "aux2025_n": 43
+     },
+     "notes": [
+      "G6: J1 은 30분봉이라 +30분 이동 = 이동 없음 → 실질 +10·+20 두 경우"
+     ],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K20180",
+     "label": "L[LC|RS2|SOXX|full|RL|C1] S[J1|S0] P[X]",
+     "why": [
+      "A_top17"
+     ],
+     "gates": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": false,
+      "G5": true,
+      "G6": true,
+      "G7": true,
+      "G8": false
+     },
+     "n_pass": 5,
+     "all_G1_G8": false,
+     "failed": [
+      "G3",
+      "G4",
+      "G8"
+     ],
+     "values": {
+      "select": 1.508882,
+      "confirm": 0.644283,
+      "confirm_n": 51,
+      "G3_long_only_confirm": -0.565406,
+      "G3_short_only_confirm": 2.91236,
+      "G4_p": 0.296,
+      "G4_random_median": 0.065091,
+      "recent_q": 0.387403,
+      "G6_y2026_off10_20_30": [
+       0.601017,
+       0.118787,
+       3.12531
+      ],
+      "G7_y2026_delay10_hs3x": 2.181921,
+      "G8_aux2025": -0.493884,
+      "aux2025_n": 45
+     },
+     "notes": [
+      "G6: J1 은 30분봉이라 +30분 이동 = 이동 없음 → 실질 +10·+20 두 경우"
+     ],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K20197",
+     "label": "L[LC|RS2|SOXX|full|RL|C2] S[J1|S0] P[X]",
+     "why": [
+      "A_top9"
+     ],
+     "gates": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": false,
+      "G5": true,
+      "G6": true,
+      "G7": true,
+      "G8": false
+     },
+     "n_pass": 5,
+     "all_G1_G8": false,
+     "failed": [
+      "G3",
+      "G4",
+      "G8"
+     ],
+     "values": {
+      "select": 2.015972,
+      "confirm": 0.572245,
+      "confirm_n": 51,
+      "G3_long_only_confirm": -0.554337,
+      "G3_short_only_confirm": 2.91236,
+      "G4_p": 0.344,
+      "G4_random_median": 0.114538,
+      "recent_q": 0.241699,
+      "G6_y2026_off10_20_30": [
+       0.768057,
+       0.278541,
+       3.741846
+      ],
+      "G7_y2026_delay10_hs3x": 2.643421,
+      "G8_aux2025": -0.518122,
+      "aux2025_n": 45
+     },
+     "notes": [
+      "G6: J1 은 30분봉이라 +30분 이동 = 이동 없음 → 실질 +10·+20 두 경우"
+     ],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K25760",
+     "label": "L[LC|RS2|QQQ|full|C4] S[R1|S0] P[F]",
+     "why": [
+      "A_top1"
+     ],
+     "gates": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": false,
+      "G5": false,
+      "G6": true,
+      "G7": true,
+      "G8": true
+     },
+     "n_pass": 5,
+     "all_G1_G8": false,
+     "failed": [
+      "G3",
+      "G4",
+      "G5"
+     ],
+     "values": {
+      "select": 3.144904,
+      "confirm": 0.247254,
+      "confirm_n": 115,
+      "G3_long_only_confirm": -0.59355,
+      "G3_short_only_confirm": 1.678687,
+      "G4_p": 0.446,
+      "G4_random_median": 0.114167,
+      "recent_q": -0.315712,
+      "G6_y2026_off10_20_30": [
+       2.898761,
+       0.800175,
+       0.273796
+      ],
+      "G7_y2026_delay10_hs3x": 2.80774,
+      "G8_aux2025": 0.673358,
+      "aux2025_n": 90
+     },
+     "notes": [],
+     "search_width_percentile": 0.57,
+     "search_width_note": "분할 A 실제 선택 1위: 가짜 세계 200벌 1위의 확인 창 성적 대비 백분위"
+    },
+    {
+     "id": "K16514",
+     "label": "L[LC|RS2|SOXX|pre|RL|C2] S[R1|S1] P[F]",
+     "why": [
+      "A_top4"
+     ],
+     "gates": {
+      "G1": true,
+      "G2": false,
+      "G3": false,
+      "G4": false,
+      "G5": true,
+      "G6": true,
+      "G7": true,
+      "G8": true
+     },
+     "n_pass": 5,
+     "all_G1_G8": false,
+     "failed": [
+      "G2",
+      "G3",
+      "G4"
+     ],
+     "values": {
+      "select": 2.445076,
+      "confirm": -0.048893,
+      "confirm_n": 114,
+      "G3_long_only_confirm": -0.325594,
+      "G3_short_only_confirm": 0.698278,
+      "G4_p": 0.792,
+      "G4_random_median": 0.529389,
+      "recent_q": 0.042053,
+      "G6_y2026_off10_20_30": [
+       0.799057,
+       0.786405,
+       1.506793
+      ],
+      "G7_y2026_delay10_hs3x": 1.742497,
+      "G8_aux2025": -0.283651,
+      "aux2025_n": 89
+     },
+     "notes": [],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K28561",
+     "label": "L[LB|RS2|QQQ|full|SL5TP0|C1] S[J1|S0] P[X]",
+     "why": [
+      "B_top15"
+     ],
+     "gates": {
+      "G1": false,
+      "G2": true,
+      "G3": false,
+      "G4": true,
+      "G5": true,
+      "G6": false,
+      "G7": true,
+      "G8": false
+     },
+     "n_pass": 4,
+     "all_G1_G8": false,
+     "failed": [
+      "G1",
+      "G3",
+      "G6",
+      "G8"
+     ],
+     "values": {
+      "select": -0.198531,
+      "confirm": 1.699234,
+      "confirm_n": 53,
+      "G3_long_only_confirm": 0.02469,
+      "G3_short_only_confirm": 2.91236,
+      "G4_p": 0.062,
+      "G4_random_median": 0.013332,
+      "recent_q": 0.376823,
+      "G6_y2026_off10_20_30": [
+       -0.003157,
+       -0.107158,
+       1.163352
+      ],
+      "G7_y2026_delay10_hs3x": 0.689572,
+      "G8_aux2025": -0.411842,
+      "aux2025_n": 71
+     },
+     "notes": [
+      "G6: J1 은 30분봉이라 +30분 이동 = 이동 없음 → 실질 +10·+20 두 경우",
+      "분할 B 선택 창(7~9월)으로 뽑힌 조합 — 분할 A 확인 창(7/1~12/7)이 그 선택 창을 포함하므로 A 의 G2·G3·G4 는 표본 밖 검증이 아니다"
+     ],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K20187",
+     "label": "L[LC|RS2|SOXX|full|RL|C2] S[R1|S1] P[X]",
+     "why": [
+      "A_top20"
+     ],
+     "gates": {
+      "G1": true,
+      "G2": false,
+      "G3": false,
+      "G4": false,
+      "G5": true,
+      "G6": false,
+      "G7": true,
+      "G8": true
+     },
+     "n_pass": 4,
+     "all_G1_G8": false,
+     "failed": [
+      "G2",
+      "G3",
+      "G4",
+      "G6"
+     ],
+     "values": {
+      "select": 1.494715,
+      "confirm": -0.184755,
+      "confirm_n": 131,
+      "G3_long_only_confirm": -0.554337,
+      "G3_short_only_confirm": 0.698278,
+      "G4_p": 0.924,
+      "G4_random_median": 0.727605,
+      "recent_q": 0.050397,
+      "G6_y2026_off10_20_30": [
+       -0.036102,
+       -0.145261,
+       -0.088462
+      ],
+      "G7_y2026_delay10_hs3x": 0.711106,
+      "G8_aux2025": 0.214444,
+      "aux2025_n": 93
+     },
+     "notes": [],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K25762",
+     "label": "L[LC|RS2|QQQ|full|C4] S[R1|S1] P[F]",
+     "why": [
+      "A_top3"
+     ],
+     "gates": {
+      "G1": true,
+      "G2": false,
+      "G3": false,
+      "G4": false,
+      "G5": false,
+      "G6": true,
+      "G7": true,
+      "G8": true
+     },
+     "n_pass": 4,
+     "all_G1_G8": false,
+     "failed": [
+      "G2",
+      "G3",
+      "G4",
+      "G5"
+     ],
+     "values": {
+      "select": 2.580524,
+      "confirm": -0.463043,
+      "confirm_n": 85,
+      "G3_long_only_confirm": -0.59355,
+      "G3_short_only_confirm": 0.484795,
+      "G4_p": 0.768,
+      "G4_random_median": -0.063812,
+      "recent_q": -0.543209,
+      "G6_y2026_off10_20_30": [
+       0.681989,
+       0.347105,
+       0.130514
+      ],
+      "G7_y2026_delay10_hs3x": 0.37714,
+      "G8_aux2025": 0.199237,
+      "aux2025_n": 82
+     },
+     "notes": [],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K20183",
+     "label": "L[LC|RS2|SOXX|full|RL|C2] S[none|S0] P[NA]",
+     "why": [
+      "A_top12"
+     ],
+     "gates": {
+      "G1": true,
+      "G2": false,
+      "G3": false,
+      "G4": false,
+      "G5": false,
+      "G6": true,
+      "G7": true,
+      "G8": true
+     },
+     "n_pass": 4,
+     "all_G1_G8": false,
+     "failed": [
+      "G2",
+      "G3",
+      "G4",
+      "G5"
+     ],
+     "values": {
+      "select": 1.754395,
+      "confirm": -0.554337,
+      "confirm_n": 22,
+      "G3_long_only_confirm": -0.554337,
+      "G3_short_only_confirm": null,
+      "G4_p": 0.848,
+      "G4_random_median": -0.208062,
+      "recent_q": -0.414393,
+      "G6_y2026_off10_20_30": [
+       0.227533,
+       0.227533,
+       0.227533
+      ],
+      "G7_y2026_delay10_hs3x": 0.189417,
+      "G8_aux2025": -0.096369,
+      "aux2025_n": 7
+     },
+     "notes": [
+      "G3: 한쪽 다리만인 조합이라 결합 값 없음(문자 그대로 false)",
+      "G6: 숏 다리 없음 → 경계 이동이 바꾸는 것이 없어 base 값으로 판정"
+     ],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K25759",
+     "label": "L[LC|RS2|QQQ|full|C4] S[none|S0] P[NA]",
+     "why": [
+      "A_top19"
+     ],
+     "gates": {
+      "G1": true,
+      "G2": false,
+      "G3": false,
+      "G4": false,
+      "G5": false,
+      "G6": true,
+      "G7": true,
+      "G8": true
+     },
+     "n_pass": 4,
+     "all_G1_G8": false,
+     "failed": [
+      "G2",
+      "G3",
+      "G4",
+      "G5"
+     ],
+     "values": {
+      "select": 1.497234,
+      "confirm": -0.59355,
+      "confirm_n": 10,
+      "G3_long_only_confirm": -0.59355,
+      "G3_short_only_confirm": null,
+      "G4_p": 0.576,
+      "G4_random_median": -0.533417,
+      "recent_q": -0.666996,
+      "G6_y2026_off10_20_30": [
+       0.015,
+       0.015,
+       0.015
+      ],
+      "G7_y2026_delay10_hs3x": 0.031415,
+      "G8_aux2025": 0.189698,
+      "aux2025_n": 13
+     },
+     "notes": [
+      "G3: 한쪽 다리만인 조합이라 결합 값 없음(문자 그대로 false)",
+      "G6: 숏 다리 없음 → 경계 이동이 바꾸는 것이 없어 base 값으로 판정"
+     ],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K20186",
+     "label": "L[LC|RS2|SOXX|full|RL|C2] S[R1|S1] P[F]",
+     "why": [
+      "A_top7"
+     ],
+     "gates": {
+      "G1": true,
+      "G2": false,
+      "G3": false,
+      "G4": false,
+      "G5": false,
+      "G6": false,
+      "G7": true,
+      "G8": true
+     },
+     "n_pass": 3,
+     "all_G1_G8": false,
+     "failed": [
+      "G2",
+      "G3",
+      "G4",
+      "G5",
+      "G6"
+     ],
+     "values": {
+      "select": 2.080407,
+      "confirm": -0.280309,
+      "confirm_n": 124,
+      "G3_long_only_confirm": -0.554337,
+      "G3_short_only_confirm": 0.698278,
+      "G4_p": 0.888,
+      "G4_random_median": 0.624015,
+      "recent_q": -0.143401,
+      "G6_y2026_off10_20_30": [
+       0.106227,
+       -0.099195,
+       0.175139
+      ],
+      "G7_y2026_delay10_hs3x": 0.669712,
+      "G8_aux2025": -0.06506,
+      "aux2025_n": 90
+     },
+     "notes": [],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K16511",
+     "label": "L[LC|RS2|SOXX|pre|RL|C2] S[none|S0] P[NA]",
+     "why": [
+      "A_top6"
+     ],
+     "gates": {
+      "G1": true,
+      "G2": false,
+      "G3": false,
+      "G4": false,
+      "G5": false,
+      "G6": true,
+      "G7": true,
+      "G8": false
+     },
+     "n_pass": 3,
+     "all_G1_G8": false,
+     "failed": [
+      "G2",
+      "G3",
+      "G4",
+      "G5",
+      "G8"
+     ],
+     "values": {
+      "select": 2.080469,
+      "confirm": -0.325594,
+      "confirm_n": 15,
+      "G3_long_only_confirm": -0.325594,
+      "G3_short_only_confirm": null,
+      "G4_p": 0.58,
+      "G4_random_median": -0.254551,
+      "recent_q": -0.192818,
+      "G6_y2026_off10_20_30": [
+       1.077486,
+       1.077486,
+       1.077486
+      ],
+      "G7_y2026_delay10_hs3x": 1.142757,
+      "G8_aux2025": -0.34061,
+      "aux2025_n": 5
+     },
+     "notes": [
+      "G3: 한쪽 다리만인 조합이라 결합 값 없음(문자 그대로 false)",
+      "G6: 숏 다리 없음 → 경계 이동이 바꾸는 것이 없어 base 값으로 판정"
+     ],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K03869",
+     "label": "L[LC|RS1|SOXX|full|K_END] S[U3_C0_kst|S0] P[X]",
+     "why": [
+      "user_U3"
+     ],
+     "gates": {
+      "G1": false,
+      "G2": true,
+      "G3": false,
+      "G4": false,
+      "G5": false,
+      "G6": false,
+      "G7": false,
+      "G8": false
+     },
+     "n_pass": 1,
+     "all_G1_G8": false,
+     "failed": [
+      "G1",
+      "G3",
+      "G4",
+      "G5",
+      "G6",
+      "G7",
+      "G8"
+     ],
+     "values": {
+      "select": -0.925082,
+      "confirm": 0.562409,
+      "confirm_n": 98,
+      "G3_long_only_confirm": -0.038881,
+      "G3_short_only_confirm": 0.678386,
+      "G4_p": 0.582,
+      "G4_random_median": 0.715025,
+      "recent_q": -0.193938,
+      "G6_y2026_off10_20_30": [
+       -0.905817,
+       -0.761744,
+       -0.874489
+      ],
+      "G7_y2026_delay10_hs3x": -0.925574,
+      "G8_aux2025": -0.804753,
+      "aux2025_n": 191
+     },
+     "notes": [],
+     "search_width_percentile": 0.56,
+     "search_width_note": "고정 조합을 가짜 세계 50벌에서 같은 조합으로 잰 A_conf 백분위(선택 절차 보정 아님)"
+    }
+   ],
+   "fail_counts_of_42": {
+    "G1": 20,
+    "G2": 7,
+    "G3": 24,
+    "G4": 22,
+    "G5": 7,
+    "G6": 17,
+    "G7": 1,
+    "G8": 25
+   },
+   "survivors_all_G1_G8": [],
+   "survivors_if_G8_dropped": [],
+   "best_surviving_combo": null,
+   "best_surviving_reason": "G1~G8 를 모두 통과한 조합이 없다",
+   "closest_non_survivor": {
+    "id": "K03865",
+    "label": "L[LC|RS1|SOXX|full|K_END] S[R1|S0] P[X]",
+    "n_pass": 6,
+    "failed": [
+     "G3",
+     "G4"
+    ]
+   },
+   "near_misses_max_pass_out_of_sample": [
+    {
+     "id": "K03865",
+     "label": "L[LC|RS1|SOXX|full|K_END] S[R1|S0] P[X]",
+     "why": [
+      "user_R1"
+     ],
+     "failed": [
+      "G3",
+      "G4"
+     ],
+     "confirm": 1.574537,
+     "G3_long_only": -0.038881,
+     "G3_short_only": 1.678687,
+     "G3_margin_vs_short_only": -0.10415,
+     "G4_p": 0.294,
+     "G8_aux2025": 0.48421
+    },
+    {
+     "id": "K28939",
+     "label": "L[LB|RS2|QQQ|full|SL3TP0|C2] S[R1|S0] P[F]",
+     "why": [
+      "A_top13"
+     ],
+     "failed": [
+      "G3",
+      "G4"
+     ],
+     "confirm": 1.405358,
+     "G3_long_only": -0.182887,
+     "G3_short_only": 1.678687,
+     "G3_margin_vs_short_only": -0.273329,
+     "G4_p": 0.37,
+     "G8_aux2025": 1.451652
+    },
+    {
+     "id": "K28940",
+     "label": "L[LB|RS2|QQQ|full|SL3TP0|C2] S[R1|S0] P[X]",
+     "why": [
+      "A_top14"
+     ],
+     "failed": [
+      "G3",
+      "G4"
+     ],
+     "confirm": 1.133494,
+     "G3_long_only": -0.182887,
+     "G3_short_only": 1.678687,
+     "G3_margin_vs_short_only": -0.545193,
+     "G4_p": 0.41,
+     "G8_aux2025": 1.478101
+    },
+    {
+     "id": "K16513",
+     "label": "L[LC|RS2|SOXX|pre|RL|C2] S[R1|S0] P[X]",
+     "why": [
+      "A_top8"
+     ],
+     "failed": [
+      "G3",
+      "G4"
+     ],
+     "confirm": 0.531284,
+     "G3_long_only": -0.325594,
+     "G3_short_only": 1.678687,
+     "G3_margin_vs_short_only": -1.147403,
+     "G4_p": 0.616,
+     "G8_aux2025": 0.157084
+    },
+    {
+     "id": "K20184",
+     "label": "L[LC|RS2|SOXX|full|RL|C2] S[R1|S0] P[F]",
+     "why": [
+      "A_top5"
+     ],
+     "failed": [
+      "G3",
+      "G4"
+     ],
+     "confirm": 0.369976,
+     "G3_long_only": -0.554337,
+     "G3_short_only": 1.678687,
+     "G3_margin_vs_short_only": -1.308711,
+     "G4_p": 0.654,
+     "G8_aux2025": 0.360532
+    },
+    {
+     "id": "K25761",
+     "label": "L[LC|RS2|QQQ|full|C4] S[R1|S0] P[X]",
+     "why": [
+      "A_top16"
+     ],
+     "failed": [
+      "G3",
+      "G4"
+     ],
+     "confirm": 0.346749,
+     "G3_long_only": -0.59355,
+     "G3_short_only": 1.678687,
+     "G3_margin_vs_short_only": -1.331938,
+     "G4_p": 0.77,
+     "G8_aux2025": 0.974814
+    },
+    {
+     "id": "K16512",
+     "label": "L[LC|RS2|SOXX|pre|RL|C2] S[R1|S0] P[F]",
+     "why": [
+      "A_top2"
+     ],
+     "failed": [
+      "G3",
+      "G4"
+     ],
+     "confirm": 0.13092,
+     "G3_long_only": -0.325594,
+     "G3_short_only": 1.678687,
+     "G3_margin_vs_short_only": -1.547767,
+     "G4_p": 0.706,
+     "G8_aux2025": 0.320515
+    },
+    {
+     "id": "K20168",
+     "label": "L[LC|RS2|SOXX|full|RL|C1] S[R1|S0] P[X]",
+     "why": [
+      "A_top15"
+     ],
+     "failed": [
+      "G3",
+      "G4"
+     ],
+     "confirm": 0.130284,
+     "G3_long_only": -0.565406,
+     "G3_short_only": 1.678687,
+     "G3_margin_vs_short_only": -1.548403,
+     "G4_p": 0.836,
+     "G8_aux2025": 0.459112
+    },
+    {
+     "id": "K20185",
+     "label": "L[LC|RS2|SOXX|full|RL|C2] S[R1|S0] P[X]",
+     "why": [
+      "A_top10"
+     ],
+     "failed": [
+      "G3",
+      "G4"
+     ],
+     "confirm": 0.106412,
+     "G3_long_only": -0.554337,
+     "G3_short_only": 1.678687,
+     "G3_margin_vs_short_only": -1.572275,
+     "G4_p": 0.868,
+     "G8_aux2025": 0.647068
+    },
+    {
+     "id": "K16515",
+     "label": "L[LC|RS2|SOXX|pre|RL|C2] S[R1|S1] P[X]",
+     "why": [
+      "A_top11"
+     ],
+     "failed": [
+      "G3",
+      "G4"
+     ],
+     "confirm": 0.028562,
+     "G3_long_only": -0.325594,
+     "G3_short_only": 0.698278,
+     "G3_margin_vs_short_only": -0.669716,
+     "G4_p": 0.808,
+     "G8_aux2025": -0.069496
+    }
+   ],
+   "search_width": {
+    "real_top1": {
+     "id": "K25760",
+     "label": "L[LC|RS2|QQQ|full|C4] S[R1|S0] P[F]",
+     "sel_ret": 3.1449038982391357,
+     "conf_ret": 0.24725358188152313
+    },
+    "real_conf_percentile_vs_200_fake_winners": 0.57,
+    "fake_winner_conf_median": 0.091405,
+    "real_sel_percentile_vs_fake_winners": 0.055,
+    "share_fake_winner_passes_G1_G2": 0.55
+   }
+  },
+  "B": {
+   "select_window": [
+    "2026-07-01",
+    "2026-09-30"
+   ],
+   "confirm_window": [
+    "2026-10-01",
+    "2026-12-07"
+   ],
+   "rows": [
+    {
+     "id": "K03865",
+     "label": "L[LC|RS1|SOXX|full|K_END] S[R1|S0] P[X]",
+     "why": [
+      "user_R1"
+     ],
+     "gates": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": false,
+      "G5": true,
+      "G6": true,
+      "G7": true,
+      "G8": true
+     },
+     "n_pass": 6,
+     "all_G1_G8": false,
+     "failed": [
+      "G3",
+      "G4"
+     ],
+     "values": {
+      "select": 0.133659,
+      "confirm": 1.270998,
+      "confirm_n": 69,
+      "G3_long_only_confirm": 0.0,
+      "G3_short_only_confirm": 1.270998,
+      "G4_p": 0.206,
+      "G4_random_median": 0.733989,
+      "recent_q": 0.963794,
+      "G6_y2026_off10_20_30": [
+       0.213529,
+       0.040061,
+       0.161244
+      ],
+      "G7_y2026_delay10_hs3x": 0.759444,
+      "G8_aux2025": 0.48421,
+      "aux2025_n": 97
+     },
+     "notes": [],
+     "search_width_percentile": 0.64,
+     "search_width_note": "고정 조합을 가짜 세계 50벌에서 같은 조합으로 잰 B_conf 백분위(선택 절차 보정 아님)"
+    },
+    {
+     "id": "K28939",
+     "label": "L[LB|RS2|QQQ|full|SL3TP0|C2] S[R1|S0] P[F]",
+     "why": [
+      "A_top13"
+     ],
+     "gates": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": false,
+      "G5": true,
+      "G6": true,
+      "G7": true,
+      "G8": true
+     },
+     "n_pass": 6,
+     "all_G1_G8": false,
+     "failed": [
+      "G3",
+      "G4"
+     ],
+     "values": {
+      "select": 0.191048,
+      "confirm": 1.019531,
+      "confirm_n": 71,
+      "G3_long_only_confirm": -0.100103,
+      "G3_short_only_confirm": 1.270998,
+      "G4_p": 0.234,
+      "G4_random_median": 0.554361,
+      "recent_q": 1.182097,
+      "G6_y2026_off10_20_30": [
+       2.690111,
+       2.24555,
+       0.876012
+      ],
+      "G7_y2026_delay10_hs3x": 2.340773,
+      "G8_aux2025": 1.451652,
+      "aux2025_n": 116
+     },
+     "notes": [],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K29393",
+     "label": "L[LH|RS1|SOXX|pre|LH] S[J1|S0] P[F]",
+     "why": [
+      "B_top7"
+     ],
+     "gates": {
+      "G1": true,
+      "G2": true,
+      "G3": true,
+      "G4": false,
+      "G5": true,
+      "G6": true,
+      "G7": true,
+      "G8": false
+     },
+     "n_pass": 6,
+     "all_G1_G8": false,
+     "failed": [
+      "G4",
+      "G8"
+     ],
+     "values": {
+      "select": 1.702301,
+      "confirm": 0.88284,
+      "confirm_n": 12,
+      "G3_long_only_confirm": 0.038445,
+      "G3_short_only_confirm": 0.813133,
+      "G4_p": 0.136,
+      "G4_random_median": 0.246594,
+      "recent_q": 1.649374,
+      "G6_y2026_off10_20_30": [
+       0.526909,
+       1.718736,
+       2.700632
+      ],
+      "G7_y2026_delay10_hs3x": 2.190565,
+      "G8_aux2025": -0.41153,
+      "aux2025_n": 43
+     },
+     "notes": [
+      "G6: J1 은 30분봉이라 +30분 이동 = 이동 없음 → 실질 +10·+20 두 경우"
+     ],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K28940",
+     "label": "L[LB|RS2|QQQ|full|SL3TP0|C2] S[R1|S0] P[X]",
+     "why": [
+      "A_top14"
+     ],
+     "gates": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": false,
+      "G5": true,
+      "G6": true,
+      "G7": true,
+      "G8": true
+     },
+     "n_pass": 6,
+     "all_G1_G8": false,
+     "failed": [
+      "G3",
+      "G4"
+     ],
+     "values": {
+      "select": 0.145314,
+      "confirm": 0.862803,
+      "confirm_n": 79,
+      "G3_long_only_confirm": -0.100103,
+      "G3_short_only_confirm": 1.270998,
+      "G4_p": 0.316,
+      "G4_random_median": 0.556795,
+      "recent_q": 1.012752,
+      "G6_y2026_off10_20_30": [
+       1.204413,
+       1.20853,
+       1.645023
+      ],
+      "G7_y2026_delay10_hs3x": 2.274984,
+      "G8_aux2025": 1.478101,
+      "aux2025_n": 128
+     },
+     "notes": [],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K29274",
+     "label": "L[LB|RS2|QQQ|full|TR3|C1] S[J1|S0] P[F]",
+     "why": [
+      "B_top16"
+     ],
+     "gates": {
+      "G1": true,
+      "G2": true,
+      "G3": true,
+      "G4": false,
+      "G5": true,
+      "G6": true,
+      "G7": true,
+      "G8": false
+     },
+     "n_pass": 6,
+     "all_G1_G8": false,
+     "failed": [
+      "G4",
+      "G8"
+     ],
+     "values": {
+      "select": 1.582392,
+      "confirm": 0.822415,
+      "confirm_n": 19,
+      "G3_long_only_confirm": -0.105619,
+      "G3_short_only_confirm": 0.813133,
+      "G4_p": 0.118,
+      "G4_random_median": 0.193705,
+      "recent_q": 1.60468,
+      "G6_y2026_off10_20_30": [
+       0.140511,
+       0.364931,
+       3.171476
+      ],
+      "G7_y2026_delay10_hs3x": 2.094249,
+      "G8_aux2025": -0.591384,
+      "aux2025_n": 58
+     },
+     "notes": [
+      "G6: J1 은 30분봉이라 +30분 이동 = 이동 없음 → 실질 +10·+20 두 경우"
+     ],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K29325",
+     "label": "L[LB|RS2|QQQ|full|TR3|C2] S[J1|S0] P[F]",
+     "why": [
+      "B_top14"
+     ],
+     "gates": {
+      "G1": true,
+      "G2": true,
+      "G3": true,
+      "G4": false,
+      "G5": true,
+      "G6": true,
+      "G7": true,
+      "G8": false
+     },
+     "n_pass": 6,
+     "all_G1_G8": false,
+     "failed": [
+      "G4",
+      "G8"
+     ],
+     "values": {
+      "select": 1.59369,
+      "confirm": 0.822415,
+      "confirm_n": 19,
+      "G3_long_only_confirm": -0.077574,
+      "G3_short_only_confirm": 0.813133,
+      "G4_p": 0.106,
+      "G4_random_median": 0.18248,
+      "recent_q": 1.616075,
+      "G6_y2026_off10_20_30": [
+       0.232281,
+       0.47476,
+       3.507132
+      ],
+      "G7_y2026_delay10_hs3x": 2.106082,
+      "G8_aux2025": -0.556647,
+      "aux2025_n": 58
+     },
+     "notes": [
+      "G6: J1 은 30분봉이라 +30분 이동 = 이동 없음 → 실질 +10·+20 두 경우"
+     ],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K25761",
+     "label": "L[LC|RS2|QQQ|full|C4] S[R1|S0] P[X]",
+     "why": [
+      "A_top16"
+     ],
+     "gates": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": false,
+      "G5": true,
+      "G6": true,
+      "G7": true,
+      "G8": true
+     },
+     "n_pass": 6,
+     "all_G1_G8": false,
+     "failed": [
+      "G3",
+      "G4"
+     ],
+     "values": {
+      "select": 0.062255,
+      "confirm": 0.267821,
+      "confirm_n": 78,
+      "G3_long_only_confirm": -0.609298,
+      "G3_short_only_confirm": 1.270998,
+      "G4_p": 0.758,
+      "G4_random_median": 0.666201,
+      "recent_q": 0.097758,
+      "G6_y2026_off10_20_30": [
+       1.089728,
+       0.921832,
+       0.551899
+      ],
+      "G7_y2026_delay10_hs3x": 0.77446,
+      "G8_aux2025": 0.974814,
+      "aux2025_n": 119
+     },
+     "notes": [],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K20184",
+     "label": "L[LC|RS2|SOXX|full|RL|C2] S[R1|S0] P[F]",
+     "why": [
+      "A_top5"
+     ],
+     "gates": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": false,
+      "G5": true,
+      "G6": true,
+      "G7": true,
+      "G8": true
+     },
+     "n_pass": 6,
+     "all_G1_G8": false,
+     "failed": [
+      "G3",
+      "G4"
+     ],
+     "values": {
+      "select": 0.166486,
+      "confirm": 0.174447,
+      "confirm_n": 66,
+      "G3_long_only_confirm": -0.469208,
+      "G3_short_only_confirm": 1.270998,
+      "G4_p": 0.558,
+      "G4_random_median": 0.25796,
+      "recent_q": 0.165782,
+      "G6_y2026_off10_20_30": [
+       1.444415,
+       0.772276,
+       1.611174
+      ],
+      "G7_y2026_delay10_hs3x": 2.019606,
+      "G8_aux2025": 0.360532,
+      "aux2025_n": 97
+     },
+     "notes": [],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K29427",
+     "label": "L[LH|RS1|QQQ|pre|LH] S[J1|S0] P[F]",
+     "why": [
+      "B_top13"
+     ],
+     "gates": {
+      "G1": true,
+      "G2": true,
+      "G3": true,
+      "G4": false,
+      "G5": true,
+      "G6": false,
+      "G7": true,
+      "G8": false
+     },
+     "n_pass": 5,
+     "all_G1_G8": false,
+     "failed": [
+      "G4",
+      "G6",
+      "G8"
+     ],
+     "values": {
+      "select": 1.594336,
+      "confirm": 0.813133,
+      "confirm_n": 11,
+      "G3_long_only_confirm": 0.0,
+      "G3_short_only_confirm": 0.813133,
+      "G4_p": 0.146,
+      "G4_random_median": 0.219181,
+      "recent_q": 1.115527,
+      "G6_y2026_off10_20_30": [
+       -0.625568,
+       -0.139464,
+       0.859074
+      ],
+      "G7_y2026_delay10_hs3x": 0.459123,
+      "G8_aux2025": -0.546981,
+      "aux2025_n": 43
+     },
+     "notes": [
+      "G6: J1 은 30분봉이라 +30분 이동 = 이동 없음 → 실질 +10·+20 두 경우"
+     ],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K25382",
+     "label": "L[LB|RS2|QQQ|pre|SL5TP0|C2] S[J1|S0] P[X]",
+     "why": [
+      "B_top3"
+     ],
+     "gates": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": false,
+      "G5": true,
+      "G6": true,
+      "G7": true,
+      "G8": false
+     },
+     "n_pass": 5,
+     "all_G1_G8": false,
+     "failed": [
+      "G3",
+      "G4",
+      "G8"
+     ],
+     "values": {
+      "select": 1.766779,
+      "confirm": 0.790976,
+      "confirm_n": 19,
+      "G3_long_only_confirm": -0.15856,
+      "G3_short_only_confirm": 0.813133,
+      "G4_p": 0.168,
+      "G4_random_median": 0.162449,
+      "recent_q": 1.490445,
+      "G6_y2026_off10_20_30": [
+       0.502436,
+       0.213981,
+       3.847284
+      ],
+      "G7_y2026_delay10_hs3x": 2.727852,
+      "G8_aux2025": -0.543644,
+      "aux2025_n": 56
+     },
+     "notes": [
+      "G6: J1 은 30분봉이라 +30분 이동 = 이동 없음 → 실질 +10·+20 두 경우"
+     ],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K24889",
+     "label": "L[LB|RS2|QQQ|pre|SL5TP0|C1] S[J1|S0] P[X]",
+     "why": [
+      "B_top2"
+     ],
+     "gates": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": false,
+      "G5": true,
+      "G6": true,
+      "G7": true,
+      "G8": false
+     },
+     "n_pass": 5,
+     "all_G1_G8": false,
+     "failed": [
+      "G3",
+      "G4",
+      "G8"
+     ],
+     "values": {
+      "select": 1.811161,
+      "confirm": 0.750356,
+      "confirm_n": 20,
+      "G3_long_only_confirm": -0.133044,
+      "G3_short_only_confirm": 0.813133,
+      "G4_p": 0.118,
+      "G4_random_median": 0.06835,
+      "recent_q": 1.273459,
+      "G6_y2026_off10_20_30": [
+       0.238707,
+       0.107345,
+       2.74452
+      ],
+      "G7_y2026_delay10_hs3x": 1.833558,
+      "G8_aux2025": -0.613205,
+      "aux2025_n": 59
+     },
+     "notes": [
+      "G6: J1 은 30분봉이라 +30분 이동 = 이동 없음 → 실질 +10·+20 두 경우"
+     ],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K16513",
+     "label": "L[LC|RS2|SOXX|pre|RL|C2] S[R1|S0] P[X]",
+     "why": [
+      "A_top8"
+     ],
+     "gates": {
+      "G1": false,
+      "G2": true,
+      "G3": false,
+      "G4": false,
+      "G5": true,
+      "G6": true,
+      "G7": true,
+      "G8": true
+     },
+     "n_pass": 5,
+     "all_G1_G8": false,
+     "failed": [
+      "G1",
+      "G3",
+      "G4"
+     ],
+     "values": {
+      "select": -0.122927,
+      "confirm": 0.745902,
+      "confirm_n": 76,
+      "G3_long_only_confirm": -0.254891,
+      "G3_short_only_confirm": 1.270998,
+      "G4_p": 0.384,
+      "G4_random_median": 0.590295,
+      "recent_q": 0.673382,
+      "G6_y2026_off10_20_30": [
+       1.386789,
+       0.826519,
+       0.842051
+      ],
+      "G7_y2026_delay10_hs3x": 1.976523,
+      "G8_aux2025": 0.157084,
+      "aux2025_n": 101
+     },
+     "notes": [],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K26623",
+     "label": "L[LC|RS2|QQQ|full|SL3TP0|C1] S[J1|S0] P[X]",
+     "why": [
+      "B_top4"
+     ],
+     "gates": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": false,
+      "G5": true,
+      "G6": true,
+      "G7": true,
+      "G8": false
+     },
+     "n_pass": 5,
+     "all_G1_G8": false,
+     "failed": [
+      "G3",
+      "G4",
+      "G8"
+     ],
+     "values": {
+      "select": 1.765122,
+      "confirm": 0.462009,
+      "confirm_n": 22,
+      "G3_long_only_confirm": -0.040467,
+      "G3_short_only_confirm": 0.813133,
+      "G4_p": 0.268,
+      "G4_random_median": 0.171204,
+      "recent_q": 0.686309,
+      "G6_y2026_off10_20_30": [
+       0.07144,
+       0.125175,
+       2.009606
+      ],
+      "G7_y2026_delay10_hs3x": 2.09512,
+      "G8_aux2025": -0.492592,
+      "aux2025_n": 65
+     },
+     "notes": [
+      "G6: J1 은 30분봉이라 +30분 이동 = 이동 없음 → 실질 +10·+20 두 경우"
+     ],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K16515",
+     "label": "L[LC|RS2|SOXX|pre|RL|C2] S[R1|S1] P[X]",
+     "why": [
+      "A_top11"
+     ],
+     "gates": {
+      "G1": false,
+      "G2": true,
+      "G3": false,
+      "G4": false,
+      "G5": true,
+      "G6": true,
+      "G7": true,
+      "G8": true
+     },
+     "n_pass": 5,
+     "all_G1_G8": false,
+     "failed": [
+      "G1",
+      "G3",
+      "G4"
+     ],
+     "values": {
+      "select": -0.239824,
+      "confirm": 0.353058,
+      "confirm_n": 63,
+      "G3_long_only_confirm": -0.254891,
+      "G3_short_only_confirm": 0.646947,
+      "G4_p": 0.552,
+      "G4_random_median": 0.40346,
+      "recent_q": 0.365382,
+      "G6_y2026_off10_20_30": [
+       0.551535,
+       0.176978,
+       0.309561
+      ],
+      "G7_y2026_delay10_hs3x": 1.46479,
+      "G8_aux2025": -0.069496,
+      "aux2025_n": 92
+     },
+     "notes": [],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K20185",
+     "label": "L[LC|RS2|SOXX|full|RL|C2] S[R1|S0] P[X]",
+     "why": [
+      "A_top10"
+     ],
+     "gates": {
+      "G1": false,
+      "G2": true,
+      "G3": false,
+      "G4": false,
+      "G5": true,
+      "G6": true,
+      "G7": true,
+      "G8": true
+     },
+     "n_pass": 5,
+     "all_G1_G8": false,
+     "failed": [
+      "G1",
+      "G3",
+      "G4"
+     ],
+     "values": {
+      "select": -0.088793,
+      "confirm": 0.214227,
+      "confirm_n": 82,
+      "G3_long_only_confirm": -0.469208,
+      "G3_short_only_confirm": 1.270998,
+      "G4_p": 0.758,
+      "G4_random_median": 0.533615,
+      "recent_q": 0.205268,
+      "G6_y2026_off10_20_30": [
+       0.674139,
+       0.708825,
+       0.34172
+      ],
+      "G7_y2026_delay10_hs3x": 0.804028,
+      "G8_aux2025": 0.647068,
+      "aux2025_n": 104
+     },
+     "notes": [],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K16512",
+     "label": "L[LC|RS2|SOXX|pre|RL|C2] S[R1|S0] P[F]",
+     "why": [
+      "A_top2"
+     ],
+     "gates": {
+      "G1": false,
+      "G2": true,
+      "G3": false,
+      "G4": false,
+      "G5": true,
+      "G6": true,
+      "G7": true,
+      "G8": true
+     },
+     "n_pass": 5,
+     "all_G1_G8": false,
+     "failed": [
+      "G1",
+      "G3",
+      "G4"
+     ],
+     "values": {
+      "select": -0.065446,
+      "confirm": 0.210118,
+      "confirm_n": 63,
+      "G3_long_only_confirm": -0.254891,
+      "G3_short_only_confirm": 1.270998,
+      "G4_p": 0.612,
+      "G4_random_median": 0.36193,
+      "recent_q": 0.182646,
+      "G6_y2026_off10_20_30": [
+       1.867463,
+       1.038559,
+       1.904199
+      ],
+      "G7_y2026_delay10_hs3x": 2.411994,
+      "G8_aux2025": 0.320515,
+      "aux2025_n": 98
+     },
+     "notes": [],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K20168",
+     "label": "L[LC|RS2|SOXX|full|RL|C1] S[R1|S0] P[X]",
+     "why": [
+      "A_top15"
+     ],
+     "gates": {
+      "G1": false,
+      "G2": true,
+      "G3": false,
+      "G4": false,
+      "G5": true,
+      "G6": true,
+      "G7": true,
+      "G8": true
+     },
+     "n_pass": 5,
+     "all_G1_G8": false,
+     "failed": [
+      "G1",
+      "G3",
+      "G4"
+     ],
+     "values": {
+      "select": -0.064553,
+      "confirm": 0.208282,
+      "confirm_n": 82,
+      "G3_long_only_confirm": -0.461322,
+      "G3_short_only_confirm": 1.270998,
+      "G4_p": 0.75,
+      "G4_random_median": 0.556547,
+      "recent_q": 0.231273,
+      "G6_y2026_off10_20_30": [
+       0.525078,
+       0.560258,
+       0.225598
+      ],
+      "G7_y2026_delay10_hs3x": 0.651697,
+      "G8_aux2025": 0.459112,
+      "aux2025_n": 104
+     },
+     "notes": [],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K16525",
+     "label": "L[LC|RS2|SOXX|pre|RL|C2] S[J1|S0] P[X]",
+     "why": [
+      "A_top18"
+     ],
+     "gates": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": false,
+      "G5": true,
+      "G6": true,
+      "G7": true,
+      "G8": false
+     },
+     "n_pass": 5,
+     "all_G1_G8": false,
+     "failed": [
+      "G3",
+      "G4",
+      "G8"
+     ],
+     "values": {
+      "select": 1.117087,
+      "confirm": 0.158534,
+      "confirm_n": 21,
+      "G3_long_only_confirm": -0.254891,
+      "G3_short_only_confirm": 0.813133,
+      "G4_p": 0.368,
+      "G4_random_median": 0.00635,
+      "recent_q": 0.558034,
+      "G6_y2026_off10_20_30": [
+       0.864049,
+       1.082259,
+       5.139405
+      ],
+      "G7_y2026_delay10_hs3x": 4.770708,
+      "G8_aux2025": -0.703268,
+      "aux2025_n": 43
+     },
+     "notes": [
+      "G6: J1 은 30분봉이라 +30분 이동 = 이동 없음 → 실질 +10·+20 두 경우"
+     ],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K20180",
+     "label": "L[LC|RS2|SOXX|full|RL|C1] S[J1|S0] P[X]",
+     "why": [
+      "A_top17"
+     ],
+     "gates": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": false,
+      "G5": true,
+      "G6": true,
+      "G7": true,
+      "G8": false
+     },
+     "n_pass": 5,
+     "all_G1_G8": false,
+     "failed": [
+      "G3",
+      "G4",
+      "G8"
+     ],
+     "values": {
+      "select": 0.566199,
+      "confirm": 0.049856,
+      "confirm_n": 22,
+      "G3_long_only_confirm": -0.461322,
+      "G3_short_only_confirm": 0.813133,
+      "G4_p": 0.496,
+      "G4_random_median": 0.039704,
+      "recent_q": 0.387403,
+      "G6_y2026_off10_20_30": [
+       0.601017,
+       0.118787,
+       3.12531
+      ],
+      "G7_y2026_delay10_hs3x": 2.181921,
+      "G8_aux2025": -0.493884,
+      "aux2025_n": 45
+     },
+     "notes": [
+      "G6: J1 은 30분봉이라 +30분 이동 = 이동 없음 → 실질 +10·+20 두 경우"
+     ],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K16514",
+     "label": "L[LC|RS2|SOXX|pre|RL|C2] S[R1|S1] P[F]",
+     "why": [
+      "A_top4"
+     ],
+     "gates": {
+      "G1": false,
+      "G2": true,
+      "G3": false,
+      "G4": false,
+      "G5": true,
+      "G6": true,
+      "G7": true,
+      "G8": true
+     },
+     "n_pass": 5,
+     "all_G1_G8": false,
+     "failed": [
+      "G1",
+      "G3",
+      "G4"
+     ],
+     "values": {
+      "select": -0.060863,
+      "confirm": 0.012746,
+      "confirm_n": 57,
+      "G3_long_only_confirm": -0.254891,
+      "G3_short_only_confirm": 0.646947,
+      "G4_p": 0.668,
+      "G4_random_median": 0.235917,
+      "recent_q": 0.042053,
+      "G6_y2026_off10_20_30": [
+       0.799057,
+       0.786405,
+       1.506793
+      ],
+      "G7_y2026_delay10_hs3x": 1.742497,
+      "G8_aux2025": -0.283651,
+      "aux2025_n": 89
+     },
+     "notes": [],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K15504",
+     "label": "L[LC|RS2|SOXX|pre|SL2TP0|C1] S[J1|S0] P[F]",
+     "why": [
+      "B_top1"
+     ],
+     "gates": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": false,
+      "G5": true,
+      "G6": false,
+      "G7": true,
+      "G8": false
+     },
+     "n_pass": 4,
+     "all_G1_G8": false,
+     "failed": [
+      "G3",
+      "G4",
+      "G6",
+      "G8"
+     ],
+     "values": {
+      "select": 1.831879,
+      "confirm": 0.764615,
+      "confirm_n": 14,
+      "G3_long_only_confirm": -0.103022,
+      "G3_short_only_confirm": 0.813133,
+      "G4_p": 0.138,
+      "G4_random_median": 0.19636,
+      "recent_q": 1.707497,
+      "G6_y2026_off10_20_30": [
+       -0.074058,
+       0.694115,
+       2.688677
+      ],
+      "G7_y2026_delay10_hs3x": 1.289774,
+      "G8_aux2025": -0.607584,
+      "aux2025_n": 42
+     },
+     "notes": [
+      "G6: J1 은 30분봉이라 +30분 이동 = 이동 없음 → 실질 +10·+20 두 경우"
+     ],
+     "search_width_percentile": 0.8,
+     "search_width_note": "분할 B 실제 선택 1위: 가짜 세계 200벌 1위의 확인 창 성적 대비 백분위"
+    },
+    {
+     "id": "K15589",
+     "label": "L[LC|RS2|SOXX|pre|SL2TP12|C1] S[J1|S0] P[F]",
+     "why": [
+      "B_top12"
+     ],
+     "gates": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": false,
+      "G5": true,
+      "G6": false,
+      "G7": true,
+      "G8": false
+     },
+     "n_pass": 4,
+     "all_G1_G8": false,
+     "failed": [
+      "G3",
+      "G4",
+      "G6",
+      "G8"
+     ],
+     "values": {
+      "select": 1.626149,
+      "confirm": 0.764615,
+      "confirm_n": 14,
+      "G3_long_only_confirm": -0.103022,
+      "G3_short_only_confirm": 0.813133,
+      "G4_p": 0.172,
+      "G4_random_median": 0.206809,
+      "recent_q": 1.510803,
+      "G6_y2026_off10_20_30": [
+       -0.09877,
+       0.648901,
+       2.59023
+      ],
+      "G7_y2026_delay10_hs3x": 1.848984,
+      "G8_aux2025": -0.607584,
+      "aux2025_n": 42
+     },
+     "notes": [
+      "G6: J1 은 30분봉이라 +30분 이동 = 이동 없음 → 실질 +10·+20 두 경우"
+     ],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K18258",
+     "label": "L[LB|RS2|SOXX|pre|TR3|C1] S[J1|S0] P[F]",
+     "why": [
+      "B_top19"
+     ],
+     "gates": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": false,
+      "G5": true,
+      "G6": false,
+      "G7": true,
+      "G8": false
+     },
+     "n_pass": 4,
+     "all_G1_G8": false,
+     "failed": [
+      "G3",
+      "G4",
+      "G6",
+      "G8"
+     ],
+     "values": {
+      "select": 1.570766,
+      "confirm": 0.695374,
+      "confirm_n": 17,
+      "G3_long_only_confirm": -0.07891,
+      "G3_short_only_confirm": 0.813133,
+      "G4_p": 0.19,
+      "G4_random_median": 0.229068,
+      "recent_q": 1.667475,
+      "G6_y2026_off10_20_30": [
+       -0.168594,
+       0.263861,
+       1.863761
+      ],
+      "G7_y2026_delay10_hs3x": 1.34002,
+      "G8_aux2025": -0.601543,
+      "aux2025_n": 44
+     },
+     "notes": [
+      "G6: J1 은 30분봉이라 +30분 이동 = 이동 없음 → 실질 +10·+20 두 경우"
+     ],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K18309",
+     "label": "L[LB|RS2|SOXX|pre|TR3|C2] S[J1|S0] P[F]",
+     "why": [
+      "B_top17"
+     ],
+     "gates": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": false,
+      "G5": true,
+      "G6": false,
+      "G7": true,
+      "G8": false
+     },
+     "n_pass": 4,
+     "all_G1_G8": false,
+     "failed": [
+      "G3",
+      "G4",
+      "G6",
+      "G8"
+     ],
+     "values": {
+      "select": 1.582013,
+      "confirm": 0.695374,
+      "confirm_n": 17,
+      "G3_long_only_confirm": -0.080938,
+      "G3_short_only_confirm": 0.813133,
+      "G4_p": 0.186,
+      "G4_random_median": 0.197592,
+      "recent_q": 1.679144,
+      "G6_y2026_off10_20_30": [
+       -0.164957,
+       0.26939,
+       1.87629
+      ],
+      "G7_y2026_delay10_hs3x": 1.348968,
+      "G8_aux2025": -0.601543,
+      "aux2025_n": 44
+     },
+     "notes": [
+      "G6: J1 은 30분봉이라 +30분 이동 = 이동 없음 → 실질 +10·+20 두 경우"
+     ],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K17340",
+     "label": "L[LB|RS2|SOXX|pre|SL2TP0|C1] S[J1|S0] P[F]",
+     "why": [
+      "B_top8"
+     ],
+     "gates": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": false,
+      "G5": true,
+      "G6": false,
+      "G7": true,
+      "G8": false
+     },
+     "n_pass": 4,
+     "all_G1_G8": false,
+     "failed": [
+      "G3",
+      "G4",
+      "G6",
+      "G8"
+     ],
+     "values": {
+      "select": 1.699216,
+      "confirm": 0.684061,
+      "confirm_n": 17,
+      "G3_long_only_confirm": -0.161279,
+      "G3_short_only_confirm": 0.813133,
+      "G4_p": 0.18,
+      "G4_random_median": 0.190104,
+      "recent_q": 1.781327,
+      "G6_y2026_off10_20_30": [
+       -0.286769,
+       0.297127,
+       1.760823
+      ],
+      "G7_y2026_delay10_hs3x": 1.367225,
+      "G8_aux2025": -0.60517,
+      "aux2025_n": 44
+     },
+     "notes": [
+      "G6: J1 은 30분봉이라 +30분 이동 = 이동 없음 → 실질 +10·+20 두 경우"
+     ],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K23903",
+     "label": "L[LB|RS2|QQQ|pre|C1] S[J1|S0] P[X]",
+     "why": [
+      "B_top11"
+     ],
+     "gates": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": false,
+      "G5": true,
+      "G6": false,
+      "G7": true,
+      "G8": false
+     },
+     "n_pass": 4,
+     "all_G1_G8": false,
+     "failed": [
+      "G3",
+      "G4",
+      "G6",
+      "G8"
+     ],
+     "values": {
+      "select": 1.642678,
+      "confirm": 0.630069,
+      "confirm_n": 20,
+      "G3_long_only_confirm": -0.376627,
+      "G3_short_only_confirm": 0.813133,
+      "G4_p": 0.154,
+      "G4_random_median": -0.055787,
+      "recent_q": 1.255057,
+      "G6_y2026_off10_20_30": [
+       -0.337625,
+       -0.523906,
+       1.436997
+      ],
+      "G7_y2026_delay10_hs3x": 0.93084,
+      "G8_aux2025": -0.497607,
+      "aux2025_n": 57
+     },
+     "notes": [
+      "G6: J1 은 30분봉이라 +30분 이동 = 이동 없음 → 실질 +10·+20 두 경우"
+     ],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K24991",
+     "label": "L[LB|RS2|QQQ|pre|SL8TP0|C1] S[J1|S0] P[X]",
+     "why": [
+      "B_top6"
+     ],
+     "gates": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": false,
+      "G5": true,
+      "G6": false,
+      "G7": true,
+      "G8": false
+     },
+     "n_pass": 4,
+     "all_G1_G8": false,
+     "failed": [
+      "G3",
+      "G4",
+      "G6",
+      "G8"
+     ],
+     "values": {
+      "select": 1.707057,
+      "confirm": 0.5879,
+      "confirm_n": 20,
+      "G3_long_only_confirm": -0.223265,
+      "G3_short_only_confirm": 0.813133,
+      "G4_p": 0.172,
+      "G4_random_median": 0.055774,
+      "recent_q": 1.19672,
+      "G6_y2026_off10_20_30": [
+       -0.154678,
+       -0.293937,
+       1.608544
+      ],
+      "G7_y2026_delay10_hs3x": 0.974821,
+      "G8_aux2025": -0.567415,
+      "aux2025_n": 57
+     },
+     "notes": [
+      "G6: J1 은 30분봉이라 +30분 이동 = 이동 없음 → 실질 +10·+20 두 경우"
+     ],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K23915",
+     "label": "L[LB|RS2|QQQ|pre|C2] S[U4_C0_kst|S0] P[F]",
+     "why": [
+      "B_top10"
+     ],
+     "gates": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": false,
+      "G5": true,
+      "G6": false,
+      "G7": true,
+      "G8": false
+     },
+     "n_pass": 4,
+     "all_G1_G8": false,
+     "failed": [
+      "G3",
+      "G4",
+      "G6",
+      "G8"
+     ],
+     "values": {
+      "select": 1.645389,
+      "confirm": 0.579416,
+      "confirm_n": 25,
+      "G3_long_only_confirm": -0.468674,
+      "G3_short_only_confirm": 0.685523,
+      "G4_p": 0.194,
+      "G4_random_median": -0.061615,
+      "recent_q": 0.974261,
+      "G6_y2026_off10_20_30": [
+       -0.46431,
+       -0.162362,
+       -0.617635
+      ],
+      "G7_y2026_delay10_hs3x": 0.181821,
+      "G8_aux2025": -0.606597,
+      "aux2025_n": 126
+     },
+     "notes": [],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K22951",
+     "label": "L[LC|RS2|QQQ|pre|SL3TP0|C1] S[J1|S0] P[X]",
+     "why": [
+      "B_top9"
+     ],
+     "gates": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": false,
+      "G5": true,
+      "G6": false,
+      "G7": true,
+      "G8": false
+     },
+     "n_pass": 4,
+     "all_G1_G8": false,
+     "failed": [
+      "G3",
+      "G4",
+      "G6",
+      "G8"
+     ],
+     "values": {
+      "select": 1.653271,
+      "confirm": 0.578461,
+      "confirm_n": 14,
+      "G3_long_only_confirm": -0.088198,
+      "G3_short_only_confirm": 0.813133,
+      "G4_p": 0.264,
+      "G4_random_median": 0.214559,
+      "recent_q": 0.800295,
+      "G6_y2026_off10_20_30": [
+       -0.060715,
+       -0.113118,
+       1.999899
+      ],
+      "G7_y2026_delay10_hs3x": 2.614689,
+      "G8_aux2025": -0.623073,
+      "aux2025_n": 53
+     },
+     "notes": [
+      "G6: J1 은 30분봉이라 +30분 이동 = 이동 없음 → 실질 +10·+20 두 경우"
+     ],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K21505",
+     "label": "L[LB|RS2|SOXX|full|SL2TP0|C2] S[J1|S0] P[F]",
+     "why": [
+      "B_top20"
+     ],
+     "gates": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": false,
+      "G5": true,
+      "G6": false,
+      "G7": true,
+      "G8": false
+     },
+     "n_pass": 4,
+     "all_G1_G8": false,
+     "failed": [
+      "G3",
+      "G4",
+      "G6",
+      "G8"
+     ],
+     "values": {
+      "select": 1.566019,
+      "confirm": 0.537622,
+      "confirm_n": 19,
+      "G3_long_only_confirm": -0.219099,
+      "G3_short_only_confirm": 0.813133,
+      "G4_p": 0.216,
+      "G4_random_median": 0.157085,
+      "recent_q": 1.463252,
+      "G6_y2026_off10_20_30": [
+       -0.250198,
+       0.151621,
+       1.235981
+      ],
+      "G7_y2026_delay10_hs3x": 0.567088,
+      "G8_aux2025": -0.605104,
+      "aux2025_n": 44
+     },
+     "notes": [
+      "G6: J1 은 30분봉이라 +30분 이동 = 이동 없음 → 실질 +10·+20 두 경우"
+     ],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K26928",
+     "label": "L[LC|RS2|QQQ|full|SL0TP2|C2] S[J1|S0] P[F]",
+     "why": [
+      "B_top18"
+     ],
+     "gates": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": false,
+      "G5": true,
+      "G6": false,
+      "G7": true,
+      "G8": false
+     },
+     "n_pass": 4,
+     "all_G1_G8": false,
+     "failed": [
+      "G3",
+      "G4",
+      "G6",
+      "G8"
+     ],
+     "values": {
+      "select": 1.578758,
+      "confirm": 0.528389,
+      "confirm_n": 15,
+      "G3_long_only_confirm": -0.413807,
+      "G3_short_only_confirm": 0.813133,
+      "G4_p": 0.278,
+      "G4_random_median": 0.191909,
+      "recent_q": 0.930294,
+      "G6_y2026_off10_20_30": [
+       -0.09894,
+       0.443299,
+       2.269715
+      ],
+      "G7_y2026_delay10_hs3x": 1.356188,
+      "G8_aux2025": -0.553959,
+      "aux2025_n": 51
+     },
+     "notes": [
+      "G6: J1 은 30분봉이라 +30분 이동 = 이동 없음 → 실질 +10·+20 두 경우"
+     ],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K23937",
+     "label": "L[LB|RS2|QQQ|pre|C4] S[J1|S0] P[X]",
+     "why": [
+      "B_top5"
+     ],
+     "gates": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": false,
+      "G5": true,
+      "G6": false,
+      "G7": true,
+      "G8": false
+     },
+     "n_pass": 4,
+     "all_G1_G8": false,
+     "failed": [
+      "G3",
+      "G4",
+      "G6",
+      "G8"
+     ],
+     "values": {
+      "select": 1.715387,
+      "confirm": 0.095005,
+      "confirm_n": 17,
+      "G3_long_only_confirm": -0.718594,
+      "G3_short_only_confirm": 0.813133,
+      "G4_p": 0.402,
+      "G4_random_median": -0.03795,
+      "recent_q": 0.432158,
+      "G6_y2026_off10_20_30": [
+       -0.012031,
+       -0.266847,
+       2.210159
+      ],
+      "G7_y2026_delay10_hs3x": 1.666969,
+      "G8_aux2025": -0.365223,
+      "aux2025_n": 53
+     },
+     "notes": [
+      "G6: J1 은 30분봉이라 +30분 이동 = 이동 없음 → 실질 +10·+20 두 경우"
+     ],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K28561",
+     "label": "L[LB|RS2|QQQ|full|SL5TP0|C1] S[J1|S0] P[X]",
+     "why": [
+      "B_top15"
+     ],
+     "gates": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": false,
+      "G5": true,
+      "G6": false,
+      "G7": true,
+      "G8": false
+     },
+     "n_pass": 4,
+     "all_G1_G8": false,
+     "failed": [
+      "G3",
+      "G4",
+      "G6",
+      "G8"
+     ],
+     "values": {
+      "select": 1.584252,
+      "confirm": 0.044493,
+      "confirm_n": 24,
+      "G3_long_only_confirm": -0.160609,
+      "G3_short_only_confirm": 0.813133,
+      "G4_p": 0.53,
+      "G4_random_median": 0.081708,
+      "recent_q": 0.376823,
+      "G6_y2026_off10_20_30": [
+       -0.003157,
+       -0.107158,
+       1.163352
+      ],
+      "G7_y2026_delay10_hs3x": 0.689572,
+      "G8_aux2025": -0.411842,
+      "aux2025_n": 71
+     },
+     "notes": [
+      "G6: J1 은 30분봉이라 +30분 이동 = 이동 없음 → 실질 +10·+20 두 경우"
+     ],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K20187",
+     "label": "L[LC|RS2|SOXX|full|RL|C2] S[R1|S1] P[X]",
+     "why": [
+      "A_top20"
+     ],
+     "gates": {
+      "G1": false,
+      "G2": true,
+      "G3": false,
+      "G4": false,
+      "G5": true,
+      "G6": false,
+      "G7": true,
+      "G8": true
+     },
+     "n_pass": 4,
+     "all_G1_G8": false,
+     "failed": [
+      "G1",
+      "G3",
+      "G4",
+      "G6"
+     ],
+     "values": {
+      "select": -0.188888,
+      "confirm": 0.005095,
+      "confirm_n": 65,
+      "G3_long_only_confirm": -0.469208,
+      "G3_short_only_confirm": 0.646947,
+      "G4_p": 0.808,
+      "G4_random_median": 0.463232,
+      "recent_q": 0.050397,
+      "G6_y2026_off10_20_30": [
+       -0.036102,
+       -0.145261,
+       -0.088462
+      ],
+      "G7_y2026_delay10_hs3x": 0.711106,
+      "G8_aux2025": 0.214444,
+      "aux2025_n": 93
+     },
+     "notes": [],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K20197",
+     "label": "L[LC|RS2|SOXX|full|RL|C2] S[J1|S0] P[X]",
+     "why": [
+      "A_top9"
+     ],
+     "gates": {
+      "G1": true,
+      "G2": false,
+      "G3": false,
+      "G4": false,
+      "G5": true,
+      "G6": true,
+      "G7": true,
+      "G8": false
+     },
+     "n_pass": 4,
+     "all_G1_G8": false,
+     "failed": [
+      "G2",
+      "G3",
+      "G4",
+      "G8"
+     ],
+     "values": {
+      "select": 0.62995,
+      "confirm": -0.035403,
+      "confirm_n": 22,
+      "G3_long_only_confirm": -0.469208,
+      "G3_short_only_confirm": 0.813133,
+      "G4_p": 0.504,
+      "G4_random_median": -0.028257,
+      "recent_q": 0.241699,
+      "G6_y2026_off10_20_30": [
+       0.768057,
+       0.278541,
+       3.741846
+      ],
+      "G7_y2026_delay10_hs3x": 2.643421,
+      "G8_aux2025": -0.518122,
+      "aux2025_n": 45
+     },
+     "notes": [
+      "G6: J1 은 30분봉이라 +30분 이동 = 이동 없음 → 실질 +10·+20 두 경우"
+     ],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K25760",
+     "label": "L[LC|RS2|QQQ|full|C4] S[R1|S0] P[F]",
+     "why": [
+      "A_top1"
+     ],
+     "gates": {
+      "G1": true,
+      "G2": false,
+      "G3": false,
+      "G4": false,
+      "G5": false,
+      "G6": true,
+      "G7": true,
+      "G8": true
+     },
+     "n_pass": 4,
+     "all_G1_G8": false,
+     "failed": [
+      "G2",
+      "G3",
+      "G4",
+      "G5"
+     ],
+     "values": {
+      "select": 0.47158,
+      "confirm": -0.152439,
+      "confirm_n": 61,
+      "G3_long_only_confirm": -0.609298,
+      "G3_short_only_confirm": 1.270998,
+      "G4_p": 0.534,
+      "G4_random_median": -0.092601,
+      "recent_q": -0.315712,
+      "G6_y2026_off10_20_30": [
+       2.898761,
+       0.800175,
+       0.273796
+      ],
+      "G7_y2026_delay10_hs3x": 2.80774,
+      "G8_aux2025": 0.673358,
+      "aux2025_n": 90
+     },
+     "notes": [],
+     "search_width_percentile": 0.56,
+     "search_width_note": "고정 조합을 가짜 세계 50벌에서 같은 조합으로 잰 B_conf 백분위(선택 절차 보정 아님)"
+    },
+    {
+     "id": "K25759",
+     "label": "L[LC|RS2|QQQ|full|C4] S[none|S0] P[NA]",
+     "why": [
+      "A_top19"
+     ],
+     "gates": {
+      "G1": true,
+      "G2": false,
+      "G3": false,
+      "G4": false,
+      "G5": false,
+      "G6": true,
+      "G7": true,
+      "G8": true
+     },
+     "n_pass": 4,
+     "all_G1_G8": false,
+     "failed": [
+      "G2",
+      "G3",
+      "G4",
+      "G5"
+     ],
+     "values": {
+      "select": 0.040306,
+      "confirm": -0.609298,
+      "confirm_n": 4,
+      "G3_long_only_confirm": -0.609298,
+      "G3_short_only_confirm": null,
+      "G4_p": 0.618,
+      "G4_random_median": -0.54421,
+      "recent_q": -0.666996,
+      "G6_y2026_off10_20_30": [
+       0.015,
+       0.015,
+       0.015
+      ],
+      "G7_y2026_delay10_hs3x": 0.031415,
+      "G8_aux2025": 0.189698,
+      "aux2025_n": 13
+     },
+     "notes": [
+      "G3: 한쪽 다리만인 조합이라 결합 값 없음(문자 그대로 false)",
+      "G6: 숏 다리 없음 → 경계 이동이 바꾸는 것이 없어 base 값으로 판정"
+     ],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K25762",
+     "label": "L[LC|RS2|QQQ|full|C4] S[R1|S1] P[F]",
+     "why": [
+      "A_top3"
+     ],
+     "gates": {
+      "G1": false,
+      "G2": false,
+      "G3": false,
+      "G4": false,
+      "G5": false,
+      "G6": true,
+      "G7": true,
+      "G8": true
+     },
+     "n_pass": 3,
+     "all_G1_G8": false,
+     "failed": [
+      "G1",
+      "G2",
+      "G3",
+      "G4",
+      "G5"
+     ],
+     "values": {
+      "select": -0.050949,
+      "confirm": -0.434217,
+      "confirm_n": 47,
+      "G3_long_only_confirm": -0.609298,
+      "G3_short_only_confirm": 0.656573,
+      "G4_p": 0.72,
+      "G4_random_median": -0.165306,
+      "recent_q": -0.543209,
+      "G6_y2026_off10_20_30": [
+       0.681989,
+       0.347105,
+       0.130514
+      ],
+      "G7_y2026_delay10_hs3x": 0.37714,
+      "G8_aux2025": 0.199237,
+      "aux2025_n": 82
+     },
+     "notes": [],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K20183",
+     "label": "L[LC|RS2|SOXX|full|RL|C2] S[none|S0] P[NA]",
+     "why": [
+      "A_top12"
+     ],
+     "gates": {
+      "G1": false,
+      "G2": false,
+      "G3": false,
+      "G4": false,
+      "G5": false,
+      "G6": true,
+      "G7": true,
+      "G8": true
+     },
+     "n_pass": 3,
+     "all_G1_G8": false,
+     "failed": [
+      "G1",
+      "G2",
+      "G3",
+      "G4",
+      "G5"
+     ],
+     "values": {
+      "select": -0.160381,
+      "confirm": -0.469208,
+      "confirm_n": 7,
+      "G3_long_only_confirm": -0.469208,
+      "G3_short_only_confirm": null,
+      "G4_p": 0.748,
+      "G4_random_median": -0.289674,
+      "recent_q": -0.414393,
+      "G6_y2026_off10_20_30": [
+       0.227533,
+       0.227533,
+       0.227533
+      ],
+      "G7_y2026_delay10_hs3x": 0.189417,
+      "G8_aux2025": -0.096369,
+      "aux2025_n": 7
+     },
+     "notes": [
+      "G3: 한쪽 다리만인 조합이라 결합 값 없음(문자 그대로 false)",
+      "G6: 숏 다리 없음 → 경계 이동이 바꾸는 것이 없어 base 값으로 판정"
+     ],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K03869",
+     "label": "L[LC|RS1|SOXX|full|K_END] S[U3_C0_kst|S0] P[X]",
+     "why": [
+      "user_U3"
+     ],
+     "gates": {
+      "G1": true,
+      "G2": true,
+      "G3": false,
+      "G4": false,
+      "G5": false,
+      "G6": false,
+      "G7": false,
+      "G8": false
+     },
+     "n_pass": 2,
+     "all_G1_G8": false,
+     "failed": [
+      "G3",
+      "G4",
+      "G5",
+      "G6",
+      "G7",
+      "G8"
+     ],
+     "values": {
+      "select": 0.15962,
+      "confirm": 0.347345,
+      "confirm_n": 41,
+      "G3_long_only_confirm": 0.0,
+      "G3_short_only_confirm": 0.347345,
+      "G4_p": 0.584,
+      "G4_random_median": 0.475953,
+      "recent_q": -0.193938,
+      "G6_y2026_off10_20_30": [
+       -0.905817,
+       -0.761744,
+       -0.874489
+      ],
+      "G7_y2026_delay10_hs3x": -0.925574,
+      "G8_aux2025": -0.804753,
+      "aux2025_n": 191
+     },
+     "notes": [],
+     "search_width_percentile": 0.58,
+     "search_width_note": "고정 조합을 가짜 세계 50벌에서 같은 조합으로 잰 B_conf 백분위(선택 절차 보정 아님)"
+    },
+    {
+     "id": "K20186",
+     "label": "L[LC|RS2|SOXX|full|RL|C2] S[R1|S1] P[F]",
+     "why": [
+      "A_top7"
+     ],
+     "gates": {
+      "G1": false,
+      "G2": false,
+      "G3": false,
+      "G4": false,
+      "G5": false,
+      "G6": false,
+      "G7": true,
+      "G8": true
+     },
+     "n_pass": 2,
+     "all_G1_G8": false,
+     "failed": [
+      "G1",
+      "G2",
+      "G3",
+      "G4",
+      "G5",
+      "G6"
+     ],
+     "values": {
+      "select": -0.121959,
+      "confirm": -0.180345,
+      "confirm_n": 59,
+      "G3_long_only_confirm": -0.469208,
+      "G3_short_only_confirm": 0.646947,
+      "G4_p": 0.834,
+      "G4_random_median": 0.278086,
+      "recent_q": -0.143401,
+      "G6_y2026_off10_20_30": [
+       0.106227,
+       -0.099195,
+       0.175139
+      ],
+      "G7_y2026_delay10_hs3x": 0.669712,
+      "G8_aux2025": -0.06506,
+      "aux2025_n": 90
+     },
+     "notes": [],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    },
+    {
+     "id": "K16511",
+     "label": "L[LC|RS2|SOXX|pre|RL|C2] S[none|S0] P[NA]",
+     "why": [
+      "A_top6"
+     ],
+     "gates": {
+      "G1": false,
+      "G2": false,
+      "G3": false,
+      "G4": false,
+      "G5": false,
+      "G6": true,
+      "G7": true,
+      "G8": false
+     },
+     "n_pass": 2,
+     "all_G1_G8": false,
+     "failed": [
+      "G1",
+      "G2",
+      "G3",
+      "G4",
+      "G5",
+      "G8"
+     ],
+     "values": {
+      "select": -0.094889,
+      "confirm": -0.254891,
+      "confirm_n": 5,
+      "G3_long_only_confirm": -0.254891,
+      "G3_short_only_confirm": null,
+      "G4_p": 0.402,
+      "G4_random_median": -0.325004,
+      "recent_q": -0.192818,
+      "G6_y2026_off10_20_30": [
+       1.077486,
+       1.077486,
+       1.077486
+      ],
+      "G7_y2026_delay10_hs3x": 1.142757,
+      "G8_aux2025": -0.34061,
+      "aux2025_n": 5
+     },
+     "notes": [
+      "G3: 한쪽 다리만인 조합이라 결합 값 없음(문자 그대로 false)",
+      "G6: 숏 다리 없음 → 경계 이동이 바꾸는 것이 없어 base 값으로 판정"
+     ],
+     "search_width_percentile": null,
+     "search_width_note": "프로토콜 §6 탐색 폭 보정은 '실제 선택(1위)'만 대상 — 이 조합은 가짜 세계에서 따로 재지 않았다"
+    }
+   ],
+   "fail_counts_of_42": {
+    "G1": 11,
+    "G2": 7,
+    "G3": 38,
+    "G4": 42,
+    "G5": 7,
+    "G6": 17,
+    "G7": 1,
+    "G8": 25
+   },
+   "survivors_all_G1_G8": [],
+   "survivors_if_G8_dropped": [],
+   "best_surviving_combo": null,
+   "best_surviving_reason": "G1~G8 를 모두 통과한 조합이 없다",
+   "closest_non_survivor": {
+    "id": "K29393",
+    "label": "L[LH|RS1|SOXX|pre|LH] S[J1|S0] P[F]",
+    "n_pass": 6,
+    "failed": [
+     "G4",
+     "G8"
+    ]
+   },
+   "near_misses_max_pass_out_of_sample": [
+    {
+     "id": "K29393",
+     "label": "L[LH|RS1|SOXX|pre|LH] S[J1|S0] P[F]",
+     "why": [
+      "B_top7"
+     ],
+     "failed": [
+      "G4",
+      "G8"
+     ],
+     "confirm": 0.88284,
+     "G3_long_only": 0.038445,
+     "G3_short_only": 0.813133,
+     "G3_margin_vs_short_only": 0.069707,
+     "G4_p": 0.136,
+     "G8_aux2025": -0.41153
+    },
+    {
+     "id": "K29274",
+     "label": "L[LB|RS2|QQQ|full|TR3|C1] S[J1|S0] P[F]",
+     "why": [
+      "B_top16"
+     ],
+     "failed": [
+      "G4",
+      "G8"
+     ],
+     "confirm": 0.822415,
+     "G3_long_only": -0.105619,
+     "G3_short_only": 0.813133,
+     "G3_margin_vs_short_only": 0.009282,
+     "G4_p": 0.118,
+     "G8_aux2025": -0.591384
+    },
+    {
+     "id": "K29325",
+     "label": "L[LB|RS2|QQQ|full|TR3|C2] S[J1|S0] P[F]",
+     "why": [
+      "B_top14"
+     ],
+     "failed": [
+      "G4",
+      "G8"
+     ],
+     "confirm": 0.822415,
+     "G3_long_only": -0.077574,
+     "G3_short_only": 0.813133,
+     "G3_margin_vs_short_only": 0.009282,
+     "G4_p": 0.106,
+     "G8_aux2025": -0.556647
+    },
+    {
+     "id": "K03865",
+     "label": "L[LC|RS1|SOXX|full|K_END] S[R1|S0] P[X]",
+     "why": [
+      "user_R1"
+     ],
+     "failed": [
+      "G3",
+      "G4"
+     ],
+     "confirm": 1.270998,
+     "G3_long_only": 0.0,
+     "G3_short_only": 1.270998,
+     "G3_margin_vs_short_only": 0.0,
+     "G4_p": 0.206,
+     "G8_aux2025": 0.48421
+    },
+    {
+     "id": "K28939",
+     "label": "L[LB|RS2|QQQ|full|SL3TP0|C2] S[R1|S0] P[F]",
+     "why": [
+      "A_top13"
+     ],
+     "failed": [
+      "G3",
+      "G4"
+     ],
+     "confirm": 1.019531,
+     "G3_long_only": -0.100103,
+     "G3_short_only": 1.270998,
+     "G3_margin_vs_short_only": -0.251467,
+     "G4_p": 0.234,
+     "G8_aux2025": 1.451652
+    },
+    {
+     "id": "K28940",
+     "label": "L[LB|RS2|QQQ|full|SL3TP0|C2] S[R1|S0] P[X]",
+     "why": [
+      "A_top14"
+     ],
+     "failed": [
+      "G3",
+      "G4"
+     ],
+     "confirm": 0.862803,
+     "G3_long_only": -0.100103,
+     "G3_short_only": 1.270998,
+     "G3_margin_vs_short_only": -0.408195,
+     "G4_p": 0.316,
+     "G8_aux2025": 1.478101
+    },
+    {
+     "id": "K25761",
+     "label": "L[LC|RS2|QQQ|full|C4] S[R1|S0] P[X]",
+     "why": [
+      "A_top16"
+     ],
+     "failed": [
+      "G3",
+      "G4"
+     ],
+     "confirm": 0.267821,
+     "G3_long_only": -0.609298,
+     "G3_short_only": 1.270998,
+     "G3_margin_vs_short_only": -1.003177,
+     "G4_p": 0.758,
+     "G8_aux2025": 0.974814
+    },
+    {
+     "id": "K20184",
+     "label": "L[LC|RS2|SOXX|full|RL|C2] S[R1|S0] P[F]",
+     "why": [
+      "A_top5"
+     ],
+     "failed": [
+      "G3",
+      "G4"
+     ],
+     "confirm": 0.174447,
+     "G3_long_only": -0.469208,
+     "G3_short_only": 1.270998,
+     "G3_margin_vs_short_only": -1.096551,
+     "G4_p": 0.558,
+     "G8_aux2025": 0.360532
+    }
+   ],
+   "search_width": {
+    "real_top1": {
+     "id": "K15504",
+     "label": "L[LC|RS2|SOXX|pre|SL2TP0|C1] S[J1|S0] P[F]",
+     "sel_ret": 1.8318790197372437,
+     "conf_ret": 0.7646147012710571
+    },
+    "real_conf_percentile_vs_200_fake_winners": 0.8,
+    "fake_winner_conf_median": 0.24266,
+    "real_sel_percentile_vs_fake_winners": 0.0,
+    "share_fake_winner_passes_G1_G2": 0.715
+   }
+  }
+ },
+ "headline": {
+  "A": {
+   "note": "분할 A: 선택 ('2026-01-02', '2026-06-30') → 확인 ('2026-07-01', '2026-12-07'). 'best_long_leg_alone' = 선택 창 로그합 1위 롱만(거래 ≥ 10, 같은 선택 규칙).",
+   "combos": {
+    "K25760": {
+     "id": "K25760",
+     "label": "L[LC|RS2|QQQ|full|C4] S[R1|S0] P[F]",
+     "y2026": {
+      "n": 156,
+      "ret": 4.169746
+     },
+     "A_sel": {
+      "n": 41,
+      "ret": 3.144904
+     },
+     "A_conf": {
+      "n": 115,
+      "ret": 0.247254
+     },
+     "B_sel": {
+      "n": 54,
+      "ret": 0.47158
+     },
+     "B_conf": {
+      "n": 61,
+      "ret": -0.152439
+     },
+     "recent_q": {
+      "n": 66,
+      "ret": -0.315712
+     },
+     "aux2025": {
+      "n": 90,
+      "ret": 0.673358
+     },
+     "mdd_y2026": -0.417408,
+     "months": {
+      "2026-01": {
+       "cut_n": 2,
+       "cut_ret": 0.183349,
+       "local_n": 2,
+       "local_ret": 0.183349
+      },
+      "2026-02": {
+       "cut_n": 5,
+       "cut_ret": 0.139161,
+       "local_n": 5,
+       "local_ret": 0.139161
+      },
+      "2026-03": {
+       "cut_n": 24,
+       "cut_ret": 0.516065,
+       "local_n": 24,
+       "local_ret": 0.516065
+      },
+      "2026-04": {
+       "cut_n": 4,
+       "cut_ret": 0.765109,
+       "local_n": 4,
+       "local_ret": 0.765109
+      },
+      "2026-05": {
+       "cut_n": 2,
+       "cut_ret": 0.22713,
+       "local_n": 3,
+       "local_ret": 0.66225
+      },
+      "2026-06": {
+       "cut_n": 4,
+       "cut_ret": -0.063654,
+       "local_n": 7,
+       "local_ret": -0.272856
+      },
+      "2026-07": {
+       "cut_n": 32,
+       "cut_ret": -0.01446,
+       "local_n": 32,
+       "local_ret": -0.01446
+      },
+      "2026-08": {
+       "cut_n": 13,
+       "cut_ret": 0.859155,
+       "local_n": 13,
+       "local_ret": 0.859155
+      },
+      "2026-09": {
+       "cut_n": 9,
+       "cut_ret": -0.196855,
+       "local_n": 9,
+       "local_ret": -0.196855
+      },
+      "2026-10": {
+       "cut_n": 20,
+       "cut_ret": -0.238343,
+       "local_n": 20,
+       "local_ret": -0.238343
+      },
+      "2026-11": {
+       "cut_n": 39,
+       "cut_ret": 0.296953,
+       "local_n": 46,
+       "local_ret": 0.349927
+      },
+      "2026-12": {
+       "cut_n": 2,
+       "cut_ret": -0.142001,
+       "local_n": 2,
+       "local_ret": -0.142001
+      }
+     },
+     "best_month_share_of_month_local_sumlog": 0.357731,
+     "chained_month_local_apr_dec7": 1.769675,
+     "concentration_y2026": {
+      "compound": 4.169746270382827,
+      "compound_without_top3": 0.9708103557059597,
+      "top3_share_of_sumlog": 0.5870251668497448
+     }
+    },
+    "K03865": {
+     "id": "K03865",
+     "label": "L[LC|RS1|SOXX|full|K_END] S[R1|S0] P[X]",
+     "y2026": {
+      "n": 177,
+      "ret": 1.817795
+     },
+     "A_sel": {
+      "n": 43,
+      "ret": 0.094486
+     },
+     "A_conf": {
+      "n": 134,
+      "ret": 1.574537
+     },
+     "B_sel": {
+      "n": 65,
+      "ret": 0.133659
+     },
+     "B_conf": {
+      "n": 69,
+      "ret": 1.270998
+     },
+     "recent_q": {
+      "n": 76,
+      "ret": 0.963794
+     },
+     "aux2025": {
+      "n": 97,
+      "ret": 0.48421
+     },
+     "mdd_y2026": -0.390864,
+     "months": {
+      "2026-01": {
+       "cut_n": 0,
+       "cut_ret": 0.0,
+       "local_n": 0,
+       "local_ret": 0.0
+      },
+      "2026-02": {
+       "cut_n": 4,
+       "cut_ret": 0.097211,
+       "local_n": 4,
+       "local_ret": 0.097211
+      },
+      "2026-03": {
+       "cut_n": 29,
+       "cut_ret": 0.339643,
+       "local_n": 29,
+       "local_ret": 0.339643
+      },
+      "2026-04": {
+       "cut_n": 3,
+       "cut_ret": -0.081265,
+       "local_n": 3,
+       "local_ret": -0.081265
+      },
+      "2026-05": {
+       "cut_n": 0,
+       "cut_ret": 0.0,
+       "local_n": 0,
+       "local_ret": 0.0
+      },
+      "2026-06": {
+       "cut_n": 7,
+       "cut_ret": -0.189523,
+       "local_n": 7,
+       "local_ret": -0.189523
+      },
+      "2026-07": {
+       "cut_n": 39,
+       "cut_ret": 0.093441,
+       "local_n": 39,
+       "local_ret": 0.093441
+      },
+      "2026-08": {
+       "cut_n": 15,
+       "cut_ret": 0.205264,
+       "local_n": 15,
+       "local_ret": 0.205264
+      },
+      "2026-09": {
+       "cut_n": 11,
+       "cut_ret": -0.139789,
+       "local_n": 11,
+       "local_ret": -0.139789
+      },
+      "2026-10": {
+       "cut_n": 19,
+       "cut_ret": 0.384042,
+       "local_n": 19,
+       "local_ret": 0.384042
+      },
+      "2026-11": {
+       "cut_n": 46,
+       "cut_ret": 0.349927,
+       "local_n": 46,
+       "local_ret": 0.349927
+      },
+      "2026-12": {
+       "cut_n": 4,
+       "cut_ret": 0.215506,
+       "local_n": 4,
+       "local_ret": 0.215506
+      }
+     },
+     "best_month_share_of_month_local_sumlog": 0.313728,
+     "chained_month_local_apr_dec7": 0.917034,
+     "concentration_y2026": {
+      "compound": 1.8177947349865669,
+      "compound_without_top3": 1.4314760290151542,
+      "top3_share_of_sumlog": 0.14233836319115828
+     }
+    },
+    "K03869": {
+     "id": "K03869",
+     "label": "L[LC|RS1|SOXX|full|K_END] S[U3_C0_kst|S0] P[X]",
+     "y2026": {
+      "n": 199,
+      "ret": -0.882947
+     },
+     "A_sel": {
+      "n": 101,
+      "ret": -0.925082
+     },
+     "A_conf": {
+      "n": 98,
+      "ret": 0.562409
+     },
+     "B_sel": {
+      "n": 57,
+      "ret": 0.15962
+     },
+     "B_conf": {
+      "n": 41,
+      "ret": 0.347345
+     },
+     "recent_q": {
+      "n": 58,
+      "ret": -0.193938
+     },
+     "aux2025": {
+      "n": 191,
+      "ret": -0.804753
+     },
+     "mdd_y2026": -0.925082,
+     "months": {
+      "2026-01": {
+       "cut_n": 15,
+       "cut_ret": -0.203798,
+       "local_n": 15,
+       "local_ret": -0.203798
+      },
+      "2026-02": {
+       "cut_n": 14,
+       "cut_ret": -0.316979,
+       "local_n": 14,
+       "local_ret": -0.316979
+      },
+      "2026-03": {
+       "cut_n": 21,
+       "cut_ret": -0.299943,
+       "local_n": 21,
+       "local_ret": -0.299943
+      },
+      "2026-04": {
+       "cut_n": 16,
+       "cut_ret": -0.453863,
+       "local_n": 16,
+       "local_ret": -0.453863
+      },
+      "2026-05": {
+       "cut_n": 17,
+       "cut_ret": -0.343858,
+       "local_n": 17,
+       "local_ret": -0.343858
+      },
+      "2026-06": {
+       "cut_n": 18,
+       "cut_ret": -0.450843,
+       "local_n": 19,
+       "local_ret": -0.449568
+      },
+      "2026-07": {
+       "cut_n": 19,
+       "cut_ret": 0.673107,
+       "local_n": 19,
+       "local_ret": 0.673107
+      },
+      "2026-08": {
+       "cut_n": 18,
+       "cut_ret": 0.249399,
+       "local_n": 18,
+       "local_ret": 0.249399
+      },
+      "2026-09": {
+       "cut_n": 20,
+       "cut_ret": -0.445258,
+       "local_n": 20,
+       "local_ret": -0.445258
+      },
+      "2026-10": {
+       "cut_n": 18,
+       "cut_ret": 0.420957,
+       "local_n": 18,
+       "local_ret": 0.420957
+      },
+      "2026-11": {
+       "cut_n": 18,
+       "cut_ret": 0.043498,
+       "local_n": 18,
+       "local_ret": 0.043498
+      },
+      "2026-12": {
+       "cut_n": 5,
+       "cut_ret": -0.091329,
+       "local_n": 5,
+       "local_ret": -0.091329
+      }
+     },
+     "best_month_share_of_month_local_sumlog": null,
+     "chained_month_local_apr_dec7": -0.691824,
+     "concentration_y2026": {
+      "compound": -0.8829470917362985,
+      "compound_without_top3": -0.9411512057610262,
+      "top3_share_of_sumlog": -0.3205656249881898
+     }
+    }
+   },
+   "baselines": {
+    "SOXL_hold": {
+     "id": "SOXL_hold",
+     "label": "SOXL 보유(비용 없음)",
+     "y2026": {
+      "n": null,
+      "ret": -0.212337
+     },
+     "A_sel": {
+      "n": null,
+      "ret": 5.3879
+     },
+     "A_conf": {
+      "n": null,
+      "ret": -0.876809
+     },
+     "B_sel": {
+      "n": null,
+      "ret": -0.446679
+     },
+     "B_conf": {
+      "n": null,
+      "ret": -0.777047
+     },
+     "recent_q": {
+      "n": null,
+      "ret": -0.715245
+     },
+     "aux2025": {
+      "n": null,
+      "ret": 0.541499
+     },
+     "months": {
+      "2026-01": {
+       "ret": 0.472598
+      },
+      "2026-02": {
+       "ret": 0.017887
+      },
+      "2026-03": {
+       "ret": -0.17988
+      },
+      "2026-04": {
+       "ret": 1.540816
+      },
+      "2026-05": {
+       "ret": 0.797181
+      },
+      "2026-06": {
+       "ret": 0.180817
+      },
+      "2026-07": {
+       "ret": -0.581967
+      },
+      "2026-08": {
+       "ret": -0.051265
+      },
+      "2026-09": {
+       "ret": 0.320932
+      },
+      "2026-10": {
+       "ret": -0.476127
+      },
+      "2026-11": {
+       "ret": -0.499376
+      },
+      "2026-12": {
+       "ret": -0.171243
+      }
+     },
+     "chained_month_local_apr_dec7": -0.322449,
+     "mdd_y2026": null,
+     "mdd_reason": "보유 기준선의 최대낙폭은 저장되지 않았다(baselines.json 에 없음)"
+    },
+    "SOXS_hold": {
+     "id": "SOXS_hold",
+     "label": "SOXS 보유(비용 없음)",
+     "y2026": {
+      "n": null,
+      "ret": -0.915911
+     },
+     "A_sel": {
+      "n": null,
+      "ret": -0.948866
+     },
+     "A_conf": {
+      "n": null,
+      "ret": 0.63478
+     },
+     "B_sel": {
+      "n": null,
+      "ret": 0.018944
+     },
+     "B_conf": {
+      "n": null,
+      "ret": 0.602432
+     },
+     "recent_q": {
+      "n": null,
+      "ret": 0.189871
+     },
+     "aux2025": {
+      "n": null,
+      "ret": -0.860393
+     },
+     "months": {
+      "2026-01": {
+       "ret": -0.370607
+      },
+      "2026-02": {
+       "ret": -0.122683
+      },
+      "2026-03": {
+       "ret": 0.032979
+      },
+      "2026-04": {
+       "ret": -0.651169
+      },
+      "2026-05": {
+       "ret": -0.532103
+      },
+      "2026-06": {
+       "ret": -0.488658
+      },
+      "2026-07": {
+       "ret": 0.707143
+      },
+      "2026-08": {
+       "ret": -0.07128
+      },
+      "2026-09": {
+       "ret": -0.329587
+      },
+      "2026-10": {
+       "ret": 0.556164
+      },
+      "2026-11": {
+       "ret": -0.040141
+      },
+      "2026-12": {
+       "ret": 0.088051
+      }
+     },
+     "chained_month_local_apr_dec7": -0.864783,
+     "mdd_y2026": null,
+     "mdd_reason": "보유 기준선의 최대낙폭은 저장되지 않았다(baselines.json 에 없음)"
+    },
+    "R1_alone": {
+     "id": "K00000",
+     "label": "L[none] S[R1|S0] (숏 다리 단독)",
+     "y2026": {
+      "n": 169,
+      "ret": 2.416548
+     },
+     "A_sel": {
+      "n": 38,
+      "ret": 0.275456
+     },
+     "A_conf": {
+      "n": 131,
+      "ret": 1.678687
+     },
+     "B_sel": {
+      "n": 62,
+      "ret": 0.17952
+     },
+     "B_conf": {
+      "n": 69,
+      "ret": 1.270998
+     },
+     "recent_q": {
+      "n": 73,
+      "ret": 1.043237
+     },
+     "aux2025": {
+      "n": 96,
+      "ret": 0.443689
+     },
+     "mdd_y2026": -0.314601,
+     "months": {
+      "2026-01": {
+       "cut_n": 0,
+       "cut_ret": 0.0,
+       "local_n": 0,
+       "local_ret": 0.0
+      },
+      "2026-02": {
+       "cut_n": 4,
+       "cut_ret": 0.097211,
+       "local_n": 4,
+       "local_ret": 0.097211
+      },
+      "2026-03": {
+       "cut_n": 27,
+       "cut_ret": 0.368236,
+       "local_n": 27,
+       "local_ret": 0.368236
+      },
+      "2026-04": {
+       "cut_n": 2,
+       "cut_ret": -0.097923,
+       "local_n": 2,
+       "local_ret": -0.097923
+      },
+      "2026-05": {
+       "cut_n": 0,
+       "cut_ret": 0.0,
+       "local_n": 0,
+       "local_ret": 0.0
+      },
+      "2026-06": {
+       "cut_n": 5,
+       "cut_ret": -0.058174,
+       "local_n": 5,
+       "local_ret": -0.058174
+      },
+      "2026-07": {
+       "cut_n": 39,
+       "cut_ret": 0.093441,
+       "local_n": 39,
+       "local_ret": 0.093441
+      },
+      "2026-08": {
+       "cut_n": 15,
+       "cut_ret": 0.205264,
+       "local_n": 15,
+       "local_ret": 0.205264
+      },
+      "2026-09": {
+       "cut_n": 8,
+       "cut_ret": -0.10499,
+       "local_n": 8,
+       "local_ret": -0.10499
+      },
+      "2026-10": {
+       "cut_n": 19,
+       "cut_ret": 0.384042,
+       "local_n": 19,
+       "local_ret": 0.384042
+      },
+      "2026-11": {
+       "cut_n": 46,
+       "cut_ret": 0.349927,
+       "local_n": 46,
+       "local_ret": 0.349927
+      },
+      "2026-12": {
+       "cut_n": 4,
+       "cut_ret": 0.215506,
+       "local_n": 4,
+       "local_ret": 0.215506
+      }
+     },
+     "best_month_share_of_month_local_sumlog": 0.264529,
+     "chained_month_local_apr_dec7": 1.275811
+    },
+    "best_long_leg_alone": {
+     "id": "K16511",
+     "label": "L[LC|RS2|SOXX|pre|RL|C2] S[none|S0] P[NA]",
+     "y2026": {
+      "n": 36,
+      "ret": 1.077486
+     },
+     "A_sel": {
+      "n": 21,
+      "ret": 2.080469
+     },
+     "A_conf": {
+      "n": 15,
+      "ret": -0.325594
+     },
+     "B_sel": {
+      "n": 10,
+      "ret": -0.094889
+     },
+     "B_conf": {
+      "n": 5,
+      "ret": -0.254891
+     },
+     "recent_q": {
+      "n": 11,
+      "ret": -0.192818
+     },
+     "aux2025": {
+      "n": 5,
+      "ret": -0.34061
+     },
+     "mdd_y2026": -0.350881,
+     "months": {
+      "2026-01": {
+       "cut_n": 0,
+       "cut_ret": 0.0,
+       "local_n": 0,
+       "local_ret": 0.0
+      },
+      "2026-02": {
+       "cut_n": 3,
+       "cut_ret": 0.120068,
+       "local_n": 3,
+       "local_ret": 0.120068
+      },
+      "2026-03": {
+       "cut_n": 3,
+       "cut_ret": -0.04882,
+       "local_n": 3,
+       "local_ret": -0.04882
+      },
+      "2026-04": {
+       "cut_n": 3,
+       "cut_ret": 0.432197,
+       "local_n": 3,
+       "local_ret": 0.432197
+      },
+      "2026-05": {
+       "cut_n": 6,
+       "cut_ret": 0.354767,
+       "local_n": 6,
+       "local_ret": 0.354767
+      },
+      "2026-06": {
+       "cut_n": 6,
+       "cut_ret": 0.490193,
+       "local_n": 6,
+       "local_ret": 0.490193
+      },
+      "2026-07": {
+       "cut_n": 2,
+       "cut_ret": -0.066371,
+       "local_n": 2,
+       "local_ret": -0.066371
+      },
+      "2026-08": {
+       "cut_n": 2,
+       "cut_ret": -0.105099,
+       "local_n": 2,
+       "local_ret": -0.105099
+      },
+      "2026-09": {
+       "cut_n": 6,
+       "cut_ret": 0.083308,
+       "local_n": 6,
+       "local_ret": 0.083308
+      },
+      "2026-10": {
+       "cut_n": 2,
+       "cut_ret": -0.17929,
+       "local_n": 2,
+       "local_ret": -0.17929
+      },
+      "2026-11": {
+       "cut_n": 2,
+       "cut_ret": -0.062003,
+       "local_n": 2,
+       "local_ret": -0.062003
+      },
+      "2026-12": {
+       "cut_n": 1,
+       "cut_ret": -0.032104,
+       "local_n": 1,
+       "local_ret": -0.032104
+      }
+     },
+     "best_month_share_of_month_local_sumlog": 0.54558,
+     "chained_month_local_apr_dec7": 0.949985,
+     "concentration_y2026": {
+      "compound": 1.0774863599335478,
+      "compound_without_top3": 0.007223502652911495,
+      "top3_share_of_sumlog": 0.9901559835158409
+     }
+    },
+    "cash": 0.0
+   }
+  },
+  "B": {
+   "note": "분할 B: 선택 ('2026-07-01', '2026-09-30') → 확인 ('2026-10-01', '2026-12-07'). 'best_long_leg_alone' = 선택 창 로그합 1위 롱만(거래 ≥ 10, 같은 선택 규칙).",
+   "combos": {
+    "K15504": {
+     "id": "K15504",
+     "label": "L[LC|RS2|SOXX|pre|SL2TP0|C1] S[J1|S0] P[F]",
+     "y2026": {
+      "n": 68,
+      "ret": 2.688678
+     },
+     "A_sel": {
+      "n": 34,
+      "ret": -0.261847
+     },
+     "A_conf": {
+      "n": 34,
+      "ret": 3.997175
+     },
+     "B_sel": {
+      "n": 20,
+      "ret": 1.831879
+     },
+     "B_conf": {
+      "n": 14,
+      "ret": 0.764615
+     },
+     "recent_q": {
+      "n": 21,
+      "ret": 1.707497
+     },
+     "aux2025": {
+      "n": 42,
+      "ret": -0.607584
+     },
+     "mdd_y2026": -0.395995,
+     "months": {
+      "2026-01": {
+       "cut_n": 3,
+       "cut_ret": -0.18981,
+       "local_n": 3,
+       "local_ret": -0.18981
+      },
+      "2026-02": {
+       "cut_n": 4,
+       "cut_ret": -0.145635,
+       "local_n": 4,
+       "local_ret": -0.145635
+      },
+      "2026-03": {
+       "cut_n": 8,
+       "cut_ret": 0.253847,
+       "local_n": 8,
+       "local_ret": 0.253847
+      },
+      "2026-04": {
+       "cut_n": 3,
+       "cut_ret": -0.19034,
+       "local_n": 3,
+       "local_ret": -0.19034
+      },
+      "2026-05": {
+       "cut_n": 6,
+       "cut_ret": 0.117016,
+       "local_n": 6,
+       "local_ret": 0.117016
+      },
+      "2026-06": {
+       "cut_n": 10,
+       "cut_ret": -0.059607,
+       "local_n": 10,
+       "local_ret": -0.059607
+      },
+      "2026-07": {
+       "cut_n": 6,
+       "cut_ret": 0.30543,
+       "local_n": 6,
+       "local_ret": 0.30543
+      },
+      "2026-08": {
+       "cut_n": 7,
+       "cut_ret": 0.413849,
+       "local_n": 7,
+       "local_ret": 0.413849
+      },
+      "2026-09": {
+       "cut_n": 7,
+       "cut_ret": 0.534328,
+       "local_n": 8,
+       "local_ret": 0.657074
+      },
+      "2026-10": {
+       "cut_n": 6,
+       "cut_ret": 0.489604,
+       "local_n": 6,
+       "local_ret": 0.489604
+      },
+      "2026-11": {
+       "cut_n": 6,
+       "cut_ret": 0.168523,
+       "local_n": 6,
+       "local_ret": 0.168523
+      },
+      "2026-12": {
+       "cut_n": 2,
+       "cut_ret": 0.013775,
+       "local_n": 2,
+       "local_ret": 0.013775
+      }
+     },
+     "best_month_share_of_month_local_sumlog": 0.36539,
+     "chained_month_local_apr_dec7": 3.590075,
+     "concentration_y2026": {
+      "compound": 2.688677483401592,
+      "compound_without_top3": 1.570468619879474,
+      "top3_share_of_sumlog": 0.27670927873416323
+     }
+    },
+    "K03865": {
+     "id": "K03865",
+     "label": "L[LC|RS1|SOXX|full|K_END] S[R1|S0] P[X]",
+     "y2026": {
+      "n": 177,
+      "ret": 1.817795
+     },
+     "A_sel": {
+      "n": 43,
+      "ret": 0.094486
+     },
+     "A_conf": {
+      "n": 134,
+      "ret": 1.574537
+     },
+     "B_sel": {
+      "n": 65,
+      "ret": 0.133659
+     },
+     "B_conf": {
+      "n": 69,
+      "ret": 1.270998
+     },
+     "recent_q": {
+      "n": 76,
+      "ret": 0.963794
+     },
+     "aux2025": {
+      "n": 97,
+      "ret": 0.48421
+     },
+     "mdd_y2026": -0.390864,
+     "months": {
+      "2026-01": {
+       "cut_n": 0,
+       "cut_ret": 0.0,
+       "local_n": 0,
+       "local_ret": 0.0
+      },
+      "2026-02": {
+       "cut_n": 4,
+       "cut_ret": 0.097211,
+       "local_n": 4,
+       "local_ret": 0.097211
+      },
+      "2026-03": {
+       "cut_n": 29,
+       "cut_ret": 0.339643,
+       "local_n": 29,
+       "local_ret": 0.339643
+      },
+      "2026-04": {
+       "cut_n": 3,
+       "cut_ret": -0.081265,
+       "local_n": 3,
+       "local_ret": -0.081265
+      },
+      "2026-05": {
+       "cut_n": 0,
+       "cut_ret": 0.0,
+       "local_n": 0,
+       "local_ret": 0.0
+      },
+      "2026-06": {
+       "cut_n": 7,
+       "cut_ret": -0.189523,
+       "local_n": 7,
+       "local_ret": -0.189523
+      },
+      "2026-07": {
+       "cut_n": 39,
+       "cut_ret": 0.093441,
+       "local_n": 39,
+       "local_ret": 0.093441
+      },
+      "2026-08": {
+       "cut_n": 15,
+       "cut_ret": 0.205264,
+       "local_n": 15,
+       "local_ret": 0.205264
+      },
+      "2026-09": {
+       "cut_n": 11,
+       "cut_ret": -0.139789,
+       "local_n": 11,
+       "local_ret": -0.139789
+      },
+      "2026-10": {
+       "cut_n": 19,
+       "cut_ret": 0.384042,
+       "local_n": 19,
+       "local_ret": 0.384042
+      },
+      "2026-11": {
+       "cut_n": 46,
+       "cut_ret": 0.349927,
+       "local_n": 46,
+       "local_ret": 0.349927
+      },
+      "2026-12": {
+       "cut_n": 4,
+       "cut_ret": 0.215506,
+       "local_n": 4,
+       "local_ret": 0.215506
+      }
+     },
+     "best_month_share_of_month_local_sumlog": 0.313728,
+     "chained_month_local_apr_dec7": 0.917034,
+     "concentration_y2026": {
+      "compound": 1.8177947349865669,
+      "compound_without_top3": 1.4314760290151542,
+      "top3_share_of_sumlog": 0.14233836319115828
+     }
+    },
+    "K03869": {
+     "id": "K03869",
+     "label": "L[LC|RS1|SOXX|full|K_END] S[U3_C0_kst|S0] P[X]",
+     "y2026": {
+      "n": 199,
+      "ret": -0.882947
+     },
+     "A_sel": {
+      "n": 101,
+      "ret": -0.925082
+     },
+     "A_conf": {
+      "n": 98,
+      "ret": 0.562409
+     },
+     "B_sel": {
+      "n": 57,
+      "ret": 0.15962
+     },
+     "B_conf": {
+      "n": 41,
+      "ret": 0.347345
+     },
+     "recent_q": {
+      "n": 58,
+      "ret": -0.193938
+     },
+     "aux2025": {
+      "n": 191,
+      "ret": -0.804753
+     },
+     "mdd_y2026": -0.925082,
+     "months": {
+      "2026-01": {
+       "cut_n": 15,
+       "cut_ret": -0.203798,
+       "local_n": 15,
+       "local_ret": -0.203798
+      },
+      "2026-02": {
+       "cut_n": 14,
+       "cut_ret": -0.316979,
+       "local_n": 14,
+       "local_ret": -0.316979
+      },
+      "2026-03": {
+       "cut_n": 21,
+       "cut_ret": -0.299943,
+       "local_n": 21,
+       "local_ret": -0.299943
+      },
+      "2026-04": {
+       "cut_n": 16,
+       "cut_ret": -0.453863,
+       "local_n": 16,
+       "local_ret": -0.453863
+      },
+      "2026-05": {
+       "cut_n": 17,
+       "cut_ret": -0.343858,
+       "local_n": 17,
+       "local_ret": -0.343858
+      },
+      "2026-06": {
+       "cut_n": 18,
+       "cut_ret": -0.450843,
+       "local_n": 19,
+       "local_ret": -0.449568
+      },
+      "2026-07": {
+       "cut_n": 19,
+       "cut_ret": 0.673107,
+       "local_n": 19,
+       "local_ret": 0.673107
+      },
+      "2026-08": {
+       "cut_n": 18,
+       "cut_ret": 0.249399,
+       "local_n": 18,
+       "local_ret": 0.249399
+      },
+      "2026-09": {
+       "cut_n": 20,
+       "cut_ret": -0.445258,
+       "local_n": 20,
+       "local_ret": -0.445258
+      },
+      "2026-10": {
+       "cut_n": 18,
+       "cut_ret": 0.420957,
+       "local_n": 18,
+       "local_ret": 0.420957
+      },
+      "2026-11": {
+       "cut_n": 18,
+       "cut_ret": 0.043498,
+       "local_n": 18,
+       "local_ret": 0.043498
+      },
+      "2026-12": {
+       "cut_n": 5,
+       "cut_ret": -0.091329,
+       "local_n": 5,
+       "local_ret": -0.091329
+      }
+     },
+     "best_month_share_of_month_local_sumlog": null,
+     "chained_month_local_apr_dec7": -0.691824,
+     "concentration_y2026": {
+      "compound": -0.8829470917362985,
+      "compound_without_top3": -0.9411512057610262,
+      "top3_share_of_sumlog": -0.3205656249881898
+     }
+    },
+    "K29393": {
+     "id": "K29393",
+     "label": "L[LH|RS1|SOXX|pre|LH] S[J1|S0] P[F]",
+     "y2026": {
+      "n": 43,
+      "ret": 2.700632
+     },
+     "A_sel": {
+      "n": 17,
+      "ret": -0.244712
+     },
+     "A_conf": {
+      "n": 26,
+      "ret": 3.899632
+     },
+     "B_sel": {
+      "n": 15,
+      "ret": 1.702301
+     },
+     "B_conf": {
+      "n": 12,
+      "ret": 0.88284
+     },
+     "recent_q": {
+      "n": 17,
+      "ret": 1.649374
+     },
+     "aux2025": {
+      "n": 43,
+      "ret": -0.41153
+     },
+     "mdd_y2026": -0.370802,
+     "months": {
+      "2026-01": {
+       "cut_n": 3,
+       "cut_ret": -0.18981,
+       "local_n": 3,
+       "local_ret": -0.18981
+      },
+      "2026-02": {
+       "cut_n": 2,
+       "cut_ret": -0.105456,
+       "local_n": 2,
+       "local_ret": -0.105456
+      },
+      "2026-03": {
+       "cut_n": 4,
+       "cut_ret": 0.09363,
+       "local_n": 4,
+       "local_ret": 0.09363
+      },
+      "2026-04": {
+       "cut_n": 3,
+       "cut_ret": 0.102018,
+       "local_n": 3,
+       "local_ret": 0.102018
+      },
+      "2026-05": {
+       "cut_n": 1,
+       "cut_ret": 0.08,
+       "local_n": 1,
+       "local_ret": 0.08
+      },
+      "2026-06": {
+       "cut_n": 4,
+       "cut_ret": -0.199352,
+       "local_n": 4,
+       "local_ret": -0.199352
+      },
+      "2026-07": {
+       "cut_n": 4,
+       "cut_ret": 0.360489,
+       "local_n": 4,
+       "local_ret": 0.360489
+      },
+      "2026-08": {
+       "cut_n": 5,
+       "cut_ret": 0.359331,
+       "local_n": 5,
+       "local_ret": 0.359331
+      },
+      "2026-09": {
+       "cut_n": 6,
+       "cut_ret": 0.461213,
+       "local_n": 7,
+       "local_ret": 0.57811
+      },
+      "2026-10": {
+       "cut_n": 5,
+       "cut_ret": 0.469328,
+       "local_n": 6,
+       "local_ret": 0.525817
+      },
+      "2026-11": {
+       "cut_n": 5,
+       "cut_ret": 0.192605,
+       "local_n": 5,
+       "local_ret": 0.192605
+      },
+      "2026-12": {
+       "cut_n": 1,
+       "cut_ret": 0.034699,
+       "local_n": 1,
+       "local_ret": 0.034699
+      }
+     },
+     "best_month_share_of_month_local_sumlog": 0.320567,
+     "chained_month_local_apr_dec7": 4.2363,
+     "concentration_y2026": {
+      "compound": 2.700631636138224,
+      "compound_without_top3": 1.4593446076492769,
+      "top3_share_of_sumlog": 0.31227170372591345
+     }
+    }
+   },
+   "baselines": {
+    "SOXL_hold": {
+     "id": "SOXL_hold",
+     "label": "SOXL 보유(비용 없음)",
+     "y2026": {
+      "n": null,
+      "ret": -0.212337
+     },
+     "A_sel": {
+      "n": null,
+      "ret": 5.3879
+     },
+     "A_conf": {
+      "n": null,
+      "ret": -0.876809
+     },
+     "B_sel": {
+      "n": null,
+      "ret": -0.446679
+     },
+     "B_conf": {
+      "n": null,
+      "ret": -0.777047
+     },
+     "recent_q": {
+      "n": null,
+      "ret": -0.715245
+     },
+     "aux2025": {
+      "n": null,
+      "ret": 0.541499
+     },
+     "months": {
+      "2026-01": {
+       "ret": 0.472598
+      },
+      "2026-02": {
+       "ret": 0.017887
+      },
+      "2026-03": {
+       "ret": -0.17988
+      },
+      "2026-04": {
+       "ret": 1.540816
+      },
+      "2026-05": {
+       "ret": 0.797181
+      },
+      "2026-06": {
+       "ret": 0.180817
+      },
+      "2026-07": {
+       "ret": -0.581967
+      },
+      "2026-08": {
+       "ret": -0.051265
+      },
+      "2026-09": {
+       "ret": 0.320932
+      },
+      "2026-10": {
+       "ret": -0.476127
+      },
+      "2026-11": {
+       "ret": -0.499376
+      },
+      "2026-12": {
+       "ret": -0.171243
+      }
+     },
+     "chained_month_local_apr_dec7": -0.322449,
+     "mdd_y2026": null,
+     "mdd_reason": "보유 기준선의 최대낙폭은 저장되지 않았다(baselines.json 에 없음)"
+    },
+    "SOXS_hold": {
+     "id": "SOXS_hold",
+     "label": "SOXS 보유(비용 없음)",
+     "y2026": {
+      "n": null,
+      "ret": -0.915911
+     },
+     "A_sel": {
+      "n": null,
+      "ret": -0.948866
+     },
+     "A_conf": {
+      "n": null,
+      "ret": 0.63478
+     },
+     "B_sel": {
+      "n": null,
+      "ret": 0.018944
+     },
+     "B_conf": {
+      "n": null,
+      "ret": 0.602432
+     },
+     "recent_q": {
+      "n": null,
+      "ret": 0.189871
+     },
+     "aux2025": {
+      "n": null,
+      "ret": -0.860393
+     },
+     "months": {
+      "2026-01": {
+       "ret": -0.370607
+      },
+      "2026-02": {
+       "ret": -0.122683
+      },
+      "2026-03": {
+       "ret": 0.032979
+      },
+      "2026-04": {
+       "ret": -0.651169
+      },
+      "2026-05": {
+       "ret": -0.532103
+      },
+      "2026-06": {
+       "ret": -0.488658
+      },
+      "2026-07": {
+       "ret": 0.707143
+      },
+      "2026-08": {
+       "ret": -0.07128
+      },
+      "2026-09": {
+       "ret": -0.329587
+      },
+      "2026-10": {
+       "ret": 0.556164
+      },
+      "2026-11": {
+       "ret": -0.040141
+      },
+      "2026-12": {
+       "ret": 0.088051
+      }
+     },
+     "chained_month_local_apr_dec7": -0.864783,
+     "mdd_y2026": null,
+     "mdd_reason": "보유 기준선의 최대낙폭은 저장되지 않았다(baselines.json 에 없음)"
+    },
+    "R1_alone": {
+     "id": "K00000",
+     "label": "L[none] S[R1|S0] (숏 다리 단독)",
+     "y2026": {
+      "n": 169,
+      "ret": 2.416548
+     },
+     "A_sel": {
+      "n": 38,
+      "ret": 0.275456
+     },
+     "A_conf": {
+      "n": 131,
+      "ret": 1.678687
+     },
+     "B_sel": {
+      "n": 62,
+      "ret": 0.17952
+     },
+     "B_conf": {
+      "n": 69,
+      "ret": 1.270998
+     },
+     "recent_q": {
+      "n": 73,
+      "ret": 1.043237
+     },
+     "aux2025": {
+      "n": 96,
+      "ret": 0.443689
+     },
+     "mdd_y2026": -0.314601,
+     "months": {
+      "2026-01": {
+       "cut_n": 0,
+       "cut_ret": 0.0,
+       "local_n": 0,
+       "local_ret": 0.0
+      },
+      "2026-02": {
+       "cut_n": 4,
+       "cut_ret": 0.097211,
+       "local_n": 4,
+       "local_ret": 0.097211
+      },
+      "2026-03": {
+       "cut_n": 27,
+       "cut_ret": 0.368236,
+       "local_n": 27,
+       "local_ret": 0.368236
+      },
+      "2026-04": {
+       "cut_n": 2,
+       "cut_ret": -0.097923,
+       "local_n": 2,
+       "local_ret": -0.097923
+      },
+      "2026-05": {
+       "cut_n": 0,
+       "cut_ret": 0.0,
+       "local_n": 0,
+       "local_ret": 0.0
+      },
+      "2026-06": {
+       "cut_n": 5,
+       "cut_ret": -0.058174,
+       "local_n": 5,
+       "local_ret": -0.058174
+      },
+      "2026-07": {
+       "cut_n": 39,
+       "cut_ret": 0.093441,
+       "local_n": 39,
+       "local_ret": 0.093441
+      },
+      "2026-08": {
+       "cut_n": 15,
+       "cut_ret": 0.205264,
+       "local_n": 15,
+       "local_ret": 0.205264
+      },
+      "2026-09": {
+       "cut_n": 8,
+       "cut_ret": -0.10499,
+       "local_n": 8,
+       "local_ret": -0.10499
+      },
+      "2026-10": {
+       "cut_n": 19,
+       "cut_ret": 0.384042,
+       "local_n": 19,
+       "local_ret": 0.384042
+      },
+      "2026-11": {
+       "cut_n": 46,
+       "cut_ret": 0.349927,
+       "local_n": 46,
+       "local_ret": 0.349927
+      },
+      "2026-12": {
+       "cut_n": 4,
+       "cut_ret": 0.215506,
+       "local_n": 4,
+       "local_ret": 0.215506
+      }
+     },
+     "best_month_share_of_month_local_sumlog": 0.264529,
+     "chained_month_local_apr_dec7": 1.275811
+    },
+    "best_long_leg_alone": {
+     "id": "K15491",
+     "label": "L[LC|RS2|SOXX|pre|SL2TP0|C1] S[none|S0] P[NA]",
+     "y2026": {
+      "n": 40,
+      "ret": -0.002596
+     },
+     "A_sel": {
+      "n": 22,
+      "ret": -0.1172
+     },
+     "A_conf": {
+      "n": 18,
+      "ret": 0.129818
+     },
+     "B_sel": {
+      "n": 11,
+      "ret": 0.259583
+     },
+     "B_conf": {
+      "n": 7,
+      "ret": -0.103022
+     },
+     "recent_q": {
+      "n": 12,
+      "ret": 0.179535
+     },
+     "aux2025": {
+      "n": 5,
+      "ret": -0.097305
+     },
+     "mdd_y2026": -0.243049,
+     "months": {
+      "2026-01": {
+       "cut_n": 0,
+       "cut_ret": 0.0,
+       "local_n": 0,
+       "local_ret": 0.0
+      },
+      "2026-02": {
+       "cut_n": 3,
+       "cut_ret": -0.066654,
+       "local_n": 3,
+       "local_ret": -0.066654
+      },
+      "2026-03": {
+       "cut_n": 4,
+       "cut_ret": -0.078385,
+       "local_n": 4,
+       "local_ret": -0.078385
+      },
+      "2026-04": {
+       "cut_n": 3,
+       "cut_ret": -0.063492,
+       "local_n": 3,
+       "local_ret": -0.063492
+      },
+      "2026-05": {
+       "cut_n": 6,
+       "cut_ret": 0.013032,
+       "local_n": 6,
+       "local_ret": 0.013032
+      },
+      "2026-06": {
+       "cut_n": 6,
+       "cut_ret": 0.081772,
+       "local_n": 6,
+       "local_ret": 0.081772
+      },
+      "2026-07": {
+       "cut_n": 3,
+       "cut_ret": -0.059947,
+       "local_n": 3,
+       "local_ret": -0.059947
+      },
+      "2026-08": {
+       "cut_n": 3,
+       "cut_ret": 0.018932,
+       "local_n": 3,
+       "local_ret": 0.018932
+      },
+      "2026-09": {
+       "cut_n": 5,
+       "cut_ret": 0.31501,
+       "local_n": 5,
+       "local_ret": 0.31501
+      },
+      "2026-10": {
+       "cut_n": 2,
+       "cut_ret": -0.006642,
+       "local_n": 2,
+       "local_ret": -0.006642
+      },
+      "2026-11": {
+       "cut_n": 3,
+       "cut_ret": -0.059472,
+       "local_n": 3,
+       "local_ret": -0.059472
+      },
+      "2026-12": {
+       "cut_n": 2,
+       "cut_ret": -0.039927,
+       "local_n": 2,
+       "local_ret": -0.039927
+      }
+     },
+     "best_month_share_of_month_local_sumlog": null,
+     "chained_month_local_apr_dec7": 0.159521
+    },
+    "cash": 0.0
+   }
+  },
+  "hindsight_best_long_alone_y2026": {
+   "id": "K16511",
+   "label": "L[LC|RS2|SOXX|pre|RL|C2] S[none|S0] P[NA]",
+   "y2026": {
+    "n": 36,
+    "ret": 1.077486
+   },
+   "A_sel": {
+    "n": 21,
+    "ret": 2.080469
+   },
+   "A_conf": {
+    "n": 15,
+    "ret": -0.325594
+   },
+   "B_sel": {
+    "n": 10,
+    "ret": -0.094889
+   },
+   "B_conf": {
+    "n": 5,
+    "ret": -0.254891
+   },
+   "recent_q": {
+    "n": 11,
+    "ret": -0.192818
+   },
+   "aux2025": {
+    "n": 5,
+    "ret": -0.34061
+   },
+   "mdd_y2026": -0.350881,
+   "months": {
+    "2026-01": {
+     "cut_n": 0,
+     "cut_ret": 0.0,
+     "local_n": 0,
+     "local_ret": 0.0
+    },
+    "2026-02": {
+     "cut_n": 3,
+     "cut_ret": 0.120068,
+     "local_n": 3,
+     "local_ret": 0.120068
+    },
+    "2026-03": {
+     "cut_n": 3,
+     "cut_ret": -0.04882,
+     "local_n": 3,
+     "local_ret": -0.04882
+    },
+    "2026-04": {
+     "cut_n": 3,
+     "cut_ret": 0.432197,
+     "local_n": 3,
+     "local_ret": 0.432197
+    },
+    "2026-05": {
+     "cut_n": 6,
+     "cut_ret": 0.354767,
+     "local_n": 6,
+     "local_ret": 0.354767
+    },
+    "2026-06": {
+     "cut_n": 6,
+     "cut_ret": 0.490193,
+     "local_n": 6,
+     "local_ret": 0.490193
+    },
+    "2026-07": {
+     "cut_n": 2,
+     "cut_ret": -0.066371,
+     "local_n": 2,
+     "local_ret": -0.066371
+    },
+    "2026-08": {
+     "cut_n": 2,
+     "cut_ret": -0.105099,
+     "local_n": 2,
+     "local_ret": -0.105099
+    },
+    "2026-09": {
+     "cut_n": 6,
+     "cut_ret": 0.083308,
+     "local_n": 6,
+     "local_ret": 0.083308
+    },
+    "2026-10": {
+     "cut_n": 2,
+     "cut_ret": -0.17929,
+     "local_n": 2,
+     "local_ret": -0.17929
+    },
+    "2026-11": {
+     "cut_n": 2,
+     "cut_ret": -0.062003,
+     "local_n": 2,
+     "local_ret": -0.062003
+    },
+    "2026-12": {
+     "cut_n": 1,
+     "cut_ret": -0.032104,
+     "local_n": 1,
+     "local_ret": -0.032104
+    }
+   },
+   "best_month_share_of_month_local_sumlog": 0.54558,
+   "chained_month_local_apr_dec7": 0.949985,
+   "concentration_y2026": {
+    "compound": 1.0774863599335478,
+    "compound_without_top3": 0.007223502652911495,
+    "top3_share_of_sumlog": 0.9901559835158409
+   },
+   "warning": "y2026 전체로 고른 사후 1위 — 선택 편향, 판정에 쓰지 않음"
+  },
+  "short_alone_all": {
+   "R1": {
+    "y2026": 2.416548,
+    "A_conf": 1.678687,
+    "B_conf": 1.270998,
+    "recent_q": 1.043237,
+    "aux2025": 0.443689
+   },
+   "U3_C0_kst": {
+    "y2026": -0.847219,
+    "A_conf": 0.678386,
+    "B_conf": 0.347345,
+    "recent_q": -0.134105,
+    "aux2025": -0.819638
+   },
+   "U4_C0_kst": {
+    "y2026": 0.062972,
+    "A_conf": 1.993701,
+    "B_conf": 0.685523,
+    "recent_q": 0.414578,
+    "aux2025": -0.66339
+   },
+   "J1": {
+    "y2026": 2.694545,
+    "A_conf": 2.91236,
+    "B_conf": 0.813133,
+    "recent_q": 1.115527,
+    "aux2025": -0.574079
+   }
+  },
+  "long_alone_distribution_y2026": {
+   "0.1": -0.5839808881282806,
+   "0.25": -0.3746911585330963,
+   "0.5": -0.15506672859191895,
+   "0.75": -0.045696210116147995,
+   "0.9": 0.03813210874795914,
+   "share_pos": 0.14573732718894009,
+   "variants": 1736
+  }
+ },
+ "rolling_forward": {
+  "trailing3": {
+   "chained_apr_dec7": 0.207894,
+   "picks": [
+    [
+     "2026-04",
+     "K20456",
+     -0.058039
+    ],
+    [
+     "2026-05",
+     "K18416",
+     0.402646
+    ],
+    [
+     "2026-06",
+     "K14744",
+     -0.530001
+    ],
+    [
+     "2026-07",
+     "K20197",
+     0.112534
+    ],
+    [
+     "2026-08",
+     "K14259",
+     0.137305
+    ],
+    [
+     "2026-09",
+     "K14259",
+     -0.191097
+    ],
+    [
+     "2026-10",
+     "K15504",
+     0.489604
+    ],
+    [
+     "2026-11",
+     "K24889",
+     0.258496
+    ],
+    [
+     "2026-12",
+     "K17340",
+     0.013775
+    ]
+   ]
+  },
+  "expanding": {
+   "chained_apr_dec7": -0.121889,
+   "picks": [
+    [
+     "2026-04",
+     "K20456",
+     -0.058039
+    ],
+    [
+     "2026-05",
+     "K14744",
+     0.514297
+    ],
+    [
+     "2026-06",
+     "K14744",
+     -0.530001
+    ],
+    [
+     "2026-07",
+     "K25760",
+     -0.01446
+    ],
+    [
+     "2026-08",
+     "K25760",
+     0.859155
+    ],
+    [
+     "2026-09",
+     "K25760",
+     -0.196855
+    ],
+    [
+     "2026-10",
+     "K25760",
+     -0.238343
+    ],
+    [
+     "2026-11",
+     "K16524",
+     0.117925
+    ],
+    [
+     "2026-12",
+     "K16524",
+     0.045327
+    ]
+   ]
+  },
+  "R1_alone_chained_month_local_apr_dec7": 1.275811,
+  "SOXL_hold_apr_dec7": -0.322449,
+  "SOXS_hold_apr_dec7": -0.864783,
+  "recent_quarter_months_trailing3": {
+   "2026-10": 0.489604,
+   "2026-11": 0.258496,
+   "2026-12": 0.013775
+  },
+  "recent_quarter_months_R1_alone": {
+   "2026-10": 0.384042,
+   "2026-11": 0.349927,
+   "2026-12": 0.215506
+  },
+  "note": "월 국소 창(그 달 안 순차, 빈손 시작)끼리 복리, 조합 전환 비용 없음. 9월은 9/1 부터라 최근 분기(9/8~)와 정확히 같지 않다."
+ },
+ "checks": {
+  "cross_file_consistency": {
+   "G8_candidates_vs_verify_robust": [],
+   "base_y2026_candidates_vs_robust": [],
+   "G4csv_prior_gates_vs_candidates": [],
+   "grid_vs_candidates_windows": [],
+   "all_ok": true
+  },
+  "recompute_all_match": true,
+  "recompute_n_compared": 49,
+  "recompute_expected_diffs_carry_over": [
+   "K29393|B_conf_cut_from_y2026"
+  ],
+  "recent_q_session_count": {
+   "count": 64,
+   "protocol": 63,
+   "match": false
+  }
+ },
+ "recompute": {
+  "K03865": {
+   "y2026": {
+    "mine": [
+     177,
+     1.817791
+    ],
+    "file": [
+     177,
+     1.817795
+    ],
+    "match": true
+   },
+   "mdd_y2026": {
+    "mine": -0.390864,
+    "file": -0.390864,
+    "match": true
+   },
+   "aux2025": {
+    "mine": [
+     97,
+     0.484204
+    ],
+    "file": [
+     97,
+     0.48421
+    ],
+    "match": true
+   },
+   "A_conf_cut_from_y2026": {
+    "mine": [
+     134,
+     1.574531
+    ],
+    "file_window_local": [
+     134,
+     1.574537
+    ],
+    "match": true,
+    "position_open_across_window_start": false
+   },
+   "B_conf_cut_from_y2026": {
+    "mine": [
+     69,
+     1.271
+    ],
+    "file_window_local": [
+     69,
+     1.270998
+    ],
+    "match": true,
+    "position_open_across_window_start": false
+   },
+   "recent_q_cut_from_y2026": {
+    "mine": [
+     76,
+     0.963797
+    ],
+    "file_window_local": [
+     76,
+     0.963794
+    ],
+    "match": true,
+    "position_open_across_window_start": false
+   },
+   "months_cut_mismatch": []
+  },
+  "K28939": {
+   "y2026": {
+    "mine": [
+     198,
+     5.596057
+    ],
+    "file": [
+     198,
+     5.59608
+    ],
+    "match": true
+   },
+   "mdd_y2026": {
+    "mine": -0.335253,
+    "file": -0.335252,
+    "match": true
+   },
+   "aux2025": {
+    "mine": [
+     116,
+     1.451637
+    ],
+    "file": [
+     116,
+     1.451652
+    ],
+    "match": true
+   },
+   "A_conf_cut_from_y2026": {
+    "mine": [
+     140,
+     1.405349
+    ],
+    "file_window_local": [
+     140,
+     1.405358
+    ],
+    "match": true,
+    "position_open_across_window_start": false
+   },
+   "B_conf_cut_from_y2026": {
+    "mine": [
+     71,
+     1.019531
+    ],
+    "file_window_local": [
+     71,
+     1.019531
+    ],
+    "match": true,
+    "position_open_across_window_start": false
+   },
+   "recent_q_cut_from_y2026": {
+    "mine": [
+     79,
+     1.182098
+    ],
+    "file_window_local": [
+     79,
+     1.182097
+    ],
+    "match": true,
+    "position_open_across_window_start": false
+   },
+   "months_cut_mismatch": []
+  },
+  "K25760": {
+   "y2026": {
+    "mine": [
+     156,
+     4.169731
+    ],
+    "file": [
+     156,
+     4.169746
+    ],
+    "match": true
+   },
+   "mdd_y2026": {
+    "mine": -0.417409,
+    "file": -0.417408,
+    "match": true
+   },
+   "aux2025": {
+    "mine": [
+     90,
+     0.673352
+    ],
+    "file": [
+     90,
+     0.673358
+    ],
+    "match": true
+   },
+   "A_conf_cut_from_y2026": {
+    "mine": [
+     115,
+     0.24725
+    ],
+    "file_window_local": [
+     115,
+     0.247254
+    ],
+    "match": true,
+    "position_open_across_window_start": false
+   },
+   "B_conf_cut_from_y2026": {
+    "mine": [
+     61,
+     -0.152439
+    ],
+    "file_window_local": [
+     61,
+     -0.152439
+    ],
+    "match": true,
+    "position_open_across_window_start": false
+   },
+   "recent_q_cut_from_y2026": {
+    "mine": [
+     66,
+     -0.315712
+    ],
+    "file_window_local": [
+     66,
+     -0.315712
+    ],
+    "match": true,
+    "position_open_across_window_start": false
+   },
+   "months_cut_mismatch": []
+  },
+  "K15504": {
+   "y2026": {
+    "mine": [
+     68,
+     2.688679
+    ],
+    "file": [
+     68,
+     2.688678
+    ],
+    "match": true
+   },
+   "mdd_y2026": {
+    "mine": -0.395995,
+    "file": -0.395995,
+    "match": true
+   },
+   "aux2025": {
+    "mine": [
+     42,
+     -0.607585
+    ],
+    "file": [
+     42,
+     -0.607584
+    ],
+    "match": true
+   },
+   "A_conf_cut_from_y2026": {
+    "mine": [
+     34,
+     3.997183
+    ],
+    "file_window_local": [
+     34,
+     3.997175
+    ],
+    "match": true,
+    "position_open_across_window_start": false
+   },
+   "B_conf_cut_from_y2026": {
+    "mine": [
+     14,
+     0.764616
+    ],
+    "file_window_local": [
+     14,
+     0.764615
+    ],
+    "match": true,
+    "position_open_across_window_start": false
+   },
+   "recent_q_cut_from_y2026": {
+    "mine": [
+     21,
+     1.707501
+    ],
+    "file_window_local": [
+     21,
+     1.707497
+    ],
+    "match": true,
+    "position_open_across_window_start": false
+   },
+   "months_cut_mismatch": []
+  },
+  "K16513": {
+   "y2026": {
+    "mine": [
+     210,
+     3.682346
+    ],
+    "file": [
+     210,
+     3.682332
+    ],
+    "match": true
+   },
+   "mdd_y2026": {
+    "mine": -0.391036,
+    "file": -0.391035,
+    "match": true
+   },
+   "aux2025": {
+    "mine": [
+     101,
+     0.157081
+    ],
+    "file": [
+     101,
+     0.157084
+    ],
+    "match": true
+   },
+   "A_conf_cut_from_y2026": {
+    "mine": [
+     150,
+     0.531283
+    ],
+    "file_window_local": [
+     150,
+     0.531284
+    ],
+    "match": true,
+    "position_open_across_window_start": false
+   },
+   "B_conf_cut_from_y2026": {
+    "mine": [
+     76,
+     0.745904
+    ],
+    "file_window_local": [
+     76,
+     0.745902
+    ],
+    "match": true,
+    "position_open_across_window_start": false
+   },
+   "recent_q_cut_from_y2026": {
+    "mine": [
+     86,
+     0.673385
+    ],
+    "file_window_local": [
+     86,
+     0.673382
+    ],
+    "match": true,
+    "position_open_across_window_start": false
+   },
+   "months_cut_mismatch": []
+  },
+  "K29393": {
+   "y2026": {
+    "mine": [
+     43,
+     2.700633
+    ],
+    "file": [
+     43,
+     2.700632
+    ],
+    "match": true
+   },
+   "mdd_y2026": {
+    "mine": -0.370802,
+    "file": -0.370802,
+    "match": true
+   },
+   "aux2025": {
+    "mine": [
+     43,
+     -0.411532
+    ],
+    "file": [
+     43,
+     -0.41153
+    ],
+    "match": true
+   },
+   "A_conf_cut_from_y2026": {
+    "mine": [
+     26,
+     3.899637
+    ],
+    "file_window_local": [
+     26,
+     3.899632
+    ],
+    "match": true,
+    "position_open_across_window_start": false
+   },
+   "B_conf_cut_from_y2026": {
+    "mine": [
+     11,
+     0.813134
+    ],
+    "file_window_local": [
+     12,
+     0.88284
+    ],
+    "match": false,
+    "position_open_across_window_start": true
+   },
+   "recent_q_cut_from_y2026": {
+    "mine": [
+     17,
+     1.649376
+    ],
+    "file_window_local": [
+     17,
+     1.649374
+    ],
+    "match": true,
+    "position_open_across_window_start": false
+   },
+   "months_cut_mismatch": []
+  },
+  "R1_alone_from_short_events_main": {
+   "y2026": {
+    "mine": [
+     169,
+     2.416548
+    ],
+    "file": [
+     169,
+     2.416548
+    ],
+    "match": true
+   },
+   "A_sel": {
+    "mine": [
+     38,
+     0.275456
+    ],
+    "file": [
+     38,
+     0.275456
+    ],
+    "match": true
+   },
+   "A_conf": {
+    "mine": [
+     131,
+     1.678687
+    ],
+    "file": [
+     131,
+     1.678687
+    ],
+    "match": true
+   },
+   "B_sel": {
+    "mine": [
+     62,
+     0.17952
+    ],
+    "file": [
+     62,
+     0.17952
+    ],
+    "match": true
+   },
+   "B_conf": {
+    "mine": [
+     69,
+     1.270998
+    ],
+    "file": [
+     69,
+     1.270998
+    ],
+    "match": true
+   },
+   "recent_q": {
+    "mine": [
+     73,
+     1.043237
+    ],
+    "file": [
+     73,
+     1.043237
+    ],
+    "match": true
+   }
+  },
+  "buy_hold_from_cache": {
+   "SOXL|y2026": {
+    "mine": -0.212337,
+    "file": -0.212337,
+    "match": true,
+    "from_et": "2026-01-01 20:00:00-05:00",
+    "note": null
+   },
+   "SOXL|A_conf": {
+    "mine": -0.876809,
+    "file": -0.876809,
+    "match": true,
+    "from_et": "2026-06-30 20:00:00-04:00",
+    "note": null
+   },
+   "SOXL|B_conf": {
+    "mine": -0.777047,
+    "file": -0.777047,
+    "match": true,
+    "from_et": "2026-09-30 20:00:00-04:00",
+    "note": null
+   },
+   "SOXL|recent_q": {
+    "mine": -0.715245,
+    "file": -0.715245,
+    "match": true,
+    "from_et": "2026-09-08 04:00:00-04:00",
+    "note": "첫 봉이 04:00 ET → 시가 = 직전 봉 종가(엔진 base5 처리)"
+   },
+   "SOXS|y2026": {
+    "mine": -0.915911,
+    "file": -0.915911,
+    "match": true,
+    "from_et": "2026-01-01 20:00:00-05:00",
+    "note": null
+   },
+   "SOXS|A_conf": {
+    "mine": 0.63478,
+    "file": 0.63478,
+    "match": true,
+    "from_et": "2026-06-30 20:00:00-04:00",
+    "note": null
+   },
+   "SOXS|B_conf": {
+    "mine": 0.602432,
+    "file": 0.602432,
+    "match": true,
+    "from_et": "2026-09-30 20:00:00-04:00",
+    "note": null
+   },
+   "SOXS|recent_q": {
+    "mine": 0.189871,
+    "file": 0.189871,
+    "match": true,
+    "from_et": "2026-09-07 20:00:00-04:00",
+    "note": null
+   }
+  },
+  "recent_q_sessions": {
+   "count": 64,
+   "protocol": 63,
+   "match": false
+  }
+ },
+ "critique": [
+  "분할 A: G1~G8 전부 통과 0/42. 실패 수 {'G1': 20, 'G2': 7, 'G3': 24, 'G4': 22, 'G5': 7, 'G6': 17, 'G7': 1, 'G8': 25}.",
+  "분할 B: G1~G8 전부 통과 0/42. 실패 수 {'G1': 11, 'G2': 7, 'G3': 38, 'G4': 42, 'G5': 7, 'G6': 17, 'G7': 1, 'G8': 25}.",
+  "분할 A: G1·G2 를 통과했지만 확인 창에서 같은 숏 다리 단독에 진 조합 15개 — 롱 다리가 값을 더하지 못함",
+  "분할 B: G1·G2 를 통과했지만 확인 창에서 같은 숏 다리 단독에 진 조합 22개 — 롱 다리가 값을 더하지 못함",
+  "분할 B 가장 가까운 탈락 중 G3 통과(결합 > 롱만·숏만): K29393 확인 +88.3% vs 숏만 +81.3%(차 +7.0%p), G4 p=0.136, 2025 -41.2%, 실패 ['G4', 'G8']; K29274 확인 +82.2% vs 숏만 +81.3%(차 +0.9%p), G4 p=0.118, 2025 -59.1%, 실패 ['G4', 'G8']; K29325 확인 +82.2% vs 숏만 +81.3%(차 +0.9%p), G4 p=0.106, 2025 -55.7%, 실패 ['G4', 'G8'] — G3 차이가 거래 한두 건 크기이고 p 가 0.10 문턱 바로 위(500벌 표준오차 ≈ 0.013)라 문턱 선택에 민감하다.",
+  "사용자 본안 K03865(RS1 롱 + R1 숏, X): 롱 다리 2026 사건 7건, 분할 B 확인 창 롱 0건 → B_conf 값이 R1 단독과 같다(1.2710 vs 1.2710).",
+  "분할 A 에서 G4 를 통과한 20개 중 20개가 분할 B 로 뽑힌 조합(7~9월 선택)이라 A 확인 창(7~12월)과 겹친다 — 표본 밖 근거가 아니다. A 로 뽑힌 조합·사용자 본안의 A 확인 G4 통과: [].",
+  "탐색 폭: 실제 1위의 확인 창 백분위 A 0.57·B 0.80(가짜 이름표 세계 200벌 1위 대비) — 이름표 정보가 없어도 같은 수준이 나온다. 실제 1위의 선택 창 점수 백분위도 A 0.055·B 0.000로 가짜 세계 1위보다 낮다.",
+  "프로토콜 §0 은 2025 보조를 '판정에 쓰지 않는다'고 하고 §6 G8 은 관문으로 쓴다(문자 그대로 G8 적용). G8 을 빼도 생존 A [] · B [].",
+  "SOXL 반 호가는 SOXS 실측 대리값(costs.json 에 SOXL 없음). SOXS 월 중앙값 1~2월 21.8~28.2bp, 3월 이후 1.1~12.6bp — 1~2월 롱 비용 과대 가능.",
+  "LH: 2026-12-07 세션에 RS 가 켜진 설정 ['RS2|QQQ|full', 'RS1|QQQ|pre', 'RS2|QQQ|pre', 'RS2|SOXX|full', 'RS2|SOXX|pre'] 은 마지막 보유가 자료 끝까지 이어져 미청산으로 빠진다(엔진 관례). 해당 후보 ['K29427'] — 그 후보의 최근 분기·B 확인 값에 마지막 보유가 없다.",
+  "롱 K_END 는 엔진 한국 24:00 기한(회복 연구 23:55 와 5분 차). 사용자 롱 단독 y2026 -20.7%(엔진) vs -21.7%(23:55); K03865 y2026 +181.8% vs +175.1%, R1 단독 +241.7% — 어느 쪽이든 G3 결론 같음(verify_indep.sensitivity).",
+  "최근 분기 세션 수: protocol.md §0 은 '63세션'이라 적었지만 XNYS 2026-09-08~12-07 은 64세션이다. 날짜 범위를 문자 그대로 썼다(모든 파일 같음).",
+  "비용 본값: AGENTS.md 연구 보고 규칙·docs/desk_system.md §1 은 본표·판정·후보 선택을 비용 0% 로 쓰라고 한다. protocol §1 은 실측 반 호가를 본값으로 썼다(규칙 충돌). 비용 0% 재판정(cost0_check.json): 분할 A 생존 [] · B [] (G4·G7·탐색 폭 제외한 알려진 관문 기준), G3 실패 A 22/22 · B 19/22; R1 단독 y2026 +291.5%, B 확인 +154.0%.",
+  "2025 보조는 1~5월 야간 봉이 드물어 full 모드 신호·야간 진입이 실제보다 적다(verify_robust.sparse_months). SOXX full 원장 야간 봉 중앙값이 2026-02·03 에도 48 미만.",
+  "창 성과는 진입 세션 기준 — 창 끝에 진입해 창 밖에서 청산되는 거래도 그 창에 넣는다(엔진 관례). 선택 창 마지막 거래가 확인 창 가격을 일부 쓴다.",
+  "SOXL 보유 recent_q 시작 봉이 9/8 04:00 ET(9/7 노동절 밤 야간 봉 없음; 엔진이 04:00 시가를 직전 종가로 바꿈), SOXS 는 9/7 20:00 ET 야간 봉 — 두 보유 기준선 시작 시각이 다르다.",
+  "이동 전방(직전 3개월) 4~12월 +20.8% vs R1 단독 같은 월 국소 복리 +127.6% · 누적 창 -12.2% — 매달 1위 교체가 R1 고정보다 못하다."
+ ],
+ "independent_repro_summary": {
+  "combos": [
+   "K03865",
+   "K03869",
+   "K25760",
+   "K16512",
+   "K25762",
+   "K15504",
+   "K24889",
+   "K25382"
+  ],
+  "windows_matched": "56/56",
+  "trades_matched": "1760/1760 (mine 1760)",
+  "buy_hold_matched": "14/14",
+  "short_only_matched": "21/21"
+ }
+}

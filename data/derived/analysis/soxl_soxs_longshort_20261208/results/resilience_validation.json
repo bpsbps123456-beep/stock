@@ -1,0 +1,1023 @@
+{
+  "cutoff": "2026-12-08 01:00:00+00:00",
+  "feed_info": {
+    "sip_overnight_before_switch": 0,
+    "sip_overnight_filled_into_boats": 336,
+    "sip_overnight_after_switch": 336,
+    "sip_QQQ_first": "2024-11-01 08:00:00+00:00",
+    "sip_QQQ_last_end": "2026-12-08 01:00:00+00:00",
+    "sip_SOXX_first": "2024-11-01 08:00:00+00:00",
+    "sip_SOXX_last_end": "2026-12-08 01:00:00+00:00",
+    "boats_QQQ_first": "2024-11-01 04:00:00+00:00",
+    "boats_QQQ_last_end": "2026-12-07 09:00:00+00:00",
+    "boats_SOXX_first": "2024-11-01 05:20:00+00:00",
+    "boats_SOXX_last_end": "2026-12-07 09:00:00+00:00"
+  },
+  "main_vs_live_overlap": {
+    "sip": {
+      "overlap": 1920,
+      "ohlc_differs": 0
+    },
+    "boats": {
+      "overlap": 854,
+      "ohlc_differs": 0
+    }
+  },
+  "fresh_replay_vs_research": {
+    "premarket": {
+      "rows_ref": 512,
+      "rows_mine": 512,
+      "rows_unmatched": 0,
+      "mismatches": {
+        "regime": 0,
+        "past_wins": 0,
+        "past_dips": 0,
+        "history_days": 0,
+        "available": 0,
+        "complete": 0,
+        "night_bars": 0,
+        "pre_bars": 0,
+        "regular_bars": 0,
+        "regular_close": 0,
+        "exit_open": 0,
+        "phase": 0,
+        "dip_at": 0,
+        "peak": 0,
+        "dip_close": 0,
+        "confirmed_at": 0,
+        "confirm_low": 0,
+        "confirm_close": 0,
+        "regained_at": 0,
+        "minutes_to_confirm": 0,
+        "held_close": 0
+      },
+      "examples": {}
+    },
+    "recovery_loss": {
+      "rows_ref": 512,
+      "rows_mine": 512,
+      "rows_unmatched": 0,
+      "mismatches": {
+        "available": 0,
+        "eligible": 0,
+        "dip_at": 0,
+        "dip_phase": 0,
+        "peak": 0,
+        "close0": 0,
+        "close1": 4,
+        "up": 0,
+        "past_dips": 0,
+        "past_halves": 0,
+        "context": 0,
+        "floor": 0,
+        "warn_at": 0,
+        "line": 0,
+        "warning_close": 0,
+        "lost_after_half": 0,
+        "day1_failed": 0,
+        "day2_failed": 1
+      },
+      "examples": {
+        "close1": [
+          {
+            "date": "2026-12-02",
+            "symbol": "QQQ",
+            "mode": "full",
+            "close1_ref": NaN,
+            "close1": "672.01"
+          },
+          {
+            "date": "2026-12-02",
+            "symbol": "QQQ",
+            "mode": "pre",
+            "close1_ref": NaN,
+            "close1": "672.01"
+          },
+          {
+            "date": "2026-12-02",
+            "symbol": "SOXX",
+            "mode": "full",
+            "close1_ref": NaN,
+            "close1": "147.28"
+          },
+          {
+            "date": "2026-12-02",
+            "symbol": "SOXX",
+            "mode": "pre",
+            "close1_ref": NaN,
+            "close1": "147.28"
+          }
+        ],
+        "day2_failed": [
+          {
+            "date": "2026-12-02",
+            "symbol": "SOXX",
+            "mode": "full",
+            "day2_failed_ref": NaN,
+            "day2_failed": "False"
+          }
+        ]
+      }
+    }
+  },
+  "verbatim_research_code_on_this_cache": {
+    "premarket": {
+      "rows_ref": 512,
+      "rows_mine": 512,
+      "rows_unmatched": 0,
+      "mismatches": {
+        "regime": 0,
+        "past_wins": 0,
+        "past_dips": 0,
+        "history_days": 0,
+        "available": 0,
+        "complete": 0,
+        "night_bars": 0,
+        "pre_bars": 0,
+        "regular_bars": 0,
+        "regular_close": 0,
+        "exit_open": 0,
+        "blind_status": 0,
+        "blind_entry": 0,
+        "blind_gross_pct": 0,
+        "confirmed_status": 0,
+        "confirmed_entry": 0,
+        "confirmed_gross_pct": 0,
+        "phase": 0,
+        "dip_at": 0,
+        "peak": 0,
+        "dip_close": 0,
+        "confirmed_at": 0,
+        "confirm_low": 0,
+        "confirm_close": 0,
+        "regained_at": 0,
+        "regained_manual": 0,
+        "minutes_to_confirm": 0,
+        "held_close": 0
+      },
+      "examples": {}
+    },
+    "recovery_loss": {
+      "rows_ref": 512,
+      "rows_mine": 512,
+      "rows_unmatched": 0,
+      "mismatches": {
+        "next_date": 0,
+        "terminal_date": 0,
+        "available": 0,
+        "complete": 0,
+        "eligible": 0,
+        "dip_at": 0,
+        "dip_phase": 0,
+        "peak": 0,
+        "close0": 0,
+        "close1": 0,
+        "last_seen_at": 0,
+        "last_seen_close": 0,
+        "selected": 0,
+        "up": 0,
+        "past_dips": 0,
+        "past_halves": 0,
+        "context": 0,
+        "floor": 0,
+        "break_when": 0,
+        "warn_at": 0,
+        "line": 0,
+        "warning_close": 0,
+        "lost_after_half": 0,
+        "day1_failed": 0,
+        "day2_failed": 0,
+        "terminal_price": 0,
+        "intraday_sell": 0,
+        "intraday_at": 0,
+        "intraday_price": 0,
+        "intraday_edge": 0,
+        "day1_sell": 0,
+        "day1_edge": 0,
+        "day2_sell": 0,
+        "day2_edge": 0,
+        "day1_at": 0,
+        "day1_price": 0,
+        "day2_at": 0,
+        "day2_price": 0
+      },
+      "examples": {}
+    }
+  },
+  "long_history_vs_research": {
+    "compared_rows": 512,
+    "columns": {
+      "rs1": {
+        "n": 40,
+        "dates": [
+          "2026-06-02",
+          "2026-06-03",
+          "2026-06-04",
+          "2026-06-05",
+          "2026-06-08",
+          "2026-06-09",
+          "2026-06-10",
+          "2026-06-11",
+          "2026-06-12",
+          "2026-06-15"
+        ],
+        "last_date": "2026-06-15",
+        "by_symbol_mode": {
+          "QQQ|full": 10,
+          "QQQ|pre": 10,
+          "SOXX|full": 10,
+          "SOXX|pre": 10
+        }
+      },
+      "rs2": {
+        "n": 20,
+        "dates": [
+          "2026-06-02",
+          "2026-06-03",
+          "2026-06-04",
+          "2026-06-05",
+          "2026-06-15"
+        ],
+        "last_date": "2026-06-15",
+        "by_symbol_mode": {
+          "QQQ|full": 5,
+          "QQQ|pre": 5,
+          "SOXX|full": 5,
+          "SOXX|pre": 5
+        }
+      },
+      "warn_at": {
+        "n": 9,
+        "dates": [
+          "2026-06-02",
+          "2026-06-04",
+          "2026-06-05"
+        ],
+        "last_date": "2026-06-05",
+        "by_symbol_mode": {
+          "QQQ|full": 2,
+          "QQQ|pre": 2,
+          "SOXX|full": 3,
+          "SOXX|pre": 2
+        }
+      },
+      "day1_failed": {
+        "n": 9,
+        "dates": [
+          "2026-06-02",
+          "2026-06-04",
+          "2026-06-05"
+        ],
+        "last_date": "2026-06-05",
+        "by_symbol_mode": {
+          "QQQ|full": 2,
+          "QQQ|pre": 2,
+          "SOXX|full": 3,
+          "SOXX|pre": 2
+        }
+      },
+      "day2_failed": {
+        "n": 9,
+        "dates": [
+          "2026-06-02",
+          "2026-06-04",
+          "2026-06-05"
+        ],
+        "last_date": "2026-06-05",
+        "by_symbol_mode": {
+          "QQQ|full": 2,
+          "QQQ|pre": 2,
+          "SOXX|full": 3,
+          "SOXX|pre": 2
+        }
+      },
+      "dip_at": {
+        "n": 0,
+        "dates": [],
+        "last_date": null,
+        "by_symbol_mode": {}
+      },
+      "confirmed_at": {
+        "n": 0,
+        "dates": [],
+        "last_date": null,
+        "by_symbol_mode": {}
+      }
+    },
+    "label_diffs": [
+      {
+        "col": "rs1",
+        "date": "2026-06-02",
+        "symbol": "QQQ",
+        "mode": "full",
+        "research": "waiting",
+        "production": "weak",
+        "research_history_days": 0
+      },
+      {
+        "col": "rs1",
+        "date": "2026-06-02",
+        "symbol": "QQQ",
+        "mode": "pre",
+        "research": "waiting",
+        "production": "weak",
+        "research_history_days": 0
+      },
+      {
+        "col": "rs1",
+        "date": "2026-06-02",
+        "symbol": "SOXX",
+        "mode": "full",
+        "research": "waiting",
+        "production": "weak",
+        "research_history_days": 0
+      },
+      {
+        "col": "rs1",
+        "date": "2026-06-02",
+        "symbol": "SOXX",
+        "mode": "pre",
+        "research": "waiting",
+        "production": "strong",
+        "research_history_days": 0
+      },
+      {
+        "col": "rs1",
+        "date": "2026-06-03",
+        "symbol": "QQQ",
+        "mode": "full",
+        "research": "waiting",
+        "production": "strong",
+        "research_history_days": 1
+      },
+      {
+        "col": "rs1",
+        "date": "2026-06-03",
+        "symbol": "QQQ",
+        "mode": "pre",
+        "research": "waiting",
+        "production": "weak",
+        "research_history_days": 1
+      },
+      {
+        "col": "rs1",
+        "date": "2026-06-03",
+        "symbol": "SOXX",
+        "mode": "full",
+        "research": "waiting",
+        "production": "strong",
+        "research_history_days": 1
+      },
+      {
+        "col": "rs1",
+        "date": "2026-06-03",
+        "symbol": "SOXX",
+        "mode": "pre",
+        "research": "waiting",
+        "production": "strong",
+        "research_history_days": 1
+      },
+      {
+        "col": "rs1",
+        "date": "2026-06-04",
+        "symbol": "QQQ",
+        "mode": "full",
+        "research": "waiting",
+        "production": "strong",
+        "research_history_days": 2
+      },
+      {
+        "col": "rs1",
+        "date": "2026-06-04",
+        "symbol": "QQQ",
+        "mode": "pre",
+        "research": "waiting",
+        "production": "weak",
+        "research_history_days": 2
+      },
+      {
+        "col": "rs1",
+        "date": "2026-06-04",
+        "symbol": "SOXX",
+        "mode": "full",
+        "research": "waiting",
+        "production": "strong",
+        "research_history_days": 2
+      },
+      {
+        "col": "rs1",
+        "date": "2026-06-04",
+        "symbol": "SOXX",
+        "mode": "pre",
+        "research": "waiting",
+        "production": "strong",
+        "research_history_days": 2
+      },
+      {
+        "col": "rs1",
+        "date": "2026-06-05",
+        "symbol": "QQQ",
+        "mode": "full",
+        "research": "waiting",
+        "production": "strong",
+        "research_history_days": 3
+      },
+      {
+        "col": "rs1",
+        "date": "2026-06-05",
+        "symbol": "QQQ",
+        "mode": "pre",
+        "research": "waiting",
+        "production": "strong",
+        "research_history_days": 3
+      },
+      {
+        "col": "rs1",
+        "date": "2026-06-05",
+        "symbol": "SOXX",
+        "mode": "full",
+        "research": "waiting",
+        "production": "strong",
+        "research_history_days": 3
+      },
+      {
+        "col": "rs1",
+        "date": "2026-06-05",
+        "symbol": "SOXX",
+        "mode": "pre",
+        "research": "waiting",
+        "production": "strong",
+        "research_history_days": 3
+      },
+      {
+        "col": "rs1",
+        "date": "2026-06-08",
+        "symbol": "QQQ",
+        "mode": "full",
+        "research": "waiting",
+        "production": "weak",
+        "research_history_days": 4
+      },
+      {
+        "col": "rs1",
+        "date": "2026-06-08",
+        "symbol": "QQQ",
+        "mode": "pre",
+        "research": "waiting",
+        "production": "weak",
+        "research_history_days": 4
+      },
+      {
+        "col": "rs1",
+        "date": "2026-06-08",
+        "symbol": "SOXX",
+        "mode": "full",
+        "research": "waiting",
+        "production": "weak",
+        "research_history_days": 4
+      },
+      {
+        "col": "rs1",
+        "date": "2026-06-08",
+        "symbol": "SOXX",
+        "mode": "pre",
+        "research": "waiting",
+        "production": "weak",
+        "research_history_days": 4
+      },
+      {
+        "col": "rs1",
+        "date": "2026-06-09",
+        "symbol": "QQQ",
+        "mode": "full",
+        "research": "waiting",
+        "production": "strong",
+        "research_history_days": 5
+      },
+      {
+        "col": "rs1",
+        "date": "2026-06-09",
+        "symbol": "QQQ",
+        "mode": "pre",
+        "research": "waiting",
+        "production": "weak",
+        "research_history_days": 5
+      },
+      {
+        "col": "rs1",
+        "date": "2026-06-09",
+        "symbol": "SOXX",
+        "mode": "full",
+        "research": "waiting",
+        "production": "weak",
+        "research_history_days": 5
+      },
+      {
+        "col": "rs1",
+        "date": "2026-06-09",
+        "symbol": "SOXX",
+        "mode": "pre",
+        "research": "waiting",
+        "production": "weak",
+        "research_history_days": 5
+      },
+      {
+        "col": "rs1",
+        "date": "2026-06-10",
+        "symbol": "QQQ",
+        "mode": "full",
+        "research": "waiting",
+        "production": "strong",
+        "research_history_days": 6
+      },
+      {
+        "col": "rs1",
+        "date": "2026-06-10",
+        "symbol": "QQQ",
+        "mode": "pre",
+        "research": "waiting",
+        "production": "weak",
+        "research_history_days": 6
+      },
+      {
+        "col": "rs1",
+        "date": "2026-06-10",
+        "symbol": "SOXX",
+        "mode": "full",
+        "research": "waiting",
+        "production": "weak",
+        "research_history_days": 6
+      },
+      {
+        "col": "rs1",
+        "date": "2026-06-10",
+        "symbol": "SOXX",
+        "mode": "pre",
+        "research": "waiting",
+        "production": "weak",
+        "research_history_days": 6
+      },
+      {
+        "col": "rs1",
+        "date": "2026-06-11",
+        "symbol": "QQQ",
+        "mode": "full",
+        "research": "waiting",
+        "production": "strong",
+        "research_history_days": 7
+      },
+      {
+        "col": "rs1",
+        "date": "2026-06-11",
+        "symbol": "QQQ",
+        "mode": "pre",
+        "research": "waiting",
+        "production": "weak",
+        "research_history_days": 7
+      },
+      {
+        "col": "rs1",
+        "date": "2026-06-11",
+        "symbol": "SOXX",
+        "mode": "full",
+        "research": "waiting",
+        "production": "weak",
+        "research_history_days": 7
+      },
+      {
+        "col": "rs1",
+        "date": "2026-06-11",
+        "symbol": "SOXX",
+        "mode": "pre",
+        "research": "waiting",
+        "production": "weak",
+        "research_history_days": 7
+      },
+      {
+        "col": "rs1",
+        "date": "2026-06-12",
+        "symbol": "QQQ",
+        "mode": "full",
+        "research": "waiting",
+        "production": "strong",
+        "research_history_days": 8
+      },
+      {
+        "col": "rs1",
+        "date": "2026-06-12",
+        "symbol": "QQQ",
+        "mode": "pre",
+        "research": "waiting",
+        "production": "strong",
+        "research_history_days": 8
+      },
+      {
+        "col": "rs1",
+        "date": "2026-06-12",
+        "symbol": "SOXX",
+        "mode": "full",
+        "research": "waiting",
+        "production": "weak",
+        "research_history_days": 8
+      },
+      {
+        "col": "rs1",
+        "date": "2026-06-12",
+        "symbol": "SOXX",
+        "mode": "pre",
+        "research": "waiting",
+        "production": "weak",
+        "research_history_days": 8
+      },
+      {
+        "col": "rs1",
+        "date": "2026-06-15",
+        "symbol": "QQQ",
+        "mode": "full",
+        "research": "waiting",
+        "production": "strong",
+        "research_history_days": 9
+      },
+      {
+        "col": "rs1",
+        "date": "2026-06-15",
+        "symbol": "QQQ",
+        "mode": "pre",
+        "research": "waiting",
+        "production": "weak",
+        "research_history_days": 9
+      },
+      {
+        "col": "rs1",
+        "date": "2026-06-15",
+        "symbol": "SOXX",
+        "mode": "full",
+        "research": "waiting",
+        "production": "weak",
+        "research_history_days": 9
+      },
+      {
+        "col": "rs1",
+        "date": "2026-06-15",
+        "symbol": "SOXX",
+        "mode": "pre",
+        "research": "waiting",
+        "production": "weak",
+        "research_history_days": 9
+      },
+      {
+        "col": "rs2",
+        "date": "2026-06-02",
+        "symbol": "QQQ",
+        "mode": "full",
+        "research": "False",
+        "production": "True",
+        "research_history_days": 0
+      },
+      {
+        "col": "rs2",
+        "date": "2026-06-02",
+        "symbol": "QQQ",
+        "mode": "pre",
+        "research": "False",
+        "production": "True",
+        "research_history_days": 0
+      },
+      {
+        "col": "rs2",
+        "date": "2026-06-02",
+        "symbol": "SOXX",
+        "mode": "full",
+        "research": "False",
+        "production": "True",
+        "research_history_days": 0
+      },
+      {
+        "col": "rs2",
+        "date": "2026-06-02",
+        "symbol": "SOXX",
+        "mode": "pre",
+        "research": "False",
+        "production": "True",
+        "research_history_days": 0
+      },
+      {
+        "col": "rs2",
+        "date": "2026-06-03",
+        "symbol": "QQQ",
+        "mode": "full",
+        "research": "False",
+        "production": "True",
+        "research_history_days": 1
+      },
+      {
+        "col": "rs2",
+        "date": "2026-06-03",
+        "symbol": "QQQ",
+        "mode": "pre",
+        "research": "False",
+        "production": "True",
+        "research_history_days": 1
+      },
+      {
+        "col": "rs2",
+        "date": "2026-06-03",
+        "symbol": "SOXX",
+        "mode": "full",
+        "research": "False",
+        "production": "True",
+        "research_history_days": 1
+      },
+      {
+        "col": "rs2",
+        "date": "2026-06-03",
+        "symbol": "SOXX",
+        "mode": "pre",
+        "research": "False",
+        "production": "True",
+        "research_history_days": 1
+      },
+      {
+        "col": "rs2",
+        "date": "2026-06-04",
+        "symbol": "QQQ",
+        "mode": "full",
+        "research": "False",
+        "production": "True",
+        "research_history_days": 2
+      },
+      {
+        "col": "rs2",
+        "date": "2026-06-04",
+        "symbol": "QQQ",
+        "mode": "pre",
+        "research": "False",
+        "production": "True",
+        "research_history_days": 2
+      },
+      {
+        "col": "rs2",
+        "date": "2026-06-04",
+        "symbol": "SOXX",
+        "mode": "full",
+        "research": "False",
+        "production": "True",
+        "research_history_days": 2
+      },
+      {
+        "col": "rs2",
+        "date": "2026-06-04",
+        "symbol": "SOXX",
+        "mode": "pre",
+        "research": "False",
+        "production": "True",
+        "research_history_days": 2
+      },
+      {
+        "col": "rs2",
+        "date": "2026-06-05",
+        "symbol": "QQQ",
+        "mode": "full",
+        "research": "False",
+        "production": "True",
+        "research_history_days": 3
+      },
+      {
+        "col": "rs2",
+        "date": "2026-06-05",
+        "symbol": "QQQ",
+        "mode": "pre",
+        "research": "False",
+        "production": "True",
+        "research_history_days": 3
+      },
+      {
+        "col": "rs2",
+        "date": "2026-06-05",
+        "symbol": "SOXX",
+        "mode": "full",
+        "research": "False",
+        "production": "True",
+        "research_history_days": 3
+      },
+      {
+        "col": "rs2",
+        "date": "2026-06-05",
+        "symbol": "SOXX",
+        "mode": "pre",
+        "research": "False",
+        "production": "True",
+        "research_history_days": 3
+      },
+      {
+        "col": "rs2",
+        "date": "2026-06-15",
+        "symbol": "QQQ",
+        "mode": "full",
+        "research": "False",
+        "production": "True",
+        "research_history_days": 9
+      },
+      {
+        "col": "rs2",
+        "date": "2026-06-15",
+        "symbol": "QQQ",
+        "mode": "pre",
+        "research": "False",
+        "production": "True",
+        "research_history_days": 9
+      },
+      {
+        "col": "rs2",
+        "date": "2026-06-15",
+        "symbol": "SOXX",
+        "mode": "full",
+        "research": "False",
+        "production": "True",
+        "research_history_days": 9
+      },
+      {
+        "col": "rs2",
+        "date": "2026-06-15",
+        "symbol": "SOXX",
+        "mode": "pre",
+        "research": "False",
+        "production": "True",
+        "research_history_days": 9
+      }
+    ],
+    "why": "연구는 2026-06-02 에 빈 이력으로 시작해 첫 10세션(6/2~6/15)은 regime 이 len(history)<10 이라 'waiting', prior_context 는 직전 10행이 없어 context=False. 긴 이력(2024-11-04~)은 그 10세션에 실제 이름표를 준다. warn_at·day1/day2 차이는 그 때문에 RS2 가 켜진 6/2·6/4·6/5 세션에서만 생긴다. 6/16 이후는 같은 입력이라 0건."
+  },
+  "causality": {
+    "rows": 32,
+    "truncated_rebuilds": 108,
+    "failures": []
+  },
+  "yearly": {
+    "2025|QQQ|full": {
+      "sessions": 250,
+      "available": 249,
+      "rs1_strong": 42,
+      "rs2_true": 90,
+      "dip_days": 96,
+      "lc_rs1": 17,
+      "lc_rs2": 34,
+      "lb_rs1": 17,
+      "lb_rs2": 34,
+      "warn_rs2": 33,
+      "warn_any": 89
+    },
+    "2025|QQQ|pre": {
+      "sessions": 250,
+      "available": 250,
+      "rs1_strong": 25,
+      "rs2_true": 66,
+      "dip_days": 70,
+      "lc_rs1": 8,
+      "lc_rs2": 19,
+      "lb_rs1": 10,
+      "lb_rs2": 20,
+      "warn_rs2": 18,
+      "warn_any": 62
+    },
+    "2025|SOXX|full": {
+      "sessions": 250,
+      "available": 249,
+      "rs1_strong": 23,
+      "rs2_true": 45,
+      "dip_days": 56,
+      "lc_rs1": 2,
+      "lc_rs2": 9,
+      "lb_rs1": 2,
+      "lb_rs2": 10,
+      "warn_rs2": 9,
+      "warn_any": 49
+    },
+    "2025|SOXX|pre": {
+      "sessions": 250,
+      "available": 250,
+      "rs1_strong": 11,
+      "rs2_true": 30,
+      "dip_days": 47,
+      "lc_rs1": 1,
+      "lc_rs2": 7,
+      "lb_rs1": 1,
+      "lb_rs2": 8,
+      "warn_rs2": 7,
+      "warn_any": 42
+    },
+    "2026|QQQ|full": {
+      "sessions": 234,
+      "available": 234,
+      "rs1_strong": 21,
+      "rs2_true": 105,
+      "dip_days": 157,
+      "lc_rs1": 7,
+      "lc_rs2": 47,
+      "lb_rs1": 10,
+      "lb_rs2": 56,
+      "warn_rs2": 55,
+      "warn_any": 152
+    },
+    "2026|QQQ|pre": {
+      "sessions": 234,
+      "available": 234,
+      "rs1_strong": 29,
+      "rs2_true": 87,
+      "dip_days": 108,
+      "lc_rs1": 11,
+      "lc_rs2": 26,
+      "lb_rs1": 13,
+      "lb_rs2": 33,
+      "warn_rs2": 32,
+      "warn_any": 101
+    },
+    "2026|SOXX|full": {
+      "sessions": 234,
+      "available": 233,
+      "rs1_strong": 18,
+      "rs2_true": 123,
+      "dip_days": 163,
+      "lc_rs1": 7,
+      "lc_rs2": 67,
+      "lb_rs1": 8,
+      "lb_rs2": 78,
+      "warn_rs2": 77,
+      "warn_any": 156
+    },
+    "2026|SOXX|pre": {
+      "sessions": 234,
+      "available": 234,
+      "rs1_strong": 20,
+      "rs2_true": 111,
+      "dip_days": 137,
+      "lc_rs1": 8,
+      "lc_rs2": 54,
+      "lb_rs1": 9,
+      "lb_rs2": 65,
+      "warn_rs2": 62,
+      "warn_any": 127
+    }
+  },
+  "sparse_overnight_months": [
+    {
+      "month": "2025-01",
+      "symbol": "SOXX",
+      "night_bar_coverage": 0.13333333333333333
+    },
+    {
+      "month": "2025-02",
+      "symbol": "SOXX",
+      "night_bar_coverage": 0.11842105263157894
+    },
+    {
+      "month": "2025-03",
+      "symbol": "SOXX",
+      "night_bar_coverage": 0.43650793650793646
+    },
+    {
+      "month": "2025-06",
+      "symbol": "SOXX",
+      "night_bar_coverage": 0.4661458333333333
+    },
+    {
+      "month": "2025-07",
+      "symbol": "SOXX",
+      "night_bar_coverage": 0.4393939393939394
+    },
+    {
+      "month": "2025-08",
+      "symbol": "SOXX",
+      "night_bar_coverage": 0.35119047619047616
+    },
+    {
+      "month": "2025-09",
+      "symbol": "SOXX",
+      "night_bar_coverage": 0.34375
+    },
+    {
+      "month": "2026-02",
+      "symbol": "SOXX",
+      "night_bar_coverage": 0.38103070175438597
+    },
+    {
+      "month": "2026-03",
+      "symbol": "SOXX",
+      "night_bar_coverage": 0.39583333333333337
+    }
+  ],
+  "ledger_rows": 1936,
+  "ledger_sessions": 484,
+  "ledger_first": "2025-01-02",
+  "ledger_last": "2026-12-07",
+  "notes": [
+    "rs1 = premarket backtest.observe 의 regime(직전 완료 10세션 deque, 미완료 세션은 쌓지 않음). 판정용 deque 는 2024-11-04 세션부터 쌓았다(2024-11-01 세션은 BOATS 야간 앞부분이 캐시에 없어 뺐다; 2025-01-02 이후 이름표에는 영향 없음: 10세션 창).",
+    "rs2 = recovery_loss prior_context(직전 10행: 같은 종목·모드의 observe 행)['context'].",
+    "warn_at/line/warning_close/day1_failed/day2_failed 는 연구 정의 그대로 RS2(context) & available & 하락 세션에서만 채웠다(protocol §2 'RS2 세션에서'). RS1 롱의 RL 청산에 쓰도록 같은 loss_warning 을 하락이 있는 모든 available 세션에 돌린 warn_any_at/line_any/warning_close_any 를 따로 두었다(사후가 아니라 정의 확장 열; RL 이 어느 열을 쓸지는 다음 단계가 정한다).",
+    "day2_failed 는 다음 세션 종가가 필요하다(다음 세션 종가 시각에야 안다). 12/7 행은 다음 세션 자료가 없어 None.",
+    "04:00 ET 첫 SIP 봉은 연구 코드대로 원값을 쓴다(엔진 base5 의 04:00 봉 보정은 신호 원장에 적용하지 않음).",
+    "5분봉 중복은 엔진 _raw 와 같이 뒤 파일(live) 우선. BOATS 에 없는 2026-12-06 21:00 ET 이후 야간 봉만 SIP 에서 채움.",
+    "타임스탬프는 모두 봉 끝 시각(UTC). 예: dip_at = 하락 봉 start + 5분.",
+    "exit_open = 신호 종목의 한국 23:55 5분봉 시가(연구의 수동 청산 시각, 참고용)."
+  ]
+}
