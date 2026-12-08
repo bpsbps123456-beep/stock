@@ -146,7 +146,7 @@ function ssRender() {
 
 function ssDrawChart() {
   const host = $("#ss-chart");
-  if (!host || !SS.data || SS.data.error || document.body.dataset.tab !== "desk") return;
+  if (!host || !SS.data || SS.data.error || document.body.dataset.tab !== "lab") return;
   const c = SS.data.chart;
   lineChart(host, {
     dates: c.days, height: 220, aria: "최근 90거래일 모멘텀 흐름 추이",
@@ -164,7 +164,7 @@ function ssDrawChart() {
     if (SS.loading) return;
     if (!SS.data || SS.data.error || Date.now() - SS.at > 3600e3) { SS.at = Date.now(); ssLoad(false); }
   });
-  window.addEventListener("desk:tab", (e) => { if (e.detail === "desk") ssDrawChart(); });
+  window.addEventListener("desk:tab", (e) => { if (e.detail === "lab") ssDrawChart(); });
   window.addEventListener("desk:theme", ssDrawChart);
   let rt;
   window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(ssDrawChart, 150); });

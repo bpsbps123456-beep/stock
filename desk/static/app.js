@@ -174,8 +174,11 @@ function setOffline(on) {
     }, 5000);
   }
 }
+function setLoading(on) {
+  $$(".desk-panel").forEach((el) => el.classList.toggle("loading", on));
+}
 async function load(kind) {
-  $("#app").classList.add("loading");
+  setLoading(true);
   const slow = S ? null : setTimeout(() => mount($("#warnings"), h("div", { class: "banner" },
     h("span", { class: "ico", "aria-hidden": "true" }, "…"),
     h("span", null, "시세와 7종목 신호를 계산하고 있어요. 하루 첫 실행은 주가를 새로 받느라 조금 걸릴 수 있어요 — 끝나면 자동으로 채워져요."))), 1200);
@@ -188,13 +191,13 @@ async function load(kind) {
   } finally {
     clearTimeout(slow);
     if (!S) mount($("#warnings"));
-    $("#app").classList.remove("loading");
+    setLoading(false);
   }
 }
 async function post(path, body) {
-  $("#app").classList.add("loading");
+  setLoading(true);
   try { return await api(path, { method: "POST", body: JSON.stringify(body || {}) }); }
-  finally { $("#app").classList.remove("loading"); }
+  finally { setLoading(false); }
 }
 
 /* ------------------------------------------------------------------ render */
@@ -203,7 +206,8 @@ function render() {
   renderRisk(); renderPositions(); renderJournal(); renderAlloc();
   renderAccount(); renderPrice(); renderRank(); renderFinvizLab();
   renderModel(); renderResearchComparison(); renderNotes();
-  bindSectionSpy($("#desk-nav"));
+  bindSectionSpy($("#records-nav"));
+  bindSectionSpy($("#lab-nav"));
   document.dispatchEvent(new CustomEvent("desk:state"));  // 시즌 계기판(season.js)이 첫 계산 뒤 불러온다
 }
 
@@ -363,9 +367,9 @@ function renderTicket() {
         finviz ? "대피 바스켓 빈자리 달러 현금" : "비중 한도 적용 후 남는 현금")));
   }
   const steps = hasBook ? null : h("ol", { class: "empty-steps" },
-    h("li", null, "먼저 아래 ‘매매 기록’에서 계좌의 달러 예수금을 ", h("b", null, "입금"), "으로 적어 주세요."),
+    h("li", null, "먼저 ‘매매 기록·차트’ 탭에서 계좌의 달러 예수금을 ", h("b", null, "입금"), "으로 적어 주세요."),
     h("li", null, "입금 내역을 넣으면 여기서 종목별 필요한 주문 수량을 자동으로 계산해 드려요."),
-    h("li", null, "증권사에서 체결한 뒤, 위 종목을 누르면 기록란에 바로 채워져요."));
+    h("li", null, "증권사에서 체결한 뒤, 위 종목을 누르면 기록 탭 입력란에 바로 채워져요."));
   const plan = hasBook ? null : h("label", { class: "plan" }, "미리 계산해 볼 금액 ($)",
     h("input", {
       id: "plan", class: "mono", type: "number", min: "0", step: "100", value: planAmount ?? "", placeholder: "10000",
@@ -377,7 +381,7 @@ function renderTicket() {
     h("div", { class: "orders" }, body),
     h("div", { class: "t-foot" },
       h("span", { class: "grow" }, hasBook
-        ? "주문을 체결했다면 종목을 눌러 보세요. 아래 매매 기록에 자동으로 채워져요."
+        ? "주문을 체결했다면 종목을 눌러 보세요. ‘매매 기록·차트’ 탭 입력란에 자동으로 채워져요."
         : "매매 기록을 넣기 전이라 목표 비중을 먼저 보여 드려요."),
       plan));
 }
@@ -390,8 +394,11 @@ function prefill(tk, side, qty, price) {
   f.qty.value = qty ? (+qty).toFixed(4) : "";
   f.price.value = price ? (+price).toFixed(2) : "";
   syncForm();
-  jumpTo("journal");
-  setTimeout(() => f.qty.focus(), 350);
+  if (location.hash !== "#records") {
+    location.hash = "#records";
+    showTab();
+  }
+  setTimeout(() => { jumpTo("journal"); f.qty.focus(); }, 80);
   toast(`${tk} ${side === "SELL" ? "매도" : "매수"} 내역을 채워 넣었어요. 실제 체결 날짜·수량·단가를 확인하고 저장해 주세요.`);
 }
 
@@ -411,7 +418,7 @@ function renderTiles() {
       booked ? krw(a.equity * fx) : h("span", { style: "font-size:19px;color:var(--muted)" }, "아직 기록 전"),
       booked
         ? h("span", { class: "mono" }, `${usd(a.equity)} · 현금 ${usd(a.cash)} · 주식 ${usd(a.market_value)}`)
-        : "아래 매매 기록에 입금이나 매수를 적으면 바로 계산돼요"),
+        : "‘매매 기록·차트’ 탭에 입금이나 매수를 적으면 바로 계산돼요"),
     tile(100, "지금까지 총 손익",
       booked
         ? [arw(pnl) + usd(pnl), a.contributed > 0 ? h("small", null, pct(pnl / a.contributed)) : null]
@@ -483,7 +490,7 @@ function renderPositions() {
   $("#pos-sub").textContent = a.positions.length ? `${a.positions.length}종목 보유 중 · 평균 매수가 기준` : "보유 중인 종목이 없어요";
   if (!a.positions.length && !a.trips.length) {
     mount($("#pos-body"), h("p", { class: "muted", style: "margin:0;font-size:13px" },
-      "아직 보유 기록이 없어요. 아래 ‘매매 기록’에 체결 내역을 적으면 손익과 보유 기간이 여기에 정리돼요."));
+      "아직 보유 기록이 없어요. ‘매매 기록·차트’ 탭에 체결 내역을 적으면 손익과 보유 기간이 여기에 정리돼요."));
     return;
   }
   const rows = a.positions.map((p) => h("tr", null,
@@ -945,6 +952,7 @@ function wire() {
     jumpTo(button.dataset.jump);
   });
   $("#btn-refresh").addEventListener("click", () => load("refresh"));
+  $$("[data-action='refresh']").forEach((btn) => btn.addEventListener("click", () => load("refresh")));
   const up = $("#btn-update");
   up.addEventListener("click", async () => {
     if (up.dataset.armed !== "1") {
@@ -1002,7 +1010,10 @@ function showTab() {
   document.body.dataset.tab = name;
   $("#brand-sub").textContent = cur.dataset.sub || cur.textContent;
   document.title = name === "desk" ? "야간 데스크" : `${cur.textContent} · 야간 데스크`;
-  if (name === "desk" && S) { renderModel(); renderPrice(); renderAccount(); }
+  if (S) {
+    if (name === "records") { renderAccount(); renderPrice(); bindSectionSpy($("#records-nav")); }
+    if (name === "lab") { renderModel(); bindSectionSpy($("#lab-nav")); }
+  }
   window.dispatchEvent(new CustomEvent("desk:tab", { detail: name }));
   if (previous !== name) scrollTo({ top: tabScroll.get(name) || 0, behavior: "instant" });
 }

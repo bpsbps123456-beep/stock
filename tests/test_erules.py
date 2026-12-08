@@ -1,4 +1,4 @@
-"""실적 뒤 흐름(§15) — 가격 특징·조건 판정(8개 규칙)·시가 진입 결과·경보·반응일·원장 갱신(네트워크 없음)."""
+"""실적 뒤 흐름(§15) — 가격 특징·조건 판정(3개 규칙 K1·X1·X3)·시가 진입 실제/초과 수익·경보·반응일·원장 갱신(네트워크 없음)."""
 from __future__ import annotations
 
 import tempfile
@@ -50,12 +50,6 @@ class FeatureTests(unittest.TestCase):
 
 
 class JudgeTests(unittest.TestCase):
-    def test_k2_tech_volume_spike(self) -> None:
-        f = {"vol_ratio": 3.2, "vol60": 4.0}
-        self.assertEqual(erules.judge("K2", f, "Technology"), "hit")
-        self.assertEqual(erules.judge("K2", f, "Finance"), "no")
-        self.assertEqual(erules.judge("K2", {**f, "vol60": 3.0}, "Technology"), "no")
-
     def test_k1_waits_for_d5_and_eps(self) -> None:
         f = {"vol_ratio": 3.5}
         self.assertEqual(erules.judge("K1", f, "Industrials"), "wait")
@@ -65,23 +59,18 @@ class JudgeTests(unittest.TestCase):
         self.assertEqual(erules.judge("K1", {**f, "eps": 8.0, "d5_x": -1.0}, "Industrials"), "no")
 
     def test_eps_not_needed_when_other_conditions_fail(self) -> None:
-        f = {"vol_ratio": 1.0, "pre60_x": 0.0}
+        f = {"vol_ratio": 1.0}
         self.assertFalse(erules.eps_needed(f, "Finance"))
 
-    def test_k3_capitulation_gap(self) -> None:
-        f = {"r0_sig": -3.5, "gap": -4.0, "o2c": -1.5, "below_ma": 1}
-        self.assertEqual(erules.judge("K3", f, "Health Care"), "hit")
-        self.assertEqual(erules.judge("K3", {**f, "o2c": 0.5}, "Health Care"), "no")
-        self.assertEqual(erules.judge("K3", {**f, "below_ma": 0}, "Health Care"), "no")
-
-    def test_avoid_rules(self) -> None:
+    def test_avoid_rules_x1_and_x3(self) -> None:
         self.assertEqual(erules.judge("X1", {"r0_sig": 3.5, "gap": 4.0, "o2c": 1.5}, "Industrials"), "hit")
-        self.assertEqual(erules.judge("X2", {"r0_x": 4.0, "mcap_b": 12.0, "d5_x": 3.5}, "Technology"), "hit")
-        self.assertEqual(erules.judge("X2", {"r0_x": 4.0, "mcap_b": 40.0, "d5_x": 3.5}, "Technology"), "no")
+        self.assertEqual(erules.judge("X1", {"r0_sig": 3.5, "gap": 4.0, "o2c": 1.5}, "Technology"), "no")
         self.assertEqual(erules.judge("X3", {"d5_x": 3.0}, "Finance"), "hit")
         self.assertEqual(erules.judge("X3", {}, "Finance"), "wait")
+        self.assertEqual(erules.judge("X3", {"d5_x": 3.0}, "Technology"), "no")
 
-    def test_every_rule_condition_is_defined(self) -> None:
+    def test_only_three_surviving_rules_active(self) -> None:
+        self.assertEqual(sorted(erules.RULES), ["K1", "X1", "X3"])
         for code, rule in erules.RULES.items():
             self.assertTrue(set(rule["preds"]) <= set(erules.PRED), code)
             self.assertIn(rule["out"], erules.OUTCOMES, code)
@@ -95,39 +84,53 @@ class OutcomeTests(unittest.TestCase):
         running = erules.outcome(c, o, sc, so, 1, 40, 30)
         self.assertTrue(running["entered"])
         self.assertFalse(running["closed"])
+        self.assertAlmostEqual(running["raw"], (130 / o[1] - 1) * 100, places=2)
         self.assertAlmostEqual(running["x"], (130 / o[1] - 1) * 100, places=2)
         done = erules.outcome(c, o, sc, so, 1, 20, 30)
         self.assertTrue(done["closed"])
         self.assertEqual(done["days"], 19)
         later = erules.outcome(c, o, sc, so, 35, 50, 30)
         self.assertFalse(later["entered"])
+        self.assertIsNone(later["raw"])
         self.assertIsNone(later["x"])
 
-    def test_excess_subtracts_spy_open_to_close(self) -> None:
+    def test_raw_and_excess_open_to_close(self) -> None:
         c, o = np.array([100.0, 110.0]), np.array([100.0, 100.0])
         sc, so = np.array([400.0, 420.0]), np.array([400.0, 400.0])
+        self.assertAlmostEqual(erules.raw_open(c, o, 0, 1), 10.0, places=3)
         self.assertAlmostEqual(erules.excess_open(c, o, sc, so, 0, 1), 5.0, places=3)
 
 
 class StatsTests(unittest.TestCase):
     @staticmethod
-    def ev(code: str | None, x: float, key: str) -> dict:
-        return {"hits": [code] if code else [], "out": {key: {"closed": True, "x": x}}}
+    def ev(code: str | None, x: float, key: str, raw: float | None = None, closed: bool = True, reaction: str = "2026-10-15") -> dict:
+        return {"hits": [code] if code else [], "reaction": reaction,
+                "out": {key: {"entered": True, "closed": closed, "raw": x if raw is None else raw, "x": x}}}
 
     def test_building_until_ten(self) -> None:
-        self.assertEqual(erules.rule_stats([self.ev("K4", -1.0, "o_h20")] * 9, "K4")["state"], "building")
+        self.assertEqual(erules.rule_stats([self.ev("K1", -1.0, "o5_h20")] * 9, "K1")["state"], "building")
 
-    def test_buy_alarm_below_half(self) -> None:
-        evs = [self.ev("K4", -1.0, "o_h20")] * 6 + [self.ev("K4", 2.0, "o_h20")] * 4 + [self.ev(None, 1.0, "o_h20")] * 10
-        st = erules.rule_stats(evs, "K4")
-        self.assertEqual((st["n"], st["win"], st["state"]), (10, 0.4, "alarm"))
-        self.assertEqual((st["base_n"], st["base_win"]), (20, 0.7))
+    def test_buy_alarm_uses_account_return_first(self) -> None:
+        evs = [self.ev("K1", 1.0, "o5_h20", raw=-2.0)] * 6 + [self.ev("K1", 3.0, "o5_h20", raw=1.0)] * 4 + [self.ev(None, 1.0, "o5_h20", raw=1.0)] * 10
+        st = erules.rule_stats(evs, "K1")
+        self.assertEqual((st["n"], st["raw_win"], st["state"]), (10, 0.4, "alarm"))
+        self.assertEqual((st["base_n"], st["base_win"]), (20, 1.0))
 
-    def test_avoid_alarm_above_half(self) -> None:
-        evs = [self.ev("X2", 1.0, "o5_h20")] * 6 + [self.ev("X2", -1.0, "o5_h20")] * 4
-        self.assertEqual(erules.rule_stats(evs, "X2")["state"], "alarm")
-        evs = [self.ev("X2", -1.0, "o5_h20")] * 7 + [self.ev("X2", 1.0, "o5_h20")] * 3
-        self.assertEqual(erules.rule_stats(evs, "X2")["state"], "holding")
+    def test_avoid_rule_holds_when_actual_returns_negative_even_if_spy_drops(self) -> None:
+        # SPY가 더 크게 빠져 SPY 대비 초과수익(x)은 플러스지만 실제 수익(raw)이 마이너스면 회피 규칙은 유지된다
+        evs = [self.ev("X1", 1.5, "o5_h20", raw=-3.0)] * 6 + [self.ev("X1", -1.0, "o5_h20", raw=1.0)] * 4
+        self.assertEqual(erules.rule_stats(evs, "X1")["state"], "holding")
+        # 절반 넘게 실제로 돈을 벌면 회피 규칙 경보
+        evs_bad = [self.ev("X1", 2.0, "o5_h20", raw=3.0)] * 6 + [self.ev("X1", -1.0, "o5_h20", raw=-1.0)] * 4
+        self.assertEqual(erules.rule_stats(evs_bad, "X1")["state"], "alarm")
+
+    def test_open_cases_included_in_all_raw_stats(self) -> None:
+        evs = [self.ev("X3", -2.0, "o5_nx", raw=-5.0, closed=False)] * 3 + [self.ev("X3", 1.0, "o5_nx", raw=1.0, closed=False)]
+        st = erules.rule_stats(evs, "X3")
+        self.assertEqual(st["n"], 0)
+        self.assertEqual(st["all_n"], 4)
+        self.assertEqual(st["all_raw_win"], 0.25)
+        self.assertAlmostEqual(st["all_raw_mean"], -3.5, places=2)
 
 
 class CalendarTests(unittest.TestCase):
@@ -235,11 +238,10 @@ class LedgerTests(unittest.TestCase):
         with mock.patch.object(erules, "LIVE_START", "2026-01-01"):
             erules.build_events(st, self.uni, self.cal)
         key = next(iter(st["events"]))
+        st["eps"] = {key: {"fetched": "2026-10-01", "value": 8.0}}
         k = list(days).index(pd.Timestamp(st["events"][key]["reaction"]))
-        rng = np.random.default_rng(1)
         c = np.full(140, 100.0)
-        c[:k] *= 1 + rng.normal(0, 0.05, k)  # 하루 변동 3.5% 넘는 고변동
-        c[k - 1], c[k:] = 100.0, 110.0
+        c[k + 5:] = 94.0  # 반응 뒤 5거래일 -6% (K1 조건)
         vol = np.full(140, 1_000.0)
         vol[k] = 5_000.0
         flat = np.full(140, 400.0)
@@ -249,32 +251,37 @@ class LedgerTests(unittest.TestCase):
         need = erules.score_events(st, prices, self.uni, self.cal)
         ev = st["events"][key]
         self.assertEqual(ev["status"], "ok")
-        self.assertIn("K2", ev["hits"])
-        self.assertTrue(ev["out"]["o_h20"]["closed"])
-        self.assertAlmostEqual(ev["out"]["o_h20"]["x"], 0.0, places=3)  # 반응 다음 날 시가 뒤로 평평
+        self.assertIn("K1", ev["hits"])
+        self.assertTrue(ev["out"]["o5_h20"]["closed"])
+        self.assertAlmostEqual(ev["out"]["o5_h20"]["raw"], 0.0, places=3)
+        self.assertAlmostEqual(ev["out"]["o5_h20"]["x"], 0.0, places=3)
         self.assertIsInstance(need, list)
         with tempfile.TemporaryDirectory() as tmp:
             data = erules.payload(path=Path(tmp) / "x.json", state=st)
-        k2 = next(r for r in data["rules"] if r["code"] == "K2")
-        self.assertEqual((len(k2["open"]), len(k2["closed"])), (1, 0))  # 다음 실적까지는 90거래일 상한까지 보유 중
+        k1 = next(r for r in data["rules"] if r["code"] == "K1")
+        self.assertEqual((len(k1["open"]), len(k1["closed"])), (0, 1))
         self.assertEqual(data["events_n"], 1)
         self.assertEqual(data["upcoming"], [])
-        self.assertEqual((data["core"]["buy"], data["core"]["avoid"]), (["K1", "K2"], ["X2"]))
-        self.assertEqual(data["core"]["entries"], [])  # 이미 진입한 사건은 진입 대상에 없다
+        self.assertEqual((data["core"]["buy"], data["core"]["avoid"]), (["K1"], ["X1", "X3"]))
+        self.assertEqual(data["core"]["entries"], [])
 
-    def test_core_entries_list_pending_k_rules_only(self) -> None:
+    def test_core_entries_and_avoid_collect_all_active_rules(self) -> None:
         st = erules.empty_state()
-        base = {"name": "", "sector": "Technology", "ai": "", "cal_day": "2026-10-28", "status": "ok",
-                "timing": {"src": "sec"}, "entry_dates": {"1": "2026-10-29", "6": "2026-11-05"}, "features": {},
-                "waits": [], "out": {k: {"entered": False, "closed": False, "x": None, "days": 0} for k in erules.OUTCOMES}}
-        st["events"] = {"AAA|2026-10-28": {**base, "ticker": "AAA", "reaction": "2026-10-28", "hits": ["K2", "K4"]},
-                        "BBB|2026-10-28": {**base, "ticker": "BBB", "reaction": "2026-10-28", "hits": ["K3"]}}
+        pending = {k: {"entered": False, "closed": False, "raw": None, "x": None, "days": 0} for k in erules.OUTCOMES}
+        running = {k: {"entered": True, "closed": False, "raw": -3.0, "x": -2.0, "days": 5} for k in erules.OUTCOMES}
+        base = {"name": "", "sector": "Industrials", "ai": "", "cal_day": "2026-10-28", "status": "ok",
+                "timing": {"src": "sec"}, "entry_dates": {"6": "2026-11-05"}, "features": {}, "waits": []}
+        st["events"] = {
+            "AAA|2026-10-28": {**base, "ticker": "AAA", "reaction": "2026-10-28", "hits": ["K1", "K2"], "out": pending},
+            "BBB|2026-10-28": {**base, "ticker": "BBB", "reaction": "2026-10-28", "hits": ["X1"], "out": running},
+            "CCC|2026-10-28": {**base, "sector": "Finance", "ticker": "CCC", "reaction": "2026-10-28", "hits": ["X3"], "out": running},
+        }
         data = erules.payload(state=st)
-        self.assertEqual([(r["ticker"], r["code"]) for r in data["core"]["entries"]], [("AAA", "K2")])
-        self.assertEqual(data["core"]["entries"][0]["entry_date"], "2026-10-29")
-        self.assertEqual(len(data["upcoming"]), 3)  # 모든 규칙 목록에는 K3·K4도 남는다
-        self.assertTrue(next(r for r in data["rules"] if r["code"] == "K1")["core"])
-        self.assertFalse(next(r for r in data["rules"] if r["code"] == "K3")["core"])
+        self.assertEqual([(r["ticker"], r["code"]) for r in data["core"]["entries"]], [("AAA", "K1")])
+        self.assertEqual(data["core"]["entries"][0]["entry_date"], "2026-11-05")
+        self.assertEqual(sorted((r["ticker"], r["code"]) for r in data["core"]["avoid_now"]), [("BBB", "X1"), ("CCC", "X3")])
+        self.assertEqual(len(data["upcoming"]), 1)
+        self.assertEqual([r["code"] for r in data["rules"]], ["K1", "X1", "X3"])
 
     def test_read_state_rejects_other_version(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

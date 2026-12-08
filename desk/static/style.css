@@ -132,7 +132,7 @@ button, input, select { font: inherit; color: inherit; }
 .btn {
   border: 1px solid var(--line-2); background: var(--surface); color: var(--ink);
   padding: 7px 13px; border-radius: 9px; cursor: pointer; font-size: 13px; font-weight: 500;
-  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; text-decoration: none;
   transition: background .15s, border-color .15s;
 }
 .btn:hover { background: var(--raise); border-color: color-mix(in srgb, var(--ink-2) 40%, var(--line-2)); }
@@ -144,6 +144,8 @@ button, input, select { font: inherit; color: inherit; }
 
 .page-banners { max-width: 1520px; margin: 0 auto; padding: 0 var(--page-pad); }
 .page-banners .banner { margin-top: 14px; }
+.desk-warnings:not(:empty) { margin-top: 14px; }
+body[data-tab="erules"] .desk-warnings { display: none; }
 
 /* ------------------------------------------------------------------ layout */
 main {
@@ -546,8 +548,8 @@ main [id] { scroll-margin-top: calc(var(--bar-height) + 74px); }
   .topbar { padding: 10px 16px; gap: 10px; display: grid; grid-template-columns: 1fr auto; }
   .brand small { display: none; }
   .tools { grid-column: 2; grid-row: 1; width: auto; margin-left: 0; }
-  .tabs { grid-column: 1 / -1; width: 100%; }
-  .tab { flex: 1 1 50%; padding: 7px 8px; text-align: center; }
+  .tabs { grid-column: 1 / -1; width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+  .tab { padding: 7px 8px; text-align: center; font-size: 13px; }
   .page-meta { width: 100%; justify-items: start; }
   .chips { justify-content: flex-start; gap: 6px; }
   .section-nav { gap: 2px; padding: 5px; }

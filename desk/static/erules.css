@@ -25,9 +25,18 @@
   background: color-mix(in srgb, var(--serious) 8%, var(--surface-2));
   border: 1px solid color-mix(in srgb, var(--serious) 32%, var(--line));
 }
+.er-avoid-group { margin-top: 10px; }
+.er-avoid-group + .er-avoid-group { padding-top: 10px; border-top: 1px dashed color-mix(in srgb, var(--serious) 25%, var(--line)); }
 .er-avoid-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; }
 .er-avoid-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.er-avoid-more { margin-top: 8px; font-size: 12px; color: var(--ink-2); }
+.er-avoid-more summary { cursor: pointer; font-weight: 500; color: var(--ink-2); }
+.er-avoid-more summary:hover { color: var(--ink); }
 .er-avoid-box small { display: block; margin-top: 6px; color: var(--ink-2); font-size: 12px; line-height: 1.5; }
+.er-subline {
+  margin: 0; font-size: 12px; color: var(--muted); line-height: 1.5;
+  padding: 6px 10px; border-radius: 8px; background: var(--surface-2);
+}
 .er-core .mini-details { margin-top: 14px; }
 
 /* Rule cards grid */

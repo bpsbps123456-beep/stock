@@ -16,11 +16,13 @@
     <div class="brand">
       <span class="lamp-dot" aria-hidden="true"></span>
       <b>야간 데스크</b>
-      <small id="brand-sub">7종목 전략</small>
+      <small id="brand-sub">오늘 주문·계좌</small>
     </div>
     <nav class="tabs" role="tablist" aria-label="화면 선택">
-      <a href="#desk" class="tab" role="tab" id="tab-desk" aria-controls="app" aria-selected="true" data-sub="7종목 전략">내 계좌·주문</a>
-      <a href="#erules" class="tab" role="tab" id="tab-erules" aria-controls="erules-view" aria-selected="false" data-sub="실적 발표 뒤 종목 흐름">실적 뒤 흐름</a>
+      <a href="#desk" class="tab" role="tab" id="tab-desk" aria-controls="panel-desk" aria-selected="true" data-sub="오늘 주문·계좌">오늘 주문</a>
+      <a href="#records" class="tab" role="tab" id="tab-records" aria-controls="panel-records" aria-selected="false" data-sub="체결 기록·포트폴리오">매매 기록·차트</a>
+      <a href="#lab" class="tab" role="tab" id="tab-lab" aria-controls="panel-lab" aria-selected="false" data-sub="전략 순위·모의·시즌">전략·시즌 관찰</a>
+      <a href="#erules" class="tab" role="tab" id="tab-erules" aria-controls="erules-view" aria-selected="false" data-sub="실적 발표 뒤 엄선 3규칙">실적 뒤 흐름</a>
     </nav>
     <div class="tools">
       <button class="btn ghost" id="btn-theme" type="button" aria-label="밝은 화면·어두운 화면 전환" title="화면 밝기 전환">◐</button>
@@ -33,13 +35,15 @@
       <span><b>야간 데스크 서버가 꺼져 있어요.</b> 주식 폴더의 ‘야간데스크.cmd’를 다시 실행해 주세요.
         켜지면 이 화면이 저절로 다시 연결돼요. 실행 창을 닫으면 데스크도 꺼져요.</span>
     </div>
+    <section id="warnings" class="alerts desk-warnings" aria-live="polite"></section>
   </div>
 
-  <main id="app" class="loading" role="tabpanel" aria-labelledby="tab-desk">
+  <!-- ========================================================= TAB 1: 오늘 주문 -->
+  <main id="panel-desk" class="desk-panel loading" role="tabpanel" aria-labelledby="tab-desk">
     <section class="page-heading">
       <div class="heading-copy">
-        <h1>내 계좌·주문</h1>
-        <p>오늘 밤 미국장 주문을 확인하고, 체결한 내역을 간편하게 기록해요.</p>
+        <h1>오늘 주문</h1>
+        <p>오늘 밤 미국장에서 주문할 종목과 내 계좌 상태, 위험 신호를 한눈에 확인해요.</p>
       </div>
       <div class="page-meta">
         <div class="desk-actions">
@@ -50,160 +54,161 @@
       </div>
     </section>
 
-    <nav class="section-nav" id="desk-nav" aria-label="내 계좌·주문 구역 바로가기">
-      <button type="button" data-jump="ticket" class="is-active">① 오늘 주문</button>
-      <button type="button" data-jump="positions">보유·점검</button>
-      <button type="button" data-jump="journal">② 매매 기록</button>
-      <button type="button" data-jump="alloc">비중·차트</button>
-      <button type="button" data-jump="rank">③ 후보 순위</button>
-      <button type="button" data-jump="model">과거 성과</button>
+    <div class="hero">
+      <article class="ticket" id="ticket" aria-label="다음 미국 거래일 주문 안내"></article>
+
+      <aside class="desk-summary">
+        <div class="tiles" id="tiles"></div>
+
+        <section class="card" id="risk">
+          <header>
+            <h2>투자 점검</h2>
+            <span class="sub" id="risk-sub">위험 기준을 벗어났는지 자동으로 살펴요</span>
+            <div class="right" id="risk-badge"></div>
+          </header>
+          <div class="alerts" id="risk-body"></div>
+        </section>
+
+        <article class="card" id="positions">
+          <header>
+            <h2>내 보유 종목</h2>
+            <span class="sub" id="pos-sub"></span>
+            <div class="right"><a href="#records" class="linkbtn">매매 기록·차트 →</a></div>
+          </header>
+          <div id="pos-body"></div>
+        </article>
+      </aside>
+    </div>
+  </main>
+
+  <!-- ===================================================== TAB 2: 매매 기록·차트 -->
+  <main id="panel-records" class="desk-panel loading" role="tabpanel" aria-labelledby="tab-records" hidden>
+    <section class="page-heading">
+      <div class="heading-copy">
+        <h1>매매 기록·차트</h1>
+        <p>증권사에서 체결한 주문을 적고, 목표 비중과 내 계좌·종목 흐름을 확인해요.</p>
+      </div>
+      <div class="page-meta">
+        <div class="desk-actions">
+          <a href="#desk" class="btn">← 오늘 주문 보기</a>
+          <button class="btn" type="button" data-action="refresh" title="최신 미국장 시세를 다시 불러와요">↻ 시세 새로고침</button>
+        </div>
+      </div>
+    </section>
+
+    <nav class="section-nav" id="records-nav" aria-label="매매 기록·차트 바로가기">
+      <button type="button" data-jump="journal" class="is-active">매매 기록</button>
+      <button type="button" data-jump="alloc">목표 비중 비교</button>
+      <button type="button" data-jump="account">내 계좌 추이</button>
+      <button type="button" data-jump="price">종목 차트</button>
+    </nav>
+
+    <section class="card" id="journal">
+      <header>
+        <h2>매매 기록</h2>
+        <span class="sub">실제 체결한 수량과 단가를 달러($) 기준으로 적어 주세요 · ‘오늘 주문’에서 종목을 누르면 바로 채워져요</span>
+      </header>
+      <form class="jform" id="jform" autocomplete="off">
+        <label>날짜<input type="date" name="date" required></label>
+        <label>종류
+          <select name="type">
+            <option value="buy">매수</option>
+            <option value="sell">매도</option>
+            <option value="deposit">입금</option>
+            <option value="withdraw">출금</option>
+          </select>
+        </label>
+        <label class="f-trade">종목 코드<input name="ticker" list="tickers" placeholder="예: DELL"></label>
+        <label class="f-trade">수량<input name="qty" type="number" step="any" min="0" placeholder="0.0000"></label>
+        <label class="f-trade">단가 ($)<input name="price" type="number" step="any" min="0" placeholder="0.00"></label>
+        <label class="f-cash" hidden>금액 ($)<input name="amount" type="number" step="any" min="0" placeholder="0.00"></label>
+        <label>메모<input name="note" placeholder="예: 개장 예약주문"></label>
+        <div class="actions"><button class="btn primary" type="submit">기록 추가</button></div>
+        <datalist id="tickers"></datalist>
+      </form>
+      <div class="err" id="jerr" role="alert"></div>
+      <div class="scroll" id="journal-body"></div>
+    </section>
+
+    <div class="grid2">
+      <article class="card" id="alloc">
+        <header>
+          <h2>목표 비중 vs 내 계좌</h2>
+          <span class="sub" id="alloc-sub"></span>
+          <div class="right legend">
+            <span><i class="swatch" style="background:var(--s-account);height:8px"></i>지금 비중</span>
+            <span><i class="swatch" style="background:var(--s-strategy);width:3px;height:12px"></i>목표 비중</span>
+          </div>
+        </header>
+        <div id="alloc-body"></div>
+      </article>
+
+      <article class="card" id="account">
+        <header>
+          <h2>내 계좌 평가액 추이</h2>
+          <span class="sub">원화 환산 · 매일 종가 기준</span>
+          <div class="right"><button class="linkbtn" id="acct-table" type="button">표로 보기</button></div>
+        </header>
+        <div class="chart" id="account-chart"></div>
+      </article>
+    </div>
+
+    <article class="card" id="price">
+      <header>
+        <h2 id="price-title">종목 차트</h2>
+        <span class="sub">최근 9개월 주가와 매매 시점</span>
+        <div class="right legend" id="price-legend"></div>
+      </header>
+      <div class="ticker-chips" id="price-tickers"></div>
+      <div class="chart" id="price-chart"></div>
+    </article>
+  </main>
+
+  <!-- ===================================================== TAB 3: 전략·시즌 관찰 -->
+  <main id="panel-lab" class="desk-panel loading" role="tabpanel" aria-labelledby="tab-lab" hidden>
+    <section class="page-heading">
+      <div class="heading-copy">
+        <h1>전략·시즌 관찰</h1>
+        <p>종목 선정 순위와 과거 모의 성과, 실험 중인 대안 지표를 따로 모아 뒀어요. 실제 주문에는 바로 반영되지 않아요.</p>
+      </div>
+      <div class="page-meta">
+        <div class="desk-actions">
+          <span class="status-pill">참고·관찰 전용</span>
+        </div>
+      </div>
+    </section>
+
+    <nav class="section-nav" id="lab-nav" aria-label="전략·시즌 관찰 바로가기">
+      <button type="button" data-jump="rank" class="is-active">TIME 후보 순위</button>
+      <button type="button" data-jump="finviz-lab">30·40·175 실험</button>
+      <button type="button" data-jump="model">과거 모의 성과</button>
       <button type="button" data-jump="season">시즌 계기판</button>
     </nav>
 
-    <section id="warnings" class="alerts" aria-live="polite"></section>
+    <article class="card" id="rank">
+      <header>
+        <h2>TIME 주간 7종목 후보 순위</h2>
+        <span class="sub">TIME 보유 미국 종목 중 시장 흐름을 빼고 60일간 가장 강한 종목 순위예요</span>
+      </header>
+      <div id="rank-body"></div>
+    </article>
 
-    <!-- ============================================================ ZONE 1 -->
-    <section class="zone" id="zone-today" aria-label="1단계 오늘 할 일">
-      <div class="zone-head">
-        <span class="zone-step">01</span>
-        <div>
-          <h2>오늘 할 일</h2>
-          <p>오늘 주문해야 할 종목과 내 계좌 상태, 위험 신호를 한눈에 확인해요.</p>
-        </div>
-      </div>
+    <section class="card lab-card" id="finviz-lab" aria-label="대안 대피 바스켓 모의 관찰" hidden></section>
 
-      <div class="hero">
-        <article class="ticket" id="ticket" aria-label="다음 미국 거래일 주문 안내"></article>
-
-        <aside class="desk-summary">
-          <div class="tiles" id="tiles"></div>
-
-          <section class="card" id="risk">
-            <header>
-              <h2>투자 점검</h2>
-              <span class="sub" id="risk-sub">위험 기준을 벗어났는지 자동으로 살펴요</span>
-              <div class="right" id="risk-badge"></div>
-            </header>
-            <div class="alerts" id="risk-body"></div>
-          </section>
-
-          <article class="card" id="positions">
-            <header>
-              <h2>내 보유 종목</h2>
-              <span class="sub" id="pos-sub"></span>
-            </header>
-            <div id="pos-body"></div>
-          </article>
-        </aside>
-      </div>
+    <section class="card" id="model">
+      <header>
+        <h2>TIME 7종목 과거 모의 성과</h2>
+        <span class="sub" id="model-sub"></span>
+        <div class="right"><button class="linkbtn" id="model-table" type="button">표로 보기</button></div>
+      </header>
+      <div class="ui-kpis model-kpis" id="model-kpis"></div>
+      <div class="chart" id="model-chart"></div>
+      <section class="research-comparison" id="research-comparison" aria-label="전환 전략과 ETF 과거 성과 비교" hidden></section>
     </section>
 
-    <!-- ============================================================ ZONE 2 -->
-    <section class="zone" id="zone-account" aria-label="2단계 매매 기록과 내 포트폴리오">
-      <div class="zone-head">
-        <span class="zone-step">02</span>
-        <div>
-          <h2>매매 기록 · 내 포트폴리오</h2>
-          <p>체결한 주문을 기록하고, 목표 비중과 계좌 흐름을 살펴봐요.</p>
-        </div>
-      </div>
-
-      <section class="card" id="journal">
-        <header>
-          <h2>매매 기록</h2>
-          <span class="sub">실제 체결한 수량과 단가를 달러($) 기준으로 적어 주세요 · 위 주문표 종목을 누르면 바로 채워져요</span>
-        </header>
-        <form class="jform" id="jform" autocomplete="off">
-          <label>날짜<input type="date" name="date" required></label>
-          <label>종류
-            <select name="type">
-              <option value="buy">매수</option>
-              <option value="sell">매도</option>
-              <option value="deposit">입금</option>
-              <option value="withdraw">출금</option>
-            </select>
-          </label>
-          <label class="f-trade">종목 코드<input name="ticker" list="tickers" placeholder="예: DELL"></label>
-          <label class="f-trade">수량<input name="qty" type="number" step="any" min="0" placeholder="0.0000"></label>
-          <label class="f-trade">단가 ($)<input name="price" type="number" step="any" min="0" placeholder="0.00"></label>
-          <label class="f-cash" hidden>금액 ($)<input name="amount" type="number" step="any" min="0" placeholder="0.00"></label>
-          <label>메모<input name="note" placeholder="예: 개장 예약주문"></label>
-          <div class="actions"><button class="btn primary" type="submit">기록 추가</button></div>
-          <datalist id="tickers"></datalist>
-        </form>
-        <div class="err" id="jerr" role="alert"></div>
-        <div class="scroll" id="journal-body"></div>
-      </section>
-
-      <div class="grid2">
-        <article class="card" id="alloc">
-          <header>
-            <h2>목표 비중 vs 내 계좌</h2>
-            <span class="sub" id="alloc-sub"></span>
-            <div class="right legend">
-              <span><i class="swatch" style="background:var(--s-account);height:8px"></i>지금 비중</span>
-              <span><i class="swatch" style="background:var(--s-strategy);width:3px;height:12px"></i>목표 비중</span>
-            </div>
-          </header>
-          <div id="alloc-body"></div>
-        </article>
-
-        <article class="card" id="account">
-          <header>
-            <h2>내 계좌 평가액 추이</h2>
-            <span class="sub">원화 환산 · 매일 종가 기준</span>
-            <div class="right"><button class="linkbtn" id="acct-table" type="button">표로 보기</button></div>
-          </header>
-          <div class="chart" id="account-chart"></div>
-        </article>
-      </div>
-
-      <article class="card" id="price">
-        <header>
-          <h2 id="price-title">종목 차트</h2>
-          <span class="sub">최근 9개월 주가와 매매 시점</span>
-          <div class="right legend" id="price-legend"></div>
-        </header>
-        <div class="ticker-chips" id="price-tickers"></div>
-        <div class="chart" id="price-chart"></div>
-      </article>
-    </section>
-
-    <!-- ============================================================ ZONE 3 -->
-    <section class="zone zone-lab" id="zone-lab" aria-label="3단계 전략 참고와 관찰 실험">
-      <div class="zone-head">
-        <span class="zone-step is-lab">03</span>
-        <div>
-          <h2>전략 참고 · 관찰 실험</h2>
-          <p>종목 선정 근거와 과거 모의 성과, 실험 중인 지표예요. 실제 주문 초안에는 바로 반영되지 않아요.</p>
-        </div>
-      </div>
-
-      <article class="card" id="rank">
-        <header>
-          <h2>TIME 주간 7종목 후보 순위</h2>
-          <span class="sub">TIME 보유 미국 종목 중 시장 흐름을 빼고 60일간 가장 강한 종목 순위예요</span>
-        </header>
-        <div id="rank-body"></div>
-      </article>
-
-      <section class="card lab-card" id="finviz-lab" aria-label="대안 대피 바스켓 모의 관찰" hidden></section>
-
-      <section class="card" id="model">
-        <header>
-          <h2>TIME 7종목 과거 모의 성과</h2>
-          <span class="sub" id="model-sub"></span>
-          <div class="right"><button class="linkbtn" id="model-table" type="button">표로 보기</button></div>
-        </header>
-        <div class="ui-kpis model-kpis" id="model-kpis"></div>
-        <div class="chart" id="model-chart"></div>
-        <section class="research-comparison" id="research-comparison" aria-label="전환 전략과 ETF 과거 성과 비교" hidden></section>
-      </section>
-
-      <section class="card ss-card" id="season" aria-label="시즌 계기판">
-        <div class="eyebrow">시즌 계기판 · 관찰용</div>
-        <p class="muted">7종목 계산이 끝나면 지금 장세 성격을 알려 드려요…</p>
-      </section>
+    <section class="card ss-card" id="season" aria-label="시즌 계기판">
+      <div class="eyebrow">시즌 계기판 · 관찰용</div>
+      <p class="muted">7종목 계산이 끝나면 지금 장세 성격을 알려 드려요…</p>
     </section>
 
     <details class="notes-panel">
@@ -212,6 +217,7 @@
     </details>
   </main>
 
+  <!-- ===================================================== TAB 4: 실적 뒤 흐름 -->
   <main id="erules-view" class="er-page" role="tabpanel" aria-labelledby="tab-erules" hidden></main>
 
   <div class="toast" id="toast" role="status"></div>

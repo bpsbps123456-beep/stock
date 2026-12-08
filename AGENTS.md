@@ -25,7 +25,7 @@
 | 섹터·종목 매핑 | `watchlist.py` |
 | 운영 규칙 변경 이력 | `docs/operations_changelog.md` |
 | 투자 브리핑 전달·활용 | `docs/investment_briefing_playbook.md` |
-| 사용자 매매 조건, 야간 데스크(7종목 규칙·주문 계산·매매 기록·멈춤 규칙), 실적 뒤 흐름 탭, 내 계좌·주문 탭의 시즌 계기판 | `docs/desk_system.md` |
+| 사용자 매매 조건, 야간 데스크(7종목 규칙·주문 계산·매매 기록·멈춤 규칙), 실적 뒤 흐름 탭, 전략·시즌 관찰 탭의 시즌 계기판 | `docs/desk_system.md` |
 | 데스크·펀드 연구의 판정·위치 색인(채택 안 한 연구 요약) | `docs/research_index.md` |
 | 논문 전략 검증기(새 금융 논문 수집·선별·설계도·2026 백테스트·네 판정·종이 기록) | `docs/paper_lab.md` |
 
@@ -64,7 +64,7 @@
 | **Path-N** | 없음 | WebSearch 4회: 빅테크 → AI반도체 → 메모리 → AI인프라. 오늘 → 어제 → 이번 주 순으로 확인하고 한글로 출력. |
 | **Path-A** | `docs/analyst_system.md` | 업데이트: WebSearch로 3인(가브리엘·윌슨·카토네) 신규 발언 수집 → 신규 콜 `data/analyst_log/` 기록 → `py analyst_tracker.py verify` → 이전 전망 대비 변화·행동 조건 표 출력. 신규 없으면 "신규 없음" 종결. 성적표: `py analyst_tracker.py scorecard`. 3인 의견만으로 매도 제안을 하지 않는다. |
 | **Path-Q** 코스피 수급 점검 | `docs/desk_system.md` §18 | `py -m desk kospi-flow`로 최신 완료일 기준 관찰 상태와 기록·채점 현황을 확인한다. |
-| **Path-Q** | 해당 영역 정본 | 요청 자체를 수행한다. 다루는 영역에 정본이 있으면 먼저 읽고 그 검증을 통과시킨다: AI 종목 전고점 거리 `py ai_ath_gap.py`(유니버스 `watchlist.AI_UNIVERSE`, 결과 `data/derived/analysis/ai_ath_gap/`), 시즌 계기판 `docs/desk_system.md` §11.2, 실적 뒤 흐름(2026 엄선 실적 후 조건부 규칙 K1~K5·X1~X3 자동 추적·경보) `py -m desk erules` §15. 논문 전략 검증(수집→선별→설계도→코드 검증→2026 백테스트→판정→보고서)은 `docs/paper_lab.md`를 읽고 `py -m paperlab daily`와 그 §6 검증을 따른다. 연구·백테스트는 아래 연구 보고 규칙을 따르고, 끝나면 `docs/research_index.md`에 판정 한 줄을 더한다. 매수 추천·주문 계산은 하지 않는다(2026-10-28의 탑픽 예측 예외는 예측 점검 탭과 함께 2026-12-08에 지웠다, `docs/desk_system.md` §14). 같은 날 지운 급락 후 담기(§10)·뉴스 근거·바닥 감지기·뉴스 충격 브리핑(§13)·BB-1(§17)에 대한 요청은 그 절의 삭제 안내를 따른다(되살리기는 명시적 요청 때만). |
+| **Path-Q** | 해당 영역 정본 | 요청 자체를 수행한다. 다루는 영역에 정본이 있으면 먼저 읽고 그 검증을 통과시킨다: AI 종목 전고점 거리 `py ai_ath_gap.py`(유니버스 `watchlist.AI_UNIVERSE`, 결과 `data/derived/analysis/ai_ath_gap/`), 시즌 계기판 `docs/desk_system.md` §11.2, 실적 뒤 흐름(2026 실전 계좌 수익 검증 통과 3규칙 K1·X1·X3 자동 추적·경보) `py -m desk erules` §15. 논문 전략 검증(수집→선별→설계도→코드 검증→2026 백테스트→판정→보고서)은 `docs/paper_lab.md`를 읽고 `py -m paperlab daily`와 그 §6 검증을 따른다. 연구·백테스트는 아래 연구 보고 규칙을 따르고, 끝나면 `docs/research_index.md`에 판정 한 줄을 더한다. 매수 추천·주문 계산은 하지 않는다(2026-10-28의 탑픽 예측 예외는 예측 점검 탭과 함께 2026-12-08에 지웠다, `docs/desk_system.md` §14). 같은 날 지운 급락 후 담기(§10)·뉴스 근거·바닥 감지기·뉴스 충격 브리핑(§13)·BB-1(§17)에 대한 요청은 그 절의 삭제 안내를 따른다(되살리기는 명시적 요청 때만). |
 
 ## Gate C. 응답 종결 자기검증
 

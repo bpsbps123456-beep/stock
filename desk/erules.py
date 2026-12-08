@@ -1,13 +1,13 @@
-"""실적 뒤 흐름 — 2026년에 강한 실적 후 조건부 규칙 8개(매수 K1~K5, 회피 X1~X3)를 자동으로 쌓고 채점한다(desk_system.md §15).
+"""실적 뒤 흐름 — 계좌 수익 검증을 통과한 실적 후 조건부 규칙 3개(매수 K1, 추격 주의 X1·X3)를 자동으로 쌓고 채점한다(desk_system.md §15).
 
-근거 연구: data/derived/analysis/earnings_trend/rules_report.md §7(엄선). 1,629종목 12,441건에서 2026 상반기로 고르고 7~9월로 확인한
-규칙 325개 중, 실제로 살 수 있는 '다음 날 정규장 시가' 진입으로 다시 재서 2026 세 시즌 모두 강한 것만 남겼다(code/select2026.py).
-실전 추적은 연구 구간이 끝난 뒤(반응일 2026-10-01부터)만 센다. 관찰 화면이다: 매수 추천·목표 비중·주문 수량을 만들지 않고
+근거 연구: data/derived/analysis/earnings_trend/rules_report.md §7(엄선) + 2026-12-08 실전 복기(review_2026-12-07.md 및
+계좌 수익 점검). 2026-10-01~12-07 실전에서 손실이 크거나 근거가 사라진 5개 규칙(K2·K3·K4·K5·X2)을 사용자 결정으로
+삭제하고 K1(매수) + X1·X3(추격 주의)만 남겼다. 관찰 화면이다: 매수 추천·목표 비중·주문 수량을 만들지 않고
 7종목 엔진에 들어가지 않는다.
 
 흐름: 나스닥 실적 달력(누가 언제 발표) → SEC 8-K 2.02 접수 시각(장전·장후, 없으면 나스닥·yfinance 시각)
       → 반응일 종가까지의 가격 특징(연구 events_wide.py와 같은 정의) → 규칙 판정(EPS 조건은 필요한 종목만 yfinance로)
-      → 다음 날 시가(E0) 또는 6거래일째 시가(E5) 진입 기준 SPY 대비 성적 누적 → 경보.
+      → 6거래일째 정규장 시가 진입 기준 실제 수익률(절대 수익)·SPY 대비·같은 날 동료 대비 성적 누적 → 경보.
 """
 from __future__ import annotations
 
@@ -56,8 +56,8 @@ SEC_HEADERS = {"User-Agent": "GBRC-research personal-noncommercial research@exam
 SEC_GAP_SEC = 0.15
 
 # 결과 칸 → (진입 거래일 오프셋, 끝 오프셋(None = 다음 실적 반응일 전날)). 진입은 그날 정규장 시가, 끝은 종가.
-OUTCOMES = {"o_h20": (1, 20), "o_nx": (1, None), "o5_h20": (6, 25), "o5_nx": (6, None)}
-ENTRY_TEXT = {1: "반응 다음 날 정규장 시가", 6: "반응 6거래일째 정규장 시가(5일 뒤 종가를 보고 다음 날)"}
+OUTCOMES = {"o5_h20": (6, 25), "o5_nx": (6, None)}
+ENTRY_TEXT = {6: "반응 6거래일째 정규장 시가(5일 뒤 종가를 보고 다음 날)"}
 
 
 def _rng(v, lo=None, hi=None):
@@ -73,64 +73,39 @@ def _le(v, hi):
 # 조건 정의 — 연구 code/rules.py predicates()와 같은 문턱(값이 아직 없으면 None = 판정 대기).
 PRED = {
     "vol_hi": ("실적날 거래량이 직전 50거래일 평균의 3배 이상", lambda f, s: _rng(f.get("vol_ratio"), 3)),
-    "hivol": ("평소 하루 변동(60거래일 표준편차) 3.5% 이상", lambda f, s: _rng(f.get("vol60"), 3.5)),
-    "tech": ("나스닥 업종 Technology", lambda f, s: s == "Technology"),
     "indus": ("나스닥 업종 Industrials", lambda f, s: s == "Industrials"),
     "fin": ("나스닥 업종 Finance", lambda f, s: s == "Finance"),
     "eps_ok": ("EPS 서프라이즈 +3~15%", lambda f, s: _rng(f.get("eps"), 3, 15)),
-    "eps_big": ("EPS 서프라이즈 +15% 이상", lambda f, s: _rng(f.get("eps"), 15)),
     "d5_dn": ("반응 뒤 5거래일 SPY 대비 −3% 이하", lambda f, s: _le(f.get("d5_x"), -3)),
     "d5_up": ("반응 뒤 5거래일 SPY 대비 +3% 이상", lambda f, s: _rng(f.get("d5_x"), 3)),
-    "sig_down": ("실적날 하락이 평소 하루 변동의 3배 이상", lambda f, s: _le(f.get("r0_sig"), -3)),
     "sig_up": ("실적날 상승이 평소 하루 변동의 3배 이상", lambda f, s: _rng(f.get("r0_sig"), 3)),
-    "gapdn_cont": ("−3% 이하 갭 하락 뒤 장중 −1% 더 밀림",
-                   lambda f, s: None if f.get("gap") is None or f.get("o2c") is None else f["gap"] <= -3 and f["o2c"] <= -1),
     "gap_go": ("+3% 이상 갭 상승 뒤 장중 +1% 더 오름",
                lambda f, s: None if f.get("gap") is None or f.get("o2c") is None else f["gap"] >= 3 and f["o2c"] >= 1),
-    "below_ma": ("발표 전날 종가가 50·200일선 모두 아래", lambda f, s: None if f.get("below_ma") is None else f["below_ma"] == 1),
-    "large": ("사건 시점 시총 300~2,000억 달러", lambda f, s: _rng(f.get("mcap_b"), 30, 200)),
-    "midcap": ("사건 시점 시총 70~300억 달러", lambda f, s: _rng(f.get("mcap_b"), 7, 30)),
-    "pre60_up": ("발표 전 60거래일 SPY 대비 +15% 이상", lambda f, s: _rng(f.get("pre60_x"), 15)),
-    "r0_up": ("실적날 SPY 대비 +2~8%", lambda f, s: _rng(f.get("r0_x"), 2, 8)),
 }
-EPS_PREDS = {"eps_ok", "eps_big"}
+EPS_PREDS = {"eps_ok"}
 
 
 def _research(n, win, base, median, seasons, big, y2025):
     return {"n": n, "win": win, "base": base, "median": median, "seasons": seasons, "big": big, "y2025": y2025}
 
 
-# 규칙 정본(2026 엄선 8개). 연구 수치는 다음 날 시가 진입 기준이다(rules_report.md §7, results/curated_final.json).
+# 규칙 정본(2026-12-08 사용자 결정으로 8개 중 실전 계좌 수익 검증을 통과한 3개만 유지: 매수 K1, 추격 주의 X1·X3).
+# 삭제된 규칙(K2·K3·K4·K5·X2)과 근거는 docs/desk_system.md §15와 docs/operations_changelog.md에 기록한다.
 # seasons = 2026 1~3월·4~6월·7~9월 [승률, 건수], big = 사건 시점 시총 100억 달러 이상만 [승률, 건수], y2025 = [승률, 기준](참고).
 RULES = {
     "K1": {"side": "buy", "label": "실적 괜찮은데 5일 밀림", "preds": ["vol_hi", "eps_ok", "d5_dn"], "out": "o5_h20",
            "horizon": "반응일 +25거래일 종가까지(약 19거래일 보유)",
            "research": _research(102, 0.706, 0.439, 4.01, [[0.651, 43], [0.824, 34], [0.64, 25]], [0.678, 59], [0.552, 0.514])},
-    "K2": {"side": "buy", "label": "기술주 거래량 폭발", "preds": ["vol_hi", "tech", "hivol"], "out": "o_nx",
-           "horizon": "다음 실적 반응일 전날 종가까지",
-           "research": _research(115, 0.696, 0.425, 11.52, [[0.774, 31], [0.694, 49], [0.629, 35]], [0.672, 64], [0.385, 0.473])},
-    "K3": {"side": "buy", "label": "투매형 갭 하락", "preds": ["sig_down", "gapdn_cont", "below_ma"], "out": "o_nx",
-           "horizon": "다음 실적 반응일 전날 종가까지",
-           "research": _research(83, 0.627, 0.425, 4.77, [[0.576, 33], [0.733, 30], [0.55, 20]], [0.56, 50], [0.474, 0.473])},
-    "K4": {"side": "buy", "label": "대형 고변동주", "preds": ["large", "hivol"], "out": "o_h20",
-           "horizon": "반응일 +20거래일 종가까지(약 19거래일 보유)",
-           "research": _research(119, 0.588, 0.405, 3.07, [[0.625, 24], [0.58, 50], [0.578, 45]], [0.588, 119], [0.463, 0.514])},
-    "K5": {"side": "buy", "label": "오르던 기술주의 큰 EPS 비트", "preds": ["pre60_up", "eps_big", "tech"], "out": "o5_h20",
-           "horizon": "반응일 +25거래일 종가까지(약 19거래일 보유)",
-           "research": _research(90, 0.644, 0.439, 4.55, [[0.667, 18], [0.70, 40], [0.562, 32]], [0.69, 42], [0.452, 0.514])},
     "X1": {"side": "avoid", "label": "산업재 실적 급등 추격", "preds": ["sig_up", "gap_go", "indus"], "out": "o5_h20",
            "horizon": "반응일 +25거래일 종가까지",
            "research": _research(80, 0.20, 0.439, -6.68, [[0.231, 26], [0.25, 24], [0.133, 30]], [0.234, 47], [0.561, 0.514])},
-    "X2": {"side": "avoid", "label": "중형주 추격", "preds": ["r0_up", "midcap", "d5_up"], "out": "o5_h20",
-           "horizon": "반응일 +25거래일 종가까지",
-           "research": _research(114, 0.263, 0.439, -5.39, [[0.231, 52], [0.35, 20], [0.262, 42]], [0.253, 75], [0.556, 0.514])},
     "X3": {"side": "avoid", "label": "금융주 실적 뒤 추가 상승", "preds": ["fin", "d5_up"], "out": "o5_nx",
            "horizon": "다음 실적 반응일 전날 종가까지",
            "research": _research(139, 0.201, 0.439, -8.06, [[0.22, 59], [0.409, 22], [0.103, 58]], [0.161, 62], [0.451, 0.474])},
 }
-# 사용자 결정(2026-10-29): 실적 후 매매는 핵심 규칙 K1·K2로 하고, 피할 규칙은 X2를 쓴다. 나머지는 보조로만 본다.
-CORE_BUY = ("K1", "K2")
-CORE_AVOID = ("X2",)
+# 사용자 결정(2026-12-08): 매수는 K1, 추격 주의는 X1·X3만 운영한다.
+CORE_BUY = ("K1",)
+CORE_AVOID = ("X1", "X3")
 for _code, _rule in RULES.items():
     _rule["core"] = _code in CORE_BUY + CORE_AVOID
     _rule["conditions"] = [PRED[p][0] for p in _rule["preds"]]
@@ -193,6 +168,13 @@ def eps_needed(f: dict, sector: str) -> bool:
     return False
 
 
+def raw_open(c: np.ndarray, o: np.ndarray, a: int, b: int) -> float | None:
+    """a일 시가에 사서 b일 종가까지의 실제 종목 수익률(%)."""
+    if a < 0 or b < a or b >= len(c) or np.isnan(o[a]) or np.isnan(c[b]) or not (o[a] > 0):
+        return None
+    return round(float((c[b] / o[a] - 1) * 100), 3)
+
+
 def excess_open(c: np.ndarray, o: np.ndarray, sc: np.ndarray, so: np.ndarray, a: int, b: int) -> float | None:
     """a일 시가에 사서 b일 종가까지, 종목 수익 − SPY(같은 시가·종가) 수익(%)."""
     if a < 0 or b < a or b >= len(c) or np.isnan(o[a]) or np.isnan(c[b]) or not (o[a] > 0) or not (so[a] > 0):
@@ -203,36 +185,98 @@ def excess_open(c: np.ndarray, o: np.ndarray, sc: np.ndarray, so: np.ndarray, a:
 def outcome(c: np.ndarray, o: np.ndarray, sc: np.ndarray, so: np.ndarray, start: int, end: int, last: int) -> dict:
     """start일 시가 진입 → end일 종가. 진입 전이면 entered=False, 끝 전이면 마지막 확정 종가까지의 값(닫히지 않음)."""
     if start > last:
-        return {"entered": False, "closed": False, "x": None, "days": 0}
+        return {"entered": False, "closed": False, "raw": None, "x": None, "days": 0}
     if end < start:  # 다음 실적이 진입보다 먼저 와 버린 드문 경우 — 성적에서 뺀다
-        return {"entered": False, "closed": True, "x": None, "days": 0}
+        return {"entered": False, "closed": True, "raw": None, "x": None, "days": 0}
     stop = min(end, last)
-    return {"entered": True, "closed": end <= last, "x": excess_open(c, o, sc, so, start, stop), "days": int(stop - start)}
+    return {"entered": True, "closed": end <= last, "raw": raw_open(c, o, start, stop),
+            "x": excess_open(c, o, sc, so, start, stop), "days": int(stop - start)}
+
+
+def _peer_medians(events: list[dict], key: str) -> dict[str, float]:
+    """같은 반응일에 발표해 같은 결과 칸(진입 완료)에 든 모든 실적 사건의 SPY 대비 초과수익 중앙값."""
+    buckets: dict[str, list[float]] = {}
+    for e in events:
+        o = (e.get("out") or {}).get(key) or {}
+        if o.get("entered") and o.get("x") is not None and e.get("reaction"):
+            buckets.setdefault(e["reaction"], []).append(o["x"])
+    return {day: float(np.median(vals)) for day, vals in buckets.items() if vals}
 
 
 def rule_stats(events: list[dict], code: str) -> dict:
-    """닫힌 실전 사례의 SPY 대비 승률, 같은 결과 칸의 전체 사건 기준 승률, 경보 상태."""
+    """실제 수익률(절대 수익)·SPY 대비·같은 날 동료 대비 성적과 경보 상태.
+
+    경보는 계좌 수익을 우선한다(2026-12-08 사용자 결정): 닫힌 사례 10건 이상일 때
+    매수 쪽은 실제 수익 평균 ≤ 0% 또는 플러스 비율 < 50%면 경보,
+    추격 주의 쪽은 실제 수익 평균 > 0%이면서 플러스 비율 > 50%면 경보.
+    """
     rule = RULES[code]
     key = rule["out"]
 
+    def out_of(e: dict) -> dict:
+        return (e.get("out") or {}).get(key) or {}
+
     def closed(e: dict) -> bool:
-        o = (e.get("out") or {}).get(key) or {}
+        o = out_of(e)
         return bool(o.get("closed")) and o.get("x") is not None
-    done = [e["out"][key]["x"] for e in events if code in e.get("hits", []) and closed(e)]
-    base = [e["out"][key]["x"] for e in events if closed(e)]
+
+    def entered(e: dict) -> bool:
+        o = out_of(e)
+        return (bool(o.get("entered")) or bool(o.get("closed"))) and o.get("x") is not None
+
+    done_ev = [e for e in events if code in e.get("hits", []) and closed(e)]
+    all_ev = [e for e in events if code in e.get("hits", []) and entered(e)]
+    base_ev = [e for e in events if closed(e)]
+
+    done = [out_of(e)["x"] for e in done_ev]
+    done_raw = [out_of(e)["raw"] for e in done_ev if out_of(e).get("raw") is not None]
+    all_x = [out_of(e)["x"] for e in all_ev]
+    all_raw = [out_of(e)["raw"] for e in all_ev if out_of(e).get("raw") is not None]
+    base = [out_of(e)["x"] for e in base_ev]
+    base_raw = [out_of(e)["raw"] for e in base_ev if out_of(e).get("raw") is not None]
+
+    peers = _peer_medians(events, key)
+    peer_rel = [out_of(e)["x"] - peers[e["reaction"]] for e in all_ev if e.get("reaction") in peers]
+
     n = len(done)
     win = sum(x > 0 for x in done) / n if n else None
+    raw_n = len(done_raw)
+    raw_win = sum(r > 0 for r in done_raw) / raw_n if raw_n else None
+    raw_mean = float(np.mean(done_raw)) if raw_n else None
+    raw_median = float(np.median(done_raw)) if raw_n else None
+
     if n < ALARM_MIN_N:
         state = "building"
+    elif raw_n >= ALARM_MIN_N:
+        if rule["side"] == "buy":
+            state = "alarm" if (raw_mean <= 0 or raw_win < 0.5) else "holding"
+        else:
+            state = "alarm" if (raw_mean > 0 and raw_win > 0.5) else "holding"
     elif (rule["side"] == "buy" and win < 0.5) or (rule["side"] == "avoid" and win > 0.5):
         state = "alarm"
     else:
         state = "holding"
-    return {"n": n, "win": round(win, 3) if win is not None else None,
-            "mean": round(float(np.mean(done)), 2) if n else None,
-            "median": round(float(np.median(done)), 2) if n else None,
-            "base_n": len(base), "base_win": round(sum(x > 0 for x in base) / len(base), 3) if base else None,
-            "state": state}
+
+    return {
+        "n": n, "win": round(win, 3) if win is not None else None,
+        "mean": round(float(np.mean(done)), 2) if n else None,
+        "median": round(float(np.median(done)), 2) if n else None,
+        "raw_win": round(raw_win, 3) if raw_win is not None else None,
+        "raw_mean": round(raw_mean, 2) if raw_mean is not None else None,
+        "raw_median": round(raw_median, 2) if raw_median is not None else None,
+        "base_n": len(base),
+        "base_win": round(sum(x > 0 for x in base) / len(base), 3) if base else None,
+        "base_raw_win": round(sum(r > 0 for r in base_raw) / len(base_raw), 3) if base_raw else None,
+        "all_n": len(all_ev),
+        "all_win": round(sum(x > 0 for x in all_x) / len(all_x), 3) if all_x else None,
+        "all_median": round(float(np.median(all_x)), 2) if all_x else None,
+        "all_raw_win": round(sum(r > 0 for r in all_raw) / len(all_raw), 3) if all_raw else None,
+        "all_raw_mean": round(float(np.mean(all_raw)), 2) if all_raw else None,
+        "all_raw_median": round(float(np.median(all_raw)), 2) if all_raw else None,
+        "peer_win": round(sum(p > 0 for p in peer_rel) / len(peer_rel), 3) if peer_rel else None,
+        "peer_median": round(float(np.median(peer_rel)), 2) if peer_rel else None,
+        "state": state,
+    }
 
 
 def reaction_day(cal, accepted: str | None, cal_day: str, nasdaq_time: str,
@@ -623,16 +667,19 @@ def refresh(state: dict | None = None, path: Path = STATE, universe: dict | None
 # ----------------------------------------------------------------------------- 화면 자료
 def _row(ev: dict, code: str | None = None) -> dict:
     f = ev.get("features") or {}
-    key = RULES[code]["out"] if code else "o_h20"
+    key = RULES[code]["out"] if code else "o5_h20"
     o = (ev.get("out") or {}).get(key) or {}
     offset = str(OUTCOMES[key][0])
+    hits = [c for c in ev.get("hits", []) if c in RULES]
+    waits = [c for c in ev.get("waits", []) if c in RULES]
     return {"ticker": ev["ticker"], "name": ev.get("name", ""), "ai": ev.get("ai", ""), "sector": ev.get("sector", ""),
             "reaction": ev["reaction"], "entry_date": (ev.get("entry_dates") or {}).get(offset), "timing": ev["timing"]["src"],
-            "mcap_b": f.get("mcap_b"), "r0_x": f.get("r0_x"), "d5_x": f.get("d5_x"), "eps": f.get("eps"),
+            "mcap_b": f.get("mcap_b"), "r0": f.get("r0"), "r0_x": f.get("r0_x"), "d5_x": f.get("d5_x"), "eps": f.get("eps"),
             "vol_ratio": f.get("vol_ratio"), "vol60": f.get("vol60"), "gap": f.get("gap"), "o2c": f.get("o2c"),
             "pre60_x": f.get("pre60_x"), "below_ma": f.get("below_ma"),
-            "hits": ev.get("hits", []), "waits": ev.get("waits", []),
-            "x": o.get("x"), "days": o.get("days"), "entered": o.get("entered", False), "closed": o.get("closed", False),
+            "hits": hits, "waits": waits,
+            "raw": o.get("raw"), "x": o.get("x"), "days": o.get("days"),
+            "entered": o.get("entered", False), "closed": o.get("closed", False),
             "capped": o.get("capped", False)}
 
 
@@ -655,10 +702,12 @@ def payload(force: bool = False, path: Path = STATE, state: dict | None = None) 
         rules.append({"code": code, **{k: v for k, v in rule.items() if k != "preds"}, "live": rule_stats(events, code),
                       "open": [r for r in rows if r["entered"] and not r["closed"]],
                       "closed": [r for r in rows if r["closed"]]})
-    # 핵심 규칙: K1·K2 진입 예정(아직 진입일 시가 전), X2에 걸려 아직 기간이 끝나지 않은 종목(따라 사지 않을 목록)
+    # 핵심 규칙: 매수 K1 진입 예정(아직 진입일 시가 전), 추격 주의 X1·X3에 걸려 아직 기간이 끝나지 않은 종목
     core_buy = [u for u in upcoming if u["code"] in CORE_BUY]
-    x2 = next(r for r in rules if r["code"] in CORE_AVOID)
-    core_avoid = [{**r, "code": x2["code"], "label": x2["label"]} for r in x2["open"]] +                  [u for u in upcoming if u["code"] in CORE_AVOID]
+    core_avoid = [
+        {**row, "code": r["code"], "label": r["label"]}
+        for r in rules if r["code"] in CORE_AVOID for row in r["open"]
+    ] + [u for u in upcoming if u["code"] in CORE_AVOID]
     recent_from = sorted({e["reaction"] for e in events})[-10:]
     recent = sorted((_row(e) for e in events if recent_from and e["reaction"] >= recent_from[0]),
                     key=lambda r: (r["reaction"], -(r["mcap_b"] or 0)), reverse=True)
@@ -671,13 +720,14 @@ def payload(force: bool = False, path: Path = STATE, state: dict | None = None) 
             "rules": rules, "upcoming": sorted(upcoming, key=lambda r: (r["entry_date"] or "", r["side"] != "buy")),
             "core": {"buy": list(CORE_BUY), "avoid": list(CORE_AVOID),
                      "entries": sorted(core_buy, key=lambda r: (r["entry_date"] or "", r["code"])),
-                     "avoid_now": sorted(core_avoid, key=lambda r: r["reaction"], reverse=True)},
+                     "avoid_now": sorted(core_avoid, key=lambda r: (r["reaction"], r["code"]), reverse=True)},
             "recent": recent, "warning": warning or ("; ".join(state.get("warnings") or []) or None),
             "alarm_min_n": ALARM_MIN_N,
             "method": "나스닥 실적 달력으로 발표 종목을 찾고, SEC 8-K 2.02 접수 시각으로 장전·장후를 가려 반응일을 정한다(없으면 나스닥·yfinance 시각). "
                       "특징·조건은 연구(rules_report.md)와 같은 정의이고, EPS 서프라이즈는 연구와 같은 yfinance 값이다. "
-                      "성적은 진입일 정규장 시가에 사서 끝날 종가까지의 종목 수익 − 같은 시가·종가의 SPY 수익이며 수정 가격(배당·분할 반영)으로 잰다. "
-                      "기준 승률은 같은 결과 칸이 닫힌 모든 실적 사건의 승률이다."}
+                      "성적은 진입일(반응 6거래일째) 정규장 시가에 사서 끝날 종가까지의 실제 종목 수익률(배당·분할 반영)을 우선 보고, "
+                      "같은 시가·종가의 SPY 대비 초과수익과 같은 날 발표 동료 대비를 함께 표시한다. "
+                      "2026-12-08 실전 계좌 수익 점검에서 손실이 크거나 근거가 사라진 K2·K3·K4·K5·X2를 삭제하고 K1·X1·X3만 운영한다."}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -697,9 +747,10 @@ def main(argv: list[str] | None = None) -> int:
             print(f"실적 뒤 흐름 · 실전 시작 {data['live_start']} · 채점한 발표 {data['events_n']}건 · 최근 종가 {data['latest_close']}")
             for r in data["rules"]:
                 lv = r["live"]
-                win = f"{lv['win'] * 100:.0f}%" if lv["win"] is not None else "—"
-                base = f"{lv['base_win'] * 100:.0f}%" if lv["base_win"] is not None else "—"
-                print(f"  {r['code']} {r['label']}: 닫힘 {lv['n']}건 승률 {win}(기준 {base}) · 보유 중 {len(r['open'])}건 · {lv['state']}")
+                raw_m = f"{lv['all_raw_mean']:+.2f}%" if lv.get("all_raw_mean") is not None else "—"
+                raw_w = f"{lv['all_raw_win'] * 100:.0f}%" if lv.get("all_raw_win") is not None else "—"
+                spy_w = f"{lv['win'] * 100:.0f}%" if lv["win"] is not None else "—"
+                print(f"  {r['code']} {r['label']}: 전체 {lv['all_n']}건 실제수익 평균 {raw_m}(플러스 {raw_w}) · 닫힘 {lv['n']}건(SPY 승률 {spy_w}) · 보유 중 {len(r['open'])}건 · {lv['state']}")
             for u in data["upcoming"]:
                 print(f"  진입 예정 {u['entry_date']} 시가 · {u['code']} {u['ticker']}")
         return 0
