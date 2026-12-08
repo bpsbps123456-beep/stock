@@ -124,6 +124,7 @@ class SimAccountTest(unittest.TestCase):
             self.assertEqual(got, {"EW", "WAT", "CBOE"})
 
     def test_ui_has_no_awkward_evacuation_basket_wording(self):
+        self.assertEqual(sim_account.DEFAULT_SEED_KRW, 70_000_000.0)
         for name in ("index.html", "app.js", "season.js", "erules.js"):
             text = (config.STATIC / name).read_text(encoding="utf-8")
             self.assertNotIn("대피 바스켓", text, f"{name} still contains '대피 바스켓'")

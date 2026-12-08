@@ -28,7 +28,7 @@ import numpy as np
 from . import config, finviz_basket, strategies as S
 
 SIM_START = "2026-11-01"
-DEFAULT_SEED_KRW = 10_000_000.0
+DEFAULT_SEED_KRW = 70_000_000.0  # 종목당 1,000만 원 × 7종목 (2026-12-08 사용자 결정)
 _NAME_SUFFIX = re.compile(
     r"\s+(?:Common Stock|Ordinary Shares?|Class [A-Z](?: Common Stock)?|Depositary Shares|"
     r"American Depositary Shares|Inc\.?|Corporation|Corp\.?|PLC|Ltd\.?|Limited|Co\.?)\.?$",

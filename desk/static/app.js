@@ -10,7 +10,7 @@ let priceTicker = null;
 let offline = false;
 let accountSource = "auto"; // "auto" | "real" | "sim"
 let accountCur = "krw";     // "krw" | "usd"
-let simSeedKrw = 10_000_000;
+let simSeedKrw = 70_000_000;
 let riskDrawerOpen = false;
 const tableMode = { model: false, account: false };
 const tabScroll = new Map();
@@ -21,15 +21,17 @@ const STACK_COLORS = [
   "#9085e9", "#199e70", "#f0b429", "#d95926", "#6aa7f0", "#e276a4", "#55b8b8", "#a8a396",
 ];
 const SEED_PRESETS = [
-  [5_000_000, "500만 원"],
-  [10_000_000, "1,000만 원"],
-  [30_000_000, "3,000만 원"],
-  [50_000_000, "5,000만 원"],
-  [100_000_000, "1억 원"],
+  [35_000_000, "3,500만 원 (종목당 500만)"],
+  [70_000_000, "7,000만 원 (종목당 1,000만)"],
+  [140_000_000, "1억 4,000만 원 (종목당 2,000만)"],
+  [10_000_000, "1,000만 원 (총액)"],
+  [30_000_000, "3,000만 원 (총액)"],
+  [50_000_000, "5,000만 원 (총액)"],
+  [100_000_000, "1억 원 (총액)"],
 ];
 
 try {
-  const savedSeed = Number(localStorage.getItem("desk-sim-seed-krw"));
+  const savedSeed = Number(localStorage.getItem("desk-sim-seed-krw-v2"));
   if (Number.isFinite(savedSeed) && savedSeed >= 100_000) simSeedKrw = savedSeed;
 } catch (_) { /* storage unavailable */ }
 
@@ -245,7 +247,7 @@ function activePortfolio() {
     };
   }
   const sim = S.sim_account;
-  const scale = simSeedKrw / (sim.seed_krw || 10_000_000);
+  const scale = simSeedKrw / (sim.seed_krw || 70_000_000);
   const hs = sim.history || { dates: [], usd: [], krw: [], etf_krw: [] };
   return {
     isSim: true,
@@ -292,7 +294,7 @@ function activePortfolio() {
 function setSimSeed(val) {
   if (!Number.isFinite(val) || val < 100_000) return;
   simSeedKrw = Math.round(val);
-  try { localStorage.setItem("desk-sim-seed-krw", String(simSeedKrw)); } catch (_) { /* ignore */ }
+  try { localStorage.setItem("desk-sim-seed-krw-v2", String(simSeedKrw)); } catch (_) { /* ignore */ }
   renderAccountViews();
 }
 
@@ -887,6 +889,7 @@ function table(head, rows) {
     h("tbody", null, rows)));
 }
 function renderRank() {
+  const inDefense = S.finviz_switch && S.finviz_switch.mode !== "desk";
   const maxScore = Math.max(0.1, ...S.rankings.map((r) => Math.abs(r.score || 0)));
   const rows = S.rankings.map((r) => {
     const barW = Math.min(100, Math.round((Math.abs(r.score || 0) / maxScore) * 100));
@@ -905,12 +908,15 @@ function renderRank() {
         title: `한도 섹터: ${r.sector}${r.semis ? ` (반도체 ${capPct("semis_cap")} 한도)` : ""}`,
       }, r.detail || r.sector)),
       h("td", null,
-        r.in_target ? h("span", { class: "tag in" }, "선정")
+        r.in_target ? h("span", { class: inDefense ? "tag" : "tag in" }, inDefense ? "복귀 후보" : "선정")
           : r.rank <= 7 ? h("span", { class: "tag" }, "대기") : null,
         r.rank === 7 ? h("span", { class: "cut-label" }, "7위선") : null,
         r.rank === 12 ? h("span", { class: "cut-label" }, "유지선") : null));
   });
   mount($("#rank-body"),
+    inDefense ? h("div", { class: "banner", style: "margin-bottom:12px" },
+      h("span", { class: "ico", "aria-hidden": "true" }, "!"),
+      h("span", null, "지금은 하락장 방어 모드(SOXX 100일선 아래)라 이 종목들을 보유하지 않아요. SOXX가 100일선 위로 돌아오면 아래 ‘복귀 후보’ 7종목으로 전환해요.")) : null,
     table([["순위"], ["종목"], ["60일 강세", 1], ["6개월 수익", 1], ["TIME 비중", 1], ["분야"], ["상태"]], rows),
     h("p", { class: "card-foot-note" },
       `한도: 종목 ${capPct("stock_cap")} · 섹터 ${capPct("sector_cap")} · 반도체(점선) ${capPct("semis_cap")}`));
