@@ -17,7 +17,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from . import bottom, config, dip, erules, finviz_score, journal, news, season
+from . import config, erules, finviz_score, journal, season
 from .common import clean
 from .state import Desk
 
@@ -69,8 +69,7 @@ class Handler(BaseHTTPRequestHandler):
     def _guard(self, fn) -> None:
         try:
             fn()
-        except (journal.JournalError, dip.DipError, news.NewsError, bottom.BottomError,
-                erules.ErulesError, season.SeasonError) as exc:
+        except (journal.JournalError, erules.ErulesError, season.SeasonError) as exc:
             self._json({"error": str(exc)}, 400)
         except Exception as exc:
             traceback.print_exc()
@@ -84,29 +83,12 @@ class Handler(BaseHTTPRequestHandler):
             return self._json({"app": APP, "journal": str(config.JOURNAL_DIR)})
         if path == "/api/state":
             return self._guard(lambda: self._json(DESK.state()))
-        if path == "/api/news":
-            q = parse_qs(urlparse(self.path).query)
-            return self._guard(lambda: self._json(news.payload(
-                as_of=(q.get("as_of") or [None])[0], basis=(q.get("basis") or ["public"])[0],
-                force=q.get("refresh") == ["1"])))
-        if path == "/api/bottom":  # 바닥 감지기(§13.6): 일봉 30분 캐시 + 실시간 잠정, ?refresh=1이면 다시 받음
-            force = parse_qs(urlparse(self.path).query).get("refresh") == ["1"]
-            return self._guard(lambda: self._json(bottom.payload(force=force)))
         if path == "/api/erules":  # 실적 뒤 흐름(§15): 60분 캐시, ?refresh=1이면 달력·접수 시각·가격을 다시 받음
             force = parse_qs(urlparse(self.path).query).get("refresh") == ["1"]
             return self._guard(lambda: self._json(erules.payload(force=force)))
         if path == "/api/season":  # 시즌 계기판(§11.2): 60분 캐시, 7종목 계산을 함께 쓴다. ?refresh=1이면 다시 계산
             force = parse_qs(urlparse(self.path).query).get("refresh") == ["1"]
             return self._guard(lambda: self._json(season.payload(DESK, force=force)))
-        if path.startswith("/api/dip"):  # 급락 후 담기: 목록 2분 캐시, 종목 3분봉 재생, 뉴스
-            q = parse_qs(urlparse(self.path).query)
-            arg = lambda k: (q.get(k) or [None])[0]
-            if path == "/api/dip":
-                return self._guard(lambda: self._json(dip.payload(force=arg("refresh") == "1")))
-            if path == "/api/dip/detail":
-                return self._guard(lambda: self._json(dip.detail(arg("t") or "", arg("day"))))
-            if path == "/api/dip/news":
-                return self._guard(lambda: self._json({"t": arg("t"), "items": dip.news(arg("t") or "")}))
         if path.startswith("/static/"):
             target = (config.STATIC / path[len("/static/"):]).resolve()
             if config.STATIC.resolve() in target.parents and target.is_file():

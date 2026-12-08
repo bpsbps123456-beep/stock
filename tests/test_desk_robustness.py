@@ -1,7 +1,7 @@
 """Desk robustness fixes of 2026-11-21 (no network): shared file helpers, the XNYS calendar, test-server
-record folders, journal gaps and input checks, price-cache meta, news price expiry, §6 validate
-without the #774 input, digest timing, the briefing lock, the season residual line, the bottom
-outlook caveat, and regenerable caches that are missing or broken."""
+record folders, journal gaps and input checks, price-cache meta, §6 validate without the #774 input,
+digest timing, the briefing lock and the season residual line. (The news, bottom-outlook and dip-cache
+cases left with those tabs on 2026-12-08.)"""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ import tempfile
 import threading
 import time
 import unittest
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
@@ -63,12 +63,10 @@ class CommonFilesTest(unittest.TestCase):
             path.write_text("{\"a\": 1}", encoding="utf-8")
             self.assertEqual(common.read_cache(path), {"a": 1})
 
-    def test_state_and_news_reexport_the_single_helpers(self):
-        from desk import news, state
+    def test_state_reexports_the_single_helpers(self):
+        from desk import state
         self.assertIs(state.clean, common.clean)
-        self.assertIs(news.write_atomic, common.write_atomic)
-        self.assertIs(news.now_iso, common.now_iso)
-        self.assertIs(news.market_calendar, config.market_calendar)
+        self.assertIs(state.latest_completed, config.latest_completed)
 
 
 class XnysCalendarTest(unittest.TestCase):
@@ -89,11 +87,18 @@ class XnysCalendarTest(unittest.TestCase):
         ny = datetime(2028, 1, 17, 8, tzinfo=config.NY)
         self.assertEqual(config.next_us_session(ny)[0], "2028-01-18")
 
+    def test_latest_completed_respects_the_close_and_early_closes(self):
+        at = datetime.fromisoformat
+        self.assertEqual(config.latest_completed(at("2026-10-28T19:59:00+00:00")), "2026-10-27")  # before the close
+        self.assertEqual(config.latest_completed(at("2026-10-28T20:00:00+00:00")), "2026-10-28")
+        self.assertEqual(config.latest_completed(at("2026-11-27T18:01:00+00:00")), "2026-11-27")  # 13:00 ET early close
+        self.assertEqual(config.latest_completed(at("2026-11-26T22:00:00+00:00")), "2026-11-25")  # Thanksgiving
+
 
 class RecordFolderTest(unittest.TestCase):
     def test_normal_run_writes_real_folders(self):
         with mock.patch.object(config, "RECORDS_SCRATCH", None):
-            real = ROOT / "data" / "news_evidence" / "bottom_outlooks"
+            real = ROOT / "data" / "derived" / "desk" / "finviz_observations"
             self.assertEqual(config.record_dir(real), real)
             self.assertEqual(config.real_record(real / "x.json"), real / "x.json")
 
@@ -113,9 +118,9 @@ class RecordFolderTest(unittest.TestCase):
 
     def test_test_server_environment_moves_every_one_time_record(self):
         with tempfile.TemporaryDirectory() as tmp:
-            code = ("import json; from desk import config, finviz_basket, finviz_switch, finviz_trend, bottom_paper, season;"
+            code = ("import json; from desk import config, finviz_basket, finviz_switch, finviz_trend, season;"
                     "print(json.dumps([str(p) for p in (finviz_basket.DIRECTORY, finviz_switch.observation_dir(),"
-                    " finviz_trend.observation_dir(), finviz_trend.DIRECTORY, bottom_paper.PAPER_DIR, season.PAPER)]))")
+                    " finviz_trend.observation_dir(), finviz_trend.DIRECTORY, season.PAPER)]))")
             env = dict(os.environ, DESK_JOURNAL_DIR=tmp)
             out = subprocess.run([sys.executable, "-c", code], cwd=ROOT, env=env, capture_output=True, text=True,
                                  encoding="utf-8", timeout=120)
@@ -229,52 +234,6 @@ class PriceMetaTest(unittest.TestCase):
             self.assertEqual(len(calls), 2)
 
 
-class NewsPriceExpiryTest(unittest.TestCase):
-    def setUp(self):
-        from desk import news
-        self.news = news
-        news._LAST_AUTO["at"] = None
-
-    def test_stale_until_every_benchmark_has_the_last_completed_close(self):
-        now = datetime(2026, 11, 20, 23, 0, tzinfo=timezone.utc)  # after the 11-20 close
-        fresh = {"series": {"SOXX": {"2026-11-20": 1.0}, "QQQ": {"2026-11-20": 1.0}}}
-        old = {"series": {"SOXX": {"2026-10-23": 1.0}, "QQQ": {"2026-11-20": 1.0}}}
-        self.assertFalse(self.news.prices_stale(fresh, now))
-        self.assertTrue(self.news.prices_stale(old, now))
-        self.assertTrue(self.news.prices_stale({"series": {}}, now))
-
-    def test_live_view_refreshes_a_stale_snapshot_once_and_warns_on_failure(self):
-        now = datetime(2026, 11, 20, 23, 0, tzinfo=timezone.utc)
-        old = {"series": {"SOXX": {"2026-10-23": 1.0}}, "fetched_at": "2026-10-25T05:01:00+00:00"}
-        new = {"series": {"SOXX": {"2026-11-20": 2.0}}, "fetched_at": "2026-11-20T23:00:00+00:00"}
-        with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp) / "news_prices.json"
-            path.write_text(json.dumps(old), encoding="utf-8")
-            with mock.patch.object(self.news, "PRICES", path), \
-                    mock.patch.object(self.news, "refresh_prices", return_value=new) as refresh:
-                self.assertEqual(self.news._auto_prices(now), (new, None))
-                refresh.assert_called_once_with(download=False)
-            self.news._LAST_AUTO["at"] = None
-            with mock.patch.object(self.news, "PRICES", path), \
-                    mock.patch.object(self.news, "refresh_prices", side_effect=OSError("offline")) as refresh:
-                prices, warning = self.news._auto_prices(now)
-                self.assertEqual(prices["fetched_at"], old["fetched_at"])
-                self.assertIn("자동 갱신 실패", warning)
-                self.assertEqual(self.news._auto_prices(now), (old, None))  # throttled: no retry storm
-                self.assertEqual(refresh.call_count, 1)
-
-    def test_fresh_snapshot_is_not_refreshed(self):
-        now = datetime(2026, 11, 20, 23, 0, tzinfo=timezone.utc)
-        fresh = {"series": {"SOXX": {"2026-11-20": 2.0}}}
-        with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp) / "news_prices.json"
-            path.write_text(json.dumps(fresh), encoding="utf-8")
-            with mock.patch.object(self.news, "PRICES", path), \
-                    mock.patch.object(self.news, "refresh_prices") as refresh:
-                self.assertEqual(self.news._auto_prices(now), (fresh, None))
-                refresh.assert_not_called()
-
-
 class ValidateGateTest(unittest.TestCase):
     def test_missing_774_input_fails_unless_skipped_on_purpose(self):
         from desk import validate
@@ -354,42 +313,6 @@ class SeasonResidualLineTest(unittest.TestCase):
                 with self.assertRaises(season.SeasonError):
                     season._load_paper()
             self.assertEqual(path.read_text(encoding="utf-8"), "{\"records\": [")
-
-
-class BottomOutlookCaveatTest(unittest.TestCase):
-    def test_caveat_states_the_drawdown_lower_breaks(self):
-        from desk import bottom_outlook
-        text = bottom_outlook.drawdown_caveat({"n": 9, "below": 4, "above": 0})
-        self.assertIn("4/4", text)
-        self.assertIn("하단 이탈", text)
-        self.assertIsNone(bottom_outlook.drawdown_caveat({"n": 9, "below": 0, "above": 2}))
-        self.assertIsNone(bottom_outlook.drawdown_caveat({"n": 0, "below": 0, "above": 0}))
-
-
-class RegenerableCacheTest(unittest.TestCase):
-    """Untracked desk caches (data/derived/desk) are rebuilt when missing or broken."""
-
-    def _check(self, module, compute_name="compute", extra=()):
-        with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp) / "cache.json"
-            patches = [mock.patch.object(module, "CACHE_PATH", path),
-                       mock.patch.object(module, compute_name, return_value={"v": 1}), *extra]
-            for p in patches:
-                p.start()
-            try:
-                module.payload()
-                self.assertEqual(json.loads(path.read_text(encoding="utf-8"))["v"], 1)
-                path.write_text("<<<<<<< merge marker", encoding="utf-8")
-                module.payload()
-                self.assertEqual(json.loads(path.read_text(encoding="utf-8"))["v"], 1)
-                self.assertEqual(getattr(module, compute_name).call_count, 2)
-            finally:
-                for p in reversed(patches):
-                    p.stop()
-
-    def test_dip(self):
-        from desk import dip
-        self._check(dip, extra=[mock.patch.object(dip, "research", return_value={})])
 
 
 if __name__ == "__main__":

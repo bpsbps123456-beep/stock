@@ -18,8 +18,8 @@ import numpy as np
 from gbrc.etf.storage import NORMALIZED_HOLDINGS_DIR
 
 from . import alerts, config, finviz_basket, finviz_score, finviz_switch, finviz_trend, journal, marketdata, strategies as S
-from .bottom_paper import latest_completed
 from .common import clean  # noqa: F401  (server and older imports use state.clean)
+from .config import latest_completed
 
 WEEKDAY = "월화수목금토일"
 

@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import gzip
 import json
+import re
 import time as _time
 import urllib.error
 import urllib.request
@@ -28,7 +29,7 @@ import requests
 import watchlist
 
 from . import config
-from .common import now_iso, write_atomic
+from .common import now_iso, read_cache, write_atomic
 from .config import market_calendar
 
 STATE = config.CACHE / "erules.json"
@@ -44,6 +45,13 @@ ALARM_MIN_N = 10                   # 닫힌 건수가 이만큼 쌓여야 경보
 BENCH = "SPY"
 NASDAQ_CAL = "https://api.nasdaq.com/api/calendar/earnings?date={day}"
 NASDAQ_HEADERS = {"User-Agent": "Mozilla/5.0", "Accept": "application/json"}
+# 대상 종목표: 나스닥 공개 종목표의 시총 10억 달러 이상 미국 보통주(하루 캐시). 2026-12-08 급락 후 담기 탭(dip.py)을
+# 지우며 그 universe()를 여기로 옮겼다. 사건 판정은 아래 MIN_CAP_NOW·MIN_CAP_EVENT로 다시 거른다.
+NASDAQ_LIST = "https://api.nasdaq.com/api/screener/stocks?tableonly=true&limit=10000&download=true"
+UNIVERSE_PATH = config.CACHE / "erules_universe.json"
+UNIVERSE_MAX_AGE_H = 24
+UNIVERSE_MIN_CAP = 1e9
+NOT_COMMON = re.compile(r"Warrant|\bUnits?\b|\bRights?\b|Preferred|\bNotes\b|Debentures", re.I)
 SEC_HEADERS = {"User-Agent": "GBRC-research personal-noncommercial research@example.com", "Accept-Encoding": "gzip, deflate"}
 SEC_GAP_SEC = 0.15
 
@@ -563,12 +571,30 @@ def score_events(state: dict, prices: dict[str, pd.DataFrame], universe: dict, c
     return need_eps
 
 
+def stock_universe(force: bool = False) -> dict:
+    """{기호: {name, cap, sector, industry}} — 시총 10억 달러 이상 미국 상장 보통주. 하루 캐시."""
+    cached = None if force else read_cache(UNIVERSE_PATH)  # 깨진 캐시는 다시 받는다
+    if cached is not None and "symbols" in cached and _time.time() - cached.get("_epoch", 0) < UNIVERSE_MAX_AGE_H * 3600:
+        return cached["symbols"]
+    rows = requests.get(NASDAQ_LIST, headers=NASDAQ_HEADERS, timeout=60).json()["data"]["rows"]
+    out = {}
+    for r in rows:
+        sym = (r.get("symbol") or "").strip()
+        try:
+            cap = float(r.get("marketCap") or 0)
+        except ValueError:
+            continue
+        if re.fullmatch(r"[A-Z]{1,5}", sym) and cap >= UNIVERSE_MIN_CAP and not NOT_COMMON.search(r.get("name") or ""):
+            out[sym] = {"name": r.get("name"), "cap": cap, "sector": r.get("sector"), "industry": r.get("industry")}
+    write_atomic(UNIVERSE_PATH, {"_epoch": _time.time(), "symbols": out}, indent=None)
+    return out
+
+
 def refresh(state: dict | None = None, path: Path = STATE, universe: dict | None = None) -> dict:
     """달력·접수 시각·가격(·필요한 EPS)을 새로 받아 원장을 고친다. 실패한 부분은 경고로 남기고 이전 값을 유지한다."""
-    from . import dip
     state = state if state is not None else read_state(path)
     warnings: list[str] = []
-    universe = universe if universe is not None else dip.universe()
+    universe = universe if universe is not None else stock_universe()
     today = _ny_today()
     cal = market_calendar()
     refresh_calendar(state, universe, today, warnings)

@@ -25,7 +25,7 @@
 | 섹터·종목 매핑 | `watchlist.py` |
 | 운영 규칙 변경 이력 | `docs/operations_changelog.md` |
 | 투자 브리핑 전달·활용 | `docs/investment_briefing_playbook.md` |
-| 사용자 매매 조건, 야간 데스크(7종목 규칙·주문 계산·매매 기록·멈춤 규칙), 급락 후 담기·뉴스 근거·실적 뒤 흐름 탭, 내 계좌·주문 탭의 시즌 계기판 | `docs/desk_system.md` |
+| 사용자 매매 조건, 야간 데스크(7종목 규칙·주문 계산·매매 기록·멈춤 규칙), 실적 뒤 흐름 탭, 내 계좌·주문 탭의 시즌 계기판 | `docs/desk_system.md` |
 | 데스크·펀드 연구의 판정·위치 색인(채택 안 한 연구 요약) | `docs/research_index.md` |
 | 논문 전략 검증기(새 금융 논문 수집·선별·설계도·2026 백테스트·네 판정·종이 기록) | `docs/paper_lab.md` |
 
@@ -44,9 +44,6 @@
 | 실적 성적표 | **Path-S** |
 | 실적 프롬프트 개선 | **Path-I** |
 | 뉴스 검색해줘 / 뉴스 찾아줘 | **Path-N** |
-| 뉴스 근거 / 뉴스 시스템 / 뉴스시스템 / 바닥 감지기 | **Path-Q** (`docs/desk_system.md` §13, 바닥 감지기 §13.6) |
-| 뉴스 충격 브리핑 / 충격 뉴스 / 악재 브리핑 / 뉴스 충격 기록 | **Path-Q** (`docs/desk_system.md` §13.8, 지시문 `automation/news_shock_prompt.md`) |
-| 바닥 매수 신호 / 바닥 벨트 / BB-1 | **Path-Q** (`docs/desk_system.md` §17) |
 | 코스피 수급 점검 / 외국인 순매수 전환 | **Path-Q** (`docs/desk_system.md` §18) |
 | 논문 전략 / 논문 검증 / 논문 보고서 / 논문 모니터링 | **Path-Q** (`docs/paper_lab.md`) |
 | 실적 뒤 흐름 / 실적 규칙 / 실적 후 흐름 경보 | **Path-Q** (`docs/desk_system.md` §15) |
@@ -67,7 +64,7 @@
 | **Path-N** | 없음 | WebSearch 4회: 빅테크 → AI반도체 → 메모리 → AI인프라. 오늘 → 어제 → 이번 주 순으로 확인하고 한글로 출력. |
 | **Path-A** | `docs/analyst_system.md` | 업데이트: WebSearch로 3인(가브리엘·윌슨·카토네) 신규 발언 수집 → 신규 콜 `data/analyst_log/` 기록 → `py analyst_tracker.py verify` → 이전 전망 대비 변화·행동 조건 표 출력. 신규 없으면 "신규 없음" 종결. 성적표: `py analyst_tracker.py scorecard`. 3인 의견만으로 매도 제안을 하지 않는다. |
 | **Path-Q** 코스피 수급 점검 | `docs/desk_system.md` §18 | `py -m desk kospi-flow`로 최신 완료일 기준 관찰 상태와 기록·채점 현황을 확인한다. |
-| **Path-Q** | 해당 영역 정본 | 요청 자체를 수행한다. 다루는 영역에 정본이 있으면 먼저 읽고 그 검증을 통과시킨다: AI 종목 전고점 거리 `py ai_ath_gap.py`(유니버스 `watchlist.AI_UNIVERSE`, 결과 `data/derived/analysis/ai_ath_gap/`), 급락 후 담기 `docs/desk_system.md` §10, 시즌 계기판 §11.2, 뉴스 근거 조회·업데이트 §13, 바닥 감지기 `py -m desk bottom` §13.6, 뉴스 충격 브리핑·종이 기록 `py -m desk shock` §13.8, 인정된 바닥 매수 신호 점검 `py data/derived/analysis/bottom_zone_20261111/belt/code/now_update.py` §17(신호 목록이며 비중·수량은 넣지 않음), 실적 뒤 흐름(2026 엄선 실적 후 조건부 규칙 K1~K5·X1~X3 자동 추적·경보) `py -m desk erules` §15. 논문 전략 검증(수집→선별→설계도→코드 검증→2026 백테스트→판정→보고서)은 `docs/paper_lab.md`를 읽고 `py -m paperlab daily`와 그 §6 검증을 따른다. 연구·백테스트는 아래 연구 보고 규칙을 따르고, 끝나면 `docs/research_index.md`에 판정 한 줄을 더한다. 매수 추천·주문 계산은 하지 않는다(2026-10-28의 탑픽 예측 예외는 예측 점검 탭과 함께 2026-12-08에 지웠다, `docs/desk_system.md` §14). |
+| **Path-Q** | 해당 영역 정본 | 요청 자체를 수행한다. 다루는 영역에 정본이 있으면 먼저 읽고 그 검증을 통과시킨다: AI 종목 전고점 거리 `py ai_ath_gap.py`(유니버스 `watchlist.AI_UNIVERSE`, 결과 `data/derived/analysis/ai_ath_gap/`), 시즌 계기판 `docs/desk_system.md` §11.2, 실적 뒤 흐름(2026 엄선 실적 후 조건부 규칙 K1~K5·X1~X3 자동 추적·경보) `py -m desk erules` §15. 논문 전략 검증(수집→선별→설계도→코드 검증→2026 백테스트→판정→보고서)은 `docs/paper_lab.md`를 읽고 `py -m paperlab daily`와 그 §6 검증을 따른다. 연구·백테스트는 아래 연구 보고 규칙을 따르고, 끝나면 `docs/research_index.md`에 판정 한 줄을 더한다. 매수 추천·주문 계산은 하지 않는다(2026-10-28의 탑픽 예측 예외는 예측 점검 탭과 함께 2026-12-08에 지웠다, `docs/desk_system.md` §14). 같은 날 지운 급락 후 담기(§10)·뉴스 근거·바닥 감지기·뉴스 충격 브리핑(§13)·BB-1(§17)에 대한 요청은 그 절의 삭제 안내를 따른다(되살리기는 명시적 요청 때만). |
 
 ## Gate C. 응답 종결 자기검증
 
@@ -96,7 +93,7 @@
 | 사실·결정 기록 | 사용자가 알려 준 사실(매매 조건 등)과 결정은 해당 정본 한 곳에 쓴다. 에이전트 개인 메모리(Claude 자동 메모리, Codex 메모리)에만 두지 않는다. 다른 에이전트는 그 메모리를 보지 못한다. |
 | 코드 | 실행 경로에 미구현 자리표시(`NotImplementedError`, 사용자 작성 대기 TODO)를 남기지 않는다. 설계 선택은 근거로 직접 정해 구현하고 기준값과 근거를 정본에 남긴다. 손실 한도처럼 사용자 개인 사실이 필요한 값만 묻는다. |
 | 정리 | 참조 0건·중복·빈 템플릿인 문서와 코드는 발견한 작업에서 `git rm`으로 지운다. 되살릴 때는 git 이력을 쓰고, 보관용 사본을 만들지 않는다. |
-| 검증 | 코드를 바꿨으면 `py -m unittest`가 전부 통과해야 한다. `py -m pytest`와 같은 테스트를 모으며, 모듈 함수 방식 테스트 파일에 `load_tests` 훅이 빠지면 `tests/test_suite_contract.py`가 실패한다. 영역별 추가 검증은 해당 정본을 따른다(데스크 §6, 급락 후 담기 §10, 시즌 계기판 §11.2). |
+| 검증 | 코드를 바꿨으면 `py -m unittest`가 전부 통과해야 한다. `py -m pytest`와 같은 테스트를 모으며, 모듈 함수 방식 테스트 파일에 `load_tests` 훅이 빠지면 `tests/test_suite_contract.py`가 실패한다. 영역별 추가 검증은 해당 정본을 따른다(데스크 §6, 시즌 계기판 §11.2). |
 | 종결 | 바꾼 파일만 경로를 지정해 커밋한다: 새 파일은 `git add <경로>`, 그다음 `git commit -m "<영역>: <요약> (codex\|claude)" -- <바꾼 경로…>`. 루틴 실행이 만든 추적 데이터(`data/normalized/` 스냅샷, `data/derived/` 연구 결과 등)는 `data: <날짜> <내용>` 커밋으로 따로 넣는다. 커밋 뒤 `git push origin master`로 올린다. 거부되면 `git pull --rebase origin master` 뒤 다시 올린다. 10MB 넘는 결과·캐시·바이너리는 올리지 않는다(`.gitignore`에 경로를 더하고, `tests/test_repo_files.py`가 50MB 넘는 추적 파일을 막는다). `git add -A`, `git add .`, 강제 푸시(`--force`), `reset --hard`·`checkout -- .`·`clean`은 쓰지 않는다. |
 | 클라우드 세션 | 세션이 지정 브랜치(예: `claude/…`)를 받았으면 그 브랜치에 커밋·푸시한 뒤 `master`에 빨리감기로 합친다(`git push origin HEAD:master`, 거부되면 `git pull --rebase origin master` 뒤 다시). 로컬 세션은 위 순서대로 `master`에서 직접 작업한다(2026-10-28 사용자 결정). |
 
@@ -122,7 +119,7 @@
 - 야간 데스크 매매 기록: `data/journal/` (Git 제외 개인 데이터, 전략 설정 `settings.json`만 올림)
 - 연구 결과: `data/derived/analysis/<주제>/`(보고서·코드·10MB 이하 결과는 Git에 올림, 캐시·큰 파일은 코드로 다시 만든다). 루트 `research/` 폴더는 2026-11-21에 이곳으로 합쳤다. 새 연구도 이곳에만 둔다. 판정 색인은 `docs/research_index.md`
 - 논문 전략 검증기: 코드 `paperlab/`, 수집·설계도·결과·보고서 `data/paperlab/`(가격·PDF 캐시는 Git 제외)
-- 데스크 기록: 뉴스 원장·바닥 예상 발행 기록 `data/news_evidence/`, 데스크 관찰 기록 `data/derived/desk/`(다시 만들 수 있는 캐시는 Git 제외, `docs/desk_system.md` §2)
+- 데스크 기록: 데스크 관찰 기록 `data/derived/desk/`(다시 만들 수 있는 캐시는 Git 제외, `docs/desk_system.md` §2)
 
 ## 규칙 변경 원칙
 

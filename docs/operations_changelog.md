@@ -2,6 +2,16 @@
 
 이 문서는 변경의 시행일과 이유를 보존한다. 현재 실행 규칙은 `AGENTS.md`와 해당 도메인 정본 문서를 따른다. 과거 항목이 활성 정본보다 우선하지 않는다.
 
+## 2026-12-08 — 급락 후 담기·뉴스 근거 탭 삭제, 뉴스 충격 브리핑 중단, BB-1 등재 해제
+
+사용자가 "뉴스근거랑 급락후 담기쪽은… 수익이 좀 되는지 궁금해"라고 물었다. 점검 결과를 보고 권장안 1번을 골랐다("1번해요. 뉴스충격 브리핑도 근데 의미없는거 맞아요"). [점검 보고서](../data/derived/analysis/desk_tab_review_20261208/report.md)
+- 급락 후 담기: 공개 뒤 두 달(10/9~12/7) 급락 5,087건에 화면 규칙을 그대로 돌렸다. 가장 나은 '바닥 15분'은 날짜별 +0.03%(t 0.09)였고, 비용 0.2%를 빼면 −0.17%였다.
+- 뉴스 근거: 바닥 확인 날 SOXX 20일 보유는 2026년 7건 −2.41%로, 아무 날 +3.23%보다 못했다. 뉴스 원장은 기사 9건에 R 전방 채점 0건이었다.
+- 뉴스 충격 브리핑: 근거 연구가 기각됐고 종이 기록은 2건만 채점됐다.
+- BB-1: 첫 실전(11/5~11/10) 뒤 저점이 더 깨져 벨트 밖이었다.
+
+지운 것은 `desk/dip.py`·`news.py`·`bottom.py`·`bottom_outlook.py`·`bottom_paper.py`·`bottom_volatility.py`·`news_bottom_audit.py`·`shock.py`, 화면 `dip.*`·`news.*`·`bottom.*`, `style.css`의 `ui-*`, `/api/dip*`·`/api/news`·`/api/bottom`, `py -m desk news·bottom·shock`, 시험 8개, `data/news_evidence/`, 캐시 `bottom`·`dip`·`dip_universe`·`news_prices` JSON과 그 `.gitignore` 줄, `automation/news_shock_prompt.md`다. 옮긴 것은 둘이다. 메인 데스크가 쓰던 `bottom_paper.latest_completed`는 `desk/config.py`로, 실적 뒤 흐름이 쓰던 `dip.universe()`는 `desk/erules.py`의 `stock_universe()`(캐시 `erules_universe.json`)로 옮겼고, 각각 시험을 더했다. `AGENTS.md`에서는 트리거 '뉴스 근거·바닥 감지기', '뉴스 충격 브리핑', 'BB-1'과 Path-Q 안내, 정본 표·검증 줄·기본 위치의 해당 항목을 지웠다. 클라우드 루틴 `뉴스 충격 브리핑 (매일 07:20 KST)`은 껐다(`enabled: false`). 영구 삭제는 사용자가 https://claude.ai/code/routines 에서 한다. 연구 폴더와 연구 시험(`test_bottom_belt` 등)은 남긴다. 데스크 탭은 두 개(내 계좌·주문, 실적 뒤 흐름)다. 전체 테스트와 §6 `py -m desk validate`(#774 재현 ok)를 통과했다. 되살리기는 `git show b3dda8bd:<경로>`이며 명시적 요청 없이 쓰지 않는다. [데스크 정본](desk_system.md) §10·§13·§17
+
 ## 2026-12-08 — AI 산업 지도 탭 삭제(저평가 표시·휴대폰 설명 사이트 코드 포함)
 
 사용자: "AI 산업 지도도 딱히 큰 의미 없는 것 같아서. 여기 섹터에만 몰빵하면 망하더라고… 맞으면 지워요." 탭은 매매 신호가 아닌 참고 화면이었다. 안에 있던 유일한 신호인 저평가 표시를 공개 뒤 두 달로 다시 쟀다. 분야 꼬리표는 한 달 단위로는 AI 평균보다 나았지만(+8.25·+4.79%p) 두 달이면 뒤집혔다(−2.09%p). 실제로 살 '저평가 회사'는 꼬리표 없는 회사보다 못했다(+1.64 대 +5.71, +2.56 대 +2.74%p). 10/9→11/6 한 달 동안 지도 상장 회사 중앙값은 −32.9%였다. [재검증](../data/derived/analysis/value_signal/review_2026-12-07.md)

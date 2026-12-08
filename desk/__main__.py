@@ -1,4 +1,4 @@
-"""py -m desk [serve|open|validate [--skip-774]|digest|ant|news|bottom|erules|shock|kospi-flow]   (open = 야간데스크.cmd: reuse or start, then show the page)"""
+"""py -m desk [serve|open|validate [--skip-774]|digest|ant|erules|kospi-flow]   (open = 야간데스크.cmd: reuse or start, then show the page)"""
 
 import sys
 
@@ -17,17 +17,8 @@ def main() -> int:
     if command == "ant":
         from .ant import main as run
         return run(sys.argv[2:])
-    if command == "news":
-        from .news import main as run
-        return run(sys.argv[2:])
-    if command == "bottom":
-        from .bottom import main as run
-        return run(sys.argv[2:])
     if command == "kospi-flow":
         from .kospi_flow import main as run
-        return run(sys.argv[2:])
-    if command == "shock":
-        from .shock import main as run
         return run(sys.argv[2:])
     if command == "erules":
         from .erules import main as run

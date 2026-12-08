@@ -8,10 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/static/style.css">
-  <link rel="stylesheet" href="/static/dip.css">
   <link rel="stylesheet" href="/static/season.css">
-  <link rel="stylesheet" href="/static/news.css">
-  <link rel="stylesheet" href="/static/bottom.css">
   <link rel="stylesheet" href="/static/erules.css">
 </head>
 <body>
@@ -19,8 +16,6 @@
     <div class="brand"><span class="lamp-dot"></span><b>야간 데스크</b><small id="brand-sub">7종목 전략</small></div>
     <nav class="tabs" role="tablist" aria-label="화면 선택">
       <a href="#desk" class="tab" role="tab" id="tab-desk" aria-controls="app" aria-selected="true" data-sub="7종목 전략">내 계좌·주문</a>
-      <a href="#dip" class="tab" role="tab" id="tab-dip" aria-controls="dip-view" aria-selected="false" data-sub="급락 종목 관찰·3분봉">급락 후 담기</a>
-      <a href="#news" class="tab" role="tab" id="tab-news" aria-controls="news-view" aria-selected="false" data-sub="SOXX 바닥 예상 구간·신호 검증·기사 기록">뉴스 근거</a>
       <a href="#erules" class="tab" role="tab" id="tab-erules" aria-controls="erules-view" aria-selected="false" data-sub="실적 발표 뒤 조건부 규칙 자동 추적">실적 뒤 흐름</a>
     </nav>
     <div class="tools">
@@ -144,20 +139,11 @@
     <details class="notes-panel"><summary>운용 규칙·성과 기준·자료 출처</summary><footer class="notes" id="notes"></footer></details>
   </main>
 
-  <main id="dip-view" class="dp-page" role="tabpanel" aria-labelledby="tab-dip" hidden></main>
-
-  <main id="news-view" class="nw-page" role="tabpanel" aria-labelledby="tab-news" hidden>
-    <section id="bd-view" class="bd" aria-label="바닥 감지기"></section>
-    <div id="nw-body"></div>
-  </main>
   <main id="erules-view" class="er-page" role="tabpanel" aria-labelledby="tab-erules" hidden></main>
 
   <div class="toast" id="toast" role="status"></div>
   <script src="/static/app.js"></script>
-  <script src="/static/dip.js"></script>
   <script src="/static/season.js"></script>
-  <script src="/static/news.js"></script>
-  <script src="/static/bottom.js"></script>
   <script src="/static/erules.js"></script>
 </body>
 </html>

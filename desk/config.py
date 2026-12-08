@@ -84,6 +84,17 @@ def market_calendar():
     return exchange_calendars.get_calendar("XNYS", end=end.replace(year=end.year + CALENDAR_YEARS_AHEAD).isoformat())
 
 
+def latest_completed(now: datetime) -> str:
+    """The last regular session whose close (early closes included) is at or before `now`.
+
+    Moved here from the deleted bottom_paper.py (2026-12-08); state.last_completed_session uses it."""
+    calendar = market_calendar()
+    day = calendar.date_to_session(now.astimezone(NY).date(), direction="previous")
+    if calendar.session_close(day) > now:
+        day = calendar.previous_session(day)
+    return day.date().isoformat()
+
+
 def is_us_session(day: date) -> bool:
     """Regular NYSE session (full or early close). Past the calendar's end only weekdays count."""
     cal = market_calendar()

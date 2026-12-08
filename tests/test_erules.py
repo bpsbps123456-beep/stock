@@ -10,7 +10,7 @@ import numpy as np
 import pandas as pd
 
 from desk import erules
-from desk.news import market_calendar
+from desk.config import market_calendar
 
 
 def series(n: int = 140, start: float = 100.0) -> dict[str, np.ndarray]:
@@ -177,6 +177,24 @@ class ReactionDayTests(unittest.TestCase):
         self.assertEqual(erules.reaction_day(self.cal, None, "2026-10-22", "time-not-supplied", "2026-10-22 16:00"), ("2026-10-23", "yf"))
         self.assertEqual(erules.reaction_day(self.cal, None, "2026-10-22", "time-not-supplied", "2026-10-22 12:00"), (None, "unknown"))
         self.assertEqual(erules.reaction_day(self.cal, None, "2026-10-22", "time-not-supplied"), (None, "unknown"))
+
+
+class StockUniverseTests(unittest.TestCase):
+    def test_keeps_common_stocks_over_one_billion_and_caches_a_day(self) -> None:
+        rows = [{"symbol": "AAA", "name": "Alpha Inc. Common Stock", "marketCap": "5000000000", "sector": "Technology"},
+                {"symbol": "BBB", "name": "Beta Corp", "marketCap": "900000000"},              # 10억 달러 미만
+                {"symbol": "CCCW", "name": "Gamma Warrant", "marketCap": "2000000000"},         # 워런트
+                {"symbol": "DDD", "name": "Delta 6.5% Preferred", "marketCap": "3000000000"},   # 우선주
+                {"symbol": "E.F", "name": "Echo Class B", "marketCap": "4000000000"},           # 기호 형식
+                {"symbol": "GGG", "name": "Golf Co", "marketCap": "n/a"}]
+        reply = mock.Mock()
+        reply.json.return_value = {"data": {"rows": rows}}
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.object(erules, "UNIVERSE_PATH", Path(tmp) / "u.json"), \
+                mock.patch.object(erules.requests, "get", return_value=reply) as get:
+            self.assertEqual(sorted(erules.stock_universe(force=True)), ["AAA"])
+            self.assertEqual(erules.stock_universe()["AAA"]["sector"], "Technology")
+            self.assertEqual(get.call_count, 1)  # 두 번째는 하루 캐시
 
 
 class FinalCloseTests(unittest.TestCase):
