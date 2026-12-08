@@ -1,6 +1,7 @@
 "use strict";
-/* 시즌 계기판 — renders /api/season in 전략·시즌 관찰 탭 (#season, 정본 docs/desk_system.md §11.2).
-   관찰용: 7종목 규칙·주문 초안을 바꾸지 않는다. 2026-12-08부터 성격 다이얼만 보인다(급락 경계·두 다이얼·사후 재생표 삭제).
+/* 시즌 계기판(성격 다이얼) — renders /api/season inside the 후보 순위 card (#rank > #season, 정본 docs/desk_system.md §11.2).
+   관찰용: 7종목 규칙·주문 초안을 바꾸지 않는다. 2026-12-08 성격 다이얼만 남기고(급락 경계·두 다이얼·사후 재생표 삭제)
+   TIME 주간 7종목의 대안 옵션이라 같은 날 후보 순위 카드 안으로 옮겼다(사용자 제안).
    Reuses h()/$/mount/md/pct/cls/table/lineChart/swatch/toast/pctAbs from app.js. */
 
 const SS = { data: null, loading: null, at: 0 };
@@ -16,12 +17,12 @@ async function ssLoad(force) {
   if (SS.loading) return SS.loading;
   SS.loading = fetch("/api/season" + (force ? "?refresh=1" : ""), { cache: "no-store" })
     .then(async (r) => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || r.statusText); return j; })
-    .then((d) => { SS.data = d; ssRender(); if (force) toast("시즌 계기판을 다시 계산했어요"); })
+    .then((d) => { SS.data = d; ssRender(); if (force) toast("성격 다이얼을 다시 계산했어요"); })
     .catch((e) => {
       SS.data = {
         error: /not found/i.test(e.message)
           ? "데스크 서버를 다시 켜 주세요."
-          : "시즌 계기판 계산 실패: " + e.message,
+          : "성격 다이얼 계산 실패: " + e.message,
       };
       ssRender();
     })
@@ -34,17 +35,17 @@ function ssRender() {
   if (!host) return;
   const d = SS.data;
   if (!d) {
-    mount(host, h("div", { class: "eyebrow" }, "시즌 계기판 · 관찰용"),
+    mount(host, h("div", { class: "eyebrow" }, "시험 옵션 · 성격 다이얼"),
       h("p", { class: "muted" }, "장세 계산 중…"));
     return;
   }
   if (d.error) {
-    mount(host, h("div", { class: "eyebrow" }, "시즌 계기판 · 관찰용"),
+    mount(host, h("div", { class: "eyebrow" }, "시험 옵션 · 성격 다이얼"),
       h("p", { class: "err" }, d.error));
     return;
   }
   if (!d.pick) {  // 화면 파일만 새것이고 서버는 옛 계산 코드일 때(야간데스크.cmd는 켜진 서버를 다시 쓴다)
-    mount(host, h("div", { class: "eyebrow" }, "시즌 계기판 · 관찰용"),
+    mount(host, h("div", { class: "eyebrow" }, "시험 옵션 · 성격 다이얼"),
       h("p", { class: "err" }, "데스크 서버가 이전 버전이에요. '야간 데스크 — 이 창을 닫으면 꺼집니다' 서버 창을 닫고 다시 켜 주세요."));
     return;
   }
@@ -88,12 +89,16 @@ function ssRender() {
   mount(host,
     h("div", { class: "ss-head" },
       h("div", {},
-        h("div", { class: "eyebrow" }, `시즌 계기판 · ${md(d.as_of)} 종가`),
-        h("h2", {}, "지금 장세: ", h("span", { class: `ss-season ss-${seasonTone}` }, d.season.label)),
+        h("div", { class: "eyebrow" }, `시험 옵션 · 성격 다이얼 · ${md(d.as_of)} 종가`),
+        h("h3", {}, "지금 장세: ", h("span", { class: `ss-season ss-${seasonTone}` }, d.season.label),
+          ` → ${SS_PICK[p.pick]} 쪽`),
         h("p", {}, SS_WHY[d.season.label] || d.season.why)),
       h("div", { class: "ss-head-actions" },
-        h("span", { class: "status-pill" }, "관찰·주문 미반영"),
+        h("span", { class: "status-pill" }, "채택 전 시험·주문 미반영"),
         h("button", { class: "btn", type: "button", onclick: (e) => { e.currentTarget.disabled = true; ssLoad(true); } }, "↻ 다시 계산"))),
+    h("p", { class: "ss-lead" },
+      "위 7종목 규칙의 대안 옵션이에요. 모멘텀 성적이 음수가 되면 '최근 5일 급락 7종목'으로 바꿔 드는 규칙을 11/20부터 실제 결과로 채점해요. "
+      + "7종목 모드(SOXX 100일선 위)일 때만 의미가 있고, 방어 모드에서는 어느 쪽도 사지 않아요."),
     kpis,
     h("div", { class: "ss-grid" },
       h("div", { class: "ss-panel" },
