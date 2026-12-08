@@ -1,0 +1,239 @@
+//@version=6
+// 2026-12-08 검증용 사본: 원본(cup_with_handle_20261202/tradingview_cwh.pine) 계산은 그대로 두고 맨 아래 집계 출력만 더했다.
+indicator("60분봉 컵앤핸들 집계 검증", shorttitle = "CWH 60 stats", overlay = true, max_bars_back = 64)
+
+string cupMode = input.string("국지 고점 (ANT)", "컵의 왼쪽 고점", options = ["국지 고점 (ANT)", "30봉 최고점"])
+float takeProfitR = input.float(1.0, "익절 목표 (R)", options = [1.0, 1.5], tooltip = "1R은 모형 진입가에서 손잡이 저점까지의 거리입니다.")
+bool manualOnly = input.bool(false, "한국시간 자정 전 당일 진입만", tooltip = "해당 미국 거래일의 봉 마감과 다음 봉 시가가 모두 한국시간 08:00~24:00이면 진입을 표시합니다.")
+bool showRegularReference = input.bool(false, "정규장 돌파 참고 표시", tooltip = "확장거래·24시간 차트에 정규장 컵앤핸들 돌파를 참고로 표시합니다. 매수·매도와 알림은 선택한 차트 세션으로 계산합니다.")
+int statStart = input.time(timestamp("2026-07-01T00:00:00-04:00"), "집계 시작(진입 시각 기준)")
+
+const string SEOUL = "Asia/Seoul"
+const int HOLD_BARS = 35
+const int EXIT_STOP = 1
+const int EXIT_TARGET = 2
+const int EXIT_TIME = 3
+
+if barstate.isfirst
+    if not chart.is_standard or not timeframe.isminutes or timeframe.multiplier != 60
+        runtime.error("일반 캔들 60분 차트에서 사용하세요.")
+    if syminfo.timezone != "America/New_York"
+        runtime.error("뉴욕 시간대의 미국 주식 차트에서 사용하세요.")
+
+cupFits(int leftAgo, int rimAgo, float pullback) =>
+    int lowAgo = rimAgo + 1
+    for ago = rimAgo + 2 to leftAgo - 1
+        // Prefer the earliest bar on a tied low, as in numpy.argmin.
+        if low[ago] <= low[lowAgo]
+            lowAgo := ago
+    float trough = low[lowAgo]
+    float leftHigh = high[leftAgo]
+    float rimHigh = high[rimAgo]
+    float depth = leftHigh - trough
+    int leftLeg = leftAgo - lowAgo
+    int rightLeg = lowAgo - rimAgo
+    bool legsFit = math.min(leftLeg, rightLeg) >= 4 and math.max(leftLeg, rightLeg) <= 3 * math.min(leftLeg, rightLeg)
+    bool fits = false
+    if legsFit and leftHigh > 0 and depth / leftHigh >= 0.05 and depth / leftHigh <= 0.28
+        bool rimsFit = rimHigh >= leftHigh - 0.40 * depth and rimHigh <= leftHigh + 0.15 * depth
+        float pullbackFraction = pullback / depth
+        if rimsFit and pullbackFraction >= 0.10 and pullbackFraction <= 0.45
+            bool recoveryFits = true
+            for ago = rimAgo + 1 to lowAgo - 1
+                if high[ago] > rimHigh
+                    recoveryFits := false
+                    break
+            if recoveryFits
+                int closesNearTrough = 0
+                for ago = rimAgo + 1 to leftAgo - 1
+                    if close[ago] <= trough + 0.35 * depth
+                        closesNearTrough += 1
+                fits := closesNearTrough >= 3
+    fits
+
+findBreakout(bool strict) =>
+    float breakout = na
+    float handleLow = na
+    // History offsets count backward from the confirming close.
+    for handleBars = 2 to 6
+        int rimAgo = handleBars + 1
+        float rimHigh = high[rimAgo]
+        if rimHigh <= 0 or not (close[1] <= rimHigh and close > rimHigh)
+            continue
+        float handleHigh = high[handleBars]
+        float lowestHandle = low[handleBars]
+        for ago = 1 to handleBars - 1
+            handleHigh := math.max(handleHigh, high[ago])
+            lowestHandle := math.min(lowestHandle, low[ago])
+        float pullback = rimHigh - lowestHandle
+        if handleHigh > rimHigh or pullback / rimHigh < 0.005 or pullback / rimHigh > 0.10
+            continue
+        bool found = false
+        if strict
+            if bar_index >= rimAgo + 30
+                int leftAgo = rimAgo + 1
+                for ago = rimAgo + 2 to rimAgo + 30
+                    if high[ago] >= high[leftAgo]
+                        leftAgo := ago
+                found := leftAgo - rimAgo >= 10 and cupFits(leftAgo, rimAgo, pullback)
+        else
+            int oldestAgo = math.min(rimAgo + 30, bar_index - 2)
+            for ago = rimAgo + 10 to oldestAgo
+                float candidate = high[ago]
+                bool localHigh = candidate >= high[ago - 2] and candidate >= high[ago - 1] and candidate >= high[ago + 1] and candidate >= high[ago + 2]
+                if localHigh and cupFits(ago, rimAgo, pullback)
+                    found := true
+                    break
+        if found
+            breakout := rimHigh
+            handleLow := lowestHandle
+            break
+    [breakout, handleLow]
+
+bool barHasPrices = not na(open) and not na(high) and not na(low) and not na(close)
+int barsSinceMissing = ta.barssince(not barHasPrices)
+bool haveHistory = bar_index >= 33 and (na(barsSinceMissing) or barsSinceMissing > 37)
+bool strictCup = cupMode == "30봉 최고점"
+
+regularBreakoutReference(bool strict) =>
+    var float lastPivot = na
+    var int lastBreakAt = na
+    if haveHistory
+        [pivot, _] = findBreakout(strict)
+        if not na(pivot)
+            lastPivot := pivot
+            lastBreakAt := time_close
+    [lastPivot, lastBreakAt, lastPivot[1], lastBreakAt[1]]
+
+var float queuedStop = na
+var float openEntry = na
+var float openStop = na
+var int barsHeld = 0
+var int openEntryTime = na
+
+bool eligibleOpen = not manualOnly or (time_tradingday == time_tradingday[1] and hour(time, SEOUL) >= 8)
+bool buy = not na(queuedStop) and not na(open) and eligibleOpen and open > queuedStop
+bool gapCancelled = not na(queuedStop) and not na(open) and eligibleOpen and open <= queuedStop
+float tradeEntry = buy ? open : openEntry
+float tradeStop = buy ? queuedStop : openStop
+int tradeEntryTime = buy ? time : openEntryTime
+float tradeTarget = tradeEntry + takeProfitR * (tradeEntry - tradeStop)
+bool occupied = not na(tradeEntry)
+int holdCount = buy ? 1 : barsHeld + 1
+
+// Evaluate exits on a closed bar. For ambiguous intrabar touches, use the stop.
+int exitReason = 0
+float exitPrice = na
+if barstate.isconfirmed and occupied and barHasPrices
+    if open <= tradeStop
+        exitReason := EXIT_STOP
+        exitPrice := open
+    else if open >= tradeTarget
+        exitReason := EXIT_TARGET
+        exitPrice := open
+    else if low <= tradeStop
+        exitReason := EXIT_STOP
+        exitPrice := tradeStop
+    else if high >= tradeTarget
+        exitReason := EXIT_TARGET
+        exitPrice := tradeTarget
+    else if holdCount >= HOLD_BARS
+        exitReason := EXIT_TIME
+        exitPrice := close
+
+bool sell = exitReason != 0
+bool eligibleClose = not manualOnly or (not session.islastbar and hour(time_close, SEOUL) >= 8)
+float signalPivot = na
+float signalStop = na
+if barstate.isconfirmed
+    // Carry state forward only on close. A new entry marker uses the known open.
+    bool stillOpen = occupied and barHasPrices and not sell
+    openEntry := stillOpen ? tradeEntry : na
+    openStop := stillOpen ? tradeStop : na
+    openEntryTime := stillOpen ? tradeEntryTime : na
+    barsHeld := stillOpen ? holdCount : 0
+    queuedStop := na
+    if not occupied and haveHistory and eligibleClose
+        [pivot, stop] = findBreakout(strictCup)
+        signalPivot := pivot
+        signalStop := stop
+        queuedStop := stop
+
+bool confirmedBreakout = not na(signalPivot)
+float visibleStop = occupied ? tradeStop : signalStop
+plot(signalPivot, "돌파선", color = #5A8CE2, style = plot.style_circles, linewidth = 2)
+plot(tradeEntry, "모형 진입가", color = #8092A4, style = plot.style_linebr)
+plot(visibleStop, "손절선", color = #CE4858, style = plot.style_linebr, linewidth = 2)
+plot(tradeTarget, "익절선", color = #159976, style = plot.style_linebr, linewidth = 2)
+plot(exitPrice, "모형 청산가", display = display.data_window)
+
+plotshape(confirmedBreakout, title = "돌파", style = shape.diamond, location = location.abovebar, color = #5A8CE2, size = size.tiny)
+plotshape(buy, title = "매수", style = shape.labelup, location = location.belowbar, color = #167C64, text = "매수", textcolor = color.white, size = size.small)
+plotshape(exitReason == EXIT_STOP, title = "손절", style = shape.labeldown, location = location.abovebar, color = #B7384C, text = "손절", textcolor = color.white, size = size.small)
+plotshape(exitReason == EXIT_TARGET, title = "익절", style = shape.labeldown, location = location.abovebar, color = #167C64, text = "익절", textcolor = color.white, size = size.small)
+plotshape(exitReason == EXIT_TIME, title = "시간 종료", style = shape.labeldown, location = location.abovebar, color = #536273, text = "시간 종료", textcolor = color.white, size = size.small)
+plotshape(gapCancelled, title = "진입 취소", style = shape.xcross, location = location.belowbar, color = #B7384C, size = size.tiny)
+
+var int lastRegularLabelAt = na
+if showRegularReference
+    string regularTicker = ticker.modify(syminfo.tickerid, session = session.regular)
+    [refPivot, refAt, priorPivot, priorAt] = request.security(regularTicker, timeframe.period, regularBreakoutReference(strictCup), lookahead = barmerge.lookahead_off, ignore_invalid_symbol = true)
+    // Regular and extended hourly bars can close at different times.
+    bool refHasClosed = not na(refAt) and refAt <= time_close
+    int confirmedAt = refHasClosed ? refAt : priorAt
+    float confirmedPivot = refHasClosed ? refPivot : priorPivot
+    bool newReference = not na(confirmedAt) and confirmedAt <= time_close and (na(lastRegularLabelAt) or confirmedAt > lastRegularLabelAt)
+    if syminfo.session != session.regular and barstate.isconfirmed and newReference
+        label.new(confirmedAt, confirmedPivot, "RTH 돌파", xloc = xloc.bar_time, style = label.style_label_down, color = #7052B5, textcolor = color.white, size = size.tiny, tooltip = "정규장 컵앤핸들 돌파 참고 표시")
+        lastRegularLabelAt := confirmedAt
+
+alertcondition(confirmedBreakout, "돌파 확정", '{{ticker}} 컵앤핸들 돌파 확정 | 돌파선 {{plot("돌파선")}} | 손절선 {{plot("손절선")}}')
+alertcondition(buy and barstate.isnew, "매수 시가", '{{ticker}} 모형 진입 {{open}} | 손절선 {{plot("손절선")}} | 익절선 {{plot("익절선")}}')
+alertcondition(sell, "매도 확정", '{{ticker}} 컵앤핸들 모형 청산 {{plot("모형 청산가")}}')
+
+// Select "Any alert() function call" to receive both close-confirmed alerts.
+if confirmedBreakout
+    alert(syminfo.ticker + " 컵앤핸들 돌파 확정 | 돌파선 " + str.tostring(signalPivot, format.mintick) + " | 손절선 " + str.tostring(signalStop, format.mintick), alert.freq_once_per_bar_close)
+if sell
+    string exitLabel = exitReason == EXIT_STOP ? "손절" : exitReason == EXIT_TARGET ? "익절" : "시간 종료"
+    alert(syminfo.ticker + " 컵앤핸들 " + exitLabel + " | 모형 청산가 " + str.tostring(exitPrice, format.mintick), alert.freq_once_per_bar_close)
+
+// ── 검증용 집계: 진입 시각이 집계 시작 이후인 닫힌 모형 거래만 센다(계산·표시는 원본과 같음) ──
+var int stN = 0
+var int stWin = 0
+var float stSumRet = 0.0
+var float stSumR = 0.0
+var int stStop = 0
+var int stTarget = 0
+var int stTime = 0
+var int stGap = 0
+var int stSig = 0
+var int firstBarTime = time
+if sell and tradeEntryTime >= statStart
+    float tradeRet = exitPrice / tradeEntry - 1
+    stN += 1
+    stWin += tradeRet > 0 ? 1 : 0
+    stSumRet += tradeRet
+    stSumR += (exitPrice - tradeEntry) / (tradeEntry - tradeStop)
+    if exitReason == EXIT_STOP
+        stStop += 1
+    else if exitReason == EXIT_TARGET
+        stTarget += 1
+    else
+        stTime += 1
+if gapCancelled and time >= statStart
+    stGap += 1
+if confirmedBreakout and time >= statStart
+    stSig += 1
+plot(stN, "stN", display = display.none)
+plot(stWin, "stWin", display = display.none)
+plot(stSumRet, "stSumRet", display = display.none)
+plot(stSumR, "stSumR", display = display.none)
+plot(stStop, "stStop", display = display.none)
+plot(stTarget, "stTarget", display = display.none)
+plot(stTime, "stTime", display = display.none)
+plot(stGap, "stGap", display = display.none)
+plot(stSig, "stSig", display = display.none)
+plot(occupied ? 1 : 0, "stOpen", display = display.none)
+plot(bar_index, "stBars", display = display.none)
+plot(firstBarTime, "stFirst", display = display.none)

@@ -1,0 +1,225 @@
+//@version=6
+// 2026-12-08 트레이딩뷰 서버 대조용(code/make_tv_batch.py가 만든다). cupFits·findBreakout은 원본 글자 그대로.
+indicator("CWH 60 batch", overlay = true, max_bars_back = 64)
+
+string cupMode = input.string("국지 고점 (ANT)", "컵의 왼쪽 고점", options = ["국지 고점 (ANT)", "30봉 최고점"])
+float takeProfitR = input.float(1.0, "익절 목표 (R)", options = [1.0, 1.5])
+int statStart = input.time(timestamp("2026-07-01T00:00:00-04:00"), "집계 시작(진입 시각)")
+int calcFrom = input.time(timestamp("2026-05-01T00:00:00-04:00"), "계산 시작")
+int calcTo = input.time(timestamp("2026-12-07T16:00:00-05:00"), "계산 끝(이 시각부터 얼림)")
+string sym1 = input.string("", "종목 1")
+string sym2 = input.string("", "종목 2")
+string sym3 = input.string("", "종목 3")
+string sym4 = input.string("", "종목 4")
+bool strictCup = cupMode == "30봉 최고점"
+
+const string SEOUL = "Asia/Seoul"
+const int HOLD_BARS = 35
+const int EXIT_STOP = 1
+const int EXIT_TARGET = 2
+const int EXIT_TIME = 3
+
+cupFits(int leftAgo, int rimAgo, float pullback) =>
+    int lowAgo = rimAgo + 1
+    for ago = rimAgo + 2 to leftAgo - 1
+        // Prefer the earliest bar on a tied low, as in numpy.argmin.
+        if low[ago] <= low[lowAgo]
+            lowAgo := ago
+    float trough = low[lowAgo]
+    float leftHigh = high[leftAgo]
+    float rimHigh = high[rimAgo]
+    float depth = leftHigh - trough
+    int leftLeg = leftAgo - lowAgo
+    int rightLeg = lowAgo - rimAgo
+    bool legsFit = math.min(leftLeg, rightLeg) >= 4 and math.max(leftLeg, rightLeg) <= 3 * math.min(leftLeg, rightLeg)
+    bool fits = false
+    if legsFit and leftHigh > 0 and depth / leftHigh >= 0.05 and depth / leftHigh <= 0.28
+        bool rimsFit = rimHigh >= leftHigh - 0.40 * depth and rimHigh <= leftHigh + 0.15 * depth
+        float pullbackFraction = pullback / depth
+        if rimsFit and pullbackFraction >= 0.10 and pullbackFraction <= 0.45
+            bool recoveryFits = true
+            for ago = rimAgo + 1 to lowAgo - 1
+                if high[ago] > rimHigh
+                    recoveryFits := false
+                    break
+            if recoveryFits
+                int closesNearTrough = 0
+                for ago = rimAgo + 1 to leftAgo - 1
+                    if close[ago] <= trough + 0.35 * depth
+                        closesNearTrough += 1
+                fits := closesNearTrough >= 3
+    fits
+
+findBreakout(bool strict) =>
+    float breakout = na
+    float handleLow = na
+    // History offsets count backward from the confirming close.
+    for handleBars = 2 to 6
+        int rimAgo = handleBars + 1
+        float rimHigh = high[rimAgo]
+        if rimHigh <= 0 or not (close[1] <= rimHigh and close > rimHigh)
+            continue
+        float handleHigh = high[handleBars]
+        float lowestHandle = low[handleBars]
+        for ago = 1 to handleBars - 1
+            handleHigh := math.max(handleHigh, high[ago])
+            lowestHandle := math.min(lowestHandle, low[ago])
+        float pullback = rimHigh - lowestHandle
+        if handleHigh > rimHigh or pullback / rimHigh < 0.005 or pullback / rimHigh > 0.10
+            continue
+        bool found = false
+        if strict
+            if bar_index >= rimAgo + 30
+                int leftAgo = rimAgo + 1
+                for ago = rimAgo + 2 to rimAgo + 30
+                    if high[ago] >= high[leftAgo]
+                        leftAgo := ago
+                found := leftAgo - rimAgo >= 10 and cupFits(leftAgo, rimAgo, pullback)
+        else
+            int oldestAgo = math.min(rimAgo + 30, bar_index - 2)
+            for ago = rimAgo + 10 to oldestAgo
+                float candidate = high[ago]
+                bool localHigh = candidate >= high[ago - 2] and candidate >= high[ago - 1] and candidate >= high[ago + 1] and candidate >= high[ago + 2]
+                if localHigh and cupFits(ago, rimAgo, pullback)
+                    found := true
+                    break
+        if found
+            breakout := rimHigh
+            handleLow := lowestHandle
+            break
+    [breakout, handleLow]
+
+// 원본 전역 상태기계(108~160행)와 같은 순서·조건. active 밖에서는 상태를 바꾸지 않는다.
+simStats(bool manualOnly, bool strict, float tpR, int startAt, int fromAt, int toAt) =>
+    bool barHasPrices = not na(open) and not na(high) and not na(low) and not na(close)
+    int barsSinceMissing = ta.barssince(not barHasPrices)
+    bool haveHistory = bar_index >= 33 and (na(barsSinceMissing) or barsSinceMissing > 37)
+    int prevTradingDay = time_tradingday[1]
+    var float queuedStop = na
+    var float openEntry = na
+    var float openStop = na
+    var int barsHeld = 0
+    var int openEntryTime = na
+    var int stN = 0
+    var int stWin = 0
+    var float stSumRet = 0.0
+    var int stSig = 0
+    bool active = time >= fromAt and time < toAt
+    if active
+        bool eligibleOpen = not manualOnly or (time_tradingday == prevTradingDay and hour(time, SEOUL) >= 8)
+        bool buy = not na(queuedStop) and not na(open) and eligibleOpen and open > queuedStop
+        float tradeEntry = buy ? open : openEntry
+        float tradeStop = buy ? queuedStop : openStop
+        int tradeEntryTime = buy ? time : openEntryTime
+        float tradeTarget = tradeEntry + tpR * (tradeEntry - tradeStop)
+        bool occupied = not na(tradeEntry)
+        int holdCount = buy ? 1 : barsHeld + 1
+        int exitReason = 0
+        float exitPrice = na
+        if barstate.isconfirmed and occupied and barHasPrices
+            if open <= tradeStop
+                exitReason := EXIT_STOP
+                exitPrice := open
+            else if open >= tradeTarget
+                exitReason := EXIT_TARGET
+                exitPrice := open
+            else if low <= tradeStop
+                exitReason := EXIT_STOP
+                exitPrice := tradeStop
+            else if high >= tradeTarget
+                exitReason := EXIT_TARGET
+                exitPrice := tradeTarget
+            else if holdCount >= HOLD_BARS
+                exitReason := EXIT_TIME
+                exitPrice := close
+        bool sell = exitReason != 0
+        bool eligibleClose = not manualOnly or (not session.islastbar and hour(time_close, SEOUL) >= 8)
+        float signalPivot = na
+        if barstate.isconfirmed
+            bool stillOpen = occupied and barHasPrices and not sell
+            openEntry := stillOpen ? tradeEntry : na
+            openStop := stillOpen ? tradeStop : na
+            openEntryTime := stillOpen ? tradeEntryTime : na
+            barsHeld := stillOpen ? holdCount : 0
+            queuedStop := na
+            if not occupied and haveHistory and eligibleClose
+                [pivot, stop] = findBreakout(strict)
+                signalPivot := pivot
+                queuedStop := stop
+        if sell and tradeEntryTime >= startAt
+            float tradeRet = exitPrice / tradeEntry - 1
+            stN += 1
+            stWin += tradeRet > 0 ? 1 : 0
+            stSumRet += tradeRet
+        if not na(signalPivot) and time >= startAt
+            stSig += 1
+    [stN, stWin, stSumRet, stSig]
+
+string reg1 = ticker.modify(sym1 == "" ? syminfo.tickerid : sym1, session = session.regular)
+string ext1 = ticker.modify(sym1 == "" ? syminfo.tickerid : sym1, session = session.extended)
+[r1N, r1W, r1S, r1G] = request.security(reg1, "60", simStats(false, strictCup, takeProfitR, statStart, calcFrom, calcTo), lookahead = barmerge.lookahead_off, ignore_invalid_symbol = true)
+[e1N, e1W, e1S, e1G] = request.security(ext1, "60", simStats(false, strictCup, takeProfitR, statStart, calcFrom, calcTo), lookahead = barmerge.lookahead_off, ignore_invalid_symbol = true)
+[m1N, m1W, m1S, m1G] = request.security(ext1, "60", simStats(true, strictCup, takeProfitR, statStart, calcFrom, calcTo), lookahead = barmerge.lookahead_off, ignore_invalid_symbol = true)
+plot(r1N, "s1_rN")
+plot(r1W, "s1_rW")
+plot(r1S, "s1_rS")
+plot(r1G, "s1_rG")
+plot(e1N, "s1_eN")
+plot(e1W, "s1_eW")
+plot(e1S, "s1_eS")
+plot(e1G, "s1_eG")
+plot(m1N, "s1_mN")
+plot(m1W, "s1_mW")
+plot(m1S, "s1_mS")
+plot(m1G, "s1_mG")
+string reg2 = ticker.modify(sym2 == "" ? syminfo.tickerid : sym2, session = session.regular)
+string ext2 = ticker.modify(sym2 == "" ? syminfo.tickerid : sym2, session = session.extended)
+[r2N, r2W, r2S, r2G] = request.security(reg2, "60", simStats(false, strictCup, takeProfitR, statStart, calcFrom, calcTo), lookahead = barmerge.lookahead_off, ignore_invalid_symbol = true)
+[e2N, e2W, e2S, e2G] = request.security(ext2, "60", simStats(false, strictCup, takeProfitR, statStart, calcFrom, calcTo), lookahead = barmerge.lookahead_off, ignore_invalid_symbol = true)
+[m2N, m2W, m2S, m2G] = request.security(ext2, "60", simStats(true, strictCup, takeProfitR, statStart, calcFrom, calcTo), lookahead = barmerge.lookahead_off, ignore_invalid_symbol = true)
+plot(r2N, "s2_rN")
+plot(r2W, "s2_rW")
+plot(r2S, "s2_rS")
+plot(r2G, "s2_rG")
+plot(e2N, "s2_eN")
+plot(e2W, "s2_eW")
+plot(e2S, "s2_eS")
+plot(e2G, "s2_eG")
+plot(m2N, "s2_mN")
+plot(m2W, "s2_mW")
+plot(m2S, "s2_mS")
+plot(m2G, "s2_mG")
+string reg3 = ticker.modify(sym3 == "" ? syminfo.tickerid : sym3, session = session.regular)
+string ext3 = ticker.modify(sym3 == "" ? syminfo.tickerid : sym3, session = session.extended)
+[r3N, r3W, r3S, r3G] = request.security(reg3, "60", simStats(false, strictCup, takeProfitR, statStart, calcFrom, calcTo), lookahead = barmerge.lookahead_off, ignore_invalid_symbol = true)
+[e3N, e3W, e3S, e3G] = request.security(ext3, "60", simStats(false, strictCup, takeProfitR, statStart, calcFrom, calcTo), lookahead = barmerge.lookahead_off, ignore_invalid_symbol = true)
+[m3N, m3W, m3S, m3G] = request.security(ext3, "60", simStats(true, strictCup, takeProfitR, statStart, calcFrom, calcTo), lookahead = barmerge.lookahead_off, ignore_invalid_symbol = true)
+plot(r3N, "s3_rN")
+plot(r3W, "s3_rW")
+plot(r3S, "s3_rS")
+plot(r3G, "s3_rG")
+plot(e3N, "s3_eN")
+plot(e3W, "s3_eW")
+plot(e3S, "s3_eS")
+plot(e3G, "s3_eG")
+plot(m3N, "s3_mN")
+plot(m3W, "s3_mW")
+plot(m3S, "s3_mS")
+plot(m3G, "s3_mG")
+string reg4 = ticker.modify(sym4 == "" ? syminfo.tickerid : sym4, session = session.regular)
+string ext4 = ticker.modify(sym4 == "" ? syminfo.tickerid : sym4, session = session.extended)
+[r4N, r4W, r4S, r4G] = request.security(reg4, "60", simStats(false, strictCup, takeProfitR, statStart, calcFrom, calcTo), lookahead = barmerge.lookahead_off, ignore_invalid_symbol = true)
+[e4N, e4W, e4S, e4G] = request.security(ext4, "60", simStats(false, strictCup, takeProfitR, statStart, calcFrom, calcTo), lookahead = barmerge.lookahead_off, ignore_invalid_symbol = true)
+[m4N, m4W, m4S, m4G] = request.security(ext4, "60", simStats(true, strictCup, takeProfitR, statStart, calcFrom, calcTo), lookahead = barmerge.lookahead_off, ignore_invalid_symbol = true)
+plot(r4N, "s4_rN")
+plot(r4W, "s4_rW")
+plot(r4S, "s4_rS")
+plot(r4G, "s4_rG")
+plot(e4N, "s4_eN")
+plot(e4W, "s4_eW")
+plot(e4S, "s4_eS")
+plot(e4G, "s4_eG")
+plot(m4N, "s4_mN")
+plot(m4W, "s4_mW")
+plot(m4S, "s4_mS")
+plot(m4G, "s4_mG")
