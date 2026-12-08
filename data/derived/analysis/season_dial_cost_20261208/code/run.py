@@ -88,7 +88,7 @@ def window(days, close, name):
 
 
 def robust(days, closes):
-    """Weekly (ISO week) excess of each N vs N7 for dial and MOM, 10bp: excess, t, win share, without best 3 weeks."""
+    """Weekly (ISO week) excess of each N vs N7 for dial/MOM/REV: excess, t, win share, without best 3 weeks."""
     out = {}
     wk_end = [j for j in range(len(days)) if j == len(days) - 1 or S.iso_week(days[j + 1]) != S.iso_week(days[j])]
     for fam in ("dial", "MOM", "REV"):
@@ -140,8 +140,7 @@ def main():
             for tag, c in COSTS.items():
                 close, orders, turn = simulate(book, days, pk, mom_w, rev_w, c)
                 rec[tag] = {w: window(days, close, w) for w in WINDOWS}
-                if tag == "10bp":
-                    closes[f"{label}_N{n}"] = close
+                closes.setdefault(tag, {})[f"{label}_N{n}"] = close
                 if tag == "0bp":
                     rec["orders_2026"] = int(orders.sum())
                     rec["trade_days_2026"] = int((turn > 0).sum())
@@ -156,7 +155,10 @@ def main():
                         out["switch_day_orders"] = {days[j]: int(orders[j]) for j in range(len(days)) if days[j] in sw_days}
             out["variants"][f"{label}_N{n}"] = rec
     assert out["reproduce_desk_chain_max_abs"] < 1e-9, out["reproduce_desk_chain_max_abs"]
-    out["robust_vs_N7"] = robust(days, closes)
+    # 본값은 비용 0%(docs/desk_system.md §1). 편도 0.10%는 민감도.
+    out["cost_basis"] = "0bp (docs/desk_system.md §1)"
+    out["robust_vs_N7"] = robust(days, closes["0bp"])
+    out["robust_vs_N7_10bp"] = robust(days, closes["10bp"])
 
     os.makedirs(OUT, exist_ok=True)
     with open(os.path.join(OUT, "summary.json"), "w", encoding="utf-8") as f:
