@@ -1,0 +1,2896 @@
+{
+ "warning": null,
+ "prices_fetched_at": "2026-12-08T06:52:53+00:00",
+ "records": [
+  {
+   "id": "2026-10-28-soxx-rebound-top10",
+   "status": "완료",
+   "bench_return": -0.22939412221748323,
+   "baskets": {
+    "picks": {
+     "return": -0.29363442866503714,
+     "excess": -0.06424030644755391,
+     "alpha": 0.021438398200676057,
+     "beat": 1,
+     "n": 10
+    },
+    "rule10": {
+     "return": -0.29849138267442443,
+     "excess": -0.0690972604569412,
+     "alpha": 0.02768411970661494,
+     "beat": 1,
+     "n": 10
+    },
+    "july10": {
+     "return": -0.30954176648508813,
+     "excess": -0.0801476442676049,
+     "alpha": 0.09572882923653947,
+     "beat": 4,
+     "n": 10
+    },
+    "beta10": {
+     "return": -0.3126124562789736,
+     "excess": -0.08321833406149037,
+     "alpha": 0.1088304250589866,
+     "beat": 3,
+     "n": 10
+    },
+    "excluded5": {
+     "return": -0.3116979607483367,
+     "excess": -0.08230383853085349,
+     "alpha": -0.02541409622091767,
+     "beat": 2,
+     "n": 5
+    },
+    "all43": {
+     "return": -0.22334908614298324,
+     "excess": 0.006045036074499993,
+     "alpha": 0.053277285839079785,
+     "beat": 22,
+     "n": 43
+    }
+   },
+   "claims": [
+    {
+     "id": "m1",
+     "group": "시장",
+     "kind": "benchmark_return",
+     "probability": 0.6,
+     "state": "miss",
+     "observed": -0.22939412221748323,
+     "threshold": 0.0,
+     "text": "한 달 뒤(11/27 종가) SOXX가 기준가(10/28 종가)보다 높다"
+    },
+    {
+     "id": "m2",
+     "group": "시장",
+     "kind": "benchmark_min_close",
+     "probability": 0.75,
+     "state": "miss",
+     "observed": 123.4000015258789,
+     "threshold": 158.56333333333333,
+     "text": "한 달 동안 SOXX 종가가 10/22 저점 475.69 아래로 내려가지 않는다"
+    },
+    {
+     "id": "m3",
+     "group": "시장",
+     "kind": "benchmark_return",
+     "probability": 0.3,
+     "state": "miss",
+     "observed": -0.22939412221748323,
+     "threshold": 0.1,
+     "text": "SOXX가 한 달에 +10% 넘게 오른다(본격 반등)"
+    },
+    {
+     "id": "m4",
+     "group": "시장",
+     "kind": "manual",
+     "probability": 0.85,
+     "state": "manual",
+     "observed": null,
+     "threshold": null,
+     "text": "MSFT·GOOGL(10/28)·AMZN(10/29)이 AI 설비투자 계획을 낮추지 않는다"
+    },
+    {
+     "id": "b1",
+     "group": "탑픽 성적",
+     "kind": "basket_excess",
+     "probability": 0.6,
+     "state": "miss",
+     "observed": -0.06424030644755391,
+     "threshold": 0.0,
+     "text": "탑픽 10(같은 금액)이 SOXX보다 더 오른다"
+    },
+    {
+     "id": "b2",
+     "group": "탑픽 성적",
+     "kind": "basket_excess",
+     "probability": 0.55,
+     "state": "hit",
+     "observed": 0.021438398200676057,
+     "threshold": 0.0,
+     "text": "베타(1.37배)를 감안해도 SOXX를 이긴다 — 레버리지가 아니라 종목 선택 효과"
+    },
+    {
+     "id": "b3",
+     "group": "탑픽 성적",
+     "kind": "basket_excess",
+     "probability": 0.55,
+     "state": "miss",
+     "observed": -0.0702853425220539,
+     "threshold": 0.0,
+     "text": "반도체 43종목 같은 금액 바스켓보다 더 오른다"
+    },
+    {
+     "id": "b4",
+     "group": "탑픽 성적",
+     "kind": "basket_excess",
+     "probability": 0.6,
+     "state": "miss",
+     "observed": -0.07429043103586341,
+     "threshold": 0.0,
+     "text": "베타를 감안하면 '7월 반등 상위 10'보다 낫다 — 7월 주도주 재매수는 베타 이상을 주지 못한다"
+    },
+    {
+     "id": "b5",
+     "group": "탑픽 성적",
+     "kind": "basket_excess",
+     "probability": 0.55,
+     "state": "hit",
+     "observed": 0.004856954009387293,
+     "threshold": 0.0,
+     "text": "점수 규칙 그대로(SIMO)보다 내 교체(AMD)가 낫다"
+    },
+    {
+     "id": "b6",
+     "group": "탑픽 성적",
+     "kind": "basket_count_beat",
+     "probability": 0.5,
+     "state": "miss",
+     "observed": 1,
+     "threshold": 6,
+     "text": "10개 중 6개 이상이 SOXX를 이긴다"
+    },
+    {
+     "id": "b7",
+     "group": "탑픽 성적",
+     "kind": "basket_excess",
+     "probability": 0.55,
+     "state": "hit",
+     "observed": 0.018063532083299583,
+     "threshold": 0.0,
+     "text": "일부러 뺀 5종목(NVDA·AVGO·SNDK·AXTI·TSM)보다 더 오른다"
+    },
+    {
+     "id": "f1",
+     "group": "요인",
+     "kind": "factor_rho",
+     "probability": 0.6,
+     "state": "miss",
+     "observed": -0.271244071010141,
+     "threshold": 0.0,
+     "text": "실적 전망 상향 폭(30·90일)이 클수록 한 달 동안 더 오른다 — 핵심 가정"
+    },
+    {
+     "id": "f2",
+     "group": "요인",
+     "kind": "factor_rho",
+     "probability": 0.6,
+     "state": "miss",
+     "observed": -0.6575052854122622,
+     "threshold": 0.0,
+     "text": "베타가 클수록 더 오른다(반등이 이어지면)"
+    },
+    {
+     "id": "f3",
+     "group": "요인",
+     "kind": "factor_rho",
+     "probability": 0.65,
+     "state": "hit",
+     "observed": -0.2254605859257022,
+     "threshold": 0.1,
+     "text": "7월 반등에서 베타 몫을 뺀 '7월 주도력'은 이번 한 달 수익을 설명하지 못한다(ρ ≤ 0.10)"
+    },
+    {
+     "id": "f4",
+     "group": "요인",
+     "kind": "factor_rho",
+     "probability": 0.55,
+     "state": "hit",
+     "observed": -0.01917849592268197,
+     "threshold": 0.0,
+     "text": "공매도 비율이 높을수록 덜 오른다"
+    },
+    {
+     "id": "f5",
+     "group": "요인",
+     "kind": "factor_rho",
+     "probability": 0.55,
+     "state": "miss",
+     "observed": -0.1644518272425249,
+     "threshold": 0.0,
+     "text": "반등 초반(10/22→10/27)에 많이 오른 종목이 계속 더 오른다"
+    },
+    {
+     "id": "x_MU",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.6,
+     "state": "miss",
+     "observed": -0.11262145393632661,
+     "threshold": 0.0,
+     "text": "MU가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "eps_MU",
+     "group": "종목",
+     "kind": "eps_change",
+     "probability": 0.75,
+     "state": "miss",
+     "observed": -0.009568483465020029,
+     "threshold": 0.0,
+     "text": "MU: 다음 회계연도 EPS 컨센서스가 11/27까지 더 오른다(기록 206.89)"
+    },
+    {
+     "id": "x_WDC",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.6,
+     "state": "miss",
+     "observed": -0.0337359344920688,
+     "threshold": 0.0,
+     "text": "WDC가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "eps_WDC",
+     "group": "종목",
+     "kind": "eps_change",
+     "probability": 0.6,
+     "state": "miss",
+     "observed": -0.017565222384248947,
+     "threshold": 0.0,
+     "text": "WDC: 다음 회계연도 EPS 컨센서스가 11/27까지 더 오른다(기록 40.40)"
+    },
+    {
+     "id": "x_MRVL",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.55,
+     "state": "miss",
+     "observed": -0.21213181978614104,
+     "threshold": 0.0,
+     "text": "MRVL가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "e_MRVL",
+     "group": "종목",
+     "kind": "event_excess",
+     "probability": 0.55,
+     "state": "miss",
+     "observed": -0.1229306794408781,
+     "threshold": 0.0,
+     "text": "MRVL: MSFT·GOOGL·AMZN 실적 뒤 이틀 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_FORM",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.5,
+     "state": "miss",
+     "observed": -0.09623364465709727,
+     "threshold": 0.0,
+     "text": "FORM가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "e_FORM",
+     "group": "종목",
+     "kind": "event_excess",
+     "probability": 0.5,
+     "state": "miss",
+     "observed": -0.1010091996195347,
+     "threshold": 0.0,
+     "text": "FORM: 10/28 실적 다음 날 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_ALAB",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.55,
+     "state": "miss",
+     "observed": -0.07464360375069512,
+     "threshold": 0.0,
+     "text": "ALAB가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "e_ALAB",
+     "group": "종목",
+     "kind": "event_excess",
+     "probability": 0.5,
+     "state": "miss",
+     "observed": -0.012926372150047105,
+     "threshold": 0.0,
+     "text": "ALAB: 11/3 실적 다음 날 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_LRCX",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.55,
+     "state": "miss",
+     "observed": -0.01144587101944905,
+     "threshold": 0.0,
+     "text": "LRCX가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "eps_LRCX",
+     "group": "종목",
+     "kind": "eps_change",
+     "probability": 0.65,
+     "state": "hit",
+     "observed": 0.008062956724657257,
+     "threshold": 0.0,
+     "text": "LRCX: 다음 회계연도 EPS 컨센서스가 11/27까지 더 오른다(기록 12.15)"
+    },
+    {
+     "id": "x_STX",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.55,
+     "state": "miss",
+     "observed": -0.04040253801893756,
+     "threshold": 0.0,
+     "text": "STX가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "eps_STX",
+     "group": "종목",
+     "kind": "eps_change",
+     "probability": 0.7,
+     "state": "hit",
+     "observed": 0.11760043106862711,
+     "threshold": 0.02,
+     "text": "STX: 가이던스 상향으로 다음 회계연도 EPS 컨센서스가 11/27까지 2% 넘게 오른다(기록 57.44)"
+    },
+    {
+     "id": "x_AMD",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.5,
+     "state": "miss",
+     "observed": -0.03666630452845898,
+     "threshold": 0.0,
+     "text": "AMD가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "e_AMD",
+     "group": "종목",
+     "kind": "event_excess",
+     "probability": 0.5,
+     "state": "hit",
+     "observed": 0.04146104186329658,
+     "threshold": 0.0,
+     "text": "AMD: 11/3 실적 다음 날 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_MTSI",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.5,
+     "state": "hit",
+     "observed": 0.03251382276814929,
+     "threshold": 0.0,
+     "text": "MTSI가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "e_MTSI",
+     "group": "종목",
+     "kind": "event_excess",
+     "probability": 0.5,
+     "state": "miss",
+     "observed": -0.004382819555169726,
+     "threshold": 0.0,
+     "text": "MTSI: 11/5 실적 앞뒤 이틀 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_ASX",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.5,
+     "state": "miss",
+     "observed": -0.057035717054514046,
+     "threshold": 0.0,
+     "text": "ASX가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "e_ASX",
+     "group": "종목",
+     "kind": "event_excess",
+     "probability": 0.5,
+     "state": "hit",
+     "observed": 0.029824968460872348,
+     "threshold": 0.0,
+     "text": "ASX: 10/29 실적 날 SOXX보다 더 오른다"
+    }
+   ],
+   "brier": 0.28164285714285714,
+   "resolved": 35,
+   "hits": 10,
+   "expected": 19.65,
+   "picks": [
+    {
+     "ticker": "MU",
+     "return": -0.34201557615380984,
+     "excess": -0.11262145393632661,
+     "rank": 39,
+     "of": 43
+    },
+    {
+     "ticker": "WDC",
+     "return": -0.26313005670955203,
+     "excess": -0.0337359344920688,
+     "rank": 25,
+     "of": 43
+    },
+    {
+     "ticker": "MRVL",
+     "return": -0.44152594200362427,
+     "excess": -0.21213181978614104,
+     "rank": 42,
+     "of": 43
+    },
+    {
+     "ticker": "FORM",
+     "return": -0.3256277668745805,
+     "excess": -0.09623364465709727,
+     "rank": 36,
+     "of": 43
+    },
+    {
+     "ticker": "ALAB",
+     "return": -0.30403772596817835,
+     "excess": -0.07464360375069512,
+     "rank": 33,
+     "of": 43
+    },
+    {
+     "ticker": "LRCX",
+     "return": -0.24083999323693228,
+     "excess": -0.01144587101944905,
+     "rank": 24,
+     "of": 43
+    },
+    {
+     "ticker": "STX",
+     "return": -0.2697966602364208,
+     "excess": -0.04040253801893756,
+     "rank": 27,
+     "of": 43
+    },
+    {
+     "ticker": "AMD",
+     "return": -0.2660604267459422,
+     "excess": -0.03666630452845898,
+     "rank": 26,
+     "of": 43
+    },
+    {
+     "ticker": "MTSI",
+     "return": -0.19688029944933394,
+     "excess": 0.03251382276814929,
+     "rank": 19,
+     "of": 43
+    },
+    {
+     "ticker": "ASX",
+     "return": -0.2864298392719973,
+     "excess": -0.057035717054514046,
+     "rank": 30,
+     "of": 43
+    }
+   ]
+  },
+  {
+   "id": "2026-10-28-asked-axti-be-vrt-nbis",
+   "status": "완료",
+   "bench_return": -0.22939412221748323,
+   "baskets": {
+    "asked4": {
+     "return": -0.37342328243468514,
+     "excess": -0.1440291602172019,
+     "alpha": 0.02583718728484441,
+     "beat": 0,
+     "n": 4
+    },
+    "picks_ref": {
+     "return": -0.29363442866503714,
+     "excess": -0.06424030644755391,
+     "alpha": 0.021438398200676057,
+     "beat": 1,
+     "n": 10
+    }
+   },
+   "claims": [
+    {
+     "id": "x_AXTI",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.5,
+     "state": "miss",
+     "observed": -0.20567887431089327,
+     "threshold": 0.0,
+     "text": "AXTI가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "e_AXTI",
+     "group": "종목",
+     "kind": "event_excess",
+     "probability": 0.45,
+     "state": "miss",
+     "observed": -0.013182435138203275,
+     "threshold": 0.0,
+     "text": "AXTI: 10/29 실적 다음 날 SOXX보다 더 오른다"
+    },
+    {
+     "id": "eps_AXTI",
+     "group": "종목",
+     "kind": "eps_change",
+     "probability": 0.6,
+     "state": "hit",
+     "observed": 0.1325911111111111,
+     "threshold": 0.0,
+     "text": "AXTI: 다음 회계연도 EPS 전망이 11/27까지 오른다(기록 2.25)"
+    },
+    {
+     "id": "x_BE",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.55,
+     "state": "miss",
+     "observed": -0.05585665398509476,
+     "threshold": 0.0,
+     "text": "BE가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "eps_BE",
+     "group": "종목",
+     "kind": "eps_change",
+     "probability": 0.6,
+     "state": "hit",
+     "observed": 0.014077000723152922,
+     "threshold": 0.0,
+     "text": "BE: 다음 회계연도 EPS 전망이 11/27까지 오른다(기록 5.31)"
+    },
+    {
+     "id": "x_VRT",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.4,
+     "state": "miss",
+     "observed": -0.034597154726596635,
+     "threshold": 0.0,
+     "text": "VRT가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_NBIS",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.4,
+     "state": "miss",
+     "observed": -0.2799839578462231,
+     "threshold": 0.0,
+     "text": "NBIS가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "eps_NBIS",
+     "group": "종목",
+     "kind": "eps_change",
+     "probability": 0.55,
+     "state": "miss",
+     "observed": 0.1408010601980725,
+     "threshold": 0.0,
+     "text": "NBIS: 적자 전망이 11/27까지 더 커진다(기록 −6.2)"
+    },
+    {
+     "id": "b1",
+     "group": "비교",
+     "kind": "basket_excess",
+     "probability": 0.5,
+     "state": "miss",
+     "observed": -0.1440291602172019,
+     "threshold": 0.0,
+     "text": "물어본 4종목(같은 금액)이 SOXX보다 더 오른다"
+    },
+    {
+     "id": "b2",
+     "group": "비교",
+     "kind": "basket_excess",
+     "probability": 0.5,
+     "state": "hit",
+     "observed": 0.079788853769648,
+     "threshold": 0.0,
+     "text": "탑픽 10이 물어본 4종목보다 더 오른다"
+    },
+    {
+     "id": "b3",
+     "group": "비교",
+     "kind": "basket_excess",
+     "probability": 0.6,
+     "state": "miss",
+     "observed": -0.004398789084168353,
+     "threshold": 0.0,
+     "text": "베타를 감안하면 탑픽 10이 물어본 4종목보다 낫다"
+    }
+   ],
+   "brier": 0.2325,
+   "resolved": 11,
+   "hits": 3,
+   "expected": 5.65,
+   "picks": [
+    {
+     "ticker": "AXTI",
+     "return": -0.4350729965283765,
+     "excess": -0.20567887431089327,
+     "rank": 12,
+     "of": 14
+    },
+    {
+     "ticker": "BE",
+     "return": -0.285250776202578,
+     "excess": -0.05585665398509476,
+     "rank": 7,
+     "of": 14
+    },
+    {
+     "ticker": "VRT",
+     "return": -0.26399127694407987,
+     "excess": -0.034597154726596635,
+     "rank": 4,
+     "of": 14
+    },
+    {
+     "ticker": "NBIS",
+     "return": -0.5093780800637063,
+     "excess": -0.2799839578462231,
+     "rank": 14,
+     "of": 14
+    }
+   ]
+  },
+  {
+   "id": "2026-10-29-ai-universe-ranked",
+   "status": "완료",
+   "bench_return": -0.21727703752983285,
+   "baskets": {
+    "ranked": {
+     "return": -0.19327125172102935,
+     "excess": 0.024005785808803498,
+     "alpha": -0.0020240032872704816,
+     "beat": 65,
+     "n": 115
+    },
+    "top10": {
+     "return": -0.3134471333167544,
+     "excess": -0.09617009578692154,
+     "alpha": 0.012338056755477,
+     "beat": 0,
+     "n": 10
+    },
+    "bottom10": {
+     "return": -0.14058217623285008,
+     "excess": 0.07669486129698277,
+     "alpha": -0.10707805704574985,
+     "beat": 7,
+     "n": 10
+    },
+    "prior_top10": {
+     "return": -0.26814200930400467,
+     "excess": -0.05086497177417182,
+     "alpha": 0.030288001743220716,
+     "beat": 1,
+     "n": 10
+    },
+    "semis": {
+     "return": -0.2147980426151866,
+     "excess": 0.0024789949146462598,
+     "alpha": 0.04721633694203886,
+     "beat": 21,
+     "n": 43
+    },
+    "g_5": {
+     "return": -0.18189696627909174,
+     "excess": 0.03538007125074111,
+     "alpha": 0.05547819722225064,
+     "beat": 1,
+     "n": 2
+    },
+    "g_6": {
+     "return": -0.23227196233901296,
+     "excess": -0.014994924809180105,
+     "alpha": 0.07947713110879126,
+     "beat": 4,
+     "n": 10
+    },
+    "g_7": {
+     "return": -0.2854573413809206,
+     "excess": -0.06818030385108775,
+     "alpha": -0.07111354385774049,
+     "beat": 1,
+     "n": 8
+    },
+    "g_8": {
+     "return": -0.20185189110315602,
+     "excess": 0.015425146426676833,
+     "alpha": 0.07621926152752409,
+     "beat": 7,
+     "n": 10
+    },
+    "g_9": {
+     "return": -0.33337725606137497,
+     "excess": -0.11610021853154212,
+     "alpha": -0.015957231934042138,
+     "beat": 0,
+     "n": 5
+    },
+    "g_10": {
+     "return": -0.17546318201817962,
+     "excess": 0.04181385551165323,
+     "alpha": 0.05480702235593726,
+     "beat": 14,
+     "n": 22
+    },
+    "g_11": {
+     "return": -0.1789805661579198,
+     "excess": 0.038296471371913055,
+     "alpha": -0.004246372576428209,
+     "beat": 8,
+     "n": 14
+    },
+    "g_12": {
+     "return": -0.23108665405934448,
+     "excess": -0.013809616529511626,
+     "alpha": 0.018282201913644686,
+     "beat": 3,
+     "n": 6
+    },
+    "g_13": {
+     "return": -0.2812052239559967,
+     "excess": -0.06392818642616382,
+     "alpha": 0.018202533760112993,
+     "beat": 4,
+     "n": 10
+    },
+    "g_14": {
+     "return": -0.12436238706587342,
+     "excess": 0.09291465046395943,
+     "alpha": -0.127491176406303,
+     "beat": 16,
+     "n": 19
+    },
+    "g_15": {
+     "return": -0.05047526154080322,
+     "excess": 0.16680177598902962,
+     "alpha": -0.024858298816035927,
+     "beat": 6,
+     "n": 7
+    },
+    "g_16": {
+     "return": -0.14495709501009157,
+     "excess": 0.07231994251974128,
+     "alpha": -0.046986878787889944,
+     "beat": 1,
+     "n": 2
+    }
+   },
+   "claims": [
+    {
+     "id": "f_score",
+     "group": "순위 전체",
+     "kind": "factor_rho",
+     "probability": 0.6,
+     "state": "miss",
+     "observed": -0.526728399725996,
+     "threshold": 0.0,
+     "text": "내 점수(예측 순위)가 높을수록 한 달 동안 더 오른다 — 115종목 순위 상관"
+    },
+    {
+     "id": "f_rev",
+     "group": "순위 전체",
+     "kind": "factor_rho",
+     "probability": 0.58,
+     "state": "miss",
+     "observed": -0.2386395474597175,
+     "threshold": 0.0,
+     "text": "실적 전망 상향 폭이 클수록 더 오른다"
+    },
+    {
+     "id": "f_beta",
+     "group": "순위 전체",
+     "kind": "factor_rho",
+     "probability": 0.6,
+     "state": "miss",
+     "observed": -0.6258028880296693,
+     "threshold": 0.0,
+     "text": "SOXX 대비 베타가 클수록 더 오른다(반도체 반등이 이어지면)"
+    },
+    {
+     "id": "f_si",
+     "group": "순위 전체",
+     "kind": "factor_rho",
+     "probability": 0.55,
+     "state": "hit",
+     "observed": -0.3837093003944683,
+     "threshold": 0.0,
+     "text": "공매도 비율이 높을수록 덜 오른다"
+    },
+    {
+     "id": "b_top_soxx",
+     "group": "바스켓",
+     "kind": "basket_excess",
+     "probability": 0.58,
+     "state": "miss",
+     "observed": -0.09617009578692154,
+     "threshold": 0.0,
+     "text": "새 순위 상위 10이 SOXX보다 더 오른다"
+    },
+    {
+     "id": "b_top_alpha",
+     "group": "바스켓",
+     "kind": "basket_excess",
+     "probability": 0.53,
+     "state": "hit",
+     "observed": 0.012338056755477,
+     "threshold": 0.0,
+     "text": "베타를 감안해도 상위 10이 SOXX를 이긴다"
+    },
+    {
+     "id": "b_top_bottom",
+     "group": "바스켓",
+     "kind": "basket_excess",
+     "probability": 0.62,
+     "state": "miss",
+     "observed": -0.1728649570839043,
+     "threshold": 0.0,
+     "text": "상위 10이 하위 10보다 더 오른다"
+    },
+    {
+     "id": "b_top_all",
+     "group": "바스켓",
+     "kind": "basket_excess",
+     "probability": 0.58,
+     "state": "miss",
+     "observed": -0.12017588159572504,
+     "threshold": 0.0,
+     "text": "상위 10이 115종목 같은 금액 바스켓보다 더 오른다"
+    },
+    {
+     "id": "b_top_prior",
+     "group": "바스켓",
+     "kind": "basket_excess",
+     "probability": 0.5,
+     "state": "miss",
+     "observed": -0.04530512401274972,
+     "threshold": 0.0,
+     "text": "후보를 넓힌 상위 10이 첫 기록 탑픽 10보다 낫다"
+    },
+    {
+     "id": "b_top_count",
+     "group": "바스켓",
+     "kind": "basket_count_beat",
+     "probability": 0.5,
+     "state": "miss",
+     "observed": 0,
+     "threshold": 6,
+     "text": "상위 10 중 6개 이상이 SOXX를 이긴다"
+    },
+    {
+     "id": "g_semis_sw",
+     "group": "바스켓",
+     "kind": "basket_excess",
+     "probability": 0.55,
+     "state": "miss",
+     "observed": -0.09043565554931317,
+     "threshold": 0.0,
+     "text": "반도체 4묶음이 소프트웨어·보안보다 더 오른다"
+    },
+    {
+     "id": "x_TTMI",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.6,
+     "state": "miss",
+     "observed": -0.061965210250237934,
+     "threshold": 0.0,
+     "text": "TTMI가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_FORM",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.6,
+     "state": "miss",
+     "observed": -0.01943545899736787,
+     "threshold": 0.0,
+     "text": "FORM가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_DELL",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.6,
+     "state": "miss",
+     "observed": -0.11615446770534588,
+     "threshold": 0.0,
+     "text": "DELL가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_VICR",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.59,
+     "state": "miss",
+     "observed": -0.1478860576752059,
+     "threshold": 0.0,
+     "text": "VICR가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_LITE",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.59,
+     "state": "miss",
+     "observed": -0.22305662370325607,
+     "threshold": 0.0,
+     "text": "LITE가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_MU",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.59,
+     "state": "miss",
+     "observed": -0.09025718846232245,
+     "threshold": 0.0,
+     "text": "MU가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_WDC",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.59,
+     "state": "miss",
+     "observed": -0.04397077413601613,
+     "threshold": 0.0,
+     "text": "WDC가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_MRVL",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.59,
+     "state": "miss",
+     "observed": -0.13904798013371478,
+     "threshold": 0.0,
+     "text": "MRVL가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_ALAB",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.58,
+     "state": "miss",
+     "observed": -0.07053757682098427,
+     "threshold": 0.0,
+     "text": "ALAB가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_BE",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.58,
+     "state": "miss",
+     "observed": -0.049389619984763766,
+     "threshold": 0.0,
+     "text": "BE가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_P",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.58,
+     "state": "miss",
+     "observed": -0.043218579516370204,
+     "threshold": 0.0,
+     "text": "P가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_SMCI",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.58,
+     "state": "miss",
+     "observed": -0.09262711529382972,
+     "threshold": 0.0,
+     "text": "SMCI가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_LRCX",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.58,
+     "state": "miss",
+     "observed": -0.025263924719635344,
+     "threshold": 0.0,
+     "text": "LRCX가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_ENTG",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.58,
+     "state": "hit",
+     "observed": 0.06721457186210822,
+     "threshold": 0.0,
+     "text": "ENTG가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_STX",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.57,
+     "state": "miss",
+     "observed": -0.05512574206324872,
+     "threshold": 0.0,
+     "text": "STX가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_CIEN",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.57,
+     "state": "miss",
+     "observed": -0.04848350729952289,
+     "threshold": 0.0,
+     "text": "CIEN가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_SIMO",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.57,
+     "state": "miss",
+     "observed": -0.1218487177053984,
+     "threshold": 0.0,
+     "text": "SIMO가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_ASX",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.57,
+     "state": "miss",
+     "observed": -0.0792437101850949,
+     "threshold": 0.0,
+     "text": "ASX가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_MTSI",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.57,
+     "state": "hit",
+     "observed": 0.04744106800219461,
+     "threshold": 0.0,
+     "text": "MTSI가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_HPE",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.56,
+     "state": "miss",
+     "observed": -0.056376791290370765,
+     "threshold": 0.0,
+     "text": "HPE가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_TXN",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.56,
+     "state": "hit",
+     "observed": 0.12232495214881389,
+     "threshold": 0.0,
+     "text": "TXN가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_INTC",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.56,
+     "state": "miss",
+     "observed": -0.15928425587586603,
+     "threshold": 0.0,
+     "text": "INTC가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_NVT",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.56,
+     "state": "miss",
+     "observed": -0.004800371310081597,
+     "threshold": 0.0,
+     "text": "NVT가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_SNDK",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.55,
+     "state": "miss",
+     "observed": -0.2692986702907251,
+     "threshold": 0.0,
+     "text": "SNDK가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_KEYS",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.55,
+     "state": "hit",
+     "observed": 0.06235341798440819,
+     "threshold": 0.0,
+     "text": "KEYS가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_CLS",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.55,
+     "state": "miss",
+     "observed": -0.06392541872776547,
+     "threshold": 0.0,
+     "text": "CLS가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_TSEM",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.55,
+     "state": "miss",
+     "observed": -0.09152457669286573,
+     "threshold": 0.0,
+     "text": "TSEM가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_AMD",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.55,
+     "state": "miss",
+     "observed": -0.03320843022552866,
+     "threshold": 0.0,
+     "text": "AMD가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_TER",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.55,
+     "state": "miss",
+     "observed": -0.02958646298141876,
+     "threshold": 0.0,
+     "text": "TER가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_AXTI",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.54,
+     "state": "miss",
+     "observed": -0.1853182598783849,
+     "threshold": 0.0,
+     "text": "AXTI가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_FLEX",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.54,
+     "state": "miss",
+     "observed": -0.03307219560821739,
+     "threshold": 0.0,
+     "text": "FLEX가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_UMC",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.54,
+     "state": "miss",
+     "observed": -0.03771193706521503,
+     "threshold": 0.0,
+     "text": "UMC가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_ANET",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.54,
+     "state": "hit",
+     "observed": 0.16576251451235313,
+     "threshold": 0.0,
+     "text": "ANET가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_SWKS",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.54,
+     "state": "hit",
+     "observed": 0.18630312906942892,
+     "threshold": 0.0,
+     "text": "SWKS가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_RMBS",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.54,
+     "state": "hit",
+     "observed": 0.024069051878696013,
+     "threshold": 0.0,
+     "text": "RMBS가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_COHR",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.53,
+     "state": "hit",
+     "observed": 0.16066289089185437,
+     "threshold": 0.0,
+     "text": "COHR가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_TSM",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.53,
+     "state": "hit",
+     "observed": 0.035553590494414755,
+     "threshold": 0.0,
+     "text": "TSM가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_TLN",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.53,
+     "state": "hit",
+     "observed": 0.24820726070924748,
+     "threshold": 0.0,
+     "text": "TLN가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_FIX",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.53,
+     "state": "hit",
+     "observed": 0.06902408820811623,
+     "threshold": 0.0,
+     "text": "FIX가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_FSLY",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.52,
+     "state": "miss",
+     "observed": -0.13802713251164078,
+     "threshold": 0.0,
+     "text": "FSLY가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_CRDO",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.52,
+     "state": "miss",
+     "observed": -0.08352758229514667,
+     "threshold": 0.0,
+     "text": "CRDO가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_ASML",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.52,
+     "state": "hit",
+     "observed": 0.008480704607504275,
+     "threshold": 0.0,
+     "text": "ASML가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_MPWR",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.52,
+     "state": "hit",
+     "observed": 0.27250677176743754,
+     "threshold": 0.0,
+     "text": "MPWR가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_EME",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.52,
+     "state": "hit",
+     "observed": 0.1384311661731199,
+     "threshold": 0.0,
+     "text": "EME가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_CBRS",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.51,
+     "state": "hit",
+     "observed": 0.035616694241540015,
+     "threshold": 0.0,
+     "text": "CBRS가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_GLW",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.51,
+     "state": "hit",
+     "observed": 0.03452405464455288,
+     "threshold": 0.0,
+     "text": "GLW가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_APH",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.51,
+     "state": "hit",
+     "observed": 0.13272535275172015,
+     "threshold": 0.0,
+     "text": "APH가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_FN",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.51,
+     "state": "hit",
+     "observed": 0.09943260366207718,
+     "threshold": 0.0,
+     "text": "FN가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_ADI",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.51,
+     "state": "hit",
+     "observed": 0.015836845131116828,
+     "threshold": 0.0,
+     "text": "ADI가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_VIAV",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.51,
+     "state": "hit",
+     "observed": 0.06211496899304858,
+     "threshold": 0.0,
+     "text": "VIAV가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_AMAT",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.51,
+     "state": "miss",
+     "observed": -0.017828899133159326,
+     "threshold": 0.0,
+     "text": "AMAT가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_MCHP",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.5,
+     "state": "miss",
+     "observed": -0.03235860580280281,
+     "threshold": 0.0,
+     "text": "MCHP가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_ARM",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.5,
+     "state": "miss",
+     "observed": -0.032843171204154586,
+     "threshold": 0.0,
+     "text": "ARM가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_NVDA",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.5,
+     "state": "miss",
+     "observed": -0.07837961045167341,
+     "threshold": 0.0,
+     "text": "NVDA가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_NTAP",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.5,
+     "state": "hit",
+     "observed": 0.007818195008403528,
+     "threshold": 0.0,
+     "text": "NTAP가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_ON",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.5,
+     "state": "hit",
+     "observed": 0.09765980925325168,
+     "threshold": 0.0,
+     "text": "ON가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_AEHR",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.49,
+     "state": "miss",
+     "observed": -0.07042106529237013,
+     "threshold": 0.0,
+     "text": "AEHR가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_SNOW",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.49,
+     "state": "hit",
+     "observed": 0.053835058953585535,
+     "threshold": 0.0,
+     "text": "SNOW가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_STM",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.49,
+     "state": "hit",
+     "observed": 0.03764104922376055,
+     "threshold": 0.0,
+     "text": "STM가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_MDB",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.49,
+     "state": "hit",
+     "observed": 0.048865516464657976,
+     "threshold": 0.0,
+     "text": "MDB가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_KLAC",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.49,
+     "state": "hit",
+     "observed": 0.05985612845651456,
+     "threshold": 0.0,
+     "text": "KLAC가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_VRT",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.49,
+     "state": "miss",
+     "observed": -0.055632996289462944,
+     "threshold": 0.0,
+     "text": "VRT가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_NVTS",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.48,
+     "state": "hit",
+     "observed": 0.006407513551194732,
+     "threshold": 0.0,
+     "text": "NVTS가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_CIFR",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.48,
+     "state": "miss",
+     "observed": -0.0814884487863542,
+     "threshold": 0.0,
+     "text": "CIFR가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_ETN",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.48,
+     "state": "hit",
+     "observed": 0.0476155741043518,
+     "threshold": 0.0,
+     "text": "ETN가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_NXPI",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.48,
+     "state": "hit",
+     "observed": 0.16911915197120975,
+     "threshold": 0.0,
+     "text": "NXPI가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_AOSL",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.48,
+     "state": "hit",
+     "observed": 0.2273943992968389,
+     "threshold": 0.0,
+     "text": "AOSL가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_AAOI",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.47,
+     "state": "miss",
+     "observed": -0.2662436056707862,
+     "threshold": 0.0,
+     "text": "AAOI가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_CMI",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.47,
+     "state": "hit",
+     "observed": 0.05395419721768102,
+     "threshold": 0.0,
+     "text": "CMI가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_CAT",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.47,
+     "state": "hit",
+     "observed": 0.08497653477868305,
+     "threshold": 0.0,
+     "text": "CAT가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_FTNT",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.47,
+     "state": "hit",
+     "observed": 0.22000881040797815,
+     "threshold": 0.0,
+     "text": "FTNT가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_NET",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.46,
+     "state": "hit",
+     "observed": 0.17373859157584626,
+     "threshold": 0.0,
+     "text": "NET가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_GOOGL",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.46,
+     "state": "hit",
+     "observed": 0.1860600359980421,
+     "threshold": 0.0,
+     "text": "GOOGL가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_DDOG",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.45,
+     "state": "miss",
+     "observed": -0.1592276183409611,
+     "threshold": 0.0,
+     "text": "DDOG가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_PLTR",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.45,
+     "state": "hit",
+     "observed": 0.09381710358185458,
+     "threshold": 0.0,
+     "text": "PLTR가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_CRWD",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.45,
+     "state": "hit",
+     "observed": 0.048982961422508686,
+     "threshold": 0.0,
+     "text": "CRWD가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_GEV",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.45,
+     "state": "hit",
+     "observed": 0.04546875660188121,
+     "threshold": 0.0,
+     "text": "GEV가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_XE",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.45,
+     "state": "miss",
+     "observed": -0.07246650477039218,
+     "threshold": 0.0,
+     "text": "XE가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_AVGO",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.45,
+     "state": "hit",
+     "observed": 0.12261036024835636,
+     "threshold": 0.0,
+     "text": "AVGO가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_HUT",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.44,
+     "state": "hit",
+     "observed": 0.006861582333806515,
+     "threshold": 0.0,
+     "text": "HUT가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_IPGP",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.44,
+     "state": "hit",
+     "observed": 0.0586244773488237,
+     "threshold": 0.0,
+     "text": "IPGP가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_CSCO",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.44,
+     "state": "hit",
+     "observed": 0.1109136908876237,
+     "threshold": 0.0,
+     "text": "CSCO가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_AMZN",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.44,
+     "state": "hit",
+     "observed": 0.2596495799455937,
+     "threshold": 0.0,
+     "text": "AMZN가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_MSFT",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.44,
+     "state": "hit",
+     "observed": 0.1487330408113855,
+     "threshold": 0.0,
+     "text": "MSFT가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_OKTA",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.44,
+     "state": "hit",
+     "observed": 0.15237126877084506,
+     "threshold": 0.0,
+     "text": "OKTA가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_TEM",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.43,
+     "state": "miss",
+     "observed": -0.06445468808952626,
+     "threshold": 0.0,
+     "text": "TEM가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_GFS",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.43,
+     "state": "hit",
+     "observed": 0.03974160327583043,
+     "threshold": 0.0,
+     "text": "GFS가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_ROP",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.43,
+     "state": "hit",
+     "observed": 0.29467060760193287,
+     "threshold": 0.0,
+     "text": "ROP가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_PANW",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.43,
+     "state": "hit",
+     "observed": 0.1809893708908047,
+     "threshold": 0.0,
+     "text": "PANW가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_BABA",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.43,
+     "state": "hit",
+     "observed": 0.11822137629150253,
+     "threshold": 0.0,
+     "text": "BABA가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_ORCL",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.43,
+     "state": "miss",
+     "observed": -0.015096141550799969,
+     "threshold": 0.0,
+     "text": "ORCL가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_WULF",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.42,
+     "state": "hit",
+     "observed": 0.06198295578580715,
+     "threshold": 0.0,
+     "text": "WULF가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_NBIS",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.42,
+     "state": "miss",
+     "observed": -0.2625764642596746,
+     "threshold": 0.0,
+     "text": "NBIS가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_GLXY",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.42,
+     "state": "miss",
+     "observed": -0.1379353109803363,
+     "threshold": 0.0,
+     "text": "GLXY가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_IBM",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.42,
+     "state": "hit",
+     "observed": 0.18442636957444047,
+     "threshold": 0.0,
+     "text": "IBM가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_MOD",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.42,
+     "state": "hit",
+     "observed": 0.2321196985070969,
+     "threshold": 0.0,
+     "text": "MOD가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_TSLA",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.42,
+     "state": "hit",
+     "observed": 0.2090945731290088,
+     "threshold": 0.0,
+     "text": "TSLA가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_VST",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.42,
+     "state": "hit",
+     "observed": 0.0874437929850801,
+     "threshold": 0.0,
+     "text": "VST가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_CEG",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.42,
+     "state": "hit",
+     "observed": 0.11856744842702105,
+     "threshold": 0.0,
+     "text": "CEG가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_ACN",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.42,
+     "state": "hit",
+     "observed": 0.19551502452017533,
+     "threshold": 0.0,
+     "text": "ACN가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_SMR",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.41,
+     "state": "miss",
+     "observed": -0.19488512898621124,
+     "threshold": 0.0,
+     "text": "SMR가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_IREN",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.41,
+     "state": "miss",
+     "observed": -0.26424678507293875,
+     "threshold": 0.0,
+     "text": "IREN가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_CRWV",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.41,
+     "state": "miss",
+     "observed": -0.055854337085675,
+     "threshold": 0.0,
+     "text": "CRWV가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_AMKR",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.41,
+     "state": "hit",
+     "observed": 0.05032733099586073,
+     "threshold": 0.0,
+     "text": "AMKR가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_QCOM",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.41,
+     "state": "hit",
+     "observed": 0.1841612382824026,
+     "threshold": 0.0,
+     "text": "QCOM가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_GTLB",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.41,
+     "state": "hit",
+     "observed": 0.021690073141259814,
+     "threshold": 0.0,
+     "text": "GTLB가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_CRM",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.41,
+     "state": "hit",
+     "observed": 0.07570064928067355,
+     "threshold": 0.0,
+     "text": "CRM가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_NOW",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.41,
+     "state": "hit",
+     "observed": 0.06345196778560369,
+     "threshold": 0.0,
+     "text": "NOW가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_DT",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.41,
+     "state": "miss",
+     "observed": -0.0045989690438577036,
+     "threshold": 0.0,
+     "text": "DT가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_AAPL",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.41,
+     "state": "hit",
+     "observed": 0.24565803914540962,
+     "threshold": 0.0,
+     "text": "AAPL가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_META",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.4,
+     "state": "hit",
+     "observed": 0.22438650128207394,
+     "threshold": 0.0,
+     "text": "META가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_SAP",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.4,
+     "state": "hit",
+     "observed": 0.13003812272324733,
+     "threshold": 0.0,
+     "text": "SAP가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_APLD",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.39,
+     "state": "miss",
+     "observed": -0.11348031057750929,
+     "threshold": 0.0,
+     "text": "APLD가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_AKAM",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.38,
+     "state": "hit",
+     "observed": 0.1291305820162747,
+     "threshold": 0.0,
+     "text": "AKAM가 한 달 동안 SOXX보다 더 오른다"
+    },
+    {
+     "id": "x_OKLO",
+     "group": "종목",
+     "kind": "ticker_excess",
+     "probability": 0.38,
+     "state": "miss",
+     "observed": -0.005028042783348008,
+     "threshold": 0.0,
+     "text": "OKLO가 한 달 동안 SOXX보다 더 오른다"
+    }
+   ],
+   "brier": 0.28129444444444446,
+   "resolved": 126,
+   "hits": 67,
+   "expected": 62.73,
+   "picks": [
+    {
+     "ticker": "TTMI",
+     "return": -0.2792422477800708,
+     "excess": -0.061965210250237934,
+     "rank": 87,
+     "of": 115
+    },
+    {
+     "ticker": "FORM",
+     "return": -0.23671249652720072,
+     "excess": -0.01943545899736787,
+     "rank": 71,
+     "of": 115
+    },
+    {
+     "ticker": "DELL",
+     "return": -0.3334315052351787,
+     "excess": -0.11615446770534588,
+     "rank": 101,
+     "of": 115
+    },
+    {
+     "ticker": "VICR",
+     "return": -0.36516309520503876,
+     "excess": -0.1478860576752059,
+     "rank": 106,
+     "of": 115
+    },
+    {
+     "ticker": "LITE",
+     "return": -0.4403336612330889,
+     "excess": -0.22305662370325607,
+     "rank": 111,
+     "of": 115
+    },
+    {
+     "ticker": "MU",
+     "return": -0.3075342259921553,
+     "excess": -0.09025718846232245,
+     "rank": 97,
+     "of": 115
+    },
+    {
+     "ticker": "WDC",
+     "return": -0.261247811665849,
+     "excess": -0.04397077413601613,
+     "rank": 80,
+     "of": 115
+    },
+    {
+     "ticker": "MRVL",
+     "return": -0.3563250176635476,
+     "excess": -0.13904798013371478,
+     "rank": 105,
+     "of": 115
+    },
+    {
+     "ticker": "ALAB",
+     "return": -0.2878146143508171,
+     "excess": -0.07053757682098427,
+     "rank": 91,
+     "of": 115
+    },
+    {
+     "ticker": "BE",
+     "return": -0.2666666575145966,
+     "excess": -0.049389619984763766,
+     "rank": 82,
+     "of": 115
+    },
+    {
+     "ticker": "P",
+     "return": -0.26049561704620305,
+     "excess": -0.043218579516370204,
+     "rank": 79,
+     "of": 115
+    },
+    {
+     "ticker": "SMCI",
+     "return": -0.30990415282366257,
+     "excess": -0.09262711529382972,
+     "rank": 99,
+     "of": 115
+    },
+    {
+     "ticker": "LRCX",
+     "return": -0.2425409622494682,
+     "excess": -0.025263924719635344,
+     "rank": 72,
+     "of": 115
+    },
+    {
+     "ticker": "ENTG",
+     "return": -0.15006246566772463,
+     "excess": 0.06721457186210822,
+     "rank": 39,
+     "of": 115
+    },
+    {
+     "ticker": "STX",
+     "return": -0.27240277959308157,
+     "excess": -0.05512574206324872,
+     "rank": 83,
+     "of": 115
+    },
+    {
+     "ticker": "CIEN",
+     "return": -0.26576054482935574,
+     "excess": -0.04848350729952289,
+     "rank": 81,
+     "of": 115
+    },
+    {
+     "ticker": "SIMO",
+     "return": -0.33912575523523125,
+     "excess": -0.1218487177053984,
+     "rank": 102,
+     "of": 115
+    },
+    {
+     "ticker": "ASX",
+     "return": -0.29652074771492776,
+     "excess": -0.0792437101850949,
+     "rank": 94,
+     "of": 115
+    },
+    {
+     "ticker": "MTSI",
+     "return": -0.16983596952763824,
+     "excess": 0.04744106800219461,
+     "rank": 52,
+     "of": 115
+    },
+    {
+     "ticker": "HPE",
+     "return": -0.2736538288202036,
+     "excess": -0.056376791290370765,
+     "rank": 86,
+     "of": 115
+    },
+    {
+     "ticker": "TXN",
+     "return": -0.09495208538101896,
+     "excess": 0.12232495214881389,
+     "rank": 28,
+     "of": 115
+    },
+    {
+     "ticker": "INTC",
+     "return": -0.3765612934056989,
+     "excess": -0.15928425587586603,
+     "rank": 108,
+     "of": 115
+    },
+    {
+     "ticker": "NVT",
+     "return": -0.22207740883991445,
+     "excess": -0.004800371310081597,
+     "rank": 67,
+     "of": 115
+    },
+    {
+     "ticker": "SNDK",
+     "return": -0.4865757078205579,
+     "excess": -0.2692986702907251,
+     "rank": 115,
+     "of": 115
+    },
+    {
+     "ticker": "KEYS",
+     "return": -0.15492361954542466,
+     "excess": 0.06235341798440819,
+     "rank": 41,
+     "of": 115
+    },
+    {
+     "ticker": "CLS",
+     "return": -0.2812024562575983,
+     "excess": -0.06392541872776547,
+     "rank": 88,
+     "of": 115
+    },
+    {
+     "ticker": "TSEM",
+     "return": -0.3088016142226986,
+     "excess": -0.09152457669286573,
+     "rank": 98,
+     "of": 115
+    },
+    {
+     "ticker": "AMD",
+     "return": -0.2504854677553615,
+     "excess": -0.03320843022552866,
+     "rank": 77,
+     "of": 115
+    },
+    {
+     "ticker": "TER",
+     "return": -0.2468635005112516,
+     "excess": -0.02958646298141876,
+     "rank": 73,
+     "of": 115
+    },
+    {
+     "ticker": "AXTI",
+     "return": -0.40259529740821776,
+     "excess": -0.1853182598783849,
+     "rank": 109,
+     "of": 115
+    },
+    {
+     "ticker": "FLEX",
+     "return": -0.25034923313805024,
+     "excess": -0.03307219560821739,
+     "rank": 76,
+     "of": 115
+    },
+    {
+     "ticker": "UMC",
+     "return": -0.2549889745950479,
+     "excess": -0.03771193706521503,
+     "rank": 78,
+     "of": 115
+    },
+    {
+     "ticker": "ANET",
+     "return": -0.05151452301747972,
+     "excess": 0.16576251451235313,
+     "rank": 19,
+     "of": 115
+    },
+    {
+     "ticker": "SWKS",
+     "return": -0.03097390846040393,
+     "excess": 0.18630312906942892,
+     "rank": 12,
+     "of": 115
+    },
+    {
+     "ticker": "RMBS",
+     "return": -0.19320798565113684,
+     "excess": 0.024069051878696013,
+     "rank": 59,
+     "of": 115
+    },
+    {
+     "ticker": "COHR",
+     "return": -0.05661414663797848,
+     "excess": 0.16066289089185437,
+     "rank": 20,
+     "of": 115
+    },
+    {
+     "ticker": "TSM",
+     "return": -0.1817234470354181,
+     "excess": 0.035553590494414755,
+     "rank": 57,
+     "of": 115
+    },
+    {
+     "ticker": "TLN",
+     "return": 0.03093022317941463,
+     "excess": 0.24820726070924748,
+     "rank": 4,
+     "of": 115
+    },
+    {
+     "ticker": "FIX",
+     "return": -0.14825294932171662,
+     "excess": 0.06902408820811623,
+     "rank": 38,
+     "of": 115
+    },
+    {
+     "ticker": "FSLY",
+     "return": -0.35530417004147363,
+     "excess": -0.13802713251164078,
+     "rank": 104,
+     "of": 115
+    },
+    {
+     "ticker": "CRDO",
+     "return": -0.3008046198249795,
+     "excess": -0.08352758229514667,
+     "rank": 96,
+     "of": 115
+    },
+    {
+     "ticker": "ASML",
+     "return": -0.20879633292232858,
+     "excess": 0.008480704607504275,
+     "rank": 62,
+     "of": 115
+    },
+    {
+     "ticker": "MPWR",
+     "return": 0.05522973423760469,
+     "excess": 0.27250677176743754,
+     "rank": 2,
+     "of": 115
+    },
+    {
+     "ticker": "EME",
+     "return": -0.07884587135671295,
+     "excess": 0.1384311661731199,
+     "rank": 23,
+     "of": 115
+    },
+    {
+     "ticker": "CBRS",
+     "return": -0.18166034328829284,
+     "excess": 0.035616694241540015,
+     "rank": 56,
+     "of": 115
+    },
+    {
+     "ticker": "GLW",
+     "return": -0.18275298288527997,
+     "excess": 0.03452405464455288,
+     "rank": 58,
+     "of": 115
+    },
+    {
+     "ticker": "APH",
+     "return": -0.0845516847781127,
+     "excess": 0.13272535275172015,
+     "rank": 24,
+     "of": 115
+    },
+    {
+     "ticker": "FN",
+     "return": -0.11784443386775567,
+     "excess": 0.09943260366207718,
+     "rank": 32,
+     "of": 115
+    },
+    {
+     "ticker": "ADI",
+     "return": -0.20144019239871602,
+     "excess": 0.015836845131116828,
+     "rank": 61,
+     "of": 115
+    },
+    {
+     "ticker": "VIAV",
+     "return": -0.15516206853678427,
+     "excess": 0.06211496899304858,
+     "rank": 42,
+     "of": 115
+    },
+    {
+     "ticker": "AMAT",
+     "return": -0.23510593666299218,
+     "excess": -0.017828899133159326,
+     "rank": 70,
+     "of": 115
+    },
+    {
+     "ticker": "MCHP",
+     "return": -0.24963564333263566,
+     "excess": -0.03235860580280281,
+     "rank": 74,
+     "of": 115
+    },
+    {
+     "ticker": "ARM",
+     "return": -0.25012020873398744,
+     "excess": -0.032843171204154586,
+     "rank": 75,
+     "of": 115
+    },
+    {
+     "ticker": "NVDA",
+     "return": -0.29565664798150626,
+     "excess": -0.07837961045167341,
+     "rank": 93,
+     "of": 115
+    },
+    {
+     "ticker": "NTAP",
+     "return": -0.20945884252142932,
+     "excess": 0.007818195008403528,
+     "rank": 63,
+     "of": 115
+    },
+    {
+     "ticker": "ON",
+     "return": -0.11961722827658117,
+     "excess": 0.09765980925325168,
+     "rank": 33,
+     "of": 115
+    },
+    {
+     "ticker": "AEHR",
+     "return": -0.287698102822203,
+     "excess": -0.07042106529237013,
+     "rank": 90,
+     "of": 115
+    },
+    {
+     "ticker": "SNOW",
+     "return": -0.16344197857624732,
+     "excess": 0.053835058953585535,
+     "rank": 47,
+     "of": 115
+    },
+    {
+     "ticker": "STM",
+     "return": -0.1796359883060723,
+     "excess": 0.03764104922376055,
+     "rank": 55,
+     "of": 115
+    },
+    {
+     "ticker": "MDB",
+     "return": -0.16841152106517487,
+     "excess": 0.048865516464657976,
+     "rank": 50,
+     "of": 115
+    },
+    {
+     "ticker": "KLAC",
+     "return": -0.1574209090733183,
+     "excess": 0.05985612845651456,
+     "rank": 44,
+     "of": 115
+    },
+    {
+     "ticker": "VRT",
+     "return": -0.2729100338192958,
+     "excess": -0.055632996289462944,
+     "rank": 84,
+     "of": 115
+    },
+    {
+     "ticker": "NVTS",
+     "return": -0.21086952397863812,
+     "excess": 0.006407513551194732,
+     "rank": 65,
+     "of": 115
+    },
+    {
+     "ticker": "CIFR",
+     "return": -0.29876548631618705,
+     "excess": -0.0814884487863542,
+     "rank": 95,
+     "of": 115
+    },
+    {
+     "ticker": "ETN",
+     "return": -0.16966146342548105,
+     "excess": 0.0476155741043518,
+     "rank": 51,
+     "of": 115
+    },
+    {
+     "ticker": "NXPI",
+     "return": -0.048157885558623104,
+     "excess": 0.16911915197120975,
+     "rank": 18,
+     "of": 115
+    },
+    {
+     "ticker": "AOSL",
+     "return": 0.010117361767006061,
+     "excess": 0.2273943992968389,
+     "rank": 7,
+     "of": 115
+    },
+    {
+     "ticker": "AAOI",
+     "return": -0.48352064320061905,
+     "excess": -0.2662436056707862,
+     "rank": 114,
+     "of": 115
+    },
+    {
+     "ticker": "CMI",
+     "return": -0.16332284031215183,
+     "excess": 0.05395419721768102,
+     "rank": 46,
+     "of": 115
+    },
+    {
+     "ticker": "CAT",
+     "return": -0.1323005027511498,
+     "excess": 0.08497653477868305,
+     "rank": 36,
+     "of": 115
+    },
+    {
+     "ticker": "FTNT",
+     "return": 0.0027317728781453,
+     "excess": 0.22000881040797815,
+     "rank": 9,
+     "of": 115
+    },
+    {
+     "ticker": "NET",
+     "return": -0.04353844595398659,
+     "excess": 0.17373859157584626,
+     "rank": 17,
+     "of": 115
+    },
+    {
+     "ticker": "GOOGL",
+     "return": -0.031217001531790745,
+     "excess": 0.1860600359980421,
+     "rank": 13,
+     "of": 115
+    },
+    {
+     "ticker": "DDOG",
+     "return": -0.37650465587079396,
+     "excess": -0.1592276183409611,
+     "rank": 107,
+     "of": 115
+    },
+    {
+     "ticker": "PLTR",
+     "return": -0.12345993394797827,
+     "excess": 0.09381710358185458,
+     "rank": 34,
+     "of": 115
+    },
+    {
+     "ticker": "CRWD",
+     "return": -0.16829407610732416,
+     "excess": 0.048982961422508686,
+     "rank": 49,
+     "of": 115
+    },
+    {
+     "ticker": "GEV",
+     "return": -0.17180828092795164,
+     "excess": 0.04546875660188121,
+     "rank": 53,
+     "of": 115
+    },
+    {
+     "ticker": "XE",
+     "return": -0.28974354230022503,
+     "excess": -0.07246650477039218,
+     "rank": 92,
+     "of": 115
+    },
+    {
+     "ticker": "AVGO",
+     "return": -0.09466667728147649,
+     "excess": 0.12261036024835636,
+     "rank": 27,
+     "of": 115
+    },
+    {
+     "ticker": "HUT",
+     "return": -0.21041545519602634,
+     "excess": 0.006861582333806515,
+     "rank": 64,
+     "of": 115
+    },
+    {
+     "ticker": "IPGP",
+     "return": -0.15865256018100915,
+     "excess": 0.0586244773488237,
+     "rank": 45,
+     "of": 115
+    },
+    {
+     "ticker": "CSCO",
+     "return": -0.10636334664220914,
+     "excess": 0.1109136908876237,
+     "rank": 31,
+     "of": 115
+    },
+    {
+     "ticker": "AMZN",
+     "return": 0.04237254241576083,
+     "excess": 0.2596495799455937,
+     "rank": 3,
+     "of": 115
+    },
+    {
+     "ticker": "MSFT",
+     "return": -0.06854399671844735,
+     "excess": 0.1487330408113855,
+     "rank": 22,
+     "of": 115
+    },
+    {
+     "ticker": "OKTA",
+     "return": -0.06490576875898779,
+     "excess": 0.15237126877084506,
+     "rank": 21,
+     "of": 115
+    },
+    {
+     "ticker": "TEM",
+     "return": -0.2817317256193591,
+     "excess": -0.06445468808952626,
+     "rank": 89,
+     "of": 115
+    },
+    {
+     "ticker": "GFS",
+     "return": -0.17753543425400242,
+     "excess": 0.03974160327583043,
+     "rank": 54,
+     "of": 115
+    },
+    {
+     "ticker": "ROP",
+     "return": 0.07739357007210002,
+     "excess": 0.29467060760193287,
+     "rank": 1,
+     "of": 115
+    },
+    {
+     "ticker": "PANW",
+     "return": -0.03628766663902816,
+     "excess": 0.1809893708908047,
+     "rank": 16,
+     "of": 115
+    },
+    {
+     "ticker": "BABA",
+     "return": -0.09905566123833032,
+     "excess": 0.11822137629150253,
+     "rank": 30,
+     "of": 115
+    },
+    {
+     "ticker": "ORCL",
+     "return": -0.23237317908063282,
+     "excess": -0.015096141550799969,
+     "rank": 69,
+     "of": 115
+    },
+    {
+     "ticker": "WULF",
+     "return": -0.1552940817440257,
+     "excess": 0.06198295578580715,
+     "rank": 43,
+     "of": 115
+    },
+    {
+     "ticker": "NBIS",
+     "return": -0.4798535017895075,
+     "excess": -0.2625764642596746,
+     "rank": 112,
+     "of": 115
+    },
+    {
+     "ticker": "GLXY",
+     "return": -0.35521234851016914,
+     "excess": -0.1379353109803363,
+     "rank": 103,
+     "of": 115
+    },
+    {
+     "ticker": "IBM",
+     "return": -0.032850667955392376,
+     "excess": 0.18442636957444047,
+     "rank": 14,
+     "of": 115
+    },
+    {
+     "ticker": "MOD",
+     "return": 0.014842660977264055,
+     "excess": 0.2321196985070969,
+     "rank": 6,
+     "of": 115
+    },
+    {
+     "ticker": "TSLA",
+     "return": -0.008182464400824041,
+     "excess": 0.2090945731290088,
+     "rank": 10,
+     "of": 115
+    },
+    {
+     "ticker": "VST",
+     "return": -0.12983324454475276,
+     "excess": 0.0874437929850801,
+     "rank": 35,
+     "of": 115
+    },
+    {
+     "ticker": "CEG",
+     "return": -0.0987095891028118,
+     "excess": 0.11856744842702105,
+     "rank": 29,
+     "of": 115
+    },
+    {
+     "ticker": "ACN",
+     "return": -0.02176201300965752,
+     "excess": 0.19551502452017533,
+     "rank": 11,
+     "of": 115
+    },
+    {
+     "ticker": "SMR",
+     "return": -0.4121621665160441,
+     "excess": -0.19488512898621124,
+     "rank": 110,
+     "of": 115
+    },
+    {
+     "ticker": "IREN",
+     "return": -0.4815238226027716,
+     "excess": -0.26424678507293875,
+     "rank": 113,
+     "of": 115
+    },
+    {
+     "ticker": "CRWV",
+     "return": -0.27313137461550785,
+     "excess": -0.055854337085675,
+     "rank": 85,
+     "of": 115
+    },
+    {
+     "ticker": "AMKR",
+     "return": -0.16694970653397212,
+     "excess": 0.05032733099586073,
+     "rank": 48,
+     "of": 115
+    },
+    {
+     "ticker": "QCOM",
+     "return": -0.033115799247430244,
+     "excess": 0.1841612382824026,
+     "rank": 15,
+     "of": 115
+    },
+    {
+     "ticker": "GTLB",
+     "return": -0.19558696438857304,
+     "excess": 0.021690073141259814,
+     "rank": 60,
+     "of": 115
+    },
+    {
+     "ticker": "CRM",
+     "return": -0.1415763882491593,
+     "excess": 0.07570064928067355,
+     "rank": 37,
+     "of": 115
+    },
+    {
+     "ticker": "NOW",
+     "return": -0.15382506974422916,
+     "excess": 0.06345196778560369,
+     "rank": 40,
+     "of": 115
+    },
+    {
+     "ticker": "DT",
+     "return": -0.22187600657369055,
+     "excess": -0.0045989690438577036,
+     "rank": 66,
+     "of": 115
+    },
+    {
+     "ticker": "AAPL",
+     "return": 0.028381001615576773,
+     "excess": 0.24565803914540962,
+     "rank": 5,
+     "of": 115
+    },
+    {
+     "ticker": "META",
+     "return": 0.007109463752241085,
+     "excess": 0.22438650128207394,
+     "rank": 8,
+     "of": 115
+    },
+    {
+     "ticker": "SAP",
+     "return": -0.08723891480658552,
+     "excess": 0.13003812272324733,
+     "rank": 25,
+     "of": 115
+    },
+    {
+     "ticker": "APLD",
+     "return": -0.33075734810734214,
+     "excess": -0.11348031057750929,
+     "rank": 100,
+     "of": 115
+    },
+    {
+     "ticker": "AKAM",
+     "return": -0.08814645551355815,
+     "excess": 0.1291305820162747,
+     "rank": 26,
+     "of": 115
+    },
+    {
+     "ticker": "OKLO",
+     "return": -0.22230508031318086,
+     "excess": -0.005028042783348008,
+     "rank": 68,
+     "of": 115
+    }
+   ]
+  },
+  {
+   "id": "2026-10-29-earnings-amc",
+   "type": "earnings",
+   "score": {
+    "n": 10,
+    "forecast": {
+     "brier": 0.25438,
+     "pinball": 0.04767796179737593,
+     "in80": 0.6,
+     "in50": 0.3,
+     "calls": 3,
+     "hits": 1
+    },
+    "mechanical": {
+     "brier": 0.25,
+     "pinball": 0.047986961797375924,
+     "in80": 0.6,
+     "in50": 0.3,
+     "calls": 0,
+     "hits": 0
+    },
+    "size_ratio": 1.3791125236096948,
+    "own": {
+     "n": 10,
+     "calls": 3,
+     "hits": 2,
+     "abs_part": 0.06500932275713162,
+     "abs_own": 0.08798440179794217
+    },
+    "levels": {
+     "n": 54,
+     "touched": 53,
+     "brier": 0.3209369814814815,
+     "to_close": -0.18332299752550069
+    }
+   }
+  }
+ ]
+}
