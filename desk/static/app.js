@@ -138,7 +138,7 @@ function render() {
   renderChips(); renderWarnings(); renderTicket(); renderTiles();
   renderAlloc(); renderRank(); renderModel(); renderResearchComparison(); renderPrice(); renderPositions();
   renderAccount(); renderJournal(); renderRisk(); renderNotes();
-  document.dispatchEvent(new CustomEvent("desk:state"));  // other tabs (AI 탐방) light 7종목·내 보유 from S
+  document.dispatchEvent(new CustomEvent("desk:state"));  // 시즌 계기판(season.js)이 첫 7종목 계산 뒤 불러온다
 }
 
 function renderChips() {

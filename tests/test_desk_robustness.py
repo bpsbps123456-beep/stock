@@ -387,10 +387,6 @@ class RegenerableCacheTest(unittest.TestCase):
                 for p in reversed(patches):
                     p.stop()
 
-    def test_value(self):
-        from desk import value
-        self._check(value)
-
     def test_dip(self):
         from desk import dip
         self._check(dip, extra=[mock.patch.object(dip, "research", return_value={})])

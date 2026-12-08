@@ -17,7 +17,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from . import bottom, config, dip, erules, finviz_score, journal, news, season, tour, value
+from . import bottom, config, dip, erules, finviz_score, journal, news, season
 from .common import clean
 from .state import Desk
 
@@ -98,11 +98,6 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/season":  # 시즌 계기판(§11.2): 60분 캐시, 7종목 계산을 함께 쓴다. ?refresh=1이면 다시 계산
             force = parse_qs(urlparse(self.path).query).get("refresh") == ["1"]
             return self._guard(lambda: self._json(season.payload(DESK, force=force)))
-        if path == "/api/tour":  # AI 탐방: hand-made route + latest fund PDFs, no prices needed
-            return self._guard(lambda: self._json(tour.payload()))
-        if path == "/api/value":  # 저평가 표시(§8.4): 6시간 캐시, ?refresh=1이면 다시 계산(20~40초)
-            force = parse_qs(urlparse(self.path).query).get("refresh") == ["1"]
-            return self._guard(lambda: self._json(value.payload(force=force)))
         if path.startswith("/api/dip"):  # 급락 후 담기: 목록 2분 캐시, 종목 3분봉 재생, 뉴스
             q = parse_qs(urlparse(self.path).query)
             arg = lambda k: (q.get(k) or [None])[0]
