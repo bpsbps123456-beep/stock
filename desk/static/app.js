@@ -643,7 +643,7 @@ function renderTicket() {
     const statusText = !route
       ? "데스크 서버를 다시 켜 주세요."
       : (mm.paused
-        ? "12월 방어 명단 미수집 · 11월 보유 종목 그대로 유지"
+        ? (pf.pauseReason || "이달 방어 명단 확인 대기 · 기존 보유 종목 그대로 유지")
         : (friendlyWarning(route.reason) || "시장 자료 확인 중"));
     mount($("#ticket"), head, hero,
       h("div", { class: "rest-box is-warn", role: "status" },
@@ -837,8 +837,8 @@ function renderAlloc() {
   const cashNow = eq > 0 ? Math.max(pf.cashUsd, 0) / eq : 0;
   if (cashTarget > 0.005 || cashNow > 0.005) list.push({ tk: "현금", tgt: cashTarget, cur: cashNow });
 
-  $("#alloc-badge").textContent = !routeReady && pf.paused ? "11월 방어 기준" : pf.badge;
-  $("#alloc-sub").textContent = !routeReady && pf.paused ? "12월 명단 미수집 · 11월 균등(14%) 기준" : "";
+  $("#alloc-badge").textContent = !routeReady && pf.paused ? "기존 보유 기준" : pf.badge;
+  $("#alloc-sub").textContent = !routeReady && pf.paused ? (pf.pauseReason || "이달 방어 명단 확인 대기") : "";
   mount($("#alloc-legend"),
     h("span", null, swatch("var(--s-account)", "height:8px"), "지금"),
     h("span", null, swatch("var(--s-strategy)", "width:3px;height:12px"), targetLabel));
@@ -932,7 +932,11 @@ function renderFinvizLab() {
   host.hidden = !paper;
   if (!paper) { mount(host); return; }
 
-  const source = { research_reconstruction: "자료 복원", finviz_sip_close: "월말 자동 저장" }[paper.source];
+  const source = {
+    research_reconstruction: "자료 복원",
+    finviz_sip_close: "월말 자동 저장",
+    self_screen_sip_sec: "자체 전종목 스크리너",
+  }[paper.source];
   const modeText = { desk: "주간 7종목", finviz: "방어 종목 (30·40·175)", blocked: "확인 대기" }[paper.mode] || paper.mode;
   const targets = paper.new_targets.map((r) => `${r.ticker} ${pctAbs(r.weight, 0)}`);
   if (paper.new_cash_target > 0.0005) targets.push(`현금 ${pctAbs(paper.new_cash_target, 0)}`);
@@ -962,7 +966,7 @@ function renderFinvizLab() {
         " vs 현재 ", h("b", { class: `mono ${cls(score.total.current)}` }, pct(score.total.current)),
         ` · 우세 ${score.wins}/${closed}개월 (방어 전환 ${score.evacuation_months}개월)`) : null,
       shown ? h("p", null,
-        `${shown.month}${shown.forward ? "" : " (참고)"} · 대안 `,
+        `${shown.month}${shown.forward ? (shown.status === "진행 중" ? " (진행 중)" : "") : " (참고)"} · 대안 `,
         h("b", { class: `mono ${cls(shown.returns.sma30_40_175)}` }, pct(shown.returns.sma30_40_175)),
         " vs 현재 ", h("b", { class: `mono ${cls(shown.returns.current)}` }, pct(shown.returns.current))) : null);
   }

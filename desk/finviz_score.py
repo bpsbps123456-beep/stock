@@ -148,10 +148,13 @@ def payload(force: bool = False, path: Path = CACHE) -> dict:
     now = datetime.now(config.NY)
     completed = last_completed_session(now)
     cached = read_cache(path)
-    if not force and cached and cached.get("completed") == completed and time.time() - cached.get("epoch", 0) < MAX_AGE_SEC:
-        return cached
     try:
         months = load_months()
+        cached_months = [m.get("month") for m in (cached.get("months") or [])] if cached else None
+        if (not force and cached and cached.get("completed") == completed
+                and cached_months == [m["month"] for m in months]
+                and time.time() - cached.get("epoch", 0) < MAX_AGE_SEC):
+            return cached
         symbols = sorted({tk for m in months for v in VARIANTS for tk in m["baskets"][v]})
         live = [m for m in months if m["effective"] <= completed]
         prices = fetch_prices(symbols, min(m["effective"] for m in live), now) if live and symbols else {}

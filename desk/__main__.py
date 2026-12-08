@@ -1,4 +1,4 @@
-"""py -m desk [serve|open|validate [--skip-774]|digest|ant|erules|kospi-flow]   (open = 야간데스크.cmd: reuse or start, then show the page)"""
+"""py -m desk [serve|open|validate [--skip-774]|screen [--month YYYY-MM] [--dry-run]|digest|ant|erules|kospi-flow]   (open = 야간데스크.cmd: reuse or start, then show the page)"""
 
 import sys
 
@@ -7,6 +7,9 @@ def main() -> int:
     command = sys.argv[1] if len(sys.argv) > 1 else "serve"
     if command == "validate":
         from .validate import main as run
+        return run(sys.argv[2:])
+    if command == "screen":
+        from .defensive_screener import main as run
         return run(sys.argv[2:])
     if command == "serve":
         from .server import main as run

@@ -47,16 +47,21 @@ def _short_name(raw: str) -> str:
 
 
 def _universe_names() -> dict[str, str]:
-    """Read local erules_universe.json if available (zero network)."""
-    path = config.CACHE / "erules_universe.json"
-    if not path.is_file():
-        return {}
-    try:
-        data = json.loads(path.read_text(encoding="utf-8"))
-        syms = data.get("symbols") or {}
-        return {tk: _short_name(info.get("name", "")) for tk, info in syms.items() if isinstance(info, dict)}
-    except (OSError, ValueError, TypeError):
-        return {}
+    """Read local universe caches if available (zero network)."""
+    out: dict[str, str] = {}
+    for filename in ("erules_universe.json", "us_midcap_universe.json"):
+        path = config.CACHE / filename
+        if not path.is_file():
+            continue
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+            syms = data.get("symbols") or {}
+            for tk, info in syms.items():
+                if isinstance(info, dict) and info.get("name"):
+                    out.setdefault(tk, _short_name(info.get("name", "")))
+        except (OSError, ValueError, TypeError):
+            continue
+    return out
 
 
 def basket_symbols_since(start: str = SIM_START, directory: Path | None = None) -> set[str]:

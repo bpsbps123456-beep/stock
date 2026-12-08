@@ -17,7 +17,7 @@ import numpy as np
 
 from gbrc.etf.storage import NORMALIZED_HOLDINGS_DIR
 
-from . import alerts, config, finviz_basket, finviz_score, finviz_switch, finviz_trend, journal, marketdata, sim_account, strategies as S
+from . import alerts, config, defensive_screener, finviz_basket, finviz_score, finviz_switch, finviz_trend, journal, marketdata, sim_account, strategies as S
 from .common import clean  # noqa: F401  (server and older imports use state.clean)
 from .config import latest_completed
 
@@ -92,11 +92,13 @@ class Desk:
             if self.capture_attempt is None or stamp - self.capture_attempt >= 300:
                 self.capture_attempt = stamp
                 try:
-                    finviz_basket.capture_due(now=now)
+                    defensive_screener.capture_missing(now=now)
                     self.capture_issue = None
-                except finviz_basket.BasketError as exc:
-                    self.capture_issue = str(exc)
-                self.trend_paper.capture(now)
+                    self.trend_paper.capture_issue = None
+                except Exception as exc:
+                    msg = str(exc) if isinstance(exc, finviz_basket.BasketError) else f"방어 종목 자동 집계 실패: {exc}"
+                    self.capture_issue = msg
+                    self.trend_paper.capture_issue = msg
 
     def ensure(self, force: bool = False) -> None:
         with self.lock:
@@ -245,6 +247,7 @@ class Desk:
         for ev in sorted(path.events, key=lambda e: e["date"]):
             if ev["side"] == "buy":
                 since[ev["key"]] = ev["date"]
+        uni_names = sim_account._universe_names() if alt else {}
         rows = []
         for key, wv in sorted(target.items(), key=lambda x: -x[1]):
             tk = tickers[key]
@@ -259,7 +262,7 @@ class Desk:
                 reasons = [f"월말 재무·추세 조건 통과 · 상대거래량 {pos}위 · 월초 한 자리 1/7"]
             q = quotes.get(tk) or {}
             lc = last_close.get(tk)
-            rows.append({"key": key, "ticker": tk, "name": book.names.get(key, ""), "weight": wv,
+            rows.append({"key": key, "ticker": tk, "name": book.names.get(key) or uni_names.get(tk, ""), "weight": wv,
                          "sector": sector, "semis": S.in_semis_budget(sector),
                          "price": price.get(tk), "quote": q, "last_close": lc[1] if lc else None,
                          "last_close_date": lc[0] if lc else None,

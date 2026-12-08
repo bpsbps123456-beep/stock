@@ -20,6 +20,7 @@ SCREEN_URL = ("https://finviz.com/screener?v=111&f=cap_midover%2Cfa_curratio_o1.
               "%2Cgeo_usa%2Csh_avgvol_o500%2Csh_instown_o40%2Csh_price_o10%2Csh_relvol_o1"
               "%2Cta_rsi_nos40%2Cta_sma20_sa50%2Cta_sma200_pa%2Cta_sma50_pa&ft=4&ta=0&o=-relativevolume")
 SEC_TICKERS = "https://www.sec.gov/files/company_tickers.json"
+SELF_SOURCE = "self_screen_sip_sec"
 SYMBOL = re.compile(r"[A-Z][A-Z0-9]{0,8}(?:-[A-Z0-9]{1,3})?")
 SSR = re.compile(r'<script\b[^>]*\bdata-ssr-props=[^>]+>(.*?)</script>', re.I | re.S)
 
@@ -49,7 +50,7 @@ def _check(record: dict, signal: str, effective: str, screen_url: str, live_sour
         symbols = record["symbols"]
         source = record["source"]
         captured = datetime.fromisoformat(record["captured_at"])
-        valid = (source in ("research_reconstruction", live_source) and captured.tzinfo is not None
+        valid = (source in ("research_reconstruction", live_source, SELF_SOURCE) and captured.tzinfo is not None
                  and record["signal_date"] == signal and record["effective_date"] == effective
                  and record["screen_url"] == screen_url and isinstance(symbols, list)
                  and len(symbols) <= 7 and all(isinstance(s, str) and SYMBOL.fullmatch(s) for s in symbols)
@@ -57,6 +58,9 @@ def _check(record: dict, signal: str, effective: str, screen_url: str, live_sour
         if source == live_source:
             start, end = _window(signal)
             valid = valid and start <= captured < end
+        elif source == SELF_SOURCE:
+            start, _ = _window(signal)
+            valid = valid and captured >= start
     except (KeyError, ValueError, TypeError) as exc:
         raise BasketError(f"{effective} FINVIZ 월초 기록을 해석할 수 없습니다") from exc
     if not valid:
