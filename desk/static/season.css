@@ -1,6 +1,4 @@
-/* 시즌 계기판(season.js, 정본 docs/desk_system.md §11.2) — 내 계좌·주문 탭 3구역(관찰용) 카드.
-   style.css의 공용 타일(ui-kpis·ui-kpi)·라벨(ui-ctl-label)·배지(status-pill)를 함께 쓴다.
-   시즌 이름은 글자로 항상 함께 쓰고 색은 보조다. */
+/* 시즌 계기판(season.js, 정본 docs/desk_system.md §11.2) — 전략·시즌 관찰 탭(#lab) 카드. */
 
 .ss-card {
   --ss-ic20: var(--s-strategy);
@@ -10,38 +8,41 @@
 :root[data-theme="light"] .ss-card { --ss-rev: #8a5c00; }
 
 .ss-card .ss-head {
-  display: flex; justify-content: space-between; align-items: flex-start;
+  display: flex; justify-content: space-between; align-items: center;
   gap: 14px; flex-wrap: wrap;
 }
-.ss-card .ss-head h2 { margin: 4px 0 6px; font-size: 19px; line-height: 1.3; }
-.ss-card .ss-head p { margin: 0; font-size: 13px; color: var(--ink-2); }
+.ss-card .ss-head-main { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.ss-card .ss-compass { width: 112px; height: 64px; flex: none; }
+.ss-card .ss-compass svg { display: block; width: 100%; height: 100%; }
+.ss-card .ss-head h2 { margin: 2px 0 3px; font-size: 18px; line-height: 1.25; }
+.ss-card .ss-head p { margin: 0; font-size: 12.5px; color: var(--ink-2); }
 .ss-card .ss-head-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
 .ss-card .ss-kpis {
-  margin: 16px 0 12px;
+  margin: 14px 0 10px;
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
-.ss-card .ss-kpis .ui-kpi-value { font-size: 19px; }
+.ss-card .ss-kpis .ui-kpi-value { font-size: 18px; }
 .ss-card .ss-season.ss-mom { color: var(--up); }
 .ss-card .ss-season.ss-rev { color: var(--ss-rev); }
 .ss-card .ss-season.ss-down { color: var(--down); }
 
 .ss-card .ss-res {
-  margin: 0 0 14px; padding: 9px 13px; border-radius: 9px;
+  margin: 0 0 12px; padding: 8px 12px; border-radius: 9px;
   background: var(--surface-2); border: 1px solid var(--line);
-  font-size: 12.5px; color: var(--ink-2); line-height: 1.55;
+  font-size: 12px; color: var(--ink-2); line-height: 1.5;
 }
 .ss-card .ss-grid {
   display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-  gap: 18px; margin-top: 14px; align-items: start;
+  gap: 16px; margin-top: 12px; align-items: start;
 }
 .ss-card .ss-panel {
   background: var(--surface-2); border: 1px solid var(--line);
-  border-radius: 11px; padding: 14px 16px; min-width: 0;
+  border-radius: 11px; padding: 13px 15px; min-width: 0;
 }
-.ss-card .ss-basket + .ss-basket { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
-.ss-card .ss-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-.ss-card .notes-panel { margin-top: 16px; }
+.ss-card .ss-basket + .ss-basket { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+.ss-card .ss-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+.ss-card .notes-panel { margin-top: 14px; }
 
 @media (max-width: 960px) {
   .ss-card .ss-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -49,4 +50,5 @@
 }
 @media (max-width: 520px) {
   .ss-card .ss-kpis { grid-template-columns: minmax(0, 1fr); }
+  .ss-card .ss-compass { width: 92px; height: 54px; }
 }

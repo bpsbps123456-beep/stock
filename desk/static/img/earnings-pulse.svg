@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100" fill="none">
+  <defs>
+    <linearGradient id="eBg" x1="0" y1="0" x2="200" y2="100" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#191a14"/>
+      <stop offset="100%" stop-color="#11120e"/>
+    </linearGradient>
+    <radialGradient id="eGlow" cx="62%" cy="35%" r="60%">
+      <stop offset="0%" stop-color="#f0b429" stop-opacity="0.28"/>
+      <stop offset="65%" stop-color="#f07a73" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#151612" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="eLine" x1="12" y1="68" x2="188" y2="24" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6aa7f0" stop-opacity="0.6"/>
+      <stop offset="45%" stop-color="#f0b429"/>
+      <stop offset="100%" stop-color="#f07a73"/>
+    </linearGradient>
+  </defs>
+  <rect width="200" height="100" rx="12" fill="url(#eBg)"/>
+  <rect width="200" height="100" rx="12" fill="url(#eGlow)"/>
+  <!-- Subtle grid -->
+  <g stroke="#2a2b23" stroke-width="0.8">
+    <line x1="0" y1="30" x2="200" y2="30"/>
+    <line x1="0" y1="55" x2="200" y2="55"/>
+    <line x1="0" y1="80" x2="200" y2="80"/>
+  </g>
+  <!-- Earnings event vertical marker -->
+  <line x1="88" y1="14" x2="88" y2="86" stroke="#f0b429" stroke-opacity="0.4" stroke-width="1.2" stroke-dasharray="3 3"/>
+  <!-- Volume burst bars -->
+  <g fill="#f0b429" opacity="0.28">
+    <rect x="64" y="72" width="6" height="14" rx="2"/>
+    <rect x="74" y="66" width="6" height="20" rx="2"/>
+    <rect x="85" y="42" width="6" height="44" rx="2" opacity="0.72"/>
+    <rect x="96" y="62" width="6" height="24" rx="2"/>
+    <rect x="106" y="69" width="6" height="17" rx="2"/>
+  </g>
+  <!-- Post-earnings dip then drift upward (K1 pattern) -->
+  <path d="M14 64 L54 60 L72 63 L88 46 L108 62 L134 52 L162 34 L186 24"
+        stroke="url(#eLine)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Entry dot & finish dot -->
+  <circle cx="88" cy="46" r="3.5" fill="#f0b429"/>
+  <circle cx="108" cy="62" r="4" fill="#151612" stroke="#f0b429" stroke-width="2"/>
+  <circle cx="186" cy="24" r="4" fill="#f07a73"/>
+  <circle cx="186" cy="24" r="9" fill="#f07a73" opacity="0.2"/>
+</svg>

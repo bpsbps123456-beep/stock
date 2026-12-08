@@ -17,7 +17,7 @@ import numpy as np
 
 from gbrc.etf.storage import NORMALIZED_HOLDINGS_DIR
 
-from . import alerts, config, finviz_basket, finviz_score, finviz_switch, finviz_trend, journal, marketdata, strategies as S
+from . import alerts, config, finviz_basket, finviz_score, finviz_switch, finviz_trend, journal, marketdata, sim_account, strategies as S
 from .common import clean  # noqa: F401  (server and older imports use state.clean)
 from .config import latest_completed
 
@@ -110,6 +110,7 @@ class Desk:
                 self.basket, self.basket_issue = None, str(exc)
             extra = {e["ticker"] for e in journal.load_entries() if e.get("ticker")}
             extra.add("SOXX")
+            extra.update(sim_account.basket_symbols_since())
             if self.basket:
                 extra.update(self.basket["symbols"])
             key = self._data_key(), tuple(sorted(extra))
@@ -208,8 +209,9 @@ class Desk:
             if len(ok):
                 last_close[tk] = (book.days[ok[-1]], float(col[ok[-1]]))
 
+        sim_basket_tks = sim_account.basket_symbols_since() & set(book.cls.columns)
         relevant = ({tickers[k] for k in target} | {r["ticker"] for r in ranked[:12]}
-                    | {e["ticker"] for e in entries if e.get("ticker")})
+                    | {e["ticker"] for e in entries if e.get("ticker")} | sim_basket_tks)
         quotes = self._get_quotes(relevant, force_quotes)
         price = {}
         for tk in relevant:
@@ -333,8 +335,11 @@ class Desk:
         except Exception as exc:  # an edited rule must not take the page down
             risk = [{"level": "warning", "title": "점검 기준을 확인하지 못했습니다", "body": str(exc)}]
 
+        sim = sim_account.simulate(book, path, quotes)
+
         # per-ticker price series with user trades and model entries/exits
-        chart_tickers = sorted({r["ticker"] for r in rows} | set(held)
+        sim_held = {p["ticker"] for p in sim["positions"]} if sim else set()
+        chart_tickers = sorted({r["ticker"] for r in rows} | set(held) | sim_held
                                | {e["ticker"] for e in entries if e.get("ticker")})
         series = {}
         start = max(0, len(book.days) - 190)
@@ -383,6 +388,7 @@ class Desk:
                           "semis": S.in_semis_budget(r["sector"]), "in_target": r["key"] in tg["target"]}
                          for r in ranked[:15]],
             "account": {**acct, "history": acct_hist},
+            "sim_account": sim,
             "journal": sorted(entries, key=lambda e: (e["date"], e.get("created_at", "")), reverse=True),
             "model": {"start": path.days[0], "dates": path.days, "series": {"model": model, "etf": etf},
                       "stats": {"total": model[-1] / 100 - 1, "mdd": mdd, "dd_now": dd_now},

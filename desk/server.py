@@ -92,7 +92,8 @@ class Handler(BaseHTTPRequestHandler):
         if path.startswith("/static/"):
             target = (config.STATIC / path[len("/static/"):]).resolve()
             if config.STATIC.resolve() in target.parents and target.is_file():
-                ctype = mimetypes.guess_type(target.name)[0] or "application/octet-stream"
+                ctype = ("image/svg+xml" if target.suffix.lower() == ".svg"
+                         else mimetypes.guess_type(target.name)[0] or "application/octet-stream")
                 if ctype.startswith("text/") or ctype.endswith("javascript"):
                     ctype += "; charset=utf-8"
                 return self._send(200, target.read_bytes(), ctype)

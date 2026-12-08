@@ -6,7 +6,7 @@
   padding: 24px var(--page-pad) 68px;
   display: grid; gap: 22px; min-width: 0;
 }
-.er-page > *, .er-page .card { min-width: 0; }
+.er-page > *, .er-page .card, .er-stage-block, .er-avoid-acc, .er-archive, .er-archive > div { min-width: 0; }
 .er-dim { color: var(--muted); font-size: 12.5px; line-height: 1.55; }
 .er-error { color: var(--serious); padding: 14px 0; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
 
@@ -38,6 +38,88 @@
   padding: 6px 10px; border-radius: 8px; background: var(--surface-2);
 }
 .er-core .mini-details { margin-top: 14px; }
+
+/* Action-first K1 stages & X1/X3 search */
+.er-stage-block + .er-stage-block {
+  margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line);
+}
+.er-stage-head {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  margin-bottom: 9px; font-size: 13.5px;
+}
+.er-empty-sm {
+  margin: 0; padding: 9px 12px; border-radius: 9px;
+  background: var(--surface-2); color: var(--muted); font-size: 12.5px;
+}
+.er-stage {
+  display: inline-block; padding: 2px 7px; border-radius: 6px;
+  font: 600 11.5px/1.45 var(--sans); white-space: nowrap;
+}
+.er-stage.is-early {
+  color: var(--ok); background: var(--ok-soft);
+  border: 1px solid color-mix(in srgb, var(--ok) 40%, transparent);
+}
+.er-stage.is-mid {
+  color: var(--accent); background: var(--accent-soft);
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+}
+.er-stage.is-late {
+  color: var(--muted); background: var(--surface-2);
+  border: 1px solid var(--line);
+}
+.er-more-table { margin-top: 10px; }
+.er-more-table > summary {
+  cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--ink-2);
+  padding: 6px 2px; user-select: none;
+}
+.er-more-table > summary:hover { color: var(--ink); }
+.er-more-table[open] > summary { margin-bottom: 8px; }
+
+.er-avoid-card { border-top: 2px solid color-mix(in srgb, var(--serious) 55%, var(--line)); }
+.er-search-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.er-search {
+  flex: 1; min-width: 220px; background: var(--surface-2); border: 1px solid var(--line-2);
+  border-radius: 9px; padding: 8px 12px; font-size: 13px; color: var(--ink);
+}
+.er-search:focus { border-color: var(--accent); outline: none; }
+.er-check-result {
+  margin-top: 10px; padding: 10px 13px; border-radius: 10px; font-size: 13px;
+}
+.er-check-result.is-hit {
+  background: color-mix(in srgb, var(--serious) 12%, var(--surface-2));
+  border: 1px solid color-mix(in srgb, var(--serious) 42%, var(--line));
+}
+.er-check-result.is-clear {
+  background: var(--ok-soft);
+  border: 1px solid color-mix(in srgb, var(--ok) 35%, transparent);
+  color: var(--ok); font-weight: 500;
+}
+.er-avoid-list { display: grid; gap: 8px; margin-top: 12px; }
+.er-avoid-acc {
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px;
+  padding: 10px 13px;
+}
+.er-avoid-acc > summary {
+  cursor: pointer; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  font-size: 13px; list-style: none;
+}
+.er-avoid-acc > summary::-webkit-details-marker { display: none; }
+.er-avoid-acc > summary::after {
+  content: "▸"; margin-left: auto; color: var(--muted); transition: transform .15s;
+}
+.er-avoid-acc[open] > summary::after { transform: rotate(90deg); }
+
+.er-archive { padding: 14px 18px; }
+.er-archive > summary {
+  cursor: pointer; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  font-size: 14px; font-weight: 600; color: var(--ink-2); list-style: none;
+}
+.er-archive > summary::-webkit-details-marker { display: none; }
+.er-archive > summary::before { content: "▸"; color: var(--accent); transition: transform .15s; }
+.er-archive[open] > summary::before { transform: rotate(90deg); }
+.er-archive[open] > summary { color: var(--ink); }
+.er-archive-part { min-width: 0; }
+.er-tag.in { color: var(--s-strategy); border-color: color-mix(in srgb, var(--s-strategy) 45%, var(--line)); background: color-mix(in srgb, var(--s-strategy) 10%, transparent); }
 
 /* Rule cards grid */
 .er-rules {
@@ -99,9 +181,16 @@
   background: var(--surface-2); border: 1px solid var(--line); border-radius: 9px;
   padding: 9px 10px; min-width: 0;
 }
-.er-live strong { display: block; font: 700 20px/1.25 var(--mono); margin: 3px 0 2px; }
-.er-live p { margin: 0; font-size: 11.5px; color: var(--muted); line-height: 1.4; }
-.er-verdict { margin: 0; font-size: 13px; color: var(--ink-2); line-height: 1.5; }
+.er-live strong { display: block; font: 700 19px/1.25 var(--mono); margin: 3px 0 2px; }
+.er-live p { margin: 0; font-size: 11.5px; color: var(--muted); line-height: 1.35; }
+.er-ratio-bar {
+  display: flex; height: 7px; border-radius: 999px; overflow: hidden;
+  background: var(--surface-2); gap: 2px;
+}
+.er-ratio-win { background: var(--up); border-radius: 999px 0 0 999px; }
+.er-ratio-loss { background: var(--down); border-radius: 0 999px 999px 0; }
+.er-cond-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.er-verdict { margin: 0; font-size: 12.5px; color: var(--ink-2); line-height: 1.45; }
 .er-verdict.st-alarm { color: var(--serious); font-weight: 600; }
 .er-verdict.st-holding { color: var(--ok); font-weight: 500; }
 

@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" fill="none">
+  <defs>
+    <linearGradient id="dBg" x1="0" y1="0" x2="240" y2="160" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#131720"/>
+      <stop offset="55%" stop-color="#161714"/>
+      <stop offset="100%" stop-color="#12130f"/>
+    </linearGradient>
+    <radialGradient id="dGoldAura" cx="50%" cy="48%" r="48%">
+      <stop offset="0%" stop-color="#f0b429" stop-opacity="0.34"/>
+      <stop offset="58%" stop-color="#f0b429" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#f0b429" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="dStormAura" cx="15%" cy="78%" r="52%">
+      <stop offset="0%" stop-color="#6aa7f0" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#6aa7f0" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="shieldFace" x1="78" y1="24" x2="162" y2="138" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffd56b"/>
+      <stop offset="42%" stop-color="#e5a722"/>
+      <stop offset="100%" stop-color="#7c560d"/>
+    </linearGradient>
+    <linearGradient id="shieldInner" x1="120" y1="36" x2="120" y2="126" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2a261a"/>
+      <stop offset="100%" stop-color="#171611"/>
+    </linearGradient>
+    <radialGradient id="coreOrb" cx="45%" cy="38%" r="60%">
+      <stop offset="0%" stop-color="#fff4cc"/>
+      <stop offset="45%" stop-color="#f0b429"/>
+      <stop offset="100%" stop-color="#a8730a"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="240" height="160" rx="14" fill="url(#dBg)"/>
+  <rect width="240" height="160" rx="14" fill="url(#dStormAura)"/>
+  <rect width="240" height="160" rx="14" fill="url(#dGoldAura)"/>
+
+  <!-- Deflected cool blue market volatility waves -->
+  <g stroke="#6aa7f0" stroke-linecap="round" fill="none">
+    <path d="M-4 62 Q 30 46, 56 64 T 74 88" stroke-width="1.6" opacity="0.45"/>
+    <path d="M-6 92 Q 26 72, 52 96 T 72 122" stroke-width="2" opacity="0.58"/>
+    <path d="M-2 122 Q 28 106, 54 126" stroke-width="1.4" opacity="0.36"/>
+    <path d="M244 58 Q 212 42, 184 62 T 166 86" stroke-width="1.6" opacity="0.42"/>
+    <path d="M246 90 Q 214 70, 188 94 T 168 120" stroke-width="2" opacity="0.52"/>
+    <path d="M242 120 Q 212 104, 186 124" stroke-width="1.4" opacity="0.32"/>
+  </g>
+
+  <!-- Outer protective radar ring -->
+  <circle cx="120" cy="80" r="64" stroke="#f0b429" stroke-opacity="0.18" stroke-width="1" stroke-dasharray="4 5"/>
+  <circle cx="120" cy="80" r="52" stroke="#f0b429" stroke-opacity="0.24" stroke-width="1"/>
+
+  <!-- Geometric brushed-brass shield -->
+  <path d="M120 22 L162 38 V76 C162 106 144 126 120 138 C96 126 78 106 78 76 V38 Z"
+        fill="url(#shieldFace)"/>
+  <path d="M120 29 L155 42.5 V75.5 C155 101.5 140 119 120 130 C100 119 85 101.5 85 75.5 V42.5 Z"
+        fill="url(#shieldInner)" stroke="#ffdc84" stroke-opacity="0.4" stroke-width="1"/>
+
+  <!-- Facet light split on shield -->
+  <path d="M120 29 L155 42.5 V75.5 C155 101.5 140 119 120 130 Z" fill="#f0b429" opacity="0.08"/>
+
+  <!-- Protected golden core orb & orbit -->
+  <circle cx="120" cy="77" r="24" stroke="#f0b429" stroke-opacity="0.32" stroke-width="1"/>
+  <circle cx="120" cy="77" r="13.5" fill="url(#coreOrb)"/>
+  <circle cx="116" cy="73" r="3.5" fill="#ffffff" opacity="0.55"/>
+
+  <!-- 7 defensive stock stars arrayed neatly inside shield arc -->
+  <g fill="#ffe18c">
+    <circle cx="98" cy="60" r="2"/>
+    <circle cx="105" cy="51" r="2"/>
+    <circle cx="112" cy="46" r="2"/>
+    <circle cx="120" cy="44" r="2.3"/>
+    <circle cx="128" cy="46" r="2"/>
+    <circle cx="135" cy="51" r="2"/>
+    <circle cx="142" cy="60" r="2"/>
+  </g>
+</svg>
