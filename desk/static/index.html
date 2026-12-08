@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="/static/style.css">
   <link rel="stylesheet" href="/static/tour.css">
   <link rel="stylesheet" href="/static/dip.css">
-  <link rel="stylesheet" href="/static/trend.css">
+  <link rel="stylesheet" href="/static/season.css">
   <link rel="stylesheet" href="/static/news.css">
   <link rel="stylesheet" href="/static/bottom.css">
   <link rel="stylesheet" href="/static/forecast.css">
@@ -23,7 +23,6 @@
       <a href="#desk" class="tab" role="tab" id="tab-desk" aria-controls="app" aria-selected="true" data-sub="7종목 전략">내 계좌·주문</a>
       <a href="#tour" class="tab" role="tab" id="tab-tour" aria-controls="tour-view" aria-selected="false" data-sub="AI 공급망과 대표 기업">AI 산업 지도</a>
       <a href="#dip" class="tab" role="tab" id="tab-dip" aria-controls="dip-view" aria-selected="false" data-sub="급락 종목 관찰·3분봉">급락 후 담기</a>
-      <a href="#trend" class="tab" role="tab" id="tab-trend" aria-controls="trend-view" aria-selected="false" data-sub="두 펀드 보유 종목 이평선 추세">추세 등급</a>
       <a href="#news" class="tab" role="tab" id="tab-news" aria-controls="news-view" aria-selected="false" data-sub="SOXX 바닥 예상 구간·신호 검증·기사 기록">뉴스 근거</a>
       <a href="#forecast" class="tab" role="tab" id="tab-forecast" aria-controls="forecast-view" aria-selected="false" data-sub="잠긴 탑픽 예측과 한 달 뒤 점검">예측 점검</a>
       <a href="#erules" class="tab" role="tab" id="tab-erules" aria-controls="erules-view" aria-selected="false" data-sub="실적 발표 뒤 조건부 규칙 자동 추적">실적 뒤 흐름</a>
@@ -56,6 +55,7 @@
       <button type="button" data-jump="ticket">주문·계좌 요약</button>
       <button type="button" data-jump="alloc">비중·순위</button>
       <button type="button" data-jump="model">성과·차트</button>
+      <button type="button" data-jump="season">시즌 계기판</button>
       <button type="button" data-jump="positions">내 보유 종목</button>
       <button type="button" data-jump="journal">매매 기록</button>
       <button type="button" data-jump="risk">투자 점검</button>
@@ -101,6 +101,10 @@
       </header>
       <div class="chart" id="model-chart"></div>
       <section class="research-comparison" id="research-comparison" aria-label="전환 전략과 ETF 연구 성과" hidden></section>
+    </section>
+
+    <section class="card ss-card" id="season" aria-label="시즌 계기판">
+      <div class="eyebrow">시즌 계기판</div><p class="muted">7종목 계산이 끝나면 시즌을 판정합니다…</p>
     </section>
 
     <section class="grid2">
@@ -185,7 +189,6 @@
 
   <main id="dip-view" class="dp-page" role="tabpanel" aria-labelledby="tab-dip" hidden></main>
 
-  <main id="trend-view" class="tg-page" role="tabpanel" aria-labelledby="tab-trend" hidden></main>
   <main id="news-view" class="nw-page" role="tabpanel" aria-labelledby="tab-news" hidden>
     <section id="bd-view" class="bd" aria-label="바닥 감지기"></section>
     <div id="nw-body"></div>
@@ -198,7 +201,6 @@
   <script src="/static/app.js"></script>
   <script src="/static/tour.js"></script>
   <script src="/static/dip.js"></script>
-  <script src="/static/trend.js"></script>
   <script src="/static/season.js"></script>
   <script src="/static/news.js"></script>
   <script src="/static/bottom.js"></script>

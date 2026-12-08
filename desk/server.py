@@ -17,7 +17,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from . import bottom, config, dip, erules, finviz_score, forecast, journal, news, season, tour, trend, value
+from . import bottom, config, dip, erules, finviz_score, forecast, journal, news, season, tour, value
 from .common import clean
 from .state import Desk
 
@@ -69,7 +69,7 @@ class Handler(BaseHTTPRequestHandler):
     def _guard(self, fn) -> None:
         try:
             fn()
-        except (journal.JournalError, dip.DipError, trend.TrendError, news.NewsError, bottom.BottomError,
+        except (journal.JournalError, dip.DipError, news.NewsError, bottom.BottomError,
                 forecast.ForecastError, erules.ErulesError, season.SeasonError) as exc:
             self._json({"error": str(exc)}, 400)
         except Exception as exc:
@@ -106,12 +106,6 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/value":  # 저평가 표시(§8.4): 6시간 캐시, ?refresh=1이면 다시 계산(20~40초)
             force = parse_qs(urlparse(self.path).query).get("refresh") == ["1"]
             return self._guard(lambda: self._json(value.payload(force=force)))
-        if path.startswith("/api/trend"):  # 추세 등급(§11): 60분 캐시, ?refresh=1이면 다시 계산(10~20초)
-            q = parse_qs(urlparse(self.path).query)
-            if path == "/api/trend":
-                return self._guard(lambda: self._json(trend.payload(force=q.get("refresh") == ["1"])))
-            if path == "/api/trend/chart":
-                return self._guard(lambda: self._json(trend.chart((q.get("t") or [""])[0])))
         if path.startswith("/api/dip"):  # 급락 후 담기: 목록 2분 캐시, 종목 3분봉 재생, 뉴스
             q = parse_qs(urlparse(self.path).query)
             arg = lambda k: (q.get(k) or [None])[0]

@@ -1,0 +1,22 @@
+/* 시즌 계기판(season.js, 정본 docs/desk_system.md §11.2) — 내 계좌·주문 탭의 카드. 관찰용이다.
+   style.css 토큰과 공용 타일(ui-kpi)·라벨(ui-ctl-label)을 같이 쓴다. 2026-12-08 추세 등급 탭을 지우며
+   trend.css에서 옮기고 이름을 tg-에서 ss-로 바꿨다. 시즌 이름은 글자로 항상 함께 쓰고 색은 보조다.
+   그래프 두 선은 데스크 검증 팔레트(청록·주황)를 빌려 쓰고 범례로 이름을 단다. */
+
+.ss-card {
+  --ss-ic20: var(--s-strategy); --ss-ic10: var(--s-etf); --ss-rev: #e0a823;
+}
+:root[data-theme="light"] .ss-card { --ss-rev: #785206; }
+
+.ss-card .ss-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.ss-card .ss-head h2 { margin: 4px 0; font-size: 20px; }
+.ss-card .ss-kpis { margin: 12px 0; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }  /* 타일 6개가 한 줄에 */
+.ss-card .ss-kpis .ui-kpi-value { font-size: 20px; }
+.ss-card .ss-season.ss-mom { color: var(--up); }
+.ss-card .ss-season.ss-rev { color: var(--ss-rev); }
+.ss-card .ss-season.ss-down { color: var(--down); }
+.ss-card .ss-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; margin-top: 12px; }
+.ss-card .ss-basket { margin-bottom: 10px; }
+.ss-card .ss-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+@media (max-width: 760px) { .ss-card .ss-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) { .ss-card .ss-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

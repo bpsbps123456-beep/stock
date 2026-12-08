@@ -15,7 +15,7 @@ ROOT = HERE.parents[3]
 sys.path.insert(0, str(ROOT))
 
 import watchlist
-from desk import strategies, trend
+from desk import strategies
 from gbrc.etf.market import is_cash_holding, listing_market, yahoo_ticker
 from gbrc.etf.storage import NORMALIZED_HOLDINGS_DIR
 
@@ -27,6 +27,8 @@ SAVED = ("trend_grades.csv", "giant_grades.csv")
 
 def holdings_history():
     """Separate as-of per fund; a Korean holiday never erases the previous basket."""
+    # desk/trend.py는 2026-12-08에 지웠다. 다시 계산하려면 `git show 6defa00e:desk/trend.py > desk/trend.py`.
+    from desk import trend
     by_fund = {}
     all_symbols = set()
     for fund, _ in trend.FUNDS:
@@ -87,6 +89,8 @@ def tickers_as_of(histories, day):
 def grade_trend(book, bars, histories, days):
     # The tab takes the current basket, compares its members for ten closes and smooths.
     # At each replay date the whole lookback must therefore use that date's public roster.
+    # desk/trend.py는 2026-12-08에 지웠다. 다시 계산하려면 `git show 6defa00e:desk/trend.py > desk/trend.py`.
+    from desk import trend
     cal = bars["QQQ"].index
     cal = cal[(cal >= "2025-12-01") & (cal <= END)]
     ind = {s: trend.indicators(b[b.index >= "2024-01-01"]) for s, b in bars.items()}
