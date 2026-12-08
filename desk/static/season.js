@@ -43,6 +43,11 @@ function ssRender() {
       h("p", { class: "err" }, d.error));
     return;
   }
+  if (!d.pick) {  // 화면 파일만 새것이고 서버는 옛 계산 코드일 때(야간데스크.cmd는 켜진 서버를 다시 쓴다)
+    mount(host, h("div", { class: "eyebrow" }, "시즌 계기판 · 관찰용"),
+      h("p", { class: "err" }, "데스크 서버가 이전 버전이에요. '야간 데스크 — 이 창을 닫으면 꺼집니다' 서버 창을 닫고 다시 켜 주세요."));
+    return;
+  }
 
   const tile = (label, value, sub, klass) => h("div", { class: "ui-kpi" },
     h("div", { class: "ui-kpi-label" }, label),
