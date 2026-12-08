@@ -6,7 +6,7 @@
 
 사용자: "AI 산업 지도도 딱히 큰 의미 없는 것 같아서. 여기 섹터에만 몰빵하면 망하더라고… 맞으면 지워요." 탭은 매매 신호가 아닌 참고 화면이었다. 안에 있던 유일한 신호인 저평가 표시를 공개 뒤 두 달로 다시 쟀다. 분야 꼬리표는 한 달 단위로는 AI 평균보다 나았지만(+8.25·+4.79%p) 두 달이면 뒤집혔다(−2.09%p). 실제로 살 '저평가 회사'는 꼬리표 없는 회사보다 못했다(+1.64 대 +5.71, +2.56 대 +2.74%p). 10/9→11/6 한 달 동안 지도 상장 회사 중앙값은 −32.9%였다. [재검증](../data/derived/analysis/value_signal/review_2026-12-07.md)
 
-`desk/tour.py`·`tour_map.json`·`value.py`·`scenes/`, `desk/static/tour.js`·`tour.css`·`scenes/`, `/api/tour`·`/api/value`, `aimap/`, `tests/test_tour.py`·`test_value.py`·`test_aimap.py`·`test_scenes.py`, 캐시 `value.json`, `.gitignore`의 `aimap/dist/`·`value.json` 줄을 지웠다. `AGENTS.md`에서는 정본 표의 AI 산업 지도·설명 사이트, Path-Q의 AI 탐방 갱신·설명 사이트·저평가 표시, 검증 줄의 탐방 §8.1을 지웠다. `watchlist.AI_UNIVERSE`와 `py ai_ath_gap.py`는 그대로 둔다. 데스크 탭은 네 개이고 휴대폰 폭에서는 둘씩 두 줄이다. 배포된 설명 사이트(https://ai-industry-map-five.vercel.app)는 코드만 지웠다. 사이트를 내리는 것은 사용자 확인 뒤에 한다. 되살리기는 `git show 62729ed8:<경로>`이며 명시적 요청 없이 쓰지 않는다. [데스크 정본](desk_system.md) §8
+`desk/tour.py`·`tour_map.json`·`value.py`·`scenes/`, `desk/static/tour.js`·`tour.css`·`scenes/`, `/api/tour`·`/api/value`, `aimap/`, `tests/test_tour.py`·`test_value.py`·`test_aimap.py`·`test_scenes.py`, 캐시 `value.json`, `.gitignore`의 `aimap/dist/`·`value.json` 줄을 지웠다. `AGENTS.md`에서는 정본 표의 AI 산업 지도·설명 사이트, Path-Q의 AI 탐방 갱신·설명 사이트·저평가 표시, 검증 줄의 탐방 §8.1을 지웠다. `watchlist.AI_UNIVERSE`와 `py ai_ath_gap.py`는 그대로 둔다. 데스크 탭은 네 개이고 휴대폰 폭에서는 둘씩 두 줄이다. 배포된 설명 사이트(https://ai-industry-map-five.vercel.app)는 사용자가 같은 날 프로젝트 삭제(②)를 골랐다. 에이전트 연결에는 그 Vercel 팀(`bpsbps123456-2343s-projects`) 권한이 없어, 소유 계정으로 대시보드에서 지운다. 되살리기는 `git show 62729ed8:<경로>`이며 명시적 요청 없이 쓰지 않는다. [데스크 정본](desk_system.md) §8
 
 ## 2026-12-08 — 예측 점검 탭 삭제(실적 반응 예측 포함), 탑픽 예측 예외 삭제
 

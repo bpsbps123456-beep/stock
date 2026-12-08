@@ -248,7 +248,7 @@ py -m unittest tests.test_desk tests.test_desk_launch tests.test_desk_robustness
 | 근거 | `data/derived/analysis/value_signal/review_2026-12-07.md`. 저평가 분야 꼬리표는 한 달 단위로는 AI 평균보다 나았지만(+8.25·+4.79%p) 두 달로 늘리면 뒤집혔다(−2.09%p). 저평가 회사는 꼬리표 없는 회사보다 못했다(+1.64 대 +5.71, +2.56 대 +2.74%p). 10/9→11/6 한 달 동안 지도 상장 회사 중앙값은 −32.9%였다. 지도 안에서 상대적으로 고르는 표시는 AI 전체가 함께 빠지는 위험을 막지 못한다 |
 | 지운 것 | `desk/tour.py`·`desk/tour_map.json`(회사 280·계약 76건 지도), `desk/value.py`, `desk/scenes/`(블렌더 장면·이름표 배치), `desk/static/tour.js`·`tour.css`·`scenes/`(그림 8장), `/api/tour`·`/api/value`, 설명 사이트 패키지 `aimap/`(빌드·`py -m aimap deploy`), `tests/test_tour.py`·`test_value.py`·`test_aimap.py`·`test_scenes.py`, 캐시 `value.json`, `AGENTS.md`의 AI 탐방 갱신·설명 사이트·저평가 표시 안내 |
 | 남긴 것 | AI 종목 명단 `watchlist.AI_UNIVERSE`(233종목)와 전고점 거리 도구 `py ai_ath_gap.py`는 그대로 쓴다. 7종목 규칙·급락 후 담기·뉴스 근거·실적 뒤 흐름은 지도를 쓰지 않았다 |
-| 배포된 사이트 | https://ai-industry-map-five.vercel.app (Vercel 프로젝트 `ai-industry-map`)는 코드만 지웠고 마지막 배포본이 남아 있다. 더 고칠 수 없다. 내리는 것은 사용자 확인 뒤에 한다 |
+| 배포된 사이트 | https://ai-industry-map-five.vercel.app (Vercel 프로젝트 `ai-industry-map`, 팀 `bpsbps123456-2343s-projects`). 2026-12-08 사용자 결정으로 프로젝트 삭제를 골랐다(②). 에이전트의 Vercel 연결(MCP·CLI `dohyun851208` 로그인)은 이 팀 권한이 없어, 소유 계정으로 대시보드 설정의 'Delete Project'에서 지운다 |
 | 되살리기 | `git show 62729ed8:<경로>`(위 파일들과 이 절의 옛 내용 `docs/desk_system.md`). 명시적 요청 없이 되살려 쓰지 않는다. `desk.tour`·`desk.value`를 부르는 옛 연구 코드(`value_signal/`, `ai_axes_returns/`, `recovery_factors/leader_resilience/`)는 그 커밋에서 잠시 되살려 실행한다 |
 
 ## 9. 거인의 어깨 (2026-10-05~12-08, 삭제)
