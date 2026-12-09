@@ -1,0 +1,26 @@
+//@version=6
+// 독립 검토 2026-12-09: trend_5zone.pine zoneCalc와 soxl_lines.pine core()(EMA10·20, 띠 0, 종가 확인)를 일봉에서 숫자로 plot (저장 안 함)
+indicator("verify state", overlay = false)
+float lc = math.log(close)
+float lr = lc - lc[1]
+float sd = ta.stdev(lr, 20, false)
+float k  = math.sqrt((20 - 1.0) * (2.0 * 20 - 1.0) / (6.0 * 20))
+float z  = (lc - ta.sma(lc, 20)) / (sd * k)
+float r  = ta.rsi(close, 14)
+int zn = na(z) or na(r) or bar_index < 129 ? na : r >= 70 ? 2 : r <= 30 ? -2 : z >= 0.5 ? 1 : z <= -0.5 ? -1 : 0
+float ea = ta.ema(close, 10)
+float eb = ta.ema(close, 20)
+float w  = math.min(ea, eb)
+float rr = math.max(ea, eb)
+var bool inPos = true
+if inPos
+    if close < w
+        inPos := false
+else if close > rr
+    inPos := true
+plot(zn, "zone")
+plot(inPos ? 1 : 0, "state")
+plot(z, "z")
+plot(r, "rsi")
+plot(ea, "ema10")
+plot(eb, "ema20")

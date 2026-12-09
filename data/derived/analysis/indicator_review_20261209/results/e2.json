@@ -1,0 +1,1271 @@
+{
+ "definition": "E2 경고·대피 고도화와 추세 5단계 통합 (BRIEF2.md 'E2', 2026-12-09 사전 등록 그대로).\n\n격자(롱 3종목 SOXL·KORU·MU 같은 설정) 16개 = 띠 {0,1,2,3}% × 확인 일수 {1,2} × M {끔, 켬}\n- 대피선 W = min(EMA10,EMA20)×(1−띠), 재매수선 R = max×(1+띠). EMA = eval_exitband.ema(ewm adjust=False, 2024-06부터 이어 옴).\n- 확인 k일: 보유 중 종가 < W가 k거래일 연속이면 다음 정규장 시가 대피, 대피 중 종가 > R이 k거래일 연속이면 다음 정규장 시가 재매수.\n  연속 횟수는 상태가 바뀌면 0부터 다시 센다. 첫 상태 = 보유(1단계와 같음).\n- M: E 보유 중 그날 적용 단계(직전 종가의 추세 5단계, eval_trend5.zone_calc)가 0 이하이면 비중 0.5, 아니면 1. 대피 중 0.\n  단계가 아직 없는 날(2024 앞부분, bar_index<129)은 1. 비중 변화도 다음 정규장 시가 체결(직전 종가에서 정해진다).\n- 손익: 그날 시가 → 다음 날 시가(밤사이 갭 포함), 맨 끝 날 12/08은 12/08 19:59 ET 1분봉 종가(eval_exitband.daily_state 그대로).\n  비중 w의 하루 로그수익 = log(1 + w·(e^r − 1)) (비중 0.5는 매일 시가에 반으로 맞춤). w∈{0,1}이면 w·r과 같아 1단계와 같다.\n- 낙폭: 창 첫 시가 = 1에서 출발한 자산 곡선. 종가 기준 = 매일 종가 시점 값 [1, E_c…], 시가 기준 = 매일 시가 시점 값과 끝 값 [E_o…, 끝].\n- 전환 수 = 창 안 보유/대피 체결 수. 비중 변경 수(M)는 따로. 헛대피 = 창 안 대피 체결 뒤 5거래일 안에 더 높은 시가로 재매수(1단계 정의).\n- 비용 본값 0%. 편도 0.1%·0.25%는 민감도(|Δ비중|마다 차감, 0.5 비중 매일 맞춤 비용은 안 뺌).\n선택 지표: SEL(01-02~10-30) 롱 3종목 규칙 로그수익 합. 같으면 격자 순서가 앞인 것(띠 작은 것 → 확인 1일 → M 끔).\n확인: CONF(11-02~12-08). 이동 전방: 4~12월 달마다 직전 3개월(달 단위) 로그수익 합 1위를 그달에 쓴다(같으면 격자 순서).\nSOXS: ① 자기 띠 = 롱 3종목 SEL 1위의 띠·확인 일수(M 없이; 1위가 M 켬이면 SOXS 자기 단계 M 판도 보조로) ② 거울 = SOXL 기본(띠0·1일) 상태가 대피인 날 SOXS 보유.\n보조(사후 변경 표시): 시점 값 TV = Σw·r − f·Σr, f = 2026 연간(01-02~12-08) 평균 비중(1단계는 창 안 평균).",
+ "grid": [
+  "띠0%·확인1일·M끔",
+  "띠0%·확인1일·M켬",
+  "띠0%·확인2일·M끔",
+  "띠0%·확인2일·M켬",
+  "띠1%·확인1일·M끔",
+  "띠1%·확인1일·M켬",
+  "띠1%·확인2일·M끔",
+  "띠1%·확인2일·M켬",
+  "띠2%·확인1일·M끔",
+  "띠2%·확인1일·M켬",
+  "띠2%·확인2일·M끔",
+  "띠2%·확인2일·M켬",
+  "띠3%·확인1일·M끔",
+  "띠3%·확인1일·M켬",
+  "띠3%·확인2일·M끔",
+  "띠3%·확인2일·M켬"
+ ],
+ "baseline_repro": {
+  "CONF_ret%": {
+   "SOXL": 0.0,
+   "KORU": -4.69,
+   "MU": -4.38
+  },
+  "SEL_ret%": {
+   "SOXL": 291.38,
+   "KORU": 67.29,
+   "MU": 181.43
+  },
+  "expected_CONF": {
+   "SOXL": 0.0,
+   "KORU": -4.69,
+   "MU": -4.38
+  },
+  "expected_SEL": {
+   "SOXL": 291.38,
+   "KORU": 67.29,
+   "MU": 181.43
+  },
+  "match": true
+ },
+ "sel_order": [
+  {
+   "rank": 1,
+   "cand": "띠0%·확인1일·M끔",
+   "SEL_sum_log%p": 291.38,
+   "CONF_sum_log%p": -9.28,
+   "RQ_sum_log%p": -24.97
+  },
+  {
+   "rank": 2,
+   "cand": "띠3%·확인2일·M끔",
+   "SEL_sum_log%p": 283.85,
+   "CONF_sum_log%p": 0.0,
+   "RQ_sum_log%p": -38.61
+  },
+  {
+   "rank": 3,
+   "cand": "띠1%·확인1일·M끔",
+   "SEL_sum_log%p": 273.86,
+   "CONF_sum_log%p": -10.11,
+   "RQ_sum_log%p": -33.8
+  },
+  {
+   "rank": 4,
+   "cand": "띠0%·확인1일·M켬",
+   "SEL_sum_log%p": 271.29,
+   "CONF_sum_log%p": -7.93,
+   "RQ_sum_log%p": -17.8
+  },
+  {
+   "rank": 5,
+   "cand": "띠3%·확인2일·M켬",
+   "SEL_sum_log%p": 267.99,
+   "CONF_sum_log%p": 0.0,
+   "RQ_sum_log%p": -20.85
+  },
+  {
+   "rank": 6,
+   "cand": "띠1%·확인1일·M켬",
+   "SEL_sum_log%p": 262.91,
+   "CONF_sum_log%p": -8.36,
+   "RQ_sum_log%p": -22.22
+  },
+  {
+   "rank": 7,
+   "cand": "띠2%·확인2일·M끔",
+   "SEL_sum_log%p": 254.95,
+   "CONF_sum_log%p": 0.0,
+   "RQ_sum_log%p": -50.32
+  },
+  {
+   "rank": 8,
+   "cand": "띠2%·확인2일·M켬",
+   "SEL_sum_log%p": 253.2,
+   "CONF_sum_log%p": 0.0,
+   "RQ_sum_log%p": -26.77
+  },
+  {
+   "rank": 9,
+   "cand": "띠2%·확인1일·M켬",
+   "SEL_sum_log%p": 252.43,
+   "CONF_sum_log%p": -8.36,
+   "RQ_sum_log%p": -37.8
+  },
+  {
+   "rank": 10,
+   "cand": "띠2%·확인1일·M끔",
+   "SEL_sum_log%p": 251.52,
+   "CONF_sum_log%p": -10.11,
+   "RQ_sum_log%p": -66.07
+  },
+  {
+   "rank": 11,
+   "cand": "띠1%·확인2일·M켬",
+   "SEL_sum_log%p": 250.81,
+   "CONF_sum_log%p": -10.16,
+   "RQ_sum_log%p": -32.78
+  },
+  {
+   "rank": 12,
+   "cand": "띠1%·확인2일·M끔",
+   "SEL_sum_log%p": 250.49,
+   "CONF_sum_log%p": -13.47,
+   "RQ_sum_log%p": -55.88
+  },
+  {
+   "rank": 13,
+   "cand": "띠3%·확인1일·M켬",
+   "SEL_sum_log%p": 249.69,
+   "CONF_sum_log%p": -8.36,
+   "RQ_sum_log%p": -54.9
+  },
+  {
+   "rank": 14,
+   "cand": "띠3%·확인1일·M끔",
+   "SEL_sum_log%p": 246.6,
+   "CONF_sum_log%p": -10.11,
+   "RQ_sum_log%p": -99.99
+  },
+  {
+   "rank": 15,
+   "cand": "띠0%·확인2일·M켬",
+   "SEL_sum_log%p": 241.95,
+   "CONF_sum_log%p": -10.16,
+   "RQ_sum_log%p": -39.76
+  },
+  {
+   "rank": 16,
+   "cand": "띠0%·확인2일·M끔",
+   "SEL_sum_log%p": 233.48,
+   "CONF_sum_log%p": -13.47,
+   "RQ_sum_log%p": -69.06
+  }
+ ],
+ "sel_best": {
+  "cand": "띠0%·확인1일·M끔",
+  "index": 0,
+  "ties_on_SEL": [],
+  "SEL": {
+   "sum_log%p": 291.38,
+   "sum_bh_log%p": 182.13,
+   "ret%": {
+    "SOXL": 291.38,
+    "KORU": 67.29,
+    "MU": 181.43
+   },
+   "bh%": {
+    "SOXL": 76.05,
+    "KORU": 16.34,
+    "MU": 201.74
+   },
+   "mdd_close%": {
+    "SOXL": -37.48,
+    "KORU": -67.99,
+    "MU": -24.08
+   },
+   "mdd_open%": {
+    "SOXL": -37.41,
+    "KORU": -66.72,
+    "MU": -24.61
+   },
+   "bh_mdd_close%": {
+    "SOXL": -74.38,
+    "KORU": -83.89,
+    "MU": -39.1
+   },
+   "worst_mdd_close%": -67.99,
+   "worst_mdd_open%": -66.72,
+   "switches": 62,
+   "w_changes": 62,
+   "exits": 32,
+   "false_exits": 16,
+   "cost_sens_sum_log%p": {
+    "0.10%": 285.18,
+    "0.25%": 275.86
+   },
+   "tv_f2026_sum%p(사후)": 188.0,
+   "tv_fwin_sum%p": 177.54
+  },
+  "CONF": {
+   "sum_log%p": -9.28,
+   "sum_bh_log%p": -168.94,
+   "ret%": {
+    "SOXL": 0.0,
+    "KORU": -4.69,
+    "MU": -4.38
+   },
+   "bh%": {
+    "SOXL": -59.69,
+    "KORU": -38.04,
+    "MU": -26.08
+   },
+   "mdd_close%": {
+    "SOXL": 0.0,
+    "KORU": -20.81,
+    "MU": -10.9
+   },
+   "mdd_open%": {
+    "SOXL": 0.0,
+    "KORU": -16.21,
+    "MU": -7.63
+   },
+   "bh_mdd_close%": {
+    "SOXL": -61.13,
+    "KORU": -59.49,
+    "MU": -33.24
+   },
+   "worst_mdd_close%": -20.81,
+   "worst_mdd_open%": -16.21,
+   "switches": 5,
+   "w_changes": 5,
+   "exits": 3,
+   "false_exits": 0,
+   "cost_sens_sum_log%p": {
+    "0.10%": -9.78,
+    "0.25%": -10.54
+   },
+   "tv_f2026_sum%p(사후)": 76.14,
+   "tv_fwin_sum%p": 2.73
+  },
+  "RQ": {
+   "sum_log%p": -24.97,
+   "sum_bh_log%p": -256.92,
+   "ret%": {
+    "SOXL": 15.03,
+    "KORU": -27.81,
+    "MU": -6.18
+   },
+   "bh%": {
+    "SOXL": -69.89,
+    "KORU": -63.64,
+    "MU": -30.05
+   },
+   "mdd_close%": {
+    "SOXL": -13.24,
+    "KORU": -38.55,
+    "MU": -16.01
+   },
+   "mdd_open%": {
+    "SOXL": -11.45,
+    "KORU": -39.21,
+    "MU": -16.27
+   },
+   "bh_mdd_close%": {
+    "SOXL": -81.2,
+    "KORU": -80.33,
+    "MU": -45.83
+   },
+   "worst_mdd_close%": -38.55,
+   "worst_mdd_open%": -39.21,
+   "switches": 26,
+   "w_changes": 26,
+   "exits": 14,
+   "false_exits": 5,
+   "cost_sens_sum_log%p": {
+    "0.10%": -27.57,
+    "0.25%": -31.47
+   },
+   "tv_f2026_sum%p(사후)": 103.67,
+   "tv_fwin_sum%p": 48.0
+  },
+  "Y2026": {
+   "sum_log%p": 282.09,
+   "sum_bh_log%p": 13.19,
+   "ret%": {
+    "SOXL": 291.38,
+    "KORU": 59.44,
+    "MU": 169.11
+   },
+   "bh%": {
+    "SOXL": -29.03,
+    "KORU": -27.92,
+    "MU": 123.05
+   },
+   "mdd_close%": {
+    "SOXL": -37.48,
+    "KORU": -70.79,
+    "MU": -24.08
+   },
+   "mdd_open%": {
+    "SOXL": -37.41,
+    "KORU": -69.71,
+    "MU": -24.61
+   },
+   "bh_mdd_close%": {
+    "SOXL": -89.73,
+    "KORU": -92.47,
+    "MU": -51.01
+   },
+   "worst_mdd_close%": -70.79,
+   "worst_mdd_open%": -69.71,
+   "switches": 67,
+   "w_changes": 67,
+   "exits": 35,
+   "false_exits": 16,
+   "cost_sens_sum_log%p": {
+    "0.10%": 275.39,
+    "0.25%": 265.32
+   },
+   "tv_f2026_sum%p(사후)": 264.14,
+   "tv_fwin_sum%p": 264.14
+  }
+ },
+ "baseline": {
+  "cand": "띠0%·확인1일·M끔",
+  "SEL": {
+   "sum_log%p": 291.38,
+   "sum_bh_log%p": 182.13,
+   "ret%": {
+    "SOXL": 291.38,
+    "KORU": 67.29,
+    "MU": 181.43
+   },
+   "bh%": {
+    "SOXL": 76.05,
+    "KORU": 16.34,
+    "MU": 201.74
+   },
+   "mdd_close%": {
+    "SOXL": -37.48,
+    "KORU": -67.99,
+    "MU": -24.08
+   },
+   "mdd_open%": {
+    "SOXL": -37.41,
+    "KORU": -66.72,
+    "MU": -24.61
+   },
+   "bh_mdd_close%": {
+    "SOXL": -74.38,
+    "KORU": -83.89,
+    "MU": -39.1
+   },
+   "worst_mdd_close%": -67.99,
+   "worst_mdd_open%": -66.72,
+   "switches": 62,
+   "w_changes": 62,
+   "exits": 32,
+   "false_exits": 16,
+   "cost_sens_sum_log%p": {
+    "0.10%": 285.18,
+    "0.25%": 275.86
+   },
+   "tv_f2026_sum%p(사후)": 188.0,
+   "tv_fwin_sum%p": 177.54
+  },
+  "CONF": {
+   "sum_log%p": -9.28,
+   "sum_bh_log%p": -168.94,
+   "ret%": {
+    "SOXL": 0.0,
+    "KORU": -4.69,
+    "MU": -4.38
+   },
+   "bh%": {
+    "SOXL": -59.69,
+    "KORU": -38.04,
+    "MU": -26.08
+   },
+   "mdd_close%": {
+    "SOXL": 0.0,
+    "KORU": -20.81,
+    "MU": -10.9
+   },
+   "mdd_open%": {
+    "SOXL": 0.0,
+    "KORU": -16.21,
+    "MU": -7.63
+   },
+   "bh_mdd_close%": {
+    "SOXL": -61.13,
+    "KORU": -59.49,
+    "MU": -33.24
+   },
+   "worst_mdd_close%": -20.81,
+   "worst_mdd_open%": -16.21,
+   "switches": 5,
+   "w_changes": 5,
+   "exits": 3,
+   "false_exits": 0,
+   "cost_sens_sum_log%p": {
+    "0.10%": -9.78,
+    "0.25%": -10.54
+   },
+   "tv_f2026_sum%p(사후)": 76.14,
+   "tv_fwin_sum%p": 2.73
+  },
+  "RQ": {
+   "sum_log%p": -24.97,
+   "sum_bh_log%p": -256.92,
+   "ret%": {
+    "SOXL": 15.03,
+    "KORU": -27.81,
+    "MU": -6.18
+   },
+   "bh%": {
+    "SOXL": -69.89,
+    "KORU": -63.64,
+    "MU": -30.05
+   },
+   "mdd_close%": {
+    "SOXL": -13.24,
+    "KORU": -38.55,
+    "MU": -16.01
+   },
+   "mdd_open%": {
+    "SOXL": -11.45,
+    "KORU": -39.21,
+    "MU": -16.27
+   },
+   "bh_mdd_close%": {
+    "SOXL": -81.2,
+    "KORU": -80.33,
+    "MU": -45.83
+   },
+   "worst_mdd_close%": -38.55,
+   "worst_mdd_open%": -39.21,
+   "switches": 26,
+   "w_changes": 26,
+   "exits": 14,
+   "false_exits": 5,
+   "cost_sens_sum_log%p": {
+    "0.10%": -27.57,
+    "0.25%": -31.47
+   },
+   "tv_f2026_sum%p(사후)": 103.67,
+   "tv_fwin_sum%p": 48.0
+  },
+  "Y2026": {
+   "sum_log%p": 282.09,
+   "sum_bh_log%p": 13.19,
+   "ret%": {
+    "SOXL": 291.38,
+    "KORU": 59.44,
+    "MU": 169.11
+   },
+   "bh%": {
+    "SOXL": -29.03,
+    "KORU": -27.92,
+    "MU": 123.05
+   },
+   "mdd_close%": {
+    "SOXL": -37.48,
+    "KORU": -70.79,
+    "MU": -24.08
+   },
+   "mdd_open%": {
+    "SOXL": -37.41,
+    "KORU": -69.71,
+    "MU": -24.61
+   },
+   "bh_mdd_close%": {
+    "SOXL": -89.73,
+    "KORU": -92.47,
+    "MU": -51.01
+   },
+   "worst_mdd_close%": -70.79,
+   "worst_mdd_open%": -69.71,
+   "switches": 67,
+   "w_changes": 67,
+   "exits": 35,
+   "false_exits": 16,
+   "cost_sens_sum_log%p": {
+    "0.10%": 275.39,
+    "0.25%": 265.32
+   },
+   "tv_f2026_sum%p(사후)": 264.14,
+   "tv_fwin_sum%p": 264.14
+  }
+ },
+ "conf_distribution": {
+  "best_rank_of_16": 9,
+  "baseline_rank_of_16": 9,
+  "min%p": -13.47,
+  "median%p": -8.82,
+  "max%p": 0.0,
+  "n_distinct": 7,
+  "order": [
+   {
+    "cand": "띠2%·확인2일·M끔",
+    "CONF_sum_log%p": 0.0
+   },
+   {
+    "cand": "띠2%·확인2일·M켬",
+    "CONF_sum_log%p": 0.0
+   },
+   {
+    "cand": "띠3%·확인2일·M끔",
+    "CONF_sum_log%p": 0.0
+   },
+   {
+    "cand": "띠3%·확인2일·M켬",
+    "CONF_sum_log%p": 0.0
+   },
+   {
+    "cand": "띠0%·확인1일·M켬",
+    "CONF_sum_log%p": -7.93
+   },
+   {
+    "cand": "띠1%·확인1일·M켬",
+    "CONF_sum_log%p": -8.36
+   },
+   {
+    "cand": "띠2%·확인1일·M켬",
+    "CONF_sum_log%p": -8.36
+   },
+   {
+    "cand": "띠3%·확인1일·M켬",
+    "CONF_sum_log%p": -8.36
+   },
+   {
+    "cand": "띠0%·확인1일·M끔",
+    "CONF_sum_log%p": -9.28
+   },
+   {
+    "cand": "띠1%·확인1일·M끔",
+    "CONF_sum_log%p": -10.11
+   },
+   {
+    "cand": "띠2%·확인1일·M끔",
+    "CONF_sum_log%p": -10.11
+   },
+   {
+    "cand": "띠3%·확인1일·M끔",
+    "CONF_sum_log%p": -10.11
+   },
+   {
+    "cand": "띠0%·확인2일·M켬",
+    "CONF_sum_log%p": -10.16
+   },
+   {
+    "cand": "띠1%·확인2일·M켬",
+    "CONF_sum_log%p": -10.16
+   },
+   {
+    "cand": "띠0%·확인2일·M끔",
+    "CONF_sum_log%p": -13.47
+   },
+   {
+    "cand": "띠1%·확인2일·M끔",
+    "CONF_sum_log%p": -13.47
+   }
+  ]
+ },
+ "monthly_best_vs_base": {
+  "2026-01": {
+   "best_sum_log%p": 95.27,
+   "base_sum_log%p": 95.27,
+   "best_ret%": {
+    "SOXL": 18.09,
+    "KORU": 57.2,
+    "MU": 39.66
+   },
+   "base_ret%": {
+    "SOXL": 18.09,
+    "KORU": 57.2,
+    "MU": 39.66
+   }
+  },
+  "2026-02": {
+   "best_sum_log%p": 19.29,
+   "base_sum_log%p": 19.29,
+   "best_ret%": {
+    "SOXL": -16.41,
+    "KORU": 70.16,
+    "MU": -14.74
+   },
+   "base_ret%": {
+    "SOXL": -16.41,
+    "KORU": 70.16,
+    "MU": -14.74
+   }
+  },
+  "2026-03": {
+   "best_sum_log%p": -52.51,
+   "base_sum_log%p": -52.51,
+   "best_ret%": {
+    "SOXL": -11.35,
+    "KORU": -30.34,
+    "MU": -4.22
+   },
+   "base_ret%": {
+    "SOXL": -11.35,
+    "KORU": -30.34,
+    "MU": -4.22
+   }
+  },
+  "2026-04": {
+   "best_sum_log%p": 150.79,
+   "base_sum_log%p": 150.79,
+   "best_ret%": {
+    "SOXL": 131.42,
+    "KORU": 55.47,
+    "MU": 25.56
+   },
+   "base_ret%": {
+    "SOXL": 131.42,
+    "KORU": 55.47,
+    "MU": 25.56
+   }
+  },
+  "2026-05": {
+   "best_sum_log%p": 175.71,
+   "base_sum_log%p": 175.71,
+   "best_ret%": {
+    "SOXL": 74.67,
+    "KORU": 68.18,
+    "MU": 97.3
+   },
+   "base_ret%": {
+    "SOXL": 74.67,
+    "KORU": 68.18,
+    "MU": 97.3
+   }
+  },
+  "2026-06": {
+   "best_sum_log%p": -55.18,
+   "base_sum_log%p": -55.18,
+   "best_ret%": {
+    "SOXL": 11.83,
+    "KORU": -51.94,
+    "MU": 7.16
+   },
+   "base_ret%": {
+    "SOXL": 11.83,
+    "KORU": -51.94,
+    "MU": 7.16
+   }
+  },
+  "2026-07": {
+   "best_sum_log%p": -12.56,
+   "base_sum_log%p": -12.56,
+   "best_ret%": {
+    "SOXL": -7.81,
+    "KORU": 0.0,
+    "MU": -4.34
+   },
+   "base_ret%": {
+    "SOXL": -7.81,
+    "KORU": 0.0,
+    "MU": -4.34
+   }
+  },
+  "2026-08": {
+   "best_sum_log%p": -13.76,
+   "base_sum_log%p": -13.76,
+   "best_ret%": {
+    "SOXL": -6.7,
+    "KORU": -5.68,
+    "MU": -0.96
+   },
+   "base_ret%": {
+    "SOXL": -6.7,
+    "KORU": -5.68,
+    "MU": -0.96
+   }
+  },
+  "2026-09": {
+   "best_sum_log%p": 7.76,
+   "base_sum_log%p": 7.76,
+   "best_ret%": {
+    "SOXL": 15.33,
+    "KORU": -12.12,
+    "MU": 6.63
+   },
+   "base_ret%": {
+    "SOXL": 15.33,
+    "KORU": -12.12,
+    "MU": 6.63
+   }
+  },
+  "2026-10": {
+   "best_sum_log%p": -23.44,
+   "base_sum_log%p": -23.44,
+   "best_ret%": {
+    "SOXL": -0.26,
+    "KORU": -13.81,
+    "MU": -7.99
+   },
+   "base_ret%": {
+    "SOXL": -0.26,
+    "KORU": -13.81,
+    "MU": -7.99
+   }
+  },
+  "2026-11": {
+   "best_sum_log%p": 0.0,
+   "base_sum_log%p": 0.0,
+   "best_ret%": {
+    "SOXL": 0.0,
+    "KORU": 0.0,
+    "MU": 0.0
+   },
+   "base_ret%": {
+    "SOXL": 0.0,
+    "KORU": 0.0,
+    "MU": 0.0
+   }
+  },
+  "2026-12": {
+   "best_sum_log%p": -9.28,
+   "base_sum_log%p": -9.28,
+   "best_ret%": {
+    "SOXL": 0.0,
+    "KORU": -4.69,
+    "MU": -4.38
+   },
+   "base_ret%": {
+    "SOXL": 0.0,
+    "KORU": -4.69,
+    "MU": -4.38
+   }
+  }
+ },
+ "neighbors": [
+  {
+   "axis": "띠",
+   "cand": "띠1%·확인1일·M끔",
+   "SEL_sum_log%p": 273.86,
+   "CONF_sum_log%p": -10.11,
+   "RQ_sum_log%p": -33.8,
+   "SEL_worst_mdd_close%": -68.0,
+   "CONF_worst_mdd_close%": -20.81
+  },
+  {
+   "axis": "확인 일수",
+   "cand": "띠0%·확인2일·M끔",
+   "SEL_sum_log%p": 233.48,
+   "CONF_sum_log%p": -13.47,
+   "RQ_sum_log%p": -69.06,
+   "SEL_worst_mdd_close%": -66.12,
+   "CONF_worst_mdd_close%": -20.81
+  },
+  {
+   "axis": "M",
+   "cand": "띠0%·확인1일·M켬",
+   "SEL_sum_log%p": 271.29,
+   "CONF_sum_log%p": -7.93,
+   "RQ_sum_log%p": -17.8,
+   "SEL_worst_mdd_close%": -57.28,
+   "CONF_worst_mdd_close%": -14.07
+  }
+ ],
+ "walk_forward": {
+  "rows": [
+   {
+    "month": "2026-04",
+    "lookback": "2026-01~2026-03",
+    "chosen": "띠2%·확인2일·M끔",
+    "lookback_top_sum%p": 95.09,
+    "lookback_base_sum%p": 62.05,
+    "month_chosen_sum_log%p": 122.45,
+    "month_base_sum_log%p": 150.79
+   },
+   {
+    "month": "2026-05",
+    "lookback": "2026-02~2026-04",
+    "chosen": "띠3%·확인1일·M끔",
+    "lookback_top_sum%p": 130.78,
+    "lookback_base_sum%p": 117.57,
+    "month_chosen_sum_log%p": 194.68,
+    "month_base_sum_log%p": 175.71
+   },
+   {
+    "month": "2026-06",
+    "lookback": "2026-03~2026-05",
+    "chosen": "띠3%·확인1일·M끔",
+    "lookback_top_sum%p": 300.37,
+    "lookback_base_sum%p": 274.0,
+    "month_chosen_sum_log%p": -72.13,
+    "month_base_sum_log%p": -55.18
+   },
+   {
+    "month": "2026-07",
+    "lookback": "2026-04~2026-06",
+    "chosen": "띠1%·확인2일·M끔",
+    "lookback_top_sum%p": 282.94,
+    "lookback_base_sum%p": 271.33,
+    "month_chosen_sum_log%p": -25.9,
+    "month_base_sum_log%p": -12.56
+   },
+   {
+    "month": "2026-08",
+    "lookback": "2026-05~2026-07",
+    "chosen": "띠1%·확인2일·M끔",
+    "lookback_top_sum%p": 134.6,
+    "lookback_base_sum%p": 107.97,
+    "month_chosen_sum_log%p": -37.45,
+    "month_base_sum_log%p": -13.76
+   },
+   {
+    "month": "2026-09",
+    "lookback": "2026-06~2026-08",
+    "chosen": "띠0%·확인1일·M끔",
+    "lookback_top_sum%p": -81.49,
+    "lookback_base_sum%p": -81.49,
+    "month_chosen_sum_log%p": 7.76,
+    "month_base_sum_log%p": 7.76
+   },
+   {
+    "month": "2026-10",
+    "lookback": "2026-07~2026-09",
+    "chosen": "띠0%·확인1일·M끔",
+    "lookback_top_sum%p": -18.56,
+    "lookback_base_sum%p": -18.56,
+    "month_chosen_sum_log%p": -23.44,
+    "month_base_sum_log%p": -23.44
+   },
+   {
+    "month": "2026-11",
+    "lookback": "2026-08~2026-10",
+    "chosen": "띠0%·확인1일·M켬",
+    "lookback_top_sum%p": -27.22,
+    "lookback_base_sum%p": -29.44,
+    "month_chosen_sum_log%p": 0.0,
+    "month_base_sum_log%p": 0.0
+   },
+   {
+    "month": "2026-12",
+    "lookback": "2026-09~2026-11",
+    "chosen": "띠0%·확인1일·M켬",
+    "lookback_top_sum%p": -9.88,
+    "lookback_base_sum%p": -15.68,
+    "month_chosen_sum_log%p": -7.93,
+    "month_base_sum_log%p": -9.28
+   }
+  ],
+  "wf_sum_log%p": 158.04,
+  "base_sum_log%p": 220.04,
+  "diff%p": -62.0,
+  "months_better": 2,
+  "months_worse": 4,
+  "note": "달 경계에서 후보가 바뀌면 그달 첫 시가에 비중을 맞춘다(비용 0%). 12월은 12/1~12/8. 9~12월 룩백에 CONF(11월)가 들어가는 것은 전방 검증 정의대로다."
+ },
+ "M_pairs": {
+  "rows": [
+   {
+    "pair": "띠0%·확인1일",
+    "SEL": {
+     "M_off%p": 291.38,
+     "M_on%p": 271.29,
+     "diff%p": -20.09,
+     "worst_mdd_close_off%": -67.99,
+     "worst_mdd_close_on%": -57.28
+    },
+    "CONF": {
+     "M_off%p": -9.28,
+     "M_on%p": -7.93,
+     "diff%p": 1.36,
+     "worst_mdd_close_off%": -20.81,
+     "worst_mdd_close_on%": -14.07
+    },
+    "RQ": {
+     "M_off%p": -24.97,
+     "M_on%p": -17.8,
+     "diff%p": 7.16,
+     "worst_mdd_close_off%": -38.55,
+     "worst_mdd_close_on%": -27.03
+    },
+    "M_better_both": false
+   },
+   {
+    "pair": "띠0%·확인2일",
+    "SEL": {
+     "M_off%p": 233.48,
+     "M_on%p": 241.95,
+     "diff%p": 8.47,
+     "worst_mdd_close_off%": -66.12,
+     "worst_mdd_close_on%": -56.02
+    },
+    "CONF": {
+     "M_off%p": -13.47,
+     "M_on%p": -10.16,
+     "diff%p": 3.31,
+     "worst_mdd_close_off%": -20.81,
+     "worst_mdd_close_on%": -14.07
+    },
+    "RQ": {
+     "M_off%p": -69.06,
+     "M_on%p": -39.76,
+     "diff%p": 29.3,
+     "worst_mdd_close_off%": -44.23,
+     "worst_mdd_close_on%": -30.69
+    },
+    "M_better_both": true
+   },
+   {
+    "pair": "띠1%·확인1일",
+    "SEL": {
+     "M_off%p": 273.86,
+     "M_on%p": 262.91,
+     "diff%p": -10.95,
+     "worst_mdd_close_off%": -68.0,
+     "worst_mdd_close_on%": -57.28
+    },
+    "CONF": {
+     "M_off%p": -10.11,
+     "M_on%p": -8.36,
+     "diff%p": 1.75,
+     "worst_mdd_close_off%": -20.81,
+     "worst_mdd_close_on%": -14.07
+    },
+    "RQ": {
+     "M_off%p": -33.8,
+     "M_on%p": -22.22,
+     "diff%p": 11.58,
+     "worst_mdd_close_off%": -38.58,
+     "worst_mdd_close_on%": -27.05
+    },
+    "M_better_both": false
+   },
+   {
+    "pair": "띠1%·확인2일",
+    "SEL": {
+     "M_off%p": 250.49,
+     "M_on%p": 250.81,
+     "diff%p": 0.31,
+     "worst_mdd_close_off%": -58.52,
+     "worst_mdd_close_on%": -51.18
+    },
+    "CONF": {
+     "M_off%p": -13.47,
+     "M_on%p": -10.16,
+     "diff%p": 3.31,
+     "worst_mdd_close_off%": -20.81,
+     "worst_mdd_close_on%": -14.07
+    },
+    "RQ": {
+     "M_off%p": -55.88,
+     "M_on%p": -32.78,
+     "diff%p": 23.1,
+     "worst_mdd_close_off%": -43.14,
+     "worst_mdd_close_on%": -29.74
+    },
+    "M_better_both": true
+   },
+   {
+    "pair": "띠2%·확인1일",
+    "SEL": {
+     "M_off%p": 251.52,
+     "M_on%p": 252.43,
+     "diff%p": 0.91,
+     "worst_mdd_close_off%": -68.63,
+     "worst_mdd_close_on%": -57.72
+    },
+    "CONF": {
+     "M_off%p": -10.11,
+     "M_on%p": -8.36,
+     "diff%p": 1.75,
+     "worst_mdd_close_off%": -20.81,
+     "worst_mdd_close_on%": -14.07
+    },
+    "RQ": {
+     "M_off%p": -66.07,
+     "M_on%p": -37.8,
+     "diff%p": 28.26,
+     "worst_mdd_close_off%": -41.7,
+     "worst_mdd_close_on%": -28.92
+    },
+    "M_better_both": true
+   },
+   {
+    "pair": "띠2%·확인2일",
+    "SEL": {
+     "M_off%p": 254.95,
+     "M_on%p": 253.2,
+     "diff%p": -1.75,
+     "worst_mdd_close_off%": -61.23,
+     "worst_mdd_close_on%": -52.73
+    },
+    "CONF": {
+     "M_off%p": 0.0,
+     "M_on%p": 0.0,
+     "diff%p": 0.0,
+     "worst_mdd_close_off%": 0.0,
+     "worst_mdd_close_on%": 0.0
+    },
+    "RQ": {
+     "M_off%p": -50.32,
+     "M_on%p": -26.77,
+     "diff%p": 23.55,
+     "worst_mdd_close_off%": -36.3,
+     "worst_mdd_close_on%": -22.99
+    },
+    "M_better_both": false
+   },
+   {
+    "pair": "띠3%·확인1일",
+    "SEL": {
+     "M_off%p": 246.6,
+     "M_on%p": 249.69,
+     "diff%p": 3.09,
+     "worst_mdd_close_off%": -73.08,
+     "worst_mdd_close_on%": -60.95
+    },
+    "CONF": {
+     "M_off%p": -10.11,
+     "M_on%p": -8.36,
+     "diff%p": 1.75,
+     "worst_mdd_close_off%": -20.81,
+     "worst_mdd_close_on%": -14.07
+    },
+    "RQ": {
+     "M_off%p": -99.99,
+     "M_on%p": -54.9,
+     "diff%p": 45.09,
+     "worst_mdd_close_off%": -43.71,
+     "worst_mdd_close_on%": -30.42
+    },
+    "M_better_both": true
+   },
+   {
+    "pair": "띠3%·확인2일",
+    "SEL": {
+     "M_off%p": 283.85,
+     "M_on%p": 267.99,
+     "diff%p": -15.86,
+     "worst_mdd_close_off%": -61.23,
+     "worst_mdd_close_on%": -52.73
+    },
+    "CONF": {
+     "M_off%p": 0.0,
+     "M_on%p": 0.0,
+     "diff%p": 0.0,
+     "worst_mdd_close_off%": 0.0,
+     "worst_mdd_close_on%": 0.0
+    },
+    "RQ": {
+     "M_off%p": -38.61,
+     "M_on%p": -20.85,
+     "diff%p": 17.76,
+     "worst_mdd_close_off%": -36.3,
+     "worst_mdd_close_on%": -22.99
+    },
+    "M_better_both": false
+   }
+  ],
+  "M_wins_SEL": 4,
+  "M_wins_CONF": 6,
+  "M_wins_both": 4,
+  "n_pairs": 8
+ },
+ "soxs": {
+  "self_band(띠0%·확인1일)": {
+   "SEL": {
+    "log%p": -88.79,
+    "ret%": -58.85,
+    "bh%": -91.34,
+    "mdd_close%": -62.74,
+    "mdd_open%": -60.25,
+    "bh_mdd_close%": -94.91,
+    "switches": 26,
+    "false_exits": 8,
+    "expo%": 25.8,
+    "cost_sens_log%p": {
+     "0.10%": -91.39,
+     "0.25%": -95.3
+    }
+   },
+   "CONF": {
+    "log%p": -33.57,
+    "ret%": -28.51,
+    "bh%": 8.27,
+    "mdd_close%": -58.61,
+    "mdd_open%": -50.41,
+    "bh_mdd_close%": -53.29,
+    "switches": 7,
+    "false_exits": 2,
+    "expo%": 61.5,
+    "cost_sens_log%p": {
+     "0.10%": -34.27,
+     "0.25%": -35.32
+    }
+   },
+   "RQ": {
+    "log%p": -60.44,
+    "ret%": -45.36,
+    "bh%": 5.14,
+    "mdd_close%": -58.61,
+    "mdd_open%": -50.55,
+    "bh_mdd_close%": -53.29,
+    "switches": 12,
+    "false_exits": 4,
+    "expo%": 49.3,
+    "cost_sens_log%p": {
+     "0.10%": -61.65,
+     "0.25%": -63.45
+    }
+   },
+   "Y2026": {
+    "log%p": -122.36,
+    "ret%": -70.58,
+    "bh%": -90.63,
+    "mdd_close%": -72.54,
+    "mdd_open%": -72.61,
+    "bh_mdd_close%": -94.91,
+    "switches": 33,
+    "false_exits": 10,
+    "expo%": 29.8,
+    "cost_sens_log%p": {
+     "0.10%": -125.66,
+     "0.25%": -130.62
+    }
+   }
+  },
+  "mirror(SOXL 기본 대피일 보유)": {
+   "SEL": {
+    "log%p": -15.17,
+    "ret%": -14.07,
+    "bh%": -91.34,
+    "mdd_close%": -50.25,
+    "mdd_open%": -46.56,
+    "bh_mdd_close%": -94.91,
+    "switches": 23,
+    "false_exits": 4,
+    "expo%": 46.4,
+    "cost_sens_log%p": {
+     "0.10%": -17.47,
+     "0.25%": -20.92
+    }
+   },
+   "CONF": {
+    "log%p": 7.95,
+    "ret%": 8.27,
+    "bh%": 8.27,
+    "mdd_close%": -53.29,
+    "mdd_open%": -38.73,
+    "bh_mdd_close%": -53.29,
+    "switches": 0,
+    "false_exits": 0,
+    "expo%": 100.0,
+    "cost_sens_log%p": {
+     "0.10%": 7.95,
+     "0.25%": 7.95
+    }
+   },
+   "RQ": {
+    "log%p": 26.59,
+    "ret%": 30.45,
+    "bh%": 5.14,
+    "mdd_close%": -53.29,
+    "mdd_open%": -38.73,
+    "bh_mdd_close%": -53.29,
+    "switches": 6,
+    "false_exits": 0,
+    "expo%": 75.4,
+    "cost_sens_log%p": {
+     "0.10%": 25.99,
+     "0.25%": 25.08
+    }
+   },
+   "Y2026": {
+    "log%p": -7.22,
+    "ret%": -6.97,
+    "bh%": -90.63,
+    "mdd_close%": -53.29,
+    "mdd_open%": -46.56,
+    "bh_mdd_close%": -94.91,
+    "switches": 23,
+    "false_exits": 4,
+    "expo%": 52.3,
+    "cost_sens_log%p": {
+     "0.10%": -9.52,
+     "0.25%": -12.98
+    }
+   }
+  },
+  "참고_현재기본(띠0·1일)": {
+   "SEL": {
+    "log%p": -88.79,
+    "ret%": -58.85,
+    "bh%": -91.34,
+    "mdd_close%": -62.74,
+    "mdd_open%": -60.25,
+    "bh_mdd_close%": -94.91,
+    "switches": 26,
+    "false_exits": 8,
+    "expo%": 25.8,
+    "cost_sens_log%p": {
+     "0.10%": -91.39,
+     "0.25%": -95.3
+    }
+   },
+   "CONF": {
+    "log%p": -33.57,
+    "ret%": -28.51,
+    "bh%": 8.27,
+    "mdd_close%": -58.61,
+    "mdd_open%": -50.41,
+    "bh_mdd_close%": -53.29,
+    "switches": 7,
+    "false_exits": 2,
+    "expo%": 61.5,
+    "cost_sens_log%p": {
+     "0.10%": -34.27,
+     "0.25%": -35.32
+    }
+   },
+   "RQ": {
+    "log%p": -60.44,
+    "ret%": -45.36,
+    "bh%": 5.14,
+    "mdd_close%": -58.61,
+    "mdd_open%": -50.55,
+    "bh_mdd_close%": -53.29,
+    "switches": 12,
+    "false_exits": 4,
+    "expo%": 49.3,
+    "cost_sens_log%p": {
+     "0.10%": -61.65,
+     "0.25%": -63.45
+    }
+   },
+   "Y2026": {
+    "log%p": -122.36,
+    "ret%": -70.58,
+    "bh%": -90.63,
+    "mdd_close%": -72.54,
+    "mdd_open%": -72.61,
+    "bh_mdd_close%": -94.91,
+    "switches": 33,
+    "false_exits": 10,
+    "expo%": 29.8,
+    "cost_sens_log%p": {
+     "0.10%": -125.66,
+     "0.25%": -130.62
+    }
+   }
+  }
+ },
+ "soxs_verdict_inputs": {
+  "mirror_better_SEL": true,
+  "mirror_better_CONF": true
+ },
+ "verdict_inputs": {
+  "best": "띠0%·확인1일·M끔",
+  "best_is_baseline": true,
+  "CONF_best_sum%p": -9.28,
+  "CONF_base_sum%p": -9.28,
+  "CONF_best_ge_base": true,
+  "CONF_best_worst_mdd_close%": -20.81,
+  "CONF_base_worst_mdd_close%": -20.81,
+  "CONF_best_worst_mdd_open%": -16.21,
+  "CONF_base_worst_mdd_open%": -16.21,
+  "walk_forward_beats_base": false,
+  "post_hoc_disclosure": "BRIEF2 격자는 1단계 11월 결과(E 손실은 SOXS, 롱 3종목은 창 전부터 대피)를 본 뒤 정했다."
+ }
+}
