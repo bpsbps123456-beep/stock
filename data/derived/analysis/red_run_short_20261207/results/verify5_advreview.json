@@ -1,0 +1,213 @@
+{
+ "calendar": {
+  "pine_hol_n": 41,
+  "xnys_hol_2024_2027_n": 41,
+  "hol_missing_in_pine": [],
+  "hol_extra_in_pine": [],
+  "pine_half_n": 9,
+  "xnys_half_n": 9,
+  "half_missing_in_pine": [],
+  "half_extra_in_pine": []
+ },
+ "deadline": {
+  "synthetic_grid": {
+   "points_compared(own)": 141996,
+   "mismatch_all": 493,
+   "mismatch_kst": 0,
+   "mismatch_non_kst": 493,
+   "mismatch_et_minute_of_day_values": [
+    775,
+    955
+   ],
+   "examples": [
+    "2026-01-02 15:55:00-05:00",
+    "2026-01-05 15:55:00-05:00",
+    "2026-01-06 15:55:00-05:00",
+    "2026-01-07 15:55:00-05:00",
+    "2026-01-08 15:55:00-05:00",
+    "2026-01-09 15:55:00-05:00"
+   ],
+   "own_false_weekday_points": 9984
+  },
+  "soxs_bars_2026": {
+   "bars": 66949,
+   "mismatch_all": 234,
+   "mismatch_kst": 0,
+   "examples_et": [
+    "2026-01-02 15:55:00-05:00",
+    "2026-01-05 15:55:00-05:00",
+    "2026-01-06 15:55:00-05:00",
+    "2026-01-07 15:55:00-05:00",
+    "2026-01-08 15:55:00-05:00"
+   ]
+  }
+ },
+ "baseline": {
+  "identical_to_r1_pine_port_simulate": true,
+  "n": 172,
+  "cum_pct": 353.16,
+  "win": 0.6047,
+  "n_incl_open_and_after_cut": 172,
+  "open_position_at_end": false
+ },
+ "signal_alert_vs_entry": {
+  "qualifying_signals_after_start": 330,
+  "outcomes": {
+   "entered": 172,
+   "blocked_in_position": 143,
+   "no_soxs_bar_within_15min": 8,
+   "overwritten": 6,
+   "blocked_exit_same_bar": 1
+  },
+  "signals_while_in_position": 154
+ },
+ "exit_mix": {
+  "TP": 103,
+  "SL": 68,
+  "LOC": 1
+ },
+ "deadline_pine_list_vs_xcals_in_sim": {
+  "only_base": 0,
+  "only_variant": 0
+ },
+ "gap0400": {
+  "SOXL": {
+   "bars_0400_2026": 234,
+   "gap_gt_480min": 7,
+   "dates_et": [
+    "2026-09-01",
+    "2026-09-02",
+    "2026-09-03",
+    "2026-09-04",
+    "2026-09-08",
+    "2026-09-09",
+    "2026-09-10"
+   ]
+  },
+  "SOXS": {
+   "bars_0400_2026": 232,
+   "gap_gt_480min": 0,
+   "dates_et": []
+  }
+ },
+ "gap_rule_off_vs_on_24h": {
+  "only_base": 0,
+  "only_variant": 0,
+  "variant": {
+   "n": 172,
+   "cum_pct": 353.16,
+   "win": 0.6047
+  }
+ },
+ "kst_off": {
+  "n": 238,
+  "cum_pct": 180.75,
+  "win": 0.5546,
+  "entries_on_deadline_exit_bar(realtime_would_miss)": 0,
+  "entries_where_pine_deadline_ne_engine_C1": 0
+ },
+ "chart_gap_exposure": {
+  "soxl_bars_2026": 66603,
+  "soxl_bars_without_soxs_chart_bar_5m": 333,
+  "..._of_which_kst_hours_5m": 333,
+  "soxl_bars_without_soxs_chart_bar_40m": 304,
+  "..._of_which_kst_hours_40m": 304,
+  "soxl_bars_without_soxs_chart_bar_60m": 312,
+  "..._of_which_kst_hours_60m": 312
+ },
+ "drop_hypothesis_trade_diffs": {
+  "5m": {
+   "only_base": 0,
+   "only_variant": 0,
+   "variant": {
+    "n": 172,
+    "cum_pct": 353.16,
+    "win": 0.6047
+   }
+  },
+  "40m": {
+   "only_base": 0,
+   "only_variant": 0,
+   "variant": {
+    "n": 172,
+    "cum_pct": 353.16,
+    "win": 0.6047
+   }
+  },
+  "60m": {
+   "only_base": 0,
+   "only_variant": 0,
+   "variant": {
+    "n": 172,
+    "cum_pct": 353.16,
+    "win": 0.6047
+   }
+  }
+ },
+ "premise_sensitivity": {
+  "trades": 172,
+  "trades_abs_margin_lt_0.1pct": 2,
+  "trades_abs_margin_lt_0.25pct": 7,
+  "trades_abs_margin_lt_0.5pct": 13,
+  "trades_min_abs_margin_pct": 0.0504,
+  "close_diff_sip_vs_yf_2026_median_abs_pct": 0.0173,
+  "close_diff_sip_vs_yf_2026_max_abs_pct": 0.7506,
+  "days_2026": 233,
+  "days_below_flag_differs_sip_vs_yf": [],
+  "trades_whose_premise_day_flips": 0
+ },
+ "entered_signal_et_window": {
+  "00:00-04:00": 31,
+  "04:00-09:30": 46,
+  "09:30-16:00": 13,
+  "16:00-20:00": 33,
+  "20:00-24:00": 49
+ },
+ "premise_if_daily_time_misstamped_lookahead": {
+  "n": 176,
+  "cum_pct": 774.5,
+  "win": 0.6364,
+  "only_base": 23,
+  "only_variant": 27
+ },
+ "coverage_from_startT": {
+  "24h": {
+   "soxs_5m_intrabars": 66949,
+   "soxl_5m_intrabars": 66603,
+   "soxs_chart_bars_5m": 66949,
+   "soxs_chart_bars_40m": 8376,
+   "soxs_chart_bars_60m": 5582,
+   "soxs_trading_days": 234
+  },
+  "ext": {
+   "soxs_5m_intrabars": 44769,
+   "soxl_5m_intrabars": 44891,
+   "soxs_chart_bars_5m": 44769,
+   "soxs_chart_bars_40m": 5598,
+   "soxs_chart_bars_60m": 3731,
+   "soxs_trading_days": 234
+  }
+ },
+ "session_vs_24h": {
+  "ext": {
+   "n": 112,
+   "cum_pct": 312.35,
+   "win": 0.6429,
+   "same_trades_as_24h": 58,
+   "only_base": 114,
+   "only_variant": 54
+  },
+  "reg": {
+   "n": 21,
+   "cum_pct": 10.63,
+   "win": 0.5714,
+   "same_trades_as_24h": 5,
+   "only_base": 167,
+   "only_variant": 16
+  }
+ },
+ "trades_inside_one_chart_bar": {
+  "40m": 10,
+  "60m": 12
+ }
+}
