@@ -50,13 +50,13 @@ def build(day: date) -> str:
     lines += ["## 판정", "", "| 판정 | 전략 수 |", "|---|---|"]
     lines += [f"| {k} | {counts.get(k, 0)} |" for k in ORDER if counts.get(k)]
     lines += ["", f"평가 구간은 2026년뿐이다(지표 준비에만 {config.PRICE_START} 이후 자료 사용). "
-              f"비용은 한쪽 {config.COST_PER_SIDE * 100:.2f}%, 체결은 신호 다음 날 시가. "
+              f"판정 비용은 {config.COST_PER_SIDE * 100:.0f}%(한쪽 {config.SENSITIVITY_COST * 100:.2f}%는 민감도 칸만), 체결은 신호 다음 날 시가. "
               "초과 수익은 전략 순수익 − 기준 수익이다.", ""]
 
     tested = [r for r in results if "base" in r]
     if tested:
         lines += ["## 전략별 성적 (초과 수익, 2026)", "",
-                  "| 전략 | 판정 | 전체 | 상반기 | 하반기 | 최근 분기 | 비용 2배 | 이웃 통과 | 다른 종목 | 우연 확률 | 공개 후 |",
+                  "| 전략 | 판정 | 전체 | 상반기 | 하반기 | 최근 분기 | 한쪽 0.1%(민감도) | 이웃 통과 | 다른 종목 | 우연 확률 | 공개 후 |",
                   "|---|---|---|---|---|---|---|---|---|---|---|"]
         for r in tested:
             b = r["base"]
@@ -65,7 +65,7 @@ def build(day: date) -> str:
             post_text = f"{_pct(post['excess'])}({post['days']}일)" if post else "기간 부족"
             lines.append(
                 f"| {r['slug']} | {r['verdict']} | {_pct(b['full']['excess'])} | {_pct(b['h1']['excess'])} | "
-                f"{_pct(b['h2']['excess'])} | {_pct(b['recent']['excess'])} | {_pct(r['cost2_full_excess'])} | "
+                f"{_pct(b['h2']['excess'])} | {_pct(b['recent']['excess'])} | {_pct(r.get('cost_sens_full_excess', r.get('cost2_full_excess')))} | "
                 f"{share * 100:.0f}% | {_pct(r['alt']['excess'])} | {b['bootstrap_p']:.2f} | {post_text} |")
         lines += ["", "## 급락 3건 (전략 / 기준, 하락 구간 → 저점 뒤 10거래일)", "",
                   "| 전략 | " + " | ".join(c["key"] for c in config.CRASHES) + " |",
@@ -99,7 +99,7 @@ def build(day: date) -> str:
     total_configs = sum(r.get("tested_configs", 0) for r in tested)
     lines += ["", "## 시험 범위", "",
               f"- 판정한 전략 {len(results)}개, 그중 가격으로 돌린 전략 {len(tested)}개, 돌린 설정 합계 {total_configs}개"
-              "(기본 1 + 비용 2배 1 + 다른 종목 1 + 설정값 이웃).",
+              "(기본 1 + 비용 민감도 1 + 하루 지연 1 + 다른 종목 1 + 설정값 이웃).",
               "- 여러 전략을 한꺼번에 시험하므로 우연히 통과하는 전략이 섞일 수 있다. WORKS도 종이 기록으로 다시 확인한다.",
               "- 매수 추천이 아니다. 주문·비중 계산은 하지 않는다."]
     return "\n".join(lines) + "\n"

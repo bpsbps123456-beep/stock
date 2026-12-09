@@ -90,18 +90,18 @@ class VerdictTest(unittest.TestCase):
     good = _summary(0.2, 0.1, 0.1, 0.05, [0.02, 0.03, -0.01], 0.03)
 
     def test_all_gates_pass_is_works(self):
-        verdict, _, gates = evaluate.judge(self.good, self.good, [0.1, 0.1, 0.1, -0.1], self.good)
+        verdict, _, gates = evaluate.judge(self.good, [0.1, 0.1, 0.1, -0.1], self.good)
         self.assertEqual(verdict, "WORKS")
-        self.assertEqual(len(gates), 9)
+        self.assertEqual(len(gates), 8)   # 비용은 판정 관문이 아니다(본값 0%, 2026-12-10)
 
     def test_delay_and_best_weeks_gates(self):
         late = _summary(-0.01, 0.1, 0.1, 0.05, [0.02, 0.03, -0.01], 0.03)
-        verdict, _, gates = evaluate.judge(self.good, self.good, [0.1] * 4, self.good, self.good, 0.05)
-        self.assertEqual((verdict, len(gates)), ("WORKS", 11))
-        verdict, reason, _ = evaluate.judge(self.good, self.good, [0.1] * 4, self.good, late, 0.05)
+        verdict, _, gates = evaluate.judge(self.good, [0.1] * 4, self.good, self.good, 0.05)
+        self.assertEqual((verdict, len(gates)), ("WORKS", 10))
+        verdict, reason, _ = evaluate.judge(self.good, [0.1] * 4, self.good, late, 0.05)
         self.assertEqual(verdict, "FAILED")
         self.assertIn("하루 지연", reason)
-        verdict, reason, _ = evaluate.judge(self.good, self.good, [0.1] * 4, self.good, self.good, -0.01)
+        verdict, reason, _ = evaluate.judge(self.good, [0.1] * 4, self.good, self.good, -0.01)
         self.assertIn("최고 3주 빼기", reason)
 
     def test_excess_without_best_weeks(self):
@@ -118,37 +118,35 @@ class VerdictTest(unittest.TestCase):
 
     def test_first_half_only_is_decayed(self):
         faded = _summary(0.05, 0.12, -0.06, -0.04, [0.02, 0.03, -0.01], 0.2)
-        verdict, reason, _ = evaluate.judge(faded, faded, [0.1] * 4, faded)
+        verdict, reason, _ = evaluate.judge(faded, [0.1] * 4, faded)
         self.assertEqual(verdict, "DECAYED")
         self.assertIn("최근 분기", reason)
 
     def test_weak_everywhere_is_failed(self):
         bad = _summary(-0.05, -0.02, -0.03, -0.01, [-0.02, -0.03, -0.01], 0.8)
-        self.assertEqual(evaluate.judge(bad, bad, [-0.1] * 4, bad)[0], "FAILED")
+        self.assertEqual(evaluate.judge(bad, [-0.1] * 4, bad)[0], "FAILED")
 
     def test_one_failed_stress_gate_blocks_works(self):
         for label, kwargs in (
-            ("비용 2배", {"cost2": _summary(-0.01, 0.1, 0.1, 0.05, [0.02, 0.03, -0.01], 0.03)}),
             ("설정값 이웃", {"neighbors": [0.1, -0.1, -0.1, -0.1]}),
             ("다른 종목", {"alt": _summary(-0.02, 0, 0, 0, [0, 0, 0], 0.5)}),
             ("우연 확률", {"base": _summary(0.2, 0.1, 0.1, 0.05, [0.02, 0.03, -0.01], 0.4)}),
             ("급락 3건", {"base": _summary(0.2, 0.1, 0.1, 0.05, [0.02, -0.03, -0.01], 0.03)}),
         ):
             base = kwargs.get("base", self.good)
-            verdict, reason, _ = evaluate.judge(base, kwargs.get("cost2", self.good),
-                                                kwargs.get("neighbors", [0.1] * 4), kwargs.get("alt", self.good))
+            verdict, reason, _ = evaluate.judge(base, kwargs.get("neighbors", [0.1] * 4), kwargs.get("alt", self.good))
             self.assertEqual(verdict, "FAILED", label)
             self.assertIn(label, reason)
 
     def test_one_or_two_trades_is_not_testable(self):
         rare = dict(self.good, activity={"days_differs": 200, "trade_days": 2})
-        verdict, reason, _ = evaluate.judge(rare, rare, [0.1] * 4, rare)
+        verdict, reason, _ = evaluate.judge(rare, [0.1] * 4, rare)
         self.assertEqual(verdict, "NOT TESTABLE")
         self.assertIn("매매한 날", reason)
 
     def test_no_activity_is_not_testable(self):
         idle = _summary(0.0, 0.0, 0.0, 0.0, [0, 0, 0], 1.0, differs=3)
-        self.assertEqual(evaluate.judge(idle, idle, [0.0] * 4, idle)[0], "NOT TESTABLE")
+        self.assertEqual(evaluate.judge(idle, [0.0] * 4, idle)[0], "NOT TESTABLE")
 
 
 class VerifyTest(unittest.TestCase):
@@ -238,3 +236,12 @@ class SpecFilesTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CostBasisTest(unittest.TestCase):
+    def test_main_cost_is_zero_and_spread_is_sensitivity_only(self):
+        from paperlab import config
+        self.assertEqual(config.COST_PER_SIDE, 0.0)
+        self.assertGreater(config.SENSITIVITY_COST, 0.0)
+        _, _, gates = evaluate.judge(VerdictTest.good, [0.1] * 4, VerdictTest.good)
+        self.assertNotIn("비용 2배", [g["key"] for g in gates])

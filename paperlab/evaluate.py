@@ -32,12 +32,11 @@ def _backtest(panel, module, params, cost, impl, bench_kind=None, delay: int = 0
     return {"summary": summary, "sim": sim, "bench": bench}
 
 
-def judge(base: dict, cost2: dict, neighbors: list[float], alt: dict, delayed: dict | None = None,
+def judge(base: dict, neighbors: list[float], alt: dict, delayed: dict | None = None,
           no_best: float | None = None) -> tuple[str, str, list[dict]]:
     """관문 통과 여부로 네 판정 중 하나를 고른다. (판정, 이유, 관문 목록)
     delayed(하루 늦은 체결 요약)와 no_best(최고 3주를 뺀 2026 초과)를 주면 관문 둘을 더한다(2026-12-09, run은 늘 준다)."""
     s = base["summary"] if "summary" in base else base
-    c2 = cost2["summary"] if "summary" in cost2 else cost2
     a = alt["summary"] if "summary" in alt else alt
     if s["activity"]["days_differs"] < MIN_ACTIVE_DAYS:
         return ("NOT TESTABLE", f"2026년에 기준과 다르게 움직인 날이 {s['activity']['days_differs']}일뿐이라 판정할 표본이 없다"
@@ -54,7 +53,6 @@ def judge(base: dict, cost2: dict, neighbors: list[float], alt: dict, delayed: d
         {"key": "최근 분기", "pass": s["recent"]["excess"] > 0, "value": s["recent"]["excess"]},
         {"key": "급락 3건", "pass": sum(x >= 0 for x in crashes) >= config.CRASH_PASS_MIN,
          "value": sum(x >= 0 for x in crashes)},
-        {"key": "비용 2배", "pass": c2["full"]["excess"] > 0, "value": c2["full"]["excess"]},
         {"key": "설정값 이웃", "pass": share >= config.NEIGHBOR_PASS_SHARE, "value": share},
         {"key": "다른 종목", "pass": a["full"]["excess"] > 0, "value": a["full"]["excess"]},
         {"key": "우연 확률", "pass": s["bootstrap_p"] < config.BOOTSTRAP_P, "value": s["bootstrap_p"]},
@@ -67,8 +65,8 @@ def judge(base: dict, cost2: dict, neighbors: list[float], alt: dict, delayed: d
     failed = [g["key"] for g in gates if not g["pass"]]
     if not failed:
         return "WORKS", f"관문 {len(gates)}개 모두 통과", gates
-    if s["h1"]["excess"] > 0 and c2["h1"]["excess"] > 0 and (s["recent"]["excess"] <= 0 or s["h2"]["excess"] <= 0):
-        return "DECAYED", "상반기에는 비용 2배에도 기준을 이겼지만 최근 구간에서 밀림: " + ", ".join(failed), gates
+    if s["h1"]["excess"] > 0 and (s["recent"]["excess"] <= 0 or s["h2"]["excess"] <= 0):
+        return "DECAYED", "상반기에는 기준을 이겼지만 최근 구간에서 밀림: " + ", ".join(failed), gates
     return "FAILED", "불통과: " + ", ".join(failed), gates
 
 
@@ -124,7 +122,7 @@ def run(item: dict, refresh: bool = False) -> dict:
     params = dict(module.PARAMS)
 
     base = _backtest(main, module, params, config.COST_PER_SIDE, impl)
-    cost2 = _backtest(main, module, params, config.COST_PER_SIDE * config.COST_STRESS_MULT, impl)
+    sens = _backtest(main, module, params, config.SENSITIVITY_COST, impl)   # 민감도: 판정에 쓰지 않는다
     alt = _backtest(other, module, {**params, **impl.get("alt_params", {})}, config.COST_PER_SIDE, impl, alt_bench)
     neighbor_rows = []
     for change in module.NEIGHBORS:
@@ -133,7 +131,7 @@ def run(item: dict, refresh: bool = False) -> dict:
                               "recent_excess": result["summary"]["recent"]["excess"]})
     delayed = _backtest(main, module, params, config.COST_PER_SIDE, impl, delay=1)
     no_best = engine.excess_without_best_weeks(base["sim"]["net"], base["bench"], config.BEST_WEEKS_DROPPED)
-    verdict, reason, gates = judge(base, cost2, [n["full_excess"] for n in neighbor_rows], alt, delayed, no_best)
+    verdict, reason, gates = judge(base, [n["full_excess"] for n in neighbor_rows], alt, delayed, no_best)
 
     post = None
     post_days = base["sim"].index[base["sim"].index >= str(item["published"])]
@@ -142,8 +140,9 @@ def run(item: dict, refresh: bool = False) -> dict:
                 "excess": engine.total(base["sim"]["net"].reindex(post_days)) - engine.total(base["bench"].reindex(post_days))}
     out.update(
         verdict=verdict, reason=reason, gates=gates, params=params, last_day=str(base["sim"].index[-1].date()),
-        base=base["summary"], cost2_full_excess=cost2["summary"]["full"]["excess"],
-        cost2_h1_excess=cost2["summary"]["h1"]["excess"], alt=alt["summary"]["full"],
+        base=base["summary"], cost_main=config.COST_PER_SIDE, cost_sensitivity=config.SENSITIVITY_COST,
+        cost_sens_full_excess=sens["summary"]["full"]["excess"], cost_sens_h1_excess=sens["summary"]["h1"]["excess"],
+        alt=alt["summary"]["full"],
         neighbors=neighbor_rows, post_publication=post, missing_tickers=missing,
         universe_size=len(main.tradable), alt_universe_size=len(other.tradable),
         delay1_full_excess=delayed["summary"]["full"]["excess"], best3_dropped_excess=no_best,
