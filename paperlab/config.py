@@ -53,6 +53,7 @@ BOOTSTRAP_P = 0.10
 BOOTSTRAP_N = 2000
 BOOTSTRAP_BLOCK = 5
 CRASH_PASS_MIN = 2                # 급락 3건 중 기준 이상이어야 하는 건수
+BEST_WEEKS_DROPPED = 3            # '최고 3주 빼기' 관문: 초과가 가장 컸던 주 수(2026-12-09)
 
 # --- 유니버스 ---------------------------------------------------------------
 SECTOR_ETF = ["XLK", "XLF", "XLE", "XLV", "XLI", "XLY", "XLP", "XLU", "XLB", "XLRE", "XLC"]

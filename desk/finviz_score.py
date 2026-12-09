@@ -177,5 +177,10 @@ def payload(force: bool = False, path: Path = CACHE) -> dict:
     except Exception as exc:  # 채점 실패가 주문 화면을 막지 않는다
         return dict(error=f"30·40·175 자동 채점을 계산하지 못했습니다: {exc}", completed=completed)
     out["epoch"] = time.time()
+    try:  # 닫힌 달은 덧붙이기만 하는 원장에 한 번 적는다(desk/ledger.py)
+        from . import ledger
+        ledger.record_score(out)
+    except Exception:
+        pass
     write_atomic(path, clean(out), indent=1)
     return out

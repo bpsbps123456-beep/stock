@@ -94,6 +94,28 @@ class VerdictTest(unittest.TestCase):
         self.assertEqual(verdict, "WORKS")
         self.assertEqual(len(gates), 9)
 
+    def test_delay_and_best_weeks_gates(self):
+        late = _summary(-0.01, 0.1, 0.1, 0.05, [0.02, 0.03, -0.01], 0.03)
+        verdict, _, gates = evaluate.judge(self.good, self.good, [0.1] * 4, self.good, self.good, 0.05)
+        self.assertEqual((verdict, len(gates)), ("WORKS", 11))
+        verdict, reason, _ = evaluate.judge(self.good, self.good, [0.1] * 4, self.good, late, 0.05)
+        self.assertEqual(verdict, "FAILED")
+        self.assertIn("하루 지연", reason)
+        verdict, reason, _ = evaluate.judge(self.good, self.good, [0.1] * 4, self.good, self.good, -0.01)
+        self.assertIn("최고 3주 빼기", reason)
+
+    def test_excess_without_best_weeks(self):
+        import pandas as pd
+        from paperlab import engine
+        days = pd.bdate_range("2026-01-05", "2026-02-27")
+        net = pd.Series(0.0, index=days)
+        net.iloc[:5] = 0.02                      # 첫 주에만 큰 초과
+        net.iloc[5:] = 0.001
+        bench = pd.Series(0.0, index=days)
+        self.assertGreater(engine.total(net), 0.1)
+        dropped = engine.excess_without_best_weeks(net, bench, 3)
+        self.assertAlmostEqual(dropped, (1.001 ** 25) - 1, places=9)   # 8주 중 상위 3주(첫 주 + 두 주) 제외
+
     def test_first_half_only_is_decayed(self):
         faded = _summary(0.05, 0.12, -0.06, -0.04, [0.02, 0.03, -0.01], 0.2)
         verdict, reason, _ = evaluate.judge(faded, faded, [0.1] * 4, faded)

@@ -59,6 +59,17 @@ def total(series: pd.Series) -> float:
     return float((1.0 + series).prod() - 1.0) if len(series) else 0.0
 
 
+def excess_without_best_weeks(net: pd.Series, bench: pd.Series, k: int = 3) -> float:
+    """2026 전체 초과 수익에서 초과가 가장 컸던 주 k개를 뺀 값(몇 주에 몰린 수익 걸러내기, 2026-12-09)."""
+    days = windows(net.index)["full"]
+    s, b = net.reindex(days).fillna(0.0), bench.reindex(days).fillna(0.0)
+    week = days.isocalendar().year.astype(str).str.cat(days.isocalendar().week.astype(str).str.zfill(2), sep="-")
+    week = pd.Series(week.to_numpy(), index=days)
+    weekly = pd.Series({w: total(s[week == w]) - total(b[week == w]) for w in week.unique()})
+    keep = ~week.isin(weekly.nlargest(k).index)
+    return total(s[keep]) - total(b[keep])
+
+
 def max_drawdown(series: pd.Series) -> float:
     if not len(series):
         return 0.0

@@ -17,7 +17,7 @@ import numpy as np
 
 from gbrc.etf.storage import NORMALIZED_HOLDINGS_DIR
 
-from . import alerts, config, defensive_screener, finviz_basket, finviz_score, finviz_switch, finviz_trend, journal, marketdata, sim_account, strategies as S
+from . import alerts, config, defensive_screener, finviz_basket, finviz_score, finviz_switch, finviz_trend, journal, ledger, marketdata, sim_account, strategies as S
 from .common import clean  # noqa: F401  (server and older imports use state.clean)
 from .config import latest_completed
 
@@ -76,6 +76,7 @@ class Desk:
         self.briefing_lock = threading.Lock()  # one briefing at a time; never held with self.lock
         self.capture_attempt = None
         self.capture_issue = None
+        self.ledger_issue = None
         self.basket = None
         self.basket_issue = None
         self.last_bar_repair = None
@@ -190,6 +191,21 @@ class Desk:
                    (finviz_switch.observation_dir(), finviz_trend.observation_dir())):
             if last_completed_session(now) == config.market_calendar().previous_session(session).date().isoformat():
                 self._decision()
+        self.record_ledgers()
+
+    def record_ledgers(self):
+        """가정 계좌·고정 대조군 원장에 정산된 날을 덧붙인다(desk/ledger.py). 새 종가가 생겼을 때만 계산한다."""
+        with self.lock:
+            self.ensure()
+            last = ledger.read(ledger.CONTROL_LEDGER)
+            if last and last[-1]["date"] >= self.book.days[-1]:
+                return
+            try:
+                ledger.record_control(self.book, self.path)
+                ledger.record_sim(sim_account.simulate(self.book, self.path))
+                self.ledger_issue = None
+            except Exception as exc:  # 기록 실패가 주문 화면을 막지 않는다
+                self.ledger_issue = f"원장 기록 실패: {exc}"
 
     # -- state ------------------------------------------------------------------
     def state(self, force_quotes: bool = False) -> dict:

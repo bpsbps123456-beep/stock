@@ -19,8 +19,10 @@ MIN_POST_DAYS = 20         # 공개 후 거래일이 이보다 적으면 공개 
 VERIFY_CASES = 200
 
 
-def _backtest(panel, module, params, cost, impl, bench_kind=None) -> dict:
+def _backtest(panel, module, params, cost, impl, bench_kind=None, delay: int = 0) -> dict:
     weights = module.signal(panel, params)
+    if delay:  # 같은 신호를 delay 세션 늦게 체결(엔진은 이미 다음 날 시가 체결이므로 delay=1이면 t+2 시가)
+        weights = weights.shift(delay)
     sim = engine.simulate(panel, weights, cost_per_side=cost, long_only=impl.get("long_only", True),
                           max_gross=float(impl.get("max_gross", 1.0)))
     bench = engine.benchmark(panel, bench_kind or impl["benchmark"])
@@ -30,8 +32,10 @@ def _backtest(panel, module, params, cost, impl, bench_kind=None) -> dict:
     return {"summary": summary, "sim": sim, "bench": bench}
 
 
-def judge(base: dict, cost2: dict, neighbors: list[float], alt: dict) -> tuple[str, str, list[dict]]:
-    """관문 통과 여부로 네 판정 중 하나를 고른다. (판정, 이유, 관문 목록)"""
+def judge(base: dict, cost2: dict, neighbors: list[float], alt: dict, delayed: dict | None = None,
+          no_best: float | None = None) -> tuple[str, str, list[dict]]:
+    """관문 통과 여부로 네 판정 중 하나를 고른다. (판정, 이유, 관문 목록)
+    delayed(하루 늦은 체결 요약)와 no_best(최고 3주를 뺀 2026 초과)를 주면 관문 둘을 더한다(2026-12-09, run은 늘 준다)."""
     s = base["summary"] if "summary" in base else base
     c2 = cost2["summary"] if "summary" in cost2 else cost2
     a = alt["summary"] if "summary" in alt else alt
@@ -55,9 +59,14 @@ def judge(base: dict, cost2: dict, neighbors: list[float], alt: dict) -> tuple[s
         {"key": "다른 종목", "pass": a["full"]["excess"] > 0, "value": a["full"]["excess"]},
         {"key": "우연 확률", "pass": s["bootstrap_p"] < config.BOOTSTRAP_P, "value": s["bootstrap_p"]},
     ]
+    if delayed is not None:
+        d = delayed["summary"] if "summary" in delayed else delayed
+        gates.append({"key": "하루 지연", "pass": d["full"]["excess"] > 0, "value": d["full"]["excess"]})
+    if no_best is not None:
+        gates.append({"key": "최고 3주 빼기", "pass": no_best > 0, "value": no_best})
     failed = [g["key"] for g in gates if not g["pass"]]
     if not failed:
-        return "WORKS", "아홉 관문 모두 통과", gates
+        return "WORKS", f"관문 {len(gates)}개 모두 통과", gates
     if s["h1"]["excess"] > 0 and c2["h1"]["excess"] > 0 and (s["recent"]["excess"] <= 0 or s["h2"]["excess"] <= 0):
         return "DECAYED", "상반기에는 비용 2배에도 기준을 이겼지만 최근 구간에서 밀림: " + ", ".join(failed), gates
     return "FAILED", "불통과: " + ", ".join(failed), gates
@@ -122,7 +131,9 @@ def run(item: dict, refresh: bool = False) -> dict:
         result = _backtest(main, module, {**params, **change}, config.COST_PER_SIDE, impl)
         neighbor_rows.append({"change": change, "full_excess": result["summary"]["full"]["excess"],
                               "recent_excess": result["summary"]["recent"]["excess"]})
-    verdict, reason, gates = judge(base, cost2, [n["full_excess"] for n in neighbor_rows], alt)
+    delayed = _backtest(main, module, params, config.COST_PER_SIDE, impl, delay=1)
+    no_best = engine.excess_without_best_weeks(base["sim"]["net"], base["bench"], config.BEST_WEEKS_DROPPED)
+    verdict, reason, gates = judge(base, cost2, [n["full_excess"] for n in neighbor_rows], alt, delayed, no_best)
 
     post = None
     post_days = base["sim"].index[base["sim"].index >= str(item["published"])]
@@ -135,7 +146,8 @@ def run(item: dict, refresh: bool = False) -> dict:
         cost2_h1_excess=cost2["summary"]["h1"]["excess"], alt=alt["summary"]["full"],
         neighbors=neighbor_rows, post_publication=post, missing_tickers=missing,
         universe_size=len(main.tradable), alt_universe_size=len(other.tradable),
-        tested_configs=2 + len(neighbor_rows) + 1,
+        delay1_full_excess=delayed["summary"]["full"]["excess"], best3_dropped_excess=no_best,
+        tested_configs=3 + len(neighbor_rows) + 1,
     )
     return _save(out)
 

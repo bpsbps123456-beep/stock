@@ -101,4 +101,9 @@ def briefing_block(engine=None) -> list[str]:
     gap = "—" if ms["vs_etf_20d"] is None else f"{ms['vs_etf_20d']:+.1%}p"
     lines.append(f"  7종목 모델: 고점 대비 {ms['dd_now']:+.1%} · 최근 20거래일 TIME ETF 대비 {gap} · 멈춤 규칙 "
                  + (" / ".join(a["title"] for a in risk) if risk else "경고 없음"))
+    try:
+        from . import ledger
+        lines.append("  " + ledger.summary_line())
+    except Exception:
+        pass
     return lines
