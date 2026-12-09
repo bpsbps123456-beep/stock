@@ -2,6 +2,13 @@
 
 이 문서는 변경의 시행일과 이유를 보존한다. 현재 실행 규칙은 `AGENTS.md`와 해당 도메인 정본 문서를 따른다. 과거 항목이 활성 정본보다 우선하지 않는다.
 
+## 2026-12-10 — 관찰 지표 정리: 셋 삭제, 추세 5단계를 경고·대피에 통합, 인버스 경고
+
+사용자 결정("네 권고대로 진행해요"). 근거 `data/derived/analysis/indicator_review_20261209/report.md`(11/2~12/8 SOXL·SOXS·KORU·MU, 사전 기준 '의미 있음' 0/5, 고도화 52개 통과 0, 비용 0%).
+- 삭제: 이격매수매도(`kalman_zones/dip_scalper.pine`, 10월부터 무작위보다 나쁨), 5일저가선(`box_trade/box_low_line.pine`, 2026 내내 유의 없음), 추세선(`structure_map/structure_map.pine`, 정보 없음), 추세 5단계 단독 지표(`trend_zones/trend_5zone.pine`). 되살리기 `git show 1eeb9801:<경로>`.
+- 통합: 경고·대피·재매수(`soxl_escape_20261120/lines/soxl_lines.pine`)에 추세 5단계 아래 색 띠와 상태 글을 더했다. 인버스 ETF 차트에 경고 문구를 띄운다. 대피·재매수 규칙은 그대로. [데스크 정본](desk_system.md) §7.6.1
+- 트레이딩뷰 계정의 사본은 MCP에 삭제 도구가 없어 사용자가 Pine 편집기에서 지운다. 운영 규칙·주문·데스크 화면은 바뀌지 않는다.
+
 ## 2026-12-10 — 논문 검증기(paperlab) 비용 본값 0%
 
 사용자 결정("paperlab 비용도 0%로 맞춰요"). `paperlab/config.py`가 한쪽 0.05%를 본값으로, '비용 2배(0.10%)'를 판정 관문으로 써서 `AGENTS.md` 연구 보고 규칙(본값 0%, 스프레드는 민감도 칸만)과 어긋났다(12-09 교훈 적용 중 발견). 본값을 0%로 바꾸고 '비용 2배' 관문을 빼 한쪽 0.10% 민감도 칸(`cost_sens_full_excess`)으로 옮겼다. DECAYED 조건에서도 '비용 2배에서도'를 뺐다. 설계도 63개를 모두 다시 판정했고 바뀐 판정은 없다(WORKS 0, DECAYED 9, FAILED 14, NOT TESTABLE 40). [논문 검증기](paper_lab.md) §3·§4

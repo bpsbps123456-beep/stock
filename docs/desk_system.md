@@ -238,6 +238,8 @@ py -m unittest tests.test_desk tests.test_desk_launch tests.test_desk_robustness
 
 관찰용 Pine 지표 `data/derived/analysis/soxl_escape_20261120/lines/soxl_lines.pine`(이름 "경고·대피·재매수")이다. 2026-11-22 개정: 사용자가 MU 40분봉 화면을 보고 "자주 뜨는 건 좋은데 형편없다, 기존 노하우로 특정 진입이 언제 대피하는지, 40분봉에서 기민하게"를 요청했다. 9종목 재검증에서 대피를 빠르게 하면 성적이 떨어져, 대피·재매수는 느린 선(정규 일봉 EMA10·20 두 줄 띠, 종가 확인, 다음 정규장 시가 체결)으로 되돌리고, 기민함은 경고 층(보유 중 정규장 가격이 전날 마지막 정규장 40분봉 EMA100에 처음 닿으면, 하루 한 번)으로 따로 띄운다. 대피·재매수 표시는 실제 체결 봉에 찍고 대피에 그 진입의 손익을 적으며, '내 진입 따라가기'로 사용자가 넣은 진입의 대피를 보여 준다. 11/20의 보통 선 기본값과 빠른 선은 지웠다. 7종목 규칙·주문·데스크 화면은 바꾸지 않았고 종이 기록은 없다(§16). 판정은 [연구 색인](research_index.md) §7.6.1, 근거는 `data/derived/analysis/exit40_20261122/report.md`.
 
+2026-12-10 개정(사용자 결정 "네 권고대로 진행해요", 근거 `data/derived/analysis/indicator_review_20261209/report.md`): 옛 '추세 5단계' 지표를 이 지표 아래 색 띠로 합쳤다. 상방·하방이 이 지표의 보유·대피와 2026 내내 100% 같았기 때문이다. 계산은 옛 `trend_5zone.pine` 그대로이고 오른쪽 상태 글에 단계 이름이 붙는다. SOXX 주간 경고 띠는 시장 층(§7.6.1.1)과 겹쳐 옮기지 않았다. 인버스 ETF(입력 목록, 기본 SOXS 등) 차트에는 "이 대피·재매수는 손해였다" 경고를 띄운다(SOXS 11/2~12/8 규칙 −28.5% 대 보유 +8.3%). 대피·재매수 규칙과 기본값은 바꾸지 않았다(고도화 16개 중 기본값이 1~10월 1위). 같은 날 이격매수매도(`kalman_zones/dip_scalper.pine`)·5일저가선(`box_trade/box_low_line.pine`)·추세선(`structure_map/structure_map.pine`)·추세 5단계(`trend_zones/trend_5zone.pine`) Pine을 지웠다. 되살릴 때는 `git show 1eeb9801:<경로>`.
+
 ##### 7.6.1.1 SOXX·VVIX 장중 경고 (2026-11-23)
 
 | 차트 표시 | 판단 시점과 의미 |

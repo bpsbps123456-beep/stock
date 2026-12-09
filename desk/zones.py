@@ -3,7 +3,8 @@
 Kept when the forecast tab and its earnings-reaction draft were deleted (desk_system.md §14, 2026-12-08);
 the earnings support research still imports it.
 
-Python canon of the zone part of `data/derived/analysis/kalman_zones/dip_scalper.pine` ('이격매수매도'):
+Python canon of the zone part of the user's former '이격매수매도' indicator (`kalman_zones/dip_scalper.pine`, deleted
+2026-12-10 — `git show 1eeb9801:data/derived/analysis/kalman_zones/dip_scalper.pine`):
 - 160-minute bars, regular session only. Built from Yahoo 1-hour bars as [09:30,12:30) [12:30,14:30)
   [14:30,16:00) — the approximation of `rsi_breakout` (true bars start 09:30·12:10·14:50; `exact=True`
   builds those from 5-minute bars).

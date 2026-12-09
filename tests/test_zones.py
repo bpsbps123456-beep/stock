@@ -1,4 +1,4 @@
-"""160-minute support zones (desk/zones.py, the Python canon of dip_scalper.pine's zone rules)."""
+"""160-minute support zones (desk/zones.py, the Python canon of the deleted dip_scalper.pine's zone rules)."""
 from __future__ import annotations
 
 import unittest

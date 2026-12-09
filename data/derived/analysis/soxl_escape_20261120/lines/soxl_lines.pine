@@ -8,6 +8,9 @@
 //   경고 뒤 5거래일 안에 실제 대피가 나온 비율 60%(경고 없는 날 17%). 경고 뒤 5일 수익은 평균 +2.1%라 경고만으로 파는 건 손해였다.
 // 대피·재매수 신호는 일봉 마감 뒤 첫 봉(연장 차트는 16:00 애프터 봉)에 뜨고, 표시는 실제 체결 봉(다음 정규장 첫 봉)에 찍는다.
 //   대피 표시에 그 진입의 손익을 적는다. 오른쪽에 지금 상태를 띄운다.
+// 2026-12-10 통합(사용자 결정, data/derived/analysis/indicator_review_20261209/report.md): 옛 '추세 5단계' 지표를 아래 색 띠로 합쳤다
+//   (상방·하방은 이 지표의 보유·대피와 2026 내내 100% 같았다). SOXX 주간 경고 띠는 위 시장 층과 겹쳐 뺐다.
+//   인버스 ETF 차트에는 경고를 띄운다: SOXS에 이 규칙을 쓰면 2026 1~10월 시점 값 음수, 11/2~12/8 −28.5%(보유 +8.3%).
 //@version=6
 indicator("경고·대피·재매수", shorttitle = "경고·대피", overlay = true, max_labels_count = 500)
 
@@ -26,6 +29,12 @@ const string G3 = "내 진입"
 showMine = input.bool(false, "내 진입 따라가기", group = G3, display = display.none)
 myTime   = input.time(timestamp("2026-11-20T09:30:00-05:00"), "진입 시각", group = G3, display = display.none)
 myPrice  = input.float(0.0, "진입가 (0이면 그 시각이 든 봉의 종가)", minval = 0.0, group = G3, display = display.none)
+const string G4 = "추세 5단계 (아래 색 띠)"
+showZone = input.bool(true, "추세 5단계 띠", group = G4, tooltip = "옛 '추세 5단계' 지표를 합쳤다(2026-12-10). 상방·하방은 이 지표의 보유·대피와 같은 말이고, 극상방(RSI≥70)·애매·극하방(RSI≤30)만 덧붙는다. 관찰용", display = display.none)
+trendLen = input.int(20, "추세 기간 (거래일)", minval = 10, group = G4, display = display.none)
+trendTh  = input.float(0.5, "상방·하방 문턱 (표준편차 배수)", minval = 0.1, step = 0.1, group = G4, display = display.none)
+const string G5 = "인버스 ETF"
+invList  = input.string("SOXS,SQQQ,TECS,SPXS,SPXU,SDOW,TZA,FNGD,YANG,LABD,TSLQ,NVDQ", "인버스 종목 (쉼표로 구분)", group = G5, tooltip = "이 종목 차트에는 '인버스: 이 규칙은 손해였다' 경고를 띄운다", display = display.none)
 
 if timeframe.in_seconds() > timeframe.in_seconds(baseTf)
     runtime.error("차트 봉이 기준 봉보다 큽니다. 기준 봉 이하의 차트에서 쓰세요")
@@ -84,6 +93,24 @@ warnCalc() =>
 // 받은 40분봉이 차트 봉 시작 전에 끝났으면(애프터·프리장·09:20 봉) 그 봉이 그날 마지막 정규장 봉이라 그 EMA가 다음 정규장 경고선
 float warnLvl = not na(wEnd) and time >= wEnd ? wEma : wToday
 float dayOpen = request.security(tReg, "D", open, lookahead = barmerge.lookahead_on)   // 오늘 정규장 시가(정규장 첫 봉부터 씀)
+
+// ── 추세 5단계(옛 trend_5zone.pine 계산 그대로, 정규장 일봉의 마지막 완성봉) ──────
+// 극상방 RSI14 ≥ 70 / 극하방 ≤ 30 / 그 밖에는 z = (ln C − SMA_N(ln C)) ÷ (일 로그수익 표본 표준편차 × k), z ≥ 문턱 상방, ≤ −문턱 하방, 사이 애매
+zoneCalc() =>
+    float lc = math.log(close)
+    float lr = lc - lc[1]
+    float sd = ta.stdev(lr, trendLen, false)
+    float k  = math.sqrt((trendLen - 1.0) * (2.0 * trendLen - 1.0) / (6.0 * trendLen))
+    float z  = (lc - ta.sma(lc, trendLen)) / (sd * k)
+    float r  = ta.rsi(close, 14)
+    int   zn = na(z) or na(r) or bar_index < 129 ? na : r >= 70 ? 2 : r <= 30 ? -2 : z >= trendTh ? 1 : z <= -trendTh ? -1 : 0
+    [zn, zn[1], time_close]
+
+[zC, zP, zClose] = request.security(tReg, "D", zoneCalc(), lookahead = barmerge.lookahead_off)
+// 장중 차트는 차트 봉이 일봉 마감 뒤에 끝나야 완성봉으로 본다(lookahead+[1] 방식은 연장 차트에서 한 봉 늦다)
+bool zDone = na(zClose) or (timenow >= zClose and (not timeframe.isintraday or na(time_close) or time_close > zClose))
+int  zone  = zDone ? zC : zP
+bool isInverse = str.contains("," + str.upper(str.replace_all(invList, " ", "")) + ",", "," + syminfo.ticker + ",")
 
 // ── 차트 봉의 시간 구분 ───────────────────────────────────
 int  bs        = hour(time, NY) * 60 + minute(time, NY)
@@ -252,6 +279,15 @@ plot(showWarn and holding ? warnLvl : na, "경고선", color = color.new(color.o
 plot(showMine and myOn and not myDone ? myPx : na, "내 진입가", color = color.new(color.blue, 30), linewidth = 1, style = plot.style_linebr, display = display.pane)
 plotshape(warnNow, "경고", style = shape.labeldown, location = location.abovebar, color = color.orange, text = "경고", textcolor = color.white, size = size.tiny)
 plotshape(sectorWarning or volWarning, "장중 시장 경고", style = shape.labeldown, location = location.top, color = color.purple, text = "시장 경고", textcolor = color.white, size = size.tiny)
+zoneColor(int z) =>
+    switch z
+        2  => #089981
+        1  => #8ED1C3
+        0  => #9E9E9E
+        -1 => #F7A1A8
+        -2 => #F23645
+        => na
+plotshape(showZone and not na(zone), "추세 5단계", shape.square, location.bottom, zoneColor(zone), size = size.tiny, display = display.pane)
 alertcondition(warnNow, "경고", "경고선 닿음 — 대피 주의")
 alertcondition(sigOut, "대피", "대피 신호 — 다음 정규장 시가 대피(닿으면 방식은 지금)")
 alertcondition(sigIn, "재매수", "종목 재매수 신호 · 다음 정규장 시가 기준, 차트의 시장 경고와 신규 진입 대기 표시 확인")
@@ -285,6 +321,10 @@ if barstate.islast
             txt := "보유 중" + (when == "" ? "" : " (" + when + ")") + "\n대피선 " + str.tostring(wLine, format.mintick) + " (" + pct(wLine / close - 1) + ")" + (showWarn and not na(warnLvl) ? "\n경고선 " + str.tostring(warnLvl, format.mintick) + " (" + pct(warnLvl / close - 1) + ")" : "")
         else
             txt := "대피 중" + (stopped ? " (지금 닿음)" : when == "" ? "" : " (" + when + ")") + "\n재매수선 " + str.tostring(rLine, format.mintick) + " (" + pct(rLine / close - 1) + ")"
+    if showZone and not na(zone)
+        txt += "\n추세 5단계 · " + (zone == 2 ? "극상방" : zone == 1 ? "상방" : zone == 0 ? "애매" : zone == -1 ? "하방" : "극하방")
+    if isInverse
+        txt := "인버스 ETF — 이 대피·재매수는 손해였다\n(SOXS 11월 −28.5% 대 보유 +8.3%) 참고만\n" + txt
     if showMarket and not na(marketOpen)
         string caution = entryCaution(sectorDirNow, volWaitToday)
         if caution != ""
