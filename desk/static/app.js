@@ -966,7 +966,7 @@ function renderFinvizLab() {
         " vs 현재 ", h("b", { class: `mono ${cls(score.total.current)}` }, pct(score.total.current)),
         ` · 우세 ${score.wins}/${closed}개월 (방어 전환 ${score.evacuation_months}개월)`) : null,
       shown ? h("p", null,
-        `${shown.month}${shown.forward ? (shown.status === "진행 중" ? " (진행 중)" : "") : " (참고)"} · 대안 `,
+        `${shown.month}${shown.forward ? (shown.status === "진행 중" ? " (진행 중)" : "") : shown.late ? " (늦게 만든 달 · 참고)" : " (참고)"} · 대안 `,
         h("b", { class: `mono ${cls(shown.returns.sma30_40_175)}` }, pct(shown.returns.sma30_40_175)),
         " vs 현재 ", h("b", { class: `mono ${cls(shown.returns.current)}` }, pct(shown.returns.current))) : null);
   }

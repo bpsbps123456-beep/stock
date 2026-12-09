@@ -1,4 +1,4 @@
-"""py -m desk [serve|open|validate [--skip-774]|screen [--month YYYY-MM] [--dry-run]|digest|ant|erules|kospi-flow]   (open = 야간데스크.cmd: reuse or start, then show the page)"""
+"""py -m desk [serve|open|validate [--skip-774]|screen [--month YYYY-MM] [--dry-run]|digest|ant|erules|kospi-flow|observe|scheduled|schedule-install]   (open = 야간데스크.cmd: reuse or start, then show the page)"""
 
 import sys
 
@@ -25,6 +25,10 @@ def main() -> int:
         return run(sys.argv[2:])
     if command == "erules":
         from .erules import main as run
+        return run(sys.argv[2:])
+    if command in ("observe", "scheduled", "schedule-install"):
+        from . import ops
+        run = {"observe": ops.run_observe, "scheduled": ops.run_scheduled, "schedule-install": ops.run_install}[command]
         return run(sys.argv[2:])
     if command == "digest":
         from .digest import briefing_block

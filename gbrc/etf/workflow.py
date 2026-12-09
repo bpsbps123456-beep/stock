@@ -143,6 +143,16 @@ def _desk_digest(manifest: dict[str, Any]) -> list[str]:
     return [*lines, ""]
 
 
+def _missed_briefings() -> list[str]:
+    """브리핑이 2거래일 넘게 빠졌으면 맨 위에 알린다(desk.ops, 2026-12-09)."""
+    try:
+        from desk.ops import gap_warning
+        warning = gap_warning()
+    except Exception:
+        return []
+    return [f"> ⚠ {warning}", ""] if warning else []
+
+
 def _core_summary(manifest: dict[str, Any]) -> str:
     status = manifest["status"]
     dates = sorted({
@@ -385,6 +395,8 @@ def run_daily_etf_workflow(
         ])
     if today_run and "time" in report_aliases:
         digest_parts = [*_desk_digest(manifest), *digest_parts]
+    if today_run:
+        digest_parts = [*_missed_briefings(), *digest_parts]
 
     if (
         len(report_aliases) == 2

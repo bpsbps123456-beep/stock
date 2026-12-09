@@ -10,6 +10,8 @@ from . import config
 from .common import write_once
 from .config import market_calendar
 
+SWITCH_SMA = 100  # SOXX 일봉 단순 이평선 길이(§3.1). 바꾸면 desk/rule_log.py에 변경 기록을 먼저 남긴다
+
 
 def observation_dir() -> Path:
     """Pre-open first-signal records (§3.1). A test server writes them under its scratch folder."""
@@ -31,7 +33,7 @@ def decision(book, weekly, session, completed, basket, basket_issue=None):
         result["reason"] = "직전 미국 정규장 종가가 확정된 뒤 시장 신호를 계산합니다."
         return result
     # Reindex against actual exchange sessions. A missing bar cannot silently shorten the window.
-    start = cal.session_offset(previous, -100)
+    start = cal.session_offset(previous, -SWITCH_SMA)
     window = cal.sessions_in_range(start, previous).strftime("%Y-%m-%d")
     closes = book.cls["SOXX"].reindex(window).to_numpy(float)
     if not (np.isfinite(closes) & (closes > 0)).all():

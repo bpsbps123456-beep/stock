@@ -315,6 +315,13 @@ class Desk:
             warnings.append("입금 기록이 없어 계좌의 현금을 확인할 수 없습니다. 달러 예수금을 ‘입금’으로 먼저 기록하세요.")
         if self.busy:
             warnings.append(f"{self.busy}입니다. 끝나면 새 자료로 다시 계산합니다.")
+        try:
+            from . import ops
+            gap = ops.gap_warning()
+        except Exception:  # 표시용 점검이 데스크를 멈추지 않게
+            gap = None
+        if gap:
+            warnings.append(gap)
         lost = sorted(set(marketdata.missing_tickers()) & (set(book.ticker.values()) | relevant))
         if lost:
             warnings.append("가격을 받지 못한 종목이 있어 순위·계산에서 빠졌습니다(몇 분 뒤 한 번 더 받아 봅니다): " + ", ".join(lost))

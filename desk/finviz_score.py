@@ -8,6 +8,9 @@
   두고, 그달 마지막 정규장 종가(진행 중인 달은 마지막 완료 세션 종가)까지의 수익. 배당·분할 수정 일봉(yfinance).
 - 전방 기록: 등록(2026-11-20) 뒤에 고정되는 2026-12 바스켓부터 센다. 11월 바스켓은 연구 표본에서 복원했으므로
   참고로만 보이고 합계·판정에 넣지 않는다.
+- 늦게 만든 달 제외(2026-12-09 사용자 결정, 지난 S&P 500 프로젝트 교훈): 두 안 중 하나라도 바스켓 기록 시각이 적용일
+  정규장 시가보다 늦으면 '사후 재구성'으로 표시하고 전방 합계·판정에서 뺀다. 그 시각에 이미 알려진 가격·13F를 써서
+  결과를 미리 본 것과 같기 때문이다. 2026-12 바스켓(적용 12/1)은 12/8 08:03 ET에 만들어져 빠진다.
 - 대피 표시: 그달 §3.1 개장 전 관찰 기록(finviz_observations/) 중 mode가 finviz였던 세션 수. 바스켓이 실제 주문에
   쓰인 달인지 알려 줄 뿐 채점은 대피 여부와 무관하게 한다(대피 달만 세면 1년에 몇 번뿐이다).
 - 다시 묻는 때: 닫힌 전방 달이 REVIEW_AFTER개 쌓이면 화면에 '교체 재검토'를 띄운다. 기준값 3개월은 이 결정 때
@@ -61,6 +64,15 @@ def basket_return(symbols: list[str], opens: dict, closes: dict) -> float | None
     return (SLOTS - len(symbols) + sum(ratios)) / SLOTS - 1
 
 
+def late_capture(record: dict) -> bool:
+    """바스켓 기록 시각이 적용일 정규장 시가보다 늦은가(= 사후 재구성)."""
+    captured = datetime.fromisoformat(record["captured_at"])
+    if captured.tzinfo is None:
+        return True
+    opening = market_calendar().session_open(record["effective_date"])
+    return captured.timestamp() > opening.timestamp()
+
+
 def load_months() -> list[dict]:
     """두 안 모두 바스켓이 고정된 달(오래된 순)."""
     dirs = basket_dirs()
@@ -69,7 +81,8 @@ def load_months() -> list[dict]:
     out = []
     for m in months:
         rec = {v: json.loads((dirs[v] / f"{m}.json").read_text(encoding="utf-8")) for v in VARIANTS}
-        out.append(dict(month=m, forward=m >= FORWARD_FROM,
+        late = any(late_capture(rec[v]) for v in VARIANTS)
+        out.append(dict(month=m, forward=m >= FORWARD_FROM and not late, late=late,
                         effective=rec["current"]["effective_date"],
                         baskets={v: list(rec[v]["symbols"]) for v in VARIANTS}))
     return out
@@ -91,7 +104,8 @@ def score(months: list[dict], prices: dict, completed: str, observations: Path |
     rows = []
     for m in months:
         sessions = [d for d in month_sessions(m["month"]) if d <= completed]
-        row = dict(month=m["month"], forward=m["forward"], baskets=m["baskets"], effective=m["effective"])
+        row = dict(month=m["month"], forward=m["forward"], late=m.get("late", False), baskets=m["baskets"],
+                   effective=m["effective"])
         row["evacuation_days"], row["recorded_days"] = evacuation_days(m["month"], observations)
         if not sessions or m["effective"] > completed:
             row.update(status="시작 전", returns=None)
@@ -114,12 +128,13 @@ def score(months: list[dict], prices: dict, completed: str, observations: Path |
     wins = sum(r["returns"]["sma30_40_175"] > r["returns"]["current"] for r in done)
     evac = sum(r["evacuation_days"] > 0 for r in done)
     if not done:
-        verdict = f"전방 채점은 {FORWARD_FROM} 월초 바스켓부터(닫힌 달 0/{REVIEW_AFTER})"
+        verdict = f"전방 채점은 {FORWARD_FROM} 월초 바스켓부터, 늦게 만든 달 제외(닫힌 달 0/{REVIEW_AFTER})"
     elif len(done) < REVIEW_AFTER:
         verdict = f"쌓는 중 {len(done)}/{REVIEW_AFTER}"
     else:
         verdict = "교체 재검토 시점 — 주문 초안을 30·40·175로 바꿀지 사용자에게 다시 묻는다"
-    return dict(months=rows, closed=len(done), wins=wins, evacuation_months=evac, total=total,
+    late = [r["month"] for r in rows if r["late"]]
+    return dict(months=rows, closed=len(done), late_months=late, wins=wins, evacuation_months=evac, total=total,
                 review_after=REVIEW_AFTER, forward_from=FORWARD_FROM, verdict=verdict, completed=completed)
 
 

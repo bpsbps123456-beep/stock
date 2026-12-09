@@ -102,3 +102,31 @@ class PayloadTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class LateCaptureTest(unittest.TestCase):
+    """2026-12-09 사용자 결정: 적용일 시가 뒤에 만든 바스켓은 전방 채점에서 뺀다."""
+
+    def rec(self, captured, effective="2026-12-01"):
+        return {"captured_at": captured, "effective_date": effective}
+
+    def test_rule(self):
+        self.assertFalse(F.late_capture(self.rec("2026-11-30T20:00:00-05:00")))   # signal evening
+        self.assertFalse(F.late_capture(self.rec("2026-12-01T09:29:00-05:00")))   # before the open
+        self.assertTrue(F.late_capture(self.rec("2026-12-01T09:31:00-05:00")))    # after the open
+        self.assertTrue(F.late_capture(self.rec("2026-12-08T08:03:37-05:00")))    # the real Dec 2026 record
+        self.assertTrue(F.late_capture(self.rec("2026-11-30T20:00:00")))          # no timezone = cannot prove
+
+    def test_december_2026_is_out(self):
+        dec = next(m for m in F.load_months() if m["month"] == "2026-12")
+        self.assertTrue(dec["late"])
+        self.assertFalse(dec["forward"])
+
+    def test_late_month_never_counts(self):
+        months = [dict(month="2026-12", forward=False, late=True, effective="2026-12-01",
+                       baskets={"current": ["A"], "sma30_40_175": ["B"]})]
+        prices = {"Open": frame({"2026-12-01": {"A": 10, "B": 10}}),
+                  "Close": frame({"2026-12-31": {"A": 11, "B": 12}})}
+        out = F.score(months, prices, "2026-12-31", observations=Path(tempfile.mkdtemp()))
+        self.assertEqual((out["closed"], out["late_months"]), (0, ["2026-12"]))
+        self.assertIn("늦게 만든 달 제외", out["verdict"])
