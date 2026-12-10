@@ -7,25 +7,27 @@
 //   2026 낙폭이 보유보다 작은 종목 78~94%(어느 묶음이든). 수익은 장세가 정한다: 하락이 이어진 9/1~12/8 보유 대비 중앙 1배 개별주 +7.3%p·3배 롱 +13.6%p,
 //   상승한 2025 1배 −15.0%p·3배 −20.1%p. 상승장 반등에서는 늦게 다시 타서 수익을 깎는다(보험료).
 //   저변동 지수·방어주(SPY·DIA·XLV)는 헛전환이 많아 보험료가 더 컸다. 인버스 ETF에는 거꾸로 작동한다(차트에 경고).
-// 경고(정규장 40분봉): 보유 중 정규장 가격이 '전날 마지막 40분봉의 EMA100(약 10거래일)'에 처음 닿으면 경고(하루 한 번).
+// 경고(정규장 40분봉): 보유 중 정규장 가격이 '전날 마지막 정규장 40분봉의 EMA100(약 10거래일)'에 처음 닿으면 경고(하루 한 번).
 //   129종목에서 경고 뒤 5거래일 안 실제 대피 70%(경고 없는 날 26%). 경고만으로 파는 건 손해였다(주의 표시).
 // 추세 5단계(아래 색 띠): 옛 '추세 5단계' 지표를 합쳤다. 상방·하방은 보유·대피와 2026 내내 같았고 따로 쓸 매매 정보는 없다(관찰용).
-// 대피·매수 가능 신호는 일봉 마감 뒤 첫 봉(연장 차트는 16:00 애프터 봉)에 뜨고, 표시는 실제 체결 봉(다음 정규장 첫 봉)에 찍는다. 대피 표시에 그 진입의 손익을 적는다.
-// 2026-12-10에 뺀 것: 반도체 전용 SOXX·VVIX 장중 경고와 신규 진입 대기(보편 종목에 맞지 않고 근거가 표본 안). 되살리기 git show 67d0ccee:<이 파일 경로>.
+// 대피·매수 가능 신호는 일봉 마감 뒤 첫 봉(연장·23시간 차트는 16:00 애프터 봉)에 바뀌고, 표시는 실제 체결 봉(다음 정규장 첫 봉)에 찍는다. 대피 표시에 그 진입의 손익을 적는다.
+// 2026-12-10 구조: 23시간 세션 분봉 차트의 'internal server study error'를 없애려고 자료 요청을 R1 지표(r1_soxs.pine)와 같게 했다.
+//   일봉은 정규장·분할만 반영 티커 하나를 lookahead_on으로 받고 날짜는 time_tradingday로 읽는다. 하위 봉은 차트 자신의 5분봉이다.
+//   session.* 변수와 요청 안 var를 쓰지 않는다. 정규장 판정은 뉴욕 시각 09:30~16:00(반일장 13:00, 2024~2027 NYSE 달력)으로 한다.
+//   대피·재매수 상태는 '마지막 사건'(종가 < 대피선 → 대피, 종가 > 재매수선 → 보유)으로 계산한다(원래 상태 기계와 같다).
+// 2026-12-10에 뺀 것: 반도체 전용 SOXX·VVIX 장중 경고와 신규 진입 대기, '닿으면' 대피 방식, 기준 봉 선택(일봉 고정). 되살리기 git show 67d0ccee:<이 파일 경로>.
 //@version=6
 indicator("경고·대피·재매수", shorttitle = "경고·대피", overlay = true, max_labels_count = 500)
 
-// ── 입력 ──────────────────────────────────────────────
+// ---------------------------------------------------------------- 입력
 const string G1 = "대피·재매수 (일봉)"
-baseTf   = input.timeframe("D", "기준 봉", group = G1, display = display.none)
 lenA     = input.int(10, "이평선 1 (EMA 길이)", minval = 2, group = G1, display = display.none)
 lenB     = input.int(20, "이평선 2 (EMA 길이)", minval = 2, group = G1, display = display.none)
 bandPct  = input.float(0.0, "띠 % (대피선 = 낮은 선 −띠, 재매수선 = 높은 선 +띠)", minval = 0.0, step = 0.5, group = G1, display = display.none)
-stopMode = input.string("종가 확인", "대피 방식", options = ["종가 확인", "닿으면"], group = G1, display = display.none) == "닿으면"
 showBg   = input.bool(true, "매수 금지 구간 배경 (대피 중)", group = G1, display = display.none)
 const string G2 = "경고 (정규장 40분봉)"
 showWarn = input.bool(true, "경고 표시", group = G2, display = display.none)
-warnLen  = input.int(100, "경고선 = 40분봉 EMA 길이 (100 = 약 10거래일)", minval = 10, group = G2, display = display.none)
+warnLen  = input.int(100, "경고선 = 정규장 40분봉 EMA 길이 (100 = 약 10거래일)", minval = 10, group = G2, display = display.none)
 const string G3 = "내 진입"
 showMine = input.bool(false, "내 진입 따라가기", group = G3, display = display.none)
 myTime   = input.time(timestamp("2026-11-20T09:30:00-05:00"), "진입 시각", group = G3, display = display.none)
@@ -37,168 +39,139 @@ trendTh  = input.float(0.5, "상방·하방 문턱 (표준편차 배수)", minva
 const string G5 = "인버스 ETF"
 invList  = input.string("SOXS,SQQQ,TECS,SPXS,SPXU,SDOW,TZA,FNGD,YANG,LABD,FAZ,ERY,TSLQ,NVDQ", "인버스 종목 (쉼표로 구분)", group = G5, tooltip = "이 종목 차트에는 '인버스: 이 보험은 거꾸로 작동했다' 경고를 띄운다", display = display.none)
 
-if timeframe.in_seconds() > timeframe.in_seconds(baseTf)
-    runtime.error("차트 봉이 기준 봉보다 큽니다. 기준 봉 이하의 차트에서 쓰세요")
+if not chart.is_standard or timeframe.in_seconds() < 300 or timeframe.in_seconds() > 86400
+    runtime.error("경고·대피 지표는 표준 봉(캔들), 5분~1일 차트에서 씁니다.")
 
-const string NY = "America/New_York"
-// 일봉 계산용 티커: 종목 이름으로 새로 만든 정규장·분할만 반영 티커(R1 지표와 같은 방식).
-// 2026-12-10: 차트 티커를 정규장으로만 바꾼 ticker.modify(syminfo.tickerid, session.regular)는 23시간 세션 분봉 차트에서 'internal server study error'를 냈다.
-string tReg = ticker.new(syminfo.prefix, syminfo.ticker, session.regular, adjustment.splits)
+// ---------------------------------------------------------------- 시각·달력 (R1 지표와 같다)
+const string ET = "America/New_York"
+const int    P40 = 40 * 60000
+var array<int> HALF = array.from(20240703, 20241129, 20241224, 20250703, 20251128, 20251224, 20261127, 20261224, 20271126)
+bool isUS = syminfo.timezone == ET
+
+etMin(int t) => hour(t, ET) * 60 + minute(t, ET)
+ymdOf(int t) => year(t, ET) * 10000 + month(t, ET) * 100 + dayofmonth(t, ET)
+regEndMin(int t) => array.includes(HALF, ymdOf(t)) ? 780 : 960
+isRegT(int t) => not isUS or (etMin(t) >= 570 and etMin(t) < regEndMin(t))     // 미국 밖 종목은 하위 봉을 모두 정규장으로 본다
+tdYmd(int td) => year(td, "UTC") * 10000 + month(td, "UTC") * 100 + dayofmonth(td, "UTC")
+closeOfTd(int td) =>
+    int y = year(td, "UTC")
+    int m = month(td, "UTC")
+    int d = dayofmonth(td, "UTC")
+    timestamp(ET, y, m, d, array.includes(HALF, y * 10000 + m * 100 + d) ? 13 : 16, 0)
+int chartYmd = year(time, syminfo.timezone) * 10000 + month(time, syminfo.timezone) * 100 + dayofmonth(time, syminfo.timezone)
+// 거래일 td의 일봉이 이 차트 봉에서 이미 끝났나(미국: 그날 정규장 종가 시각이 지났나, 그 밖: 차트 날짜가 다음 날인가)
+doneTd(int td) => not na(td) and (isUS ? time >= closeOfTd(td) : chartYmd > tdYmd(td))
 
 pct(float x) =>
     (x >= 0 ? "+" : "") + str.tostring(x * 100, "0.0") + "%"
 
-// ── 일봉 상태(완성된 봉마다 한 번) ─────────────────────────
-core() =>
+// ---------------------------------------------------------------- 일봉: 대피·재매수 상태와 추세 5단계
+regTk = ticker.modify(syminfo.prefix + ":" + syminfo.ticker, session.regular, adjustment.splits)
+dayData() =>
     float ea = ta.ema(close, lenA)
     float eb = ta.ema(close, lenB)
     float w  = math.min(ea, eb) * (1 - bandPct / 100)    // 대피선
     float r  = math.max(ea, eb) * (1 + bandPct / 100)    // 재매수선
-    float wPrev = w[1]
-    var bool inPos = true
-    bool before = inPos
-    if inPos
-        bool out = stopMode ? (not na(wPrev) and low <= wPrev) : close < w
-        if out
-            inPos := false
-    else if close > r                                     // 한 봉에 한 번만 바뀐다
-        inPos := true
-    var int chgT = na                                     // 마지막으로 상태가 바뀐 봉의 끝 시각
-    if inPos != before
-        chgT := time_close
-    [inPos, w, r, time, chgT]
-
-corePair() =>
-    [s, w, r, t, c] = core()
-    [s, w, r, t, c, s[1], w[1], r[1], t[1], c[1], time_close]
-
-[s0, w0, r0, t0, c0, s1, w1, r1, t1, c1, dEnd] = request.security(tReg, baseTf, corePair(), lookahead = barmerge.lookahead_on)
-// 차트 봉이 받은 기준 봉의 마감 뒤에 시작하면 그 봉(이미 끝남) 값, 아니면 직전 봉 값.
-// lookahead_on 은 봉 시작 시각으로 붙어서 [1]만 쓰면 애프터·프리장·09:20 봉이 그저께 값을 보인다. 끝난 봉만 쓰므로 미래 정보는 없다.
-bool  baseDone = not na(dEnd) and time >= dEnd
-bool  stDone   = baseDone ? s0 : s1
-float wLine    = baseDone ? w0 : w1
-float rLine    = baseDone ? r0 : r1
-int   baseT    = baseDone ? t0 : t1
-int   chgT     = baseDone ? c0 : c1
-
-float dayOpen = request.security(tReg, "D", open, lookahead = barmerge.lookahead_on)   // 오늘 정규장 시가(정규장 첫 봉부터 씀)
-
-// ── 추세 5단계(옛 trend_5zone.pine 계산 그대로, 정규장 일봉의 마지막 완성봉) ──────
-// 극상방 RSI14 ≥ 70 / 극하방 ≤ 30 / 그 밖에는 z = (ln C − SMA_N(ln C)) ÷ (일 로그수익 표본 표준편차 × k), z ≥ 문턱 상방, ≤ −문턱 하방, 사이 애매
-zoneCalc() =>
+    int   bOut = ta.barssince(close < w)
+    int   bIn  = ta.barssince(close > r)
+    bool  st   = na(bOut) ? true : na(bIn) ? false : bIn < bOut     // 마지막 사건이 재매수선 위 종가면 보유, 대피선 아래 종가면 대피
     float lc = math.log(close)
     float lr = lc - lc[1]
     float sd = ta.stdev(lr, trendLen, false)
     float k  = math.sqrt((trendLen - 1.0) * (2.0 * trendLen - 1.0) / (6.0 * trendLen))
     float z  = (lc - ta.sma(lc, trendLen)) / (sd * k)
-    float r  = ta.rsi(close, 14)
-    int   zn = na(z) or na(r) or bar_index < 129 ? na : r >= 70 ? 2 : r <= 30 ? -2 : z >= trendTh ? 1 : z <= -trendTh ? -1 : 0
-    [zn, zn[1], time_close]
+    float rs = ta.rsi(close, 14)
+    int   zn = na(z) or na(rs) or bar_index < 129 ? na : rs >= 70 ? 2 : rs <= 30 ? -2 : z >= trendTh ? 1 : z <= -trendTh ? -1 : 0
+    [time_tradingday, w, r, st, zn, time_tradingday[1], w[1], r[1], st[1], zn[1]]
 
-[zC, zP, zClose] = request.security(tReg, "D", zoneCalc(), lookahead = barmerge.lookahead_off)
-// 장중 차트는 차트 봉이 일봉 마감 뒤에 끝나야 완성봉으로 본다(lookahead+[1] 방식은 연장 차트에서 한 봉 늦다)
-bool zDone = na(zClose) or (timenow >= zClose and (not timeframe.isintraday or na(time_close) or time_close > zClose))
-int  zone  = zDone ? zC : zP
-bool isInverse = str.contains("," + str.upper(str.replace_all(invList, " ", "")) + ",", "," + syminfo.ticker + ",")
+// 오늘·어제 일봉을 함께 받고, 이 차트 봉에서 이미 끝난 쪽만 쓴다 → 미래 정보 없음
+[d0t, d0w, d0r, d0s, d0z, d1t, d1w, d1r, d1s, d1z] = request.security(regTk, "D", dayData(), lookahead = barmerge.lookahead_on)
+bool  use0    = doneTd(d0t)
+bool  use1    = not use0 and doneTd(d1t)
+bool  holding = use0 ? d0s : use1 ? d1s : true           // 보유 구간 = 매수 가능, 아니면 매수 금지
+float wLine   = use0 ? d0w : use1 ? d1w : na
+float rLine   = use0 ? d0r : use1 ? d1r : na
+int   zone    = use0 ? d0z : use1 ? d1z : na
+int   doneDay = use0 ? d0t : use1 ? d1t : na
+bool  isInverse = str.contains("," + str.upper(str.replace_all(invList, " ", "")) + ",", "," + syminfo.ticker + ",")
 
-// ── 차트 봉의 시간 구분 ───────────────────────────────────
-int  bs        = hour(time, NY) * 60 + minute(time, NY)
-int  be        = hour(time_close, NY) * 60 + minute(time_close, NY)
-bool newDay    = bar_index == 0 or dayofmonth(time, syminfo.timezone) != dayofmonth(time[1], syminfo.timezone)   // 종목 거래소 날짜(미국 종목은 뉴욕)
-bool regBar    = not timeframe.isintraday or session.ismarket             // 봉 시작이 정규장(일봉 이상은 늘 정규장 봉)
-bool regTouch  = regBar or (bs < 570 and be > 570)                        // 정규장과 겹치는 봉(미국 종목 40분 연장 차트의 09:20~10:00 봉 포함)
-bool execBar   = regBar and (newDay or not regBar[1])                     // 그날 첫 정규장 봉 = 종가 신호의 체결 봉
+// ---------------------------------------------------------------- 차트 봉의 시간 구분
+int  bs       = etMin(time)
+int  be       = etMin(time_close)
+bool newDay   = bar_index == 0 or dayofmonth(time, syminfo.timezone) != dayofmonth(time[1], syminfo.timezone)
+bool regBar   = not timeframe.isintraday or isRegT(time)                    // 봉 시작이 정규장(일봉은 늘 정규장 봉)
+bool regTouch = regBar or (isUS and bs < 570 and be > 570)                  // 정규장과 겹치는 봉(23시간·연장 40분 차트의 09:20~10:00 봉 포함)
+bool execBar  = regBar and (newDay or not regBar[1])                         // 그날 첫 정규장 봉 = 종가 신호의 체결 봉
 
-// 차트 자신의 5분 하위 봉(R1 지표와 같은 방식)에서 정규장 봉만 골라 두 가지를 만든다(연구는 정규장 1분봉만 본다).
-// ① 09:20~10:00 봉의 프리장 10분을 뺀 정규장 저가·첫 시가 ② 경고선용 정규장 40분봉(정규장 시작 기준 칸)과 그 종가의 EMA
-// 2026-12-10: 23시간 세션 40분 차트의 'internal server study error' 때문에 정규장 40분봉·정규장 티커 하위 봉 요청을 없앴다.
-string ltf = timeframe.in_seconds() > 300 ? "5" : timeframe.period
-[tArr, tcArr, oArr, lArr, cArr, mArr, eArr] = request.security_lower_tf(syminfo.tickerid, ltf, [time, time_close, open, low, close, session.ismarket, session.islastbar_regular], ignore_invalid_timeframe = true)
-float lowR  = na                                          // 정규장 전(실시간)에는 na → 프리장 가격으로 경고·대피하지 않는다
+// ---------------------------------------------------------------- 차트 자신의 5분 하위 봉(R1 지표와 같은 요청)
+[sT, sTc, sO, sH, sL, sC] = request.security_lower_tf(syminfo.tickerid, "5", [time, time_close, open, high, low, close], ignore_invalid_timeframe = true)
+// ① 09:20~10:00 봉의 프리장 10분을 뺀 정규장 저가·첫 시가
+float lowR  = na                                          // 정규장 전에는 na → 프리장 가격으로 경고하지 않는다
 float openR = na
 if regBar
     lowR  := low
     openR := open
 else
-    for [i, ok] in mArr
-        if ok
-            lowR := na(lowR) ? array.get(lArr, i) : math.min(lowR, array.get(lArr, i))
+    for [i, it] in sT
+        if isRegT(it)
+            lowR := na(lowR) ? array.get(sL, i) : math.min(lowR, array.get(sL, i))
             if na(openR)
-                openR := array.get(oArr, i)
-
-// ── 경고선: 오늘 하루 고정 = 전날 마지막 정규장 40분봉의 EMA(warnLen) ──────
-dayKey(int t) => year(t, syminfo.timezone) * 10000 + month(t, syminfo.timezone) * 100 + dayofmonth(t, syminfo.timezone)
-const int P40 = 40 * 60000
+                openR := array.get(sO, i)
+// ② 오늘 정규장 시가(체결가)와 경고선: 정규장 40분 칸(미국 09:30 기준) 종가의 EMA
+var float dayOpen = na
 var float ema40   = na      // 끝난 정규장 40분봉 종가의 EMA
 var float wToday  = na      // 오늘 경고선 = 전날 마지막 정규장 40분봉까지의 EMA
 var int   wDay    = 0
-var int   wOpen   = na      // 오늘 정규장 첫 하위 봉 시각(40분 칸의 기준)
+var int   wOpen   = na      // 오늘 40분 칸의 기준 시각
 var int   wSlot   = -1
 var float wClose  = na
 var bool  wPend   = false   // 아직 EMA에 넣지 않은 칸이 있다
-var bool  wDayEnd = false   // 오늘 마지막 정규장 칸까지 EMA에 넣었다 → 애프터·프리장에는 내일 경고선을 보인다
+var bool  wDayEnd = false   // 오늘 마지막 정규장 칸까지 넣었다 → 애프터·프리장에는 내일 경고선을 보인다
 float warnLvl = wDayEnd ? ema40 : wToday                  // 이 차트 봉이 시작할 때 이미 아는 경고선(아래 고리는 다음 봉을 위해 상태만 갱신)
 float alpha40 = 2.0 / (warnLen + 1)
-for [i, ok] in mArr
-    if ok
-        int it = array.get(tArr, i)
-        int d  = dayKey(it)
+for [i, it] in sT
+    if isRegT(it)
+        int d = isUS ? ymdOf(it) : year(it, syminfo.timezone) * 10000 + month(it, syminfo.timezone) * 100 + dayofmonth(it, syminfo.timezone)
         if d != wDay
             if wPend                                      // 끝 표시 없이 끝난 칸은 다음 날 첫 봉에서 넣는다
                 ema40 := na(ema40) ? wClose : alpha40 * wClose + (1 - alpha40) * ema40
                 wPend := false
             wToday  := ema40
             wDay    := d
-            wOpen   := it
+            wOpen   := isUS ? timestamp(ET, year(it, ET), month(it, ET), dayofmonth(it, ET), 9, 30) : it
             wDayEnd := false
             wSlot   := 0
+            dayOpen := array.get(sO, i)
         int slot = math.floor((it - wOpen) / P40)
         if slot != wSlot
             if wPend
                 ema40 := na(ema40) ? wClose : alpha40 * wClose + (1 - alpha40) * ema40
                 wPend := false
             wSlot := slot
-        wClose := array.get(cArr, i)
+        wClose := array.get(sC, i)
         wPend  := true
-        bool lastBar = array.get(eArr, i)
-        if (array.get(tcArr, i) - wOpen) % P40 == 0 or lastBar   // 이 하위 봉이 칸 끝(또는 정규장 끝)에서 닫혔다 → 칸 확정
+        int  tc     = array.get(sTc, i)
+        bool dayEnd = isUS and etMin(tc) >= regEndMin(it)
+        if (tc - wOpen) % P40 == 0 or dayEnd              // 이 하위 봉이 칸 끝(또는 정규장 끝)에서 닫혔다 → 칸 확정
             ema40 := na(ema40) ? wClose : alpha40 * wClose + (1 - alpha40) * ema40
             wPend := false
-            if lastBar
+            if dayEnd
                 wDayEnd := true
 
-// ── '닿으면' 방식: 기준 봉 안에서 정규장 가격이 닿는 순간 대피 ──────────────
-bool newBase  = baseT != baseT[1]
-bool dayBase  = timeframe.in_seconds(baseTf) >= 86400
-var bool stopped = false
-if newBase
-    stopped := false
-bool touchNow = stopMode and stDone and not stopped and regTouch and not na(wLine) and not na(lowR) and lowR <= wLine
-if touchNow
-    stopped := true
+// ---------------------------------------------------------------- 신호와 표시
+bool sigOut = bar_index > 0 and not holding and holding[1]
+bool sigIn  = bar_index > 0 and holding and not holding[1]
+var int chgDay = na                                       // 마지막으로 상태가 바뀐 일봉의 거래일
+if sigOut or sigIn
+    chgDay := doneDay
 
-bool holding = stDone and not stopped                     // 보유 구간 = 매수 가능, 아니면 매수 금지
-bool sigOut  = bar_index > 0 and not holding and holding[1]
-bool sigIn   = bar_index > 0 and holding and not holding[1]
-
-// ── 체결과 표시(대피·매수 가능은 체결 봉에, 대피에 손익) ──────────────
 var bool  pendIn  = false
 var bool  pendOut = false
 var float entryPx = na
 bool didOut = false
 if sigOut
-    if touchNow
-        if pendIn                                         // 매수 가능 대기 중 개장 직후 닿음: 연구는 시가에 산 뒤 같은 날 대피
-            entryPx := regBar ? dayOpen : openR
-            label.new(bar_index, low, "매수 가능", style = label.style_label_up, color = color.green, textcolor = color.white, size = size.small)
-        float px = math.min(openR, wLine)
-        label.new(bar_index, high, "대피" + (na(entryPx) ? "" : " " + pct(px / entryPx - 1)), style = label.style_label_down, color = color.red, textcolor = color.white, size = size.small)
-        entryPx := na
-        didOut := true
-    else
-        pendOut := true
-    pendIn := false
+    pendOut := true
+    pendIn  := false
 if sigIn
     pendOut := false
     pendIn  := true
@@ -213,7 +186,7 @@ if execBar                                                // 대기 상태는 �
         label.new(bar_index, low, "매수 가능", style = label.style_label_up, color = color.green, textcolor = color.white, size = size.small)
         pendIn := false
 
-// ── 경고: 보유 중 정규장 가격이 오늘 경고선에 처음 닿을 때 ────────
+// 경고: 보유 중 정규장 가격이 오늘 경고선에 처음 닿을 때(하루 한 번)
 var bool warnedToday = false
 if newDay
     warnedToday := false
@@ -221,7 +194,7 @@ bool warnNow = showWarn and holding and not pendOut and regTouch and not na(warn
 if warnNow
     warnedToday := true
 
-// ── 내 진입 따라가기 ──────────────────────────────────────
+// 내 진입 따라가기
 var bool  myOn   = false
 var bool  myDone = false
 var float myPx   = na
@@ -232,10 +205,10 @@ if myBar
     label.new(bar_index, low, holding ? "내 진입" : "내 진입 (매수 금지 구간)", style = label.style_label_up, color = color.blue, textcolor = color.white, size = size.small)
     myDone := not holding
 if showMine and myOn and not myDone and didOut
-    label.new(bar_index, high, "내 진입 대피 " + pct((touchNow ? math.min(openR, wLine) : dayOpen) / myPx - 1), style = label.style_label_down, color = color.navy, textcolor = color.white, size = size.small)
+    label.new(bar_index, high, "내 진입 대피 " + pct(dayOpen / myPx - 1), style = label.style_label_down, color = color.navy, textcolor = color.white, size = size.small)
     myDone := true
 
-// ── 그리기 ──────────────────────────────────────────────
+// ---------------------------------------------------------------- 그리기
 color cW = holding ? color.new(color.red, 0) : color.new(color.red, 75)
 color cR = holding ? color.new(color.green, 75) : color.new(color.green, 0)
 plot(wLine, "대피선", color = cW, linewidth = 2, style = plot.style_stepline, display = display.pane)
@@ -254,16 +227,16 @@ zoneColor(int z) =>
         => na
 plotshape(showZone and not na(zone), "추세 5단계", shape.square, location.bottom, zoneColor(zone), size = size.tiny, display = display.pane)
 alertcondition(warnNow, "경고", "{{ticker}} 경고선 닿음 — 대피 주의")
-alertcondition(sigOut, "대피·매수 금지", "{{ticker}} 일봉 종가가 대피선 아래 — 다음 정규장 시가 대피, 새로 사지 않음(닿으면 방식은 지금)")
+alertcondition(sigOut, "대피·매수 금지", "{{ticker}} 일봉 종가가 대피선 아래 — 다음 정규장 시가 대피, 새로 사지 않음")
 alertcondition(sigIn, "매수 가능", "{{ticker}} 일봉 종가가 재매수선 위 — 다음 정규장 시가부터 매수 가능")
 
-// ── 지금 상태(마지막 봉 오른쪽) ───────────────────────────────
-var label st = na
+// ---------------------------------------------------------------- 지금 상태(마지막 봉 오른쪽)
+var label stLb = na
 if barstate.islast
-    label.delete(st)
-    string txt = "기준 봉 이력 부족 — 더 큰 봉 차트에서 확인"
+    label.delete(stLb)
+    string txt = "일봉 이력 부족"
     if not na(wLine)
-        string when = na(chgT) ? "" : dayBase ? str.format_time(chgT, "M/d", syminfo.timezone) + (not holding and stopMode ? " 닿음" : " 종가 신호") : str.format_time(chgT, "M/d HH:mm", "Asia/Seoul") + " 신호"
+        string when = na(chgDay) ? "" : str.format_time(chgDay, "M/d", "UTC") + " 종가 신호"
         if pendOut
             txt := "대피 대기 — 다음 정규장 시가\n지금부터 매수 금지"
         else if pendIn
@@ -271,9 +244,9 @@ if barstate.islast
         else if holding
             txt := "매수 가능 (보유 구간)" + (when == "" ? "" : " (" + when + ")") + "\n대피선 " + str.tostring(wLine, format.mintick) + " (" + pct(wLine / close - 1) + ")" + (showWarn and not na(warnLvl) ? "\n경고선 " + str.tostring(warnLvl, format.mintick) + " (" + pct(warnLvl / close - 1) + ")" : "")
         else
-            txt := "매수 금지 (대피 구간)" + (stopped ? " (지금 닿음)" : when == "" ? "" : " (" + when + ")") + "\n재매수선 " + str.tostring(rLine, format.mintick) + " (" + pct(rLine / close - 1) + ") 위 종가에서 매수 가능"
+            txt := "매수 금지 (대피 구간)" + (when == "" ? "" : " (" + when + ")") + "\n재매수선 " + str.tostring(rLine, format.mintick) + " (" + pct(rLine / close - 1) + ") 위 종가에서 매수 가능"
     if showZone and not na(zone)
         txt += "\n추세 5단계 · " + (zone == 2 ? "극상방" : zone == 1 ? "상방" : zone == 0 ? "애매" : zone == -1 ? "하방" : "극하방")
     if isInverse
         txt := "인버스 ETF — 이 보험은 거꾸로 작동했다\n(인버스 11종목 9/1~12/8 보유 대비 −27.1%p) 참고만\n" + txt
-    st := label.new(bar_index + 3, close, txt, xloc = xloc.bar_index, style = label.style_label_left, color = na(wLine) ? color.gray : holding and not pendOut ? color.new(color.green, 15) : color.new(color.red, 15), textcolor = color.white, size = size.normal)
+    stLb := label.new(bar_index + 3, close, txt, xloc = xloc.bar_index, style = label.style_label_left, color = na(wLine) ? color.gray : holding and not pendOut ? color.new(color.green, 15) : color.new(color.red, 15), textcolor = color.white, size = size.normal)
