@@ -1,0 +1,133 @@
+{
+ "A1": {
+  "text": "2m.RUN.r2 | 1m.RISE.u20.0.5% & 3m.RISE.d20.2% → L TP5_SL0_C1",
+  "trigger": "2m.RUN.r2",
+  "states": [
+   "1m.RISE.u20.0.5%",
+   "3m.RISE.d20.2%"
+  ],
+  "context": "none",
+  "side": "L",
+  "exec_symbol": "SOXL",
+  "tp": 0.05,
+  "sl": 0.0,
+  "deadline": "C1",
+  "n_trades_2026": 52,
+  "cum_2026": 0.10010853010542942
+ },
+ "A13": {
+  "text": "2m.RISE.d20.1% | 2m.RUN.r6 → L TP5_SL0_C1",
+  "trigger": "2m.RISE.d20.1%",
+  "states": [
+   "2m.RUN.r6"
+  ],
+  "context": "none",
+  "side": "L",
+  "exec_symbol": "SOXL",
+  "tp": 0.05,
+  "sl": 0.0,
+  "deadline": "C1",
+  "n_trades_2026": 56,
+  "cum_2026": 2.5447836948243507
+ },
+ "B1": {
+  "text": "3m.CNT.r3/5 | 1m.RISE.d10.0.5% & 2m.RISE.u20.2% | SOXX<EMA20 → S TP5_SL0_C1",
+  "trigger": "3m.CNT.r3/5",
+  "states": [
+   "1m.RISE.d10.0.5%",
+   "2m.RISE.u20.2%"
+  ],
+  "context": "SOXX_below_EMA20",
+  "side": "S",
+  "exec_symbol": "SOXS",
+  "tp": 0.05,
+  "sl": 0.0,
+  "deadline": "C1",
+  "n_trades_2026": 49,
+  "cum_2026": 0.7492949339965989
+ },
+ "B2": {
+  "text": "3m.RISE.d20.1% | 1m.CNT.g3/5 & 2m.RISE.d20.1% | SOXX<EMA20 → S TP5_SL0_C1",
+  "trigger": "3m.RISE.d20.1%",
+  "states": [
+   "1m.CNT.g3/5",
+   "2m.RISE.d20.1%"
+  ],
+  "context": "SOXX_below_EMA20",
+  "side": "S",
+  "exec_symbol": "SOXS",
+  "tp": 0.05,
+  "sl": 0.0,
+  "deadline": "C1",
+  "n_trades_2026": 62,
+  "cum_2026": 2.5786529885059046
+ },
+ "B17": {
+  "text": "1m.RISE.d20.2% | 2m.RUN.r3 & 3m.CNT.r8/10 → S TP5_SL0_C1",
+  "trigger": "1m.RISE.d20.2%",
+  "states": [
+   "2m.RUN.r3",
+   "3m.CNT.r8/10"
+  ],
+  "context": "none",
+  "side": "S",
+  "exec_symbol": "SOXS",
+  "tp": 0.05,
+  "sl": 0.0,
+  "deadline": "C1",
+  "n_trades_2026": 42,
+  "cum_2026": 2.0702787233777173
+ },
+ "POSTHOC1": {
+  "text": "1m.RISE.d5.0.5% → S TP2.5_SL0_H60",
+  "trigger": "1m.RISE.d5.0.5%",
+  "states": [],
+  "context": "none",
+  "side": "S",
+  "exec_symbol": "SOXS",
+  "tp": 0.025,
+  "sl": 0.0,
+  "deadline": "H60",
+  "n_trades_2026": 2808,
+  "cum_2026": 22.229984050217453
+ },
+ "U1": {
+  "text": "1m.RUN.r3 → S TP3_SL0_KEND",
+  "trigger": "1m.RUN.r3",
+  "states": [],
+  "context": "none",
+  "side": "S",
+  "exec_symbol": "SOXS",
+  "tp": 0.03,
+  "sl": 0.0,
+  "deadline": "KEND",
+  "n_trades_2026": 592,
+  "cum_2026": -0.4878703635532057
+ },
+ "U2": {
+  "text": "2m.RUN.g3 → S TP3_SL3_C1",
+  "trigger": "2m.RUN.g3",
+  "states": [],
+  "context": "none",
+  "side": "S",
+  "exec_symbol": "SOXS",
+  "tp": 0.03,
+  "sl": 0.03,
+  "deadline": "C1",
+  "n_trades_2026": 1143,
+  "cum_2026": -0.4928664561913991
+ },
+ "U3": {
+  "text": "3m.RUN.r4 → L TP3_SL0_C0",
+  "trigger": "3m.RUN.r4",
+  "states": [],
+  "context": "none",
+  "side": "L",
+  "exec_symbol": "SOXL",
+  "tp": 0.03,
+  "sl": 0.0,
+  "deadline": "C0",
+  "n_trades_2026": 416,
+  "cum_2026": -0.6678992859762833
+ }
+}

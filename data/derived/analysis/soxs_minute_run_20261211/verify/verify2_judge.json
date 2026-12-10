@@ -1,0 +1,115 @@
+{
+ "decision": "B",
+ "decision_text": "post-hoc clue only, no paper record",
+ "cond1_trigger_beyond_state": {
+  "q4_state_pct_ge90_of9": 7,
+  "allB_ge90": 10,
+  "allB_n": 59,
+  "allB_binom_p": 0.067,
+  "q4_state_pct_cum": {
+   "A100#8": 62.5,
+   "B50#3": 100.0,
+   "B50#4": 100.0,
+   "B50#5": 100.0,
+   "B50#9": 100.0,
+   "B50#16": 94.5,
+   "B50#19": 97.5,
+   "Bcum#5": 88.5,
+   "Bcum#8": 98.5
+  },
+  "met": false,
+  "why": "Q4 was the gate window used to pick the 9 (selection bias); across 59 split-B candidates 10 >= p90 vs 5.9 expected, p not < 0.05; H1 percentiles 8-61.5"
+ },
+ "cond2_procedure_earlier_pairs": {
+  "pairs": {
+   "Q1->Q2:B50": {
+    "top20_pos": 14,
+    "base": 0.53,
+    "binom_p": 0.096,
+    "side_S": 5
+   },
+   "Q1->Q2:Bcum": {
+    "top20_pos": 13,
+    "base": 0.525,
+    "binom_p": 0.186,
+    "side_S": 5
+   },
+   "Q2->Q3:B50": {
+    "top20_pos": 5,
+    "base": 0.401,
+    "binom_p": 0.95,
+    "side_S": 9
+   },
+   "Q2->Q3:Bcum": {
+    "top20_pos": 13,
+    "base": 0.403,
+    "binom_p": 0.022,
+    "side_S": 5
+   },
+   "Q3->Q4:B50": {
+    "top20_pos": 10,
+    "base": 0.451,
+    "binom_p": 0.413,
+    "side_S": 13
+   },
+   "Q3->Q4:Bcum": {
+    "top20_pos": 9,
+    "base": 0.456,
+    "binom_p": 0.608,
+    "side_S": 19
+   }
+  },
+  "earlier_pairs_sig_p05": 1,
+  "earlier_pairs_below_base": 1,
+  "earlier_pairs_n": 4,
+  "met": false
+ },
+ "cond3_quote_fills": {
+  "met": true,
+  "detail": {
+   "B50#3": {
+    "engine_cum": 2.0732,
+    "engine_n": 66,
+    "quote_cum": 2.0286,
+    "quote_n": 65,
+    "same_entry_diff": 8.2858730568786e-05
+   },
+   "Bcum#8": {
+    "engine_cum": 1.3741,
+    "engine_n": 109,
+    "quote_cum": 1.2236,
+    "quote_n": 107,
+    "same_entry_diff": -0.00041348758148233633
+   },
+   "A100#8": {
+    "engine_cum": 0.0678,
+    "engine_n": 19,
+    "quote_cum": 0.0706,
+    "quote_n": 19,
+    "same_entry_diff": 0.00013717819373606615
+   }
+  }
+ },
+ "H1_by_key": {
+  "A100#8": "+159.1% (111)",
+  "B50#3": "-74.4% (49)",
+  "B50#4": "-74.4% (49)",
+  "B50#5": "-70.9% (38)",
+  "B50#9": "-50.0% (18)",
+  "B50#16": "-29.1% (71)",
+  "B50#19": "-57.7% (51)",
+  "Bcum#5": "-84.4% (72)",
+  "Bcum#8": "-39.6% (99)"
+ },
+ "Y25_by_key": {
+  "A100#8": "+21.2% (68)",
+  "B50#3": "-9.2% (53)",
+  "B50#4": "-9.2% (53)",
+  "B50#5": "-1.9% (40)",
+  "B50#9": "+6.6% (28)",
+  "B50#16": "-69.4% (86)",
+  "B50#19": "-5.0% (59)",
+  "Bcum#5": "+8.7% (90)",
+  "Bcum#8": "+51.7% (144)"
+ }
+}
