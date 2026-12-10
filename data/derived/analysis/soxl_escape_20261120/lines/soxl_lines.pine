@@ -41,7 +41,9 @@ if timeframe.in_seconds() > timeframe.in_seconds(baseTf)
     runtime.error("차트 봉이 기준 봉보다 큽니다. 기준 봉 이하의 차트에서 쓰세요")
 
 const string NY = "America/New_York"
-string tReg = ticker.modify(syminfo.tickerid, session.regular)   // 정규장 자료로만 계산(차트의 조정 설정은 그대로)
+// 일봉 계산용 티커: 종목 이름으로 새로 만든 정규장·분할만 반영 티커(R1 지표와 같은 방식).
+// 2026-12-10: 차트 티커를 정규장으로만 바꾼 ticker.modify(syminfo.tickerid, session.regular)는 23시간 세션 분봉 차트에서 'internal server study error'를 냈다.
+string tReg = ticker.new(syminfo.prefix, syminfo.ticker, session.regular, adjustment.splits)
 
 pct(float x) =>
     (x >= 0 ? "+" : "") + str.tostring(x * 100, "0.0") + "%"
@@ -108,51 +110,62 @@ bool regBar    = not timeframe.isintraday or session.ismarket             // 봉
 bool regTouch  = regBar or (bs < 570 and be > 570)                        // 정규장과 겹치는 봉(미국 종목 40분 연장 차트의 09:20~10:00 봉 포함)
 bool execBar   = regBar and (newDay or not regBar[1])                     // 그날 첫 정규장 봉 = 종가 신호의 체결 봉
 
-// 정규장 5분 하위 봉 하나로 두 가지를 만든다(연구는 정규장 1분봉만 본다).
-// ① 09:20~10:00 봉의 프리장 10분을 뺀 정규장 저가·첫 시가 ② 경고선용 정규장 40분봉(09:30 기준 칸)과 그 종가의 EMA
-// 2026-12-10: 23시간 세션 40분 차트에서 request.security(정규장, "40")이 'internal server study error'를 내서 40분봉 요청을 없앴다(R1 지표와 같은 방식).
+// 차트 자신의 5분 하위 봉(R1 지표와 같은 방식)에서 정규장 봉만 골라 두 가지를 만든다(연구는 정규장 1분봉만 본다).
+// ① 09:20~10:00 봉의 프리장 10분을 뺀 정규장 저가·첫 시가 ② 경고선용 정규장 40분봉(정규장 시작 기준 칸)과 그 종가의 EMA
+// 2026-12-10: 23시간 세션 40분 차트의 'internal server study error' 때문에 정규장 40분봉·정규장 티커 하위 봉 요청을 없앴다.
 string ltf = timeframe.in_seconds() > 300 ? "5" : timeframe.period
-[tArr, tcArr, oArr, lArr, cArr] = request.security_lower_tf(tReg, ltf, [time, time_close, open, low, close])
-float lowR   = regBar ? low : array.size(lArr) > 0 ? array.min(lArr) : na     // 정규장 전(실시간)에는 na → 프리장 가격으로 경고·대피하지 않는다
-float openR  = regBar ? open : array.size(oArr) > 0 ? array.first(oArr) : na
+[tArr, tcArr, oArr, lArr, cArr, mArr, eArr] = request.security_lower_tf(syminfo.tickerid, ltf, [time, time_close, open, low, close, session.ismarket, session.islastbar_regular], ignore_invalid_timeframe = true)
+float lowR  = na                                          // 정규장 전(실시간)에는 na → 프리장 가격으로 경고·대피하지 않는다
+float openR = na
+if regBar
+    lowR  := low
+    openR := open
+else
+    for [i, ok] in mArr
+        if ok
+            lowR := na(lowR) ? array.get(lArr, i) : math.min(lowR, array.get(lArr, i))
+            if na(openR)
+                openR := array.get(oArr, i)
 
 // ── 경고선: 오늘 하루 고정 = 전날 마지막 정규장 40분봉의 EMA(warnLen) ──────
-etMin(int t) => hour(t, NY) * 60 + minute(t, NY)
-etDay(int t) => year(t, NY) * 10000 + month(t, NY) * 100 + dayofmonth(t, NY)
+dayKey(int t) => year(t, syminfo.timezone) * 10000 + month(t, syminfo.timezone) * 100 + dayofmonth(t, syminfo.timezone)
+const int P40 = 40 * 60000
 var float ema40   = na      // 끝난 정규장 40분봉 종가의 EMA
 var float wToday  = na      // 오늘 경고선 = 전날 마지막 정규장 40분봉까지의 EMA
 var int   wDay    = 0
+var int   wOpen   = na      // 오늘 정규장 첫 하위 봉 시각(40분 칸의 기준)
 var int   wSlot   = -1
 var float wClose  = na
 var bool  wPend   = false   // 아직 EMA에 넣지 않은 칸이 있다
-var bool  wDayEnd = false   // 오늘 마지막 칸(16:00)까지 EMA에 넣었다 → 애프터·프리장에는 내일 경고선을 보인다
+var bool  wDayEnd = false   // 오늘 마지막 정규장 칸까지 EMA에 넣었다 → 애프터·프리장에는 내일 경고선을 보인다
 float warnLvl = wDayEnd ? ema40 : wToday                  // 이 차트 봉이 시작할 때 이미 아는 경고선(아래 고리는 다음 봉을 위해 상태만 갱신)
 float alpha40 = 2.0 / (warnLen + 1)
-for [i, it] in tArr
-    int m = etMin(it)
-    if m >= 570 and m < 960
-        int d    = etDay(it)
-        int slot = math.floor((m - 570) / 40)
+for [i, ok] in mArr
+    if ok
+        int it = array.get(tArr, i)
+        int d  = dayKey(it)
         if d != wDay
-            if wPend                                      // 끝 표시 없이 끝난 칸(조기 폐장일 등)은 다음 날 첫 봉에서 넣는다
+            if wPend                                      // 끝 표시 없이 끝난 칸은 다음 날 첫 봉에서 넣는다
                 ema40 := na(ema40) ? wClose : alpha40 * wClose + (1 - alpha40) * ema40
                 wPend := false
             wToday  := ema40
             wDay    := d
+            wOpen   := it
             wDayEnd := false
-            wSlot   := slot
-        else if slot != wSlot
+            wSlot   := 0
+        int slot = math.floor((it - wOpen) / P40)
+        if slot != wSlot
             if wPend
                 ema40 := na(ema40) ? wClose : alpha40 * wClose + (1 - alpha40) * ema40
                 wPend := false
             wSlot := slot
         wClose := array.get(cArr, i)
         wPend  := true
-        int endM = math.min(570 + 40 * (slot + 1), 960)
-        if etMin(array.get(tcArr, i)) >= endM             // 이 하위 봉이 칸 끝에서 닫혔다 → 칸 확정
+        bool lastBar = array.get(eArr, i)
+        if (array.get(tcArr, i) - wOpen) % P40 == 0 or lastBar   // 이 하위 봉이 칸 끝(또는 정규장 끝)에서 닫혔다 → 칸 확정
             ema40 := na(ema40) ? wClose : alpha40 * wClose + (1 - alpha40) * ema40
             wPend := false
-            if endM == 960
+            if lastBar
                 wDayEnd := true
 
 // ── '닿으면' 방식: 기준 봉 안에서 정규장 가격이 닿는 순간 대피 ──────────────

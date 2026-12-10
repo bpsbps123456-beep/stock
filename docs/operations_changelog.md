@@ -8,7 +8,7 @@
 - 대피 상태를 '매수 금지 구간'(붉은 배경)으로, 보유 상태를 '매수 가능'으로 표시한다. 대피·재매수 계산과 기본값은 그대로다.
 - 반도체 전용 SOXX·VVIX 장중 경고와 신규 진입 대기를 뺐다(보편 종목에 맞지 않고 근거가 표본 안). 그 층의 `Any alert() function call` 알림도 없어졌다. 되살리기 `git show 67d0ccee:data/derived/analysis/soxl_escape_20261120/lines/soxl_lines.pine`.
 - 날짜 경계를 종목 거래소 시간대로, 알림 이름을 '대피·매수 금지'·'매수 가능'·'경고'로 바꿨다. [데스크 정본](desk_system.md) §7.6.1
-- 고침(같은 날, 사용자 보고): 23시간 세션 40분 차트에서 'internal server study error'가 났다(일봉은 정상). 경고선용 `request.security(정규장, "40")`을 없애고 이미 받던 정규장 5분 하위 봉으로 40분 칸과 EMA를 만든다(R1 지표와 같은 방식). 2026년 196일 SOXL·MU 경고선이 옛 정의와 차이 0.000000%다.
+- 고침(같은 날, 사용자 보고): 23시간 세션 40분 차트에서 'internal server study error'가 났다(일봉은 정상). 1차로 경고선용 `request.security(정규장, "40")`을 없앴으나 그대로였다. 2차로 요청을 R1 지표와 같게 바꿨다: 일봉은 `ticker.new(prefix, ticker, session.regular, adjustment.splits)`, 하위 봉은 차트 자신의 티커 5분봉에서 `session.ismarket`인 봉만 골라 정규장 저가·시가와 40분 칸(정규장 첫 봉 기준)·EMA 경고선을 만든다. 차트 티커를 정규장으로만 바꾼 `ticker.modify(syminfo.tickerid, session.regular)`는 쓰지 않는다. 미국 종목 경고선은 2026년 196일 옛 정의와 차이 0.000000%(SOXL·MU).
 
 ## 2026-12-10 — 관찰 지표 정리: 셋 삭제, 추세 5단계를 경고·대피에 통합, 인버스 경고
 
