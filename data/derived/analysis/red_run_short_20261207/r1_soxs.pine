@@ -305,7 +305,7 @@ while i < nL or j < nS
         j += 1
 
 // ---------------------------------------------------------------- 그리기
-bgcolor(okSym and inPos ? color.new(color.green, 92) : na, title = "보유 중", display = display.pane)
+bgcolor(okSym and inPos ? color.new(color.green, 92) : na, title = "보유 중")
 plot(okSym and showLv and inPos ? eRaw : na, "매수가", color.new(color.green, 0), 1, plot.style_linebr, display = display.pane)
 plot(okSym and showLv and inPos and slPct > 0 ? ePx * (1 - slPct / 100) : na, "손절선", color.new(color.red, 0), 1, plot.style_linebr, display = display.pane)
 plot(okSym and showLv and inPos and tpPct > 0 ? ePx * (1 + tpPct / 100) : na, "목표선", color.new(color.teal, 0), 1, plot.style_linebr, display = display.pane)
