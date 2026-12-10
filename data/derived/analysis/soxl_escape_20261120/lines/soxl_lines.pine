@@ -2,13 +2,16 @@
 // 경고·대피·재매수 — 하락장 보험 (2026-12-10 개정, 처음 2026-11-20 'SOXL 경고선·재매수선')
 // 쓰임: 모든 종목에 쓰는 하락장 보험이다. 일봉 종가가 대피선 아래로 내려가면 대피하고 새로 사지 않는다(매수 금지 구간, 붉은 배경).
 //   일봉 종가가 재매수선 위로 올라와야 다시 산다(매수 가능). 수익을 늘리는 지표가 아니라 큰 하락을 피하는 지표다.
-// 대피·재매수(일봉): 일봉 EMA10·20 중 낮은 쪽이 대피선, 높은 쪽이 재매수선. 신호는 일봉 종가로 정하고 다음 정규장 시가에 체결한다. 두 선 사이는 그대로.
+// 대피·재매수(일봉): 일봉 EMA10·20 중 낮은 쪽이 종가 대피선, 높은 쪽이 재매수선. 정규장 종가로만 판정하고(장중에 밑돌아도 팔지 않는다) 다음 정규장 시가에 체결한다. 두 선 사이는 그대로.
+//   EMA라 오늘 종가가 들어가면 선이 움직이지만 '종가 < 오늘 선'은 '종가 < 어제 선'과 같은 조건이다 → 표의 값이 오늘 종가의 정확한 문턱.
 // 근거(비용 0%): data/derived/analysis/indicator_review_20261209/report.md — 172종목(1배 개별주 115·ETF 12, 2배 롱 10, 3배 롱 26, 3배 인버스 11)
 //   2026 낙폭이 보유보다 작은 종목 78~94%(어느 묶음이든). 수익은 장세가 정한다: 하락이 이어진 9/1~12/8 보유 대비 중앙 1배 개별주 +7.3%p·3배 롱 +13.6%p,
 //   상승한 2025 1배 −15.0%p·3배 −20.1%p. 상승장 반등에서는 늦게 다시 타서 수익을 깎는다(보험료).
 //   저변동 지수·방어주(SPY·DIA·XLV)는 헛전환이 많아 보험료가 더 컸다. 인버스 ETF에는 거꾸로 작동한다(차트에 경고).
-// 경고(정규장 40분봉): 보유 중 정규장 가격이 '전날 마지막 정규장 40분봉의 EMA100(약 10거래일)'에 처음 닿으면 경고(하루 한 번).
-//   129종목에서 경고 뒤 5거래일 안 실제 대피 70%(경고 없는 날 26%). 경고만으로 파는 건 손해였다(주의 표시).
+// 장중 주의선(정규장 40분봉, 옛 이름 '경고선'): 보유 중 정규장 가격이 '전날 마지막 정규장 40분봉의 EMA100(약 10거래일)'에 처음 닿으면 '주의'(하루 한 번).
+//   129종목에서 주의 뒤 5거래일 안 실제 대피 70%(주의 없는 날 26%). 주의만으로 파는 건 손해였다 — 매도 신호가 아니다.
+//   주의선이 종가 대피선보다 아래(같음 포함)면 선·표시·알림을 끈다: 그때 닿으면 이미 대피선 밑이라 미리 알려 주지 못한다
+//   (2026 SOXL·KORU·MU 보유일의 6%, 주의 97건 중 3건 — 그 3건은 모두 5일 안 대피, 2026-12-10 사용자 결정).
 // 추세 5단계(아래 색 띠): 옛 '추세 5단계' 지표를 합쳤다. 상방·하방은 보유·대피와 2026 내내 같았고 따로 쓸 매매 정보는 없다(관찰용).
 // 대피·매수 가능 신호는 일봉 마감 뒤 첫 봉(연장·23시간 차트는 16:00 애프터 봉)에 바뀌고, 표시는 실제 체결 봉(다음 정규장 첫 봉)에 찍는다. 대피 표시에 그 진입의 손익을 적는다.
 // 2026-12-10 구조: 23시간 세션 분봉 차트의 'internal server study error'를 없애려고 자료 요청을 R1 지표(r1_soxs.pine)와 같게 했다.
@@ -17,7 +20,7 @@
 //   대피·재매수 상태는 '마지막 사건'(종가 < 대피선 → 대피, 종가 > 재매수선 → 보유)으로 계산한다(원래 상태 기계와 같다).
 // 2026-12-10에 뺀 것: 반도체 전용 SOXX·VVIX 장중 경고와 신규 진입 대기, '닿으면' 대피 방식, 기준 봉 선택(일봉 고정). 되살리기 git show 67d0ccee:<이 파일 경로>.
 // 표시(2026-12-10 정리, R1 SOXS 지표와 같은 화면 문법): 롱 종목 차트에서만 그린다. 인버스 차트(R1 SOXS 자리)에서는 아무것도 그리지 않고 오른쪽 아래에 한 줄만 남긴다.
-//   지금 의미 있는 선만 그린다: 매수 가능(보유) 중엔 대피선(빨강)·경고선(주황), 매수 금지 중엔 재매수선(초록)과 붉은 배경. 상태 표는 기본 오른쪽 위(설정에서 위치·글자 크기·끄기).
+//   지금 의미 있는 선만 그린다: 매수 가능(보유) 중엔 종가 대피선(빨강)·장중 주의선(주황, 대피선보다 위일 때만), 매수 금지 중엔 재매수선(초록)과 붉은 배경. 상태 표는 기본 오른쪽 위(설정에서 위치·글자 크기·끄기).
 //@version=6
 indicator("경고·대피·재매수", shorttitle = "경고·대피", overlay = true, max_labels_count = 500)
 
@@ -27,9 +30,9 @@ lenA     = input.int(10, "이평선 1 (EMA 길이)", minval = 2, group = G1, dis
 lenB     = input.int(20, "이평선 2 (EMA 길이)", minval = 2, group = G1, display = display.none)
 bandPct  = input.float(0.0, "띠 % (대피선 = 낮은 선 −띠, 재매수선 = 높은 선 +띠)", minval = 0.0, step = 0.5, group = G1, display = display.none)
 showBg   = input.bool(true, "매수 금지 구간 배경 (대피 중)", group = G1, display = display.none)
-const string G2 = "경고 (정규장 40분봉)"
-showWarn = input.bool(true, "경고 표시", group = G2, display = display.none)
-warnLen  = input.int(100, "경고선 = 정규장 40분봉 EMA 길이 (100 = 약 10거래일)", minval = 10, group = G2, display = display.none)
+const string G2 = "장중 주의선 (정규장 40분봉)"
+showWarn = input.bool(true, "장중 주의 표시", group = G2, tooltip = "닿으면 '주의'만 띄운다(매도 신호 아님). 종가 대피선보다 아래면 끈다", display = display.none)
+warnLen  = input.int(100, "주의선 = 정규장 40분봉 EMA 길이 (100 = 약 10거래일)", minval = 10, group = G2, display = display.none)
 const string G3 = "내 진입"
 showMine = input.bool(false, "내 진입 따라가기", group = G3, display = display.none)
 myTime   = input.time(timestamp("2026-11-20T09:30:00-05:00"), "진입 시각", group = G3, display = display.none)
@@ -113,7 +116,7 @@ bool execBar  = regBar and (newDay or not regBar[1])                         // 
 // ---------------------------------------------------------------- 차트 자신의 5분 하위 봉(R1 지표와 같은 요청)
 [sT, sTc, sO, sH, sL, sC] = request.security_lower_tf(syminfo.tickerid, "5", [time, time_close, open, high, low, close], ignore_invalid_timeframe = true)
 // ① 09:20~10:00 봉의 프리장 10분을 뺀 정규장 저가·첫 시가
-float lowR  = na                                          // 정규장 전에는 na → 프리장 가격으로 경고하지 않는다
+float lowR  = na                                          // 정규장 전에는 na → 프리장 가격으로 주의를 띄우지 않는다
 float openR = na
 if regBar
     lowR  := low
@@ -124,17 +127,17 @@ else
             lowR := na(lowR) ? array.get(sL, i) : math.min(lowR, array.get(sL, i))
             if na(openR)
                 openR := array.get(sO, i)
-// ② 오늘 정규장 시가(체결가)와 경고선: 정규장 40분 칸(미국 09:30 기준) 종가의 EMA
+// ② 오늘 정규장 시가(체결가)와 주의선: 정규장 40분 칸(미국 09:30 기준) 종가의 EMA
 var float dayOpen = na
 var float ema40   = na      // 끝난 정규장 40분봉 종가의 EMA
-var float wToday  = na      // 오늘 경고선 = 전날 마지막 정규장 40분봉까지의 EMA
+var float wToday  = na      // 오늘 주의선 = 전날 마지막 정규장 40분봉까지의 EMA
 var int   wDay    = 0
 var int   wOpen   = na      // 오늘 40분 칸의 기준 시각
 var int   wSlot   = -1
 var float wClose  = na
 var bool  wPend   = false   // 아직 EMA에 넣지 않은 칸이 있다
-var bool  wDayEnd = false   // 오늘 마지막 정규장 칸까지 넣었다 → 애프터·프리장에는 내일 경고선을 보인다
-float warnLvl = wDayEnd ? ema40 : wToday                  // 이 차트 봉이 시작할 때 이미 아는 경고선(아래 고리는 다음 봉을 위해 상태만 갱신)
+var bool  wDayEnd = false   // 오늘 마지막 정규장 칸까지 넣었다 → 애프터·프리장에는 내일 주의선을 보인다
+float warnLvl = wDayEnd ? ema40 : wToday                  // 이 차트 봉이 시작할 때 이미 아는 주의선(아래 고리는 다음 봉을 위해 상태만 갱신)
 float alpha40 = 2.0 / (warnLen + 1)
 for [i, it] in sT
     if isRegT(it)
@@ -195,11 +198,12 @@ if execBar                                                // 대기 상태는 �
             label.new(bar_index, low, "매수 가능", style = label.style_label_up, color = color.green, textcolor = color.white, size = size.small)
         pendIn := false
 
-// 경고: 보유 중 정규장 가격이 오늘 경고선에 처음 닿을 때(하루 한 번)
+// 장중 주의: 보유 중 정규장 가격이 오늘 주의선에 처음 닿을 때(하루 한 번). 주의선이 종가 대피선보다 위일 때만 켠다
+bool warnOn = live and showWarn and holding and not na(warnLvl) and not na(wLine) and warnLvl > wLine
 var bool warnedToday = false
 if newDay
     warnedToday := false
-bool warnNow = live and showWarn and holding and not pendOut and regTouch and not na(warnLvl) and not na(lowR) and lowR <= warnLvl and not warnedToday
+bool warnNow = warnOn and not pendOut and regTouch and not na(lowR) and lowR <= warnLvl and not warnedToday
 if warnNow
     warnedToday := true
 
@@ -218,12 +222,12 @@ if showMine and myOn and not myDone and didOut
     myDone := true
 
 // ---------------------------------------------------------------- 그리기 (지금 의미 있는 선만)
-plot(live and holding ? wLine : na, "대피선", color = color.new(color.red, 0), linewidth = 2, style = plot.style_steplinebr, display = display.pane)
+plot(live and holding ? wLine : na, "종가 대피선", color = color.new(color.red, 0), linewidth = 2, style = plot.style_steplinebr, display = display.pane)
 plot(live and not holding ? rLine : na, "재매수선", color = color.new(color.green, 0), linewidth = 2, style = plot.style_steplinebr, display = display.pane)
-plot(live and showWarn and holding ? warnLvl : na, "경고선", color = color.new(color.orange, 0), linewidth = 1, style = plot.style_linebr, display = display.pane)
+plot(warnOn ? warnLvl : na, "장중 주의선", color = color.new(color.orange, 0), linewidth = 1, style = plot.style_linebr, display = display.pane)
 plot(live and showMine and myOn and not myDone ? myPx : na, "내 진입가", color = color.new(color.blue, 30), linewidth = 1, style = plot.style_linebr, display = display.pane)
 bgcolor(live and showBg and not na(wLine) and not holding ? color.new(color.red, 90) : na, title = "매수 금지 구간")
-plotshape(warnNow, "경고", style = shape.labeldown, location = location.abovebar, color = color.orange, text = "경고", textcolor = color.white, size = size.tiny)
+plotshape(warnNow, "장중 주의", style = shape.labeldown, location = location.abovebar, color = color.orange, text = "주의", textcolor = color.white, size = size.tiny)
 zoneColor(int z) =>
     switch z
         2  => #089981
@@ -233,9 +237,9 @@ zoneColor(int z) =>
         -2 => #F23645
         => na
 plotshape(live and showZone and not na(zone), "추세 5단계", shape.square, location.bottom, zoneColor(zone), size = size.tiny, display = display.pane)
-alertcondition(warnNow, "경고", "{{ticker}} 경고선 닿음 — 대피 주의")
-alertcondition(live and sigOut, "대피·매수 금지", "{{ticker}} 일봉 종가가 대피선 아래 — 다음 정규장 시가 대피, 새로 사지 않음")
-alertcondition(live and sigIn, "매수 가능", "{{ticker}} 일봉 종가가 재매수선 위 — 다음 정규장 시가부터 매수 가능")
+alertcondition(warnNow, "장중 주의", "{{ticker}} 장중 주의선 닿음 — 매도 아님, 오늘 종가가 대피선 밑인지 확인")
+alertcondition(live and sigOut, "대피·매수 금지", "{{ticker}} 정규장 종가가 종가 대피선 아래 — 다음 정규장 시가 대피, 새로 사지 않음")
+alertcondition(live and sigIn, "매수 가능", "{{ticker}} 정규장 종가가 재매수선 위 — 다음 정규장 시가부터 매수 가능")
 
 // ---------------------------------------------------------------- 상태 표 (기본 오른쪽 위, R1 SOXS 지표와 같은 모양·같은 위치 선택지)
 zoneName(int z) => z == 2 ? "극상방" : z == 1 ? "상방" : z == 0 ? "애매" : z == -1 ? "하방" : "극하방"
@@ -261,12 +265,15 @@ if showTb and barstate.islast
         table.cell(tb, 1, row, stTxt, text_color = stCol, text_size = tbSz)
         row += 1
         if not na(wLine)
-            table.cell(tb, 0, row, holding ? "대피선" : "재매수선", text_color = color.white, text_size = tbSz)
-            table.cell(tb, 1, row, holding ? str.tostring(wLine, format.mintick) + " (" + pct(wLine / close - 1) + ") 종가가 밑돌면 대피" : str.tostring(rLine, format.mintick) + " (" + pct(rLine / close - 1) + ") 종가가 넘으면 매수 가능", text_color = color.white, text_size = tbSz)
+            table.cell(tb, 0, row, holding ? "종가 대피선" : "재매수선", text_color = color.white, text_size = tbSz)
+            table.cell(tb, 1, row, holding ? str.tostring(wLine, format.mintick) + " (" + pct(wLine / close - 1) + ") 정규장 종가가 밑돌면 다음 시가 대피" : str.tostring(rLine, format.mintick) + " (" + pct(rLine / close - 1) + ") 정규장 종가가 넘으면 다음 시가부터 매수 가능", text_color = color.white, text_size = tbSz)
             row += 1
             if holding and showWarn and not na(warnLvl)
-                table.cell(tb, 0, row, "경고선", text_color = color.white, text_size = tbSz)
-                table.cell(tb, 1, row, str.tostring(warnLvl, format.mintick) + " (" + pct(warnLvl / close - 1) + ")", text_color = color.orange, text_size = tbSz)
+                table.cell(tb, 0, row, "장중 주의선", text_color = color.white, text_size = tbSz)
+                if warnOn
+                    table.cell(tb, 1, row, str.tostring(warnLvl, format.mintick) + " (" + pct(warnLvl / close - 1) + ") 닿으면 주의, 매도 아님", text_color = color.orange, text_size = tbSz)
+                else
+                    table.cell(tb, 1, row, "대피선보다 아래라 끔 (미리 알려 주지 못함)", text_color = color.gray, text_size = tbSz)
                 row += 1
         if showZone and not na(zone)
             table.cell(tb, 0, row, "추세 5단계", text_color = color.white, text_size = tbSz)
