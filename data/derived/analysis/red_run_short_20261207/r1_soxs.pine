@@ -16,7 +16,7 @@
 // 차트: SOXS 표준 봉 40분~1시간(5분~1일 가능, 2026 전체를 보려면 이력 8,400봉 이상). 23시간(야간 포함) 세션이어야 연구 R1과 같다.
 //  '연장 거래 시간'(04~20시, 야간 봉 없음) 차트는 R1 변형이다(2026 112건 +312%, R1과 같은 거래 58건). 2026-12-10부터 표·알림에 따로 표시하지 않는다(사용자 요청).
 // 표시(2026-12-10 정리, 경고·대피 지표와 같은 화면 문법): SOXS 차트에서만 그리고 알린다(다른 종목 차트에서는 조용히 있다).
-//  상태 표는 오른쪽 위 — 성적·지금·(보유 중이면) 매수가·손절·목표·기한·신호 조건. 초록 = 보유, 빨강 = 손절, 청록 = 목표.
+//  상태 표는 기본 오른쪽 위(설정에서 위치·글자 크기·끄기) — 성적·지금·(보유 중이면) 매수가·손절·목표·기한·신호 조건. 초록 = 보유, 빨강 = 손절, 청록 = 목표.
 // 알림: 신호 알림은 포지션이 없을 때만 울린다(지금 매수). 매수 알림은 체결 기준가·손절·목표·기한을 준다. 손절·목표·기한 LOC 주문은 매수 직후 걸어 둔다
 //  (매도 알림은 5분봉이 끝난 뒤라 최대 5분 늦다). 2026-03-05 SOXS 역분할 전 트레이딩뷰 가격은 달러 단위로 반올림돼 1~3월 표시 성적이 연구와 조금 다를 수 있다.
 // 휴장·반일장 목록은 2024~2027 NYSE(exchange_calendars XNYS). 2028년부터는 주말만 거른다.
@@ -38,6 +38,8 @@ costPct = input.float(0.0, "편도 비용 %(반 호가, 본값 0)", minval = 0, 
 grpV = "표시"
 showLv  = input.bool(true, "보유 중 매수가·손절·목표선", group = grpV)
 showTb  = input.bool(true, "상태 표", group = grpV)
+tbPosIn = input.string("오른쪽 위", "표 위치", options = ["오른쪽 위", "오른쪽 아래", "위 가운데", "아래 가운데", "왼쪽 아래"], group = grpV, tooltip = "차트를 가리면 옮긴다. 경고·대피 지표와 같은 선택지")
+tbSzIn  = input.string("작게", "표 글자", options = ["작게", "아주 작게"], group = grpV)
 
 // ---------------------------------------------------------------- 시각·달력
 ET  = "America/New_York"
@@ -318,29 +320,36 @@ plot(lastRet * 100, "마지막 거래 %", display = display.data_window)
 plot(run, "연속 음봉(닫힌 칸)", display = display.data_window)
 plot(lastSigT / 1000.0, "마지막 신호 시각(초)", display = display.data_window)
 
-// 상태 표(오른쪽 위, 경고·대피 지표와 같은 모양). 보유 중일 때만 매수가·손절·목표·기한 줄을 보인다
-var table tb = table.new(position.top_right, 2, 6, bgcolor = color.new(color.black, 20), border_width = 1)
+// 상태 표(기본 오른쪽 위, 경고·대피 지표와 같은 모양·같은 위치 선택지). 보유 중일 때만 매수가·손절·목표·기한 줄을 보인다
+string tbPos = switch tbPosIn
+    "오른쪽 아래" => position.bottom_right
+    "위 가운데"   => position.top_center
+    "아래 가운데" => position.bottom_center
+    "왼쪽 아래"   => position.bottom_left
+    => position.top_right
+string tbSz = tbSzIn == "아주 작게" ? size.tiny : size.small
+var table tb = table.new(tbPos, 2, 6, bgcolor = color.new(color.black, 20), border_width = 1)
 if showTb and okSym and barstate.islast
     table.clear(tb, 0, 0, 1, 5)
     [pc, pe] = premiseNow()
     bool regOn = not na(pe) and pc < pe
     int  fromT = na(firstIntra) ? startT : math.max(startT, firstIntra)
     int  row = 0
-    table.cell(tb, 0, row, "R1 SOXS", text_color = color.white, text_size = size.small)
-    table.cell(tb, 1, row, str.format_time(fromT, "yyyy-MM-dd", "Asia/Seoul") + " 이후 " + str.tostring(nTr) + "건 · 승률 " + (nTr > 0 ? str.tostring(100.0 * nWin / nTr, "#") + "%" : "-"), text_color = color.white, text_size = size.small)
+    table.cell(tb, 0, row, "R1 SOXS", text_color = color.white, text_size = tbSz)
+    table.cell(tb, 1, row, str.format_time(fromT, "yyyy-MM-dd", "Asia/Seoul") + " 이후 " + str.tostring(nTr) + "건 · 승률 " + (nTr > 0 ? str.tostring(100.0 * nWin / nTr, "#") + "%" : "-"), text_color = color.white, text_size = tbSz)
     row += 1
-    table.cell(tb, 0, row, "누적", text_color = color.white, text_size = size.small)
-    table.cell(tb, 1, row, (eq >= 1 ? "+" : "") + str.tostring((eq - 1) * 100, "#.#") + "% · 최대 낙폭 " + str.tostring(mdd * 100, "#.#") + "%", text_color = eq >= 1 ? color.lime : color.red, text_size = size.small)
+    table.cell(tb, 0, row, "누적", text_color = color.white, text_size = tbSz)
+    table.cell(tb, 1, row, (eq >= 1 ? "+" : "") + str.tostring((eq - 1) * 100, "#.#") + "% · 최대 낙폭 " + str.tostring(mdd * 100, "#.#") + "%", text_color = eq >= 1 ? color.lime : color.red, text_size = tbSz)
     row += 1
-    table.cell(tb, 0, row, "지금", text_color = color.white, text_size = size.small)
-    table.cell(tb, 1, row, inPos ? "보유 중 " + str.tostring((close / ePx - 1) * 100, "#.#") + "%" : not na(pendSig) ? "매수 대기 (신호 " + kstStr(pendSig) + ")" : "관망", text_color = inPos ? color.lime : not na(pendSig) ? color.orange : color.white, text_size = size.small)
+    table.cell(tb, 0, row, "지금", text_color = color.white, text_size = tbSz)
+    table.cell(tb, 1, row, inPos ? "보유 중 " + str.tostring((close / ePx - 1) * 100, "#.#") + "%" : not na(pendSig) ? "매수 대기 (신호 " + kstStr(pendSig) + ")" : "관망", text_color = inPos ? color.lime : not na(pendSig) ? color.orange : color.white, text_size = tbSz)
     row += 1
     if inPos
-        table.cell(tb, 0, row, "매수가 · 손절 · 목표", text_color = color.white, text_size = size.small)
-        table.cell(tb, 1, row, fmtPx(eRaw) + " · " + fmtPx(ePx * (1 - slPct / 100)) + " · " + fmtPx(ePx * (1 + tpPct / 100)), text_color = color.white, text_size = size.small)
+        table.cell(tb, 0, row, "매수가 · 손절 · 목표", text_color = color.white, text_size = tbSz)
+        table.cell(tb, 1, row, fmtPx(eRaw) + " · " + fmtPx(ePx * (1 - slPct / 100)) + " · " + fmtPx(ePx * (1 + tpPct / 100)), text_color = color.white, text_size = tbSz)
         row += 1
-        table.cell(tb, 0, row, "기한 (한국)", text_color = color.white, text_size = size.small)
-        table.cell(tb, 1, row, kstStr(dlT) + " 미국 정규장 종가", text_color = color.white, text_size = size.small)
+        table.cell(tb, 0, row, "기한 (한국)", text_color = color.white, text_size = tbSz)
+        table.cell(tb, 1, row, kstStr(dlT) + " 미국 정규장 종가", text_color = color.white, text_size = tbSz)
         row += 1
-    table.cell(tb, 0, row, "신호 조건", text_color = color.white, text_size = size.small)
-    table.cell(tb, 1, row, "SOXL 40분 연속 음봉 " + str.tostring(run) + "/" + str.tostring(kRun) + (useReg ? " · " + shortSym(regSym) + " < EMA" + str.tostring(regLen) + (regOn ? " 켜짐" : " 꺼짐") : ""), text_color = not useReg or regOn ? color.lime : color.orange, text_size = size.small)
+    table.cell(tb, 0, row, "신호 조건", text_color = color.white, text_size = tbSz)
+    table.cell(tb, 1, row, "SOXL 40분 연속 음봉 " + str.tostring(run) + "/" + str.tostring(kRun) + (useReg ? " · " + shortSym(regSym) + " < EMA" + str.tostring(regLen) + (regOn ? " 켜짐" : " 꺼짐") : ""), text_color = not useReg or regOn ? color.lime : color.orange, text_size = tbSz)

@@ -17,7 +17,7 @@
 //   대피·재매수 상태는 '마지막 사건'(종가 < 대피선 → 대피, 종가 > 재매수선 → 보유)으로 계산한다(원래 상태 기계와 같다).
 // 2026-12-10에 뺀 것: 반도체 전용 SOXX·VVIX 장중 경고와 신규 진입 대기, '닿으면' 대피 방식, 기준 봉 선택(일봉 고정). 되살리기 git show 67d0ccee:<이 파일 경로>.
 // 표시(2026-12-10 정리, R1 SOXS 지표와 같은 화면 문법): 롱 종목 차트에서만 그린다. 인버스 차트(R1 SOXS 자리)에서는 아무것도 그리지 않고 오른쪽 아래에 한 줄만 남긴다.
-//   지금 의미 있는 선만 그린다: 매수 가능(보유) 중엔 대피선(빨강)·경고선(주황), 매수 금지 중엔 재매수선(초록)과 붉은 배경. 상태 표는 오른쪽 위.
+//   지금 의미 있는 선만 그린다: 매수 가능(보유) 중엔 대피선(빨강)·경고선(주황), 매수 금지 중엔 재매수선(초록)과 붉은 배경. 상태 표는 기본 오른쪽 위(설정에서 위치·글자 크기·끄기).
 //@version=6
 indicator("경고·대피·재매수", shorttitle = "경고·대피", overlay = true, max_labels_count = 500)
 
@@ -40,6 +40,10 @@ trendLen = input.int(20, "추세 기간 (거래일)", minval = 10, group = G4, d
 trendTh  = input.float(0.5, "상방·하방 문턱 (표준편차 배수)", minval = 0.1, step = 0.1, group = G4, display = display.none)
 const string G5 = "인버스 ETF"
 invList  = input.string("SOXS,SQQQ,TECS,SPXS,SPXU,SDOW,TZA,FNGD,YANG,LABD,FAZ,ERY,TSLQ,NVDQ", "인버스 종목 (쉼표로 구분)", group = G5, tooltip = "이 종목 차트에는 '인버스: 이 보험은 거꾸로 작동했다' 경고를 띄운다", display = display.none)
+const string G6 = "상태 표"
+showTb   = input.bool(true, "상태 표", group = G6, display = display.none)
+tbPosIn  = input.string("오른쪽 위", "표 위치", options = ["오른쪽 위", "오른쪽 아래", "위 가운데", "아래 가운데", "왼쪽 아래"], group = G6, tooltip = "차트를 가리면 옮긴다. R1 SOXS 지표와 같은 선택지", display = display.none)
+tbSzIn   = input.string("작게", "표 글자", options = ["작게", "아주 작게"], group = G6, display = display.none)
 
 if not chart.is_standard or timeframe.in_seconds() < 300 or timeframe.in_seconds() > 86400
     runtime.error("경고·대피 지표는 표준 봉(캔들), 5분~1일 차트에서 씁니다.")
@@ -233,11 +237,18 @@ alertcondition(warnNow, "경고", "{{ticker}} 경고선 닿음 — 대피 주의
 alertcondition(live and sigOut, "대피·매수 금지", "{{ticker}} 일봉 종가가 대피선 아래 — 다음 정규장 시가 대피, 새로 사지 않음")
 alertcondition(live and sigIn, "매수 가능", "{{ticker}} 일봉 종가가 재매수선 위 — 다음 정규장 시가부터 매수 가능")
 
-// ---------------------------------------------------------------- 상태 표 (오른쪽 위, R1 SOXS 지표와 같은 모양)
+// ---------------------------------------------------------------- 상태 표 (기본 오른쪽 위, R1 SOXS 지표와 같은 모양·같은 위치 선택지)
 zoneName(int z) => z == 2 ? "극상방" : z == 1 ? "상방" : z == 0 ? "애매" : z == -1 ? "하방" : "극하방"
-var table tb   = table.new(position.top_right, 2, 4, bgcolor = color.new(color.black, 20), border_width = 1)
+string tbPos = switch tbPosIn
+    "오른쪽 아래" => position.bottom_right
+    "위 가운데"   => position.top_center
+    "아래 가운데" => position.bottom_center
+    "왼쪽 아래"   => position.bottom_left
+    => position.top_right
+string tbSz = tbSzIn == "아주 작게" ? size.tiny : size.small
+var table tb   = table.new(tbPos, 2, 4, bgcolor = color.new(color.black, 20), border_width = 1)
 var table note = table.new(position.bottom_right, 1, 1)
-if barstate.islast
+if showTb and barstate.islast
     if isInverse                                          // 인버스 차트는 R1 SOXS 자리: 한 줄만 남긴다
         table.cell(note, 0, 0, "경고·대피: 인버스 종목에는 쓰지 않음", text_color = color.gray, text_size = size.tiny)
     else
@@ -246,17 +257,17 @@ if barstate.islast
         string stTxt = na(wLine) ? "일봉 이력 부족" : pendOut ? "대피 대기 — 다음 정규장 시가, 지금부터 매수 금지" : pendIn ? "매수 가능 대기 — 다음 정규장 시가부터" : holding ? "매수 가능" + when : "매수 금지" + when
         color  stCol = na(wLine) ? color.gray : pendOut or pendIn ? color.orange : holding ? color.lime : color.red
         int row = 0
-        table.cell(tb, 0, row, "경고·대피", text_color = color.white, text_size = size.small)
-        table.cell(tb, 1, row, stTxt, text_color = stCol, text_size = size.small)
+        table.cell(tb, 0, row, "경고·대피", text_color = color.white, text_size = tbSz)
+        table.cell(tb, 1, row, stTxt, text_color = stCol, text_size = tbSz)
         row += 1
         if not na(wLine)
-            table.cell(tb, 0, row, holding ? "대피선" : "재매수선", text_color = color.white, text_size = size.small)
-            table.cell(tb, 1, row, holding ? str.tostring(wLine, format.mintick) + " (" + pct(wLine / close - 1) + ") 종가가 밑돌면 대피" : str.tostring(rLine, format.mintick) + " (" + pct(rLine / close - 1) + ") 종가가 넘으면 매수 가능", text_color = color.white, text_size = size.small)
+            table.cell(tb, 0, row, holding ? "대피선" : "재매수선", text_color = color.white, text_size = tbSz)
+            table.cell(tb, 1, row, holding ? str.tostring(wLine, format.mintick) + " (" + pct(wLine / close - 1) + ") 종가가 밑돌면 대피" : str.tostring(rLine, format.mintick) + " (" + pct(rLine / close - 1) + ") 종가가 넘으면 매수 가능", text_color = color.white, text_size = tbSz)
             row += 1
             if holding and showWarn and not na(warnLvl)
-                table.cell(tb, 0, row, "경고선", text_color = color.white, text_size = size.small)
-                table.cell(tb, 1, row, str.tostring(warnLvl, format.mintick) + " (" + pct(warnLvl / close - 1) + ")", text_color = color.orange, text_size = size.small)
+                table.cell(tb, 0, row, "경고선", text_color = color.white, text_size = tbSz)
+                table.cell(tb, 1, row, str.tostring(warnLvl, format.mintick) + " (" + pct(warnLvl / close - 1) + ")", text_color = color.orange, text_size = tbSz)
                 row += 1
         if showZone and not na(zone)
-            table.cell(tb, 0, row, "추세 5단계", text_color = color.white, text_size = size.small)
-            table.cell(tb, 1, row, zoneName(zone), text_color = zoneColor(zone), text_size = size.small)
+            table.cell(tb, 0, row, "추세 5단계", text_color = color.white, text_size = tbSz)
+            table.cell(tb, 1, row, zoneName(zone), text_color = zoneColor(zone), text_size = tbSz)
