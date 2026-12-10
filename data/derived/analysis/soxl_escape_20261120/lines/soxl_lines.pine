@@ -16,6 +16,8 @@
 //   session.* 변수와 요청 안 var를 쓰지 않는다. 정규장 판정은 뉴욕 시각 09:30~16:00(반일장 13:00, 2024~2027 NYSE 달력)으로 한다.
 //   대피·재매수 상태는 '마지막 사건'(종가 < 대피선 → 대피, 종가 > 재매수선 → 보유)으로 계산한다(원래 상태 기계와 같다).
 // 2026-12-10에 뺀 것: 반도체 전용 SOXX·VVIX 장중 경고와 신규 진입 대기, '닿으면' 대피 방식, 기준 봉 선택(일봉 고정). 되살리기 git show 67d0ccee:<이 파일 경로>.
+// 표시(2026-12-10 정리, R1 SOXS 지표와 같은 화면 문법): 롱 종목 차트에서만 그린다. 인버스 차트(R1 SOXS 자리)에서는 아무것도 그리지 않고 오른쪽 아래에 한 줄만 남긴다.
+//   지금 의미 있는 선만 그린다: 매수 가능(보유) 중엔 대피선(빨강)·경고선(주황), 매수 금지 중엔 재매수선(초록)과 붉은 배경. 상태 표는 오른쪽 위.
 //@version=6
 indicator("경고·대피·재매수", shorttitle = "경고·대피", overlay = true, max_labels_count = 500)
 
@@ -94,6 +96,7 @@ float rLine   = use0 ? d0r : use1 ? d1r : na
 int   zone    = use0 ? d0z : use1 ? d1z : na
 int   doneDay = use0 ? d0t : use1 ? d1t : na
 bool  isInverse = str.contains("," + str.upper(str.replace_all(invList, " ", "")) + ",", "," + syminfo.ticker + ",")
+bool  live      = not isInverse                         // 인버스 차트에서는 그리지도 알리지도 않는다
 
 // ---------------------------------------------------------------- 차트 봉의 시간 구분
 int  bs       = etMin(time)
@@ -177,20 +180,22 @@ if sigIn
     pendIn  := true
 if execBar                                                // 대기 상태는 앞 봉에서 이미 확정돼 봉 안에서 바뀌지 않는다
     if pendOut
-        label.new(bar_index, high, "대피" + (na(entryPx) or na(dayOpen) ? "" : " " + pct(dayOpen / entryPx - 1)), style = label.style_label_down, color = color.red, textcolor = color.white, size = size.small)
+        if live
+            label.new(bar_index, high, "대피" + (na(entryPx) or na(dayOpen) ? "" : " " + pct(dayOpen / entryPx - 1)), style = label.style_label_down, color = color.red, textcolor = color.white, size = size.small)
         entryPx := na
         pendOut := false
         didOut := true
     if pendIn
         entryPx := dayOpen
-        label.new(bar_index, low, "매수 가능", style = label.style_label_up, color = color.green, textcolor = color.white, size = size.small)
+        if live
+            label.new(bar_index, low, "매수 가능", style = label.style_label_up, color = color.green, textcolor = color.white, size = size.small)
         pendIn := false
 
 // 경고: 보유 중 정규장 가격이 오늘 경고선에 처음 닿을 때(하루 한 번)
 var bool warnedToday = false
 if newDay
     warnedToday := false
-bool warnNow = showWarn and holding and not pendOut and regTouch and not na(warnLvl) and not na(lowR) and lowR <= warnLvl and not warnedToday
+bool warnNow = live and showWarn and holding and not pendOut and regTouch and not na(warnLvl) and not na(lowR) and lowR <= warnLvl and not warnedToday
 if warnNow
     warnedToday := true
 
@@ -198,7 +203,7 @@ if warnNow
 var bool  myOn   = false
 var bool  myDone = false
 var float myPx   = na
-bool myBar = showMine and not myOn and time_close > myTime and (bar_index == 0 ? time <= myTime : time_close[1] <= myTime)   // 진입 시각이 든 봉
+bool myBar = live and showMine and not myOn and time_close > myTime and (bar_index == 0 ? time <= myTime : time_close[1] <= myTime)   // 진입 시각이 든 봉
 if myBar
     myOn := true
     myPx := myPrice > 0 ? myPrice : close
@@ -208,14 +213,12 @@ if showMine and myOn and not myDone and didOut
     label.new(bar_index, high, "내 진입 대피 " + pct(dayOpen / myPx - 1), style = label.style_label_down, color = color.navy, textcolor = color.white, size = size.small)
     myDone := true
 
-// ---------------------------------------------------------------- 그리기
-color cW = holding ? color.new(color.red, 0) : color.new(color.red, 75)
-color cR = holding ? color.new(color.green, 75) : color.new(color.green, 0)
-plot(wLine, "대피선", color = cW, linewidth = 2, style = plot.style_stepline, display = display.pane)
-plot(rLine, "재매수선", color = cR, linewidth = 2, style = plot.style_stepline, display = display.pane)
-plot(showWarn and holding ? warnLvl : na, "경고선", color = color.new(color.orange, 0), linewidth = 1, style = plot.style_linebr, display = display.pane)
-plot(showMine and myOn and not myDone ? myPx : na, "내 진입가", color = color.new(color.blue, 30), linewidth = 1, style = plot.style_linebr, display = display.pane)
-bgcolor(showBg and not na(wLine) and not holding ? color.new(color.red, 90) : na, title = "매수 금지 구간")
+// ---------------------------------------------------------------- 그리기 (지금 의미 있는 선만)
+plot(live and holding ? wLine : na, "대피선", color = color.new(color.red, 0), linewidth = 2, style = plot.style_steplinebr, display = display.pane)
+plot(live and not holding ? rLine : na, "재매수선", color = color.new(color.green, 0), linewidth = 2, style = plot.style_steplinebr, display = display.pane)
+plot(live and showWarn and holding ? warnLvl : na, "경고선", color = color.new(color.orange, 0), linewidth = 1, style = plot.style_linebr, display = display.pane)
+plot(live and showMine and myOn and not myDone ? myPx : na, "내 진입가", color = color.new(color.blue, 30), linewidth = 1, style = plot.style_linebr, display = display.pane)
+bgcolor(live and showBg and not na(wLine) and not holding ? color.new(color.red, 90) : na, title = "매수 금지 구간")
 plotshape(warnNow, "경고", style = shape.labeldown, location = location.abovebar, color = color.orange, text = "경고", textcolor = color.white, size = size.tiny)
 zoneColor(int z) =>
     switch z
@@ -225,28 +228,35 @@ zoneColor(int z) =>
         -1 => #F7A1A8
         -2 => #F23645
         => na
-plotshape(showZone and not na(zone), "추세 5단계", shape.square, location.bottom, zoneColor(zone), size = size.tiny, display = display.pane)
+plotshape(live and showZone and not na(zone), "추세 5단계", shape.square, location.bottom, zoneColor(zone), size = size.tiny, display = display.pane)
 alertcondition(warnNow, "경고", "{{ticker}} 경고선 닿음 — 대피 주의")
-alertcondition(sigOut, "대피·매수 금지", "{{ticker}} 일봉 종가가 대피선 아래 — 다음 정규장 시가 대피, 새로 사지 않음")
-alertcondition(sigIn, "매수 가능", "{{ticker}} 일봉 종가가 재매수선 위 — 다음 정규장 시가부터 매수 가능")
+alertcondition(live and sigOut, "대피·매수 금지", "{{ticker}} 일봉 종가가 대피선 아래 — 다음 정규장 시가 대피, 새로 사지 않음")
+alertcondition(live and sigIn, "매수 가능", "{{ticker}} 일봉 종가가 재매수선 위 — 다음 정규장 시가부터 매수 가능")
 
-// ---------------------------------------------------------------- 지금 상태(마지막 봉 오른쪽)
-var label stLb = na
+// ---------------------------------------------------------------- 상태 표 (오른쪽 위, R1 SOXS 지표와 같은 모양)
+zoneName(int z) => z == 2 ? "극상방" : z == 1 ? "상방" : z == 0 ? "애매" : z == -1 ? "하방" : "극하방"
+var table tb   = table.new(position.top_right, 2, 4, bgcolor = color.new(color.black, 20), border_width = 1)
+var table note = table.new(position.bottom_right, 1, 1)
 if barstate.islast
-    label.delete(stLb)
-    string txt = "일봉 이력 부족"
-    if not na(wLine)
-        string when = na(chgDay) ? "" : str.format_time(chgDay, "M/d", "UTC") + " 종가 신호"
-        if pendOut
-            txt := "대피 대기 — 다음 정규장 시가\n지금부터 매수 금지"
-        else if pendIn
-            txt := "매수 가능 대기 — 다음 정규장 시가부터"
-        else if holding
-            txt := "매수 가능 (보유 구간)" + (when == "" ? "" : " (" + when + ")") + "\n대피선 " + str.tostring(wLine, format.mintick) + " (" + pct(wLine / close - 1) + ")" + (showWarn and not na(warnLvl) ? "\n경고선 " + str.tostring(warnLvl, format.mintick) + " (" + pct(warnLvl / close - 1) + ")" : "")
-        else
-            txt := "매수 금지 (대피 구간)" + (when == "" ? "" : " (" + when + ")") + "\n재매수선 " + str.tostring(rLine, format.mintick) + " (" + pct(rLine / close - 1) + ") 위 종가에서 매수 가능"
-    if showZone and not na(zone)
-        txt += "\n추세 5단계 · " + (zone == 2 ? "극상방" : zone == 1 ? "상방" : zone == 0 ? "애매" : zone == -1 ? "하방" : "극하방")
-    if isInverse
-        txt := "인버스 ETF — 이 보험은 거꾸로 작동했다\n(인버스 11종목 9/1~12/8 보유 대비 −27.1%p) 참고만\n" + txt
-    stLb := label.new(bar_index + 3, close, txt, xloc = xloc.bar_index, style = label.style_label_left, color = na(wLine) ? color.gray : holding and not pendOut ? color.new(color.green, 15) : color.new(color.red, 15), textcolor = color.white, size = size.normal)
+    if isInverse                                          // 인버스 차트는 R1 SOXS 자리: 한 줄만 남긴다
+        table.cell(note, 0, 0, "경고·대피: 인버스 종목에는 쓰지 않음", text_color = color.gray, text_size = size.tiny)
+    else
+        table.clear(tb, 0, 0, 1, 3)
+        string when = na(chgDay) ? "" : " (" + str.format_time(chgDay, "M/d", "UTC") + " 종가 신호)"
+        string stTxt = na(wLine) ? "일봉 이력 부족" : pendOut ? "대피 대기 — 다음 정규장 시가, 지금부터 매수 금지" : pendIn ? "매수 가능 대기 — 다음 정규장 시가부터" : holding ? "매수 가능" + when : "매수 금지" + when
+        color  stCol = na(wLine) ? color.gray : pendOut or pendIn ? color.orange : holding ? color.lime : color.red
+        int row = 0
+        table.cell(tb, 0, row, "경고·대피", text_color = color.white, text_size = size.small)
+        table.cell(tb, 1, row, stTxt, text_color = stCol, text_size = size.small)
+        row += 1
+        if not na(wLine)
+            table.cell(tb, 0, row, holding ? "대피선" : "재매수선", text_color = color.white, text_size = size.small)
+            table.cell(tb, 1, row, holding ? str.tostring(wLine, format.mintick) + " (" + pct(wLine / close - 1) + ") 종가가 밑돌면 대피" : str.tostring(rLine, format.mintick) + " (" + pct(rLine / close - 1) + ") 종가가 넘으면 매수 가능", text_color = color.white, text_size = size.small)
+            row += 1
+            if holding and showWarn and not na(warnLvl)
+                table.cell(tb, 0, row, "경고선", text_color = color.white, text_size = size.small)
+                table.cell(tb, 1, row, str.tostring(warnLvl, format.mintick) + " (" + pct(warnLvl / close - 1) + ")", text_color = color.orange, text_size = size.small)
+                row += 1
+        if showZone and not na(zone)
+            table.cell(tb, 0, row, "추세 5단계", text_color = color.white, text_size = size.small)
+            table.cell(tb, 1, row, zoneName(zone), text_color = zoneColor(zone), text_size = size.small)
