@@ -1,0 +1,1217 @@
+{
+  "id": "paper-kim-vix-bollinger-reversion",
+  "source_folder": "data/paperlab",
+  "rule": {
+    "description": "직전 VIX 창의 분위수 이상인 날, 모집단 표준편차 밴드 하단을 벗어난 종목 중 표준편차 단위로 중심선에서 가장 먼 종목 한 곳. 중심선·위기 종료·밴드 결측 시 다음 시가 청산.",
+    "base_config": {
+      "period": 20,
+      "width": 2.0,
+      "vix_days": 126,
+      "quantile": 0.8
+    },
+    "ties": "유니버스 원본 열 순서, IVOL만 코드와 같이 12자리 반올림"
+  },
+  "window": {
+    "start": "2026-01-01",
+    "end": "2026-12-08",
+    "timezone": "America/New_York",
+    "used_full_year_due_to_few_trades": true
+  },
+  "baseline_rule_metrics": {
+    "trades": 12,
+    "cum": 0.0983552468549802,
+    "mdd": -0.06563031277530207,
+    "cum_marked_close": 0.19496282299500134,
+    "mdd_close": -0.137046072844627,
+    "mdd_open_close": -0.137046072844627,
+    "win": 0.5,
+    "mean": 0.008696400330010512,
+    "std": 0.04336821378296856,
+    "worst_trade": -0.06112603663273841,
+    "without_best3": -0.07645071146713056,
+    "cost_sensitivity": {
+      "0.001": 0.0723085231636662,
+      "0.0025": 0.03439188746471533
+    },
+    "h1": {
+      "trades": 7,
+      "cum": -0.04015199458513208,
+      "mdd": -0.06563031277530207,
+      "cum_marked_close": -0.04015199458513208,
+      "mdd_close": -0.137046072844627,
+      "mdd_open_close": -0.137046072844627,
+      "win": 0.2857142857142857,
+      "mean": -0.005577466685497618,
+      "std": 0.024434873958007548,
+      "worst_trade": -0.0505190458001622,
+      "without_best3": -0.07706951688952601,
+      "cost_sensitivity": {
+        "0.001": -0.05349624341181236,
+        "0.0025": -0.07316563476930937
+      }
+    },
+    "h2_fresh": {
+      "trades": 5,
+      "cum": 0.1443012233798897,
+      "mdd": -0.06112603663273841,
+      "cum_marked_close": 0.24495005068902742,
+      "mdd_close": -0.09097410035927933,
+      "mdd_open_close": -0.09514631507063509,
+      "win": 0.8,
+      "mean": 0.028679814151721893,
+      "std": 0.05848836667456168,
+      "worst_trade": -0.06112603663273841,
+      "without_best3": -0.03781715092100357,
+      "cost_sensitivity": {
+        "0.001": 0.13291523218984347,
+        "0.0025": 0.11604826738082097
+      }
+    },
+    "q3": {
+      "trades": 0,
+      "cum": 0.0,
+      "mdd": 0.0,
+      "cum_marked_close": 0.0,
+      "mdd_close": 0.0,
+      "mdd_open_close": 0.0,
+      "win": null,
+      "mean": null,
+      "std": null,
+      "worst_trade": null,
+      "without_best3": 0.0,
+      "cost_sensitivity": {
+        "0.001": 0.0,
+        "0.0025": 0.0
+      }
+    },
+    "q4": {
+      "trades": 5,
+      "cum": 0.1443012233798897,
+      "mdd": -0.06112603663273841,
+      "cum_marked_close": 0.24495005068902698,
+      "mdd_close": -0.09097410035927933,
+      "mdd_open_close": -0.09514631507063498,
+      "win": 0.8,
+      "mean": 0.028679814151721893,
+      "std": 0.05848836667456168,
+      "worst_trade": -0.06112603663273841,
+      "without_best3": -0.03781715092100357,
+      "cost_sensitivity": {
+        "0.001": 0.13291523218984347,
+        "0.0025": 0.11604826738082097
+      }
+    },
+    "cost_per_side": 0.0
+  },
+  "max_point": {
+    "ties": 1,
+    "score": 0.6867381025876758,
+    "rows": [
+      {
+        "config": {
+          "period": 15,
+          "width": 2.5,
+          "vix_days": 126,
+          "quantile": 0.8
+        },
+        "trades": 13,
+        "cum": 0.6867381025876758,
+        "mdd": -0.09777191121549589,
+        "cum_marked_close": 0.7067485868817995,
+        "mdd_close": -0.1504789827001073,
+        "mdd_open_close": -0.1504789827001073,
+        "win": 0.7692307692307693,
+        "mean": 0.04794225228259553,
+        "std": 0.13807127360259241,
+        "worst_trade": -0.09462671631055997,
+        "without_best3": 0.04795081725856987,
+        "cost_sensitivity": {
+          "0.001": 0.6434481060880322,
+          "0.0025": 0.5805871811351866
+        }
+      }
+    ],
+    "average": {
+      "trades": 13.0,
+      "cum": 0.6867381025876758,
+      "mdd": -0.09777191121549589,
+      "cum_marked_close": 0.7067485868817995,
+      "mdd_open_close": -0.1504789827001073
+    },
+    "worst": {
+      "trades": 13,
+      "cum": 0.6867381025876758,
+      "mdd": -0.09777191121549589,
+      "cum_marked_close": 0.7067485868817995,
+      "mdd_open_close": -0.1504789827001073
+    }
+  },
+  "vol_adjusted_best": {
+    "ties": 0,
+    "score": null,
+    "rows": [],
+    "average": null,
+    "worst": null,
+    "min_trades": 15,
+    "zero_drawdown": [],
+    "no_trades_configs": 0
+  },
+  "forward": {
+    "selection": "원 수익 최대, 닫힌 거래 1건 이상. 9/30 청산 제외.",
+    "train_start": "2026-07-01",
+    "train_end_exclusive": "2026-09-30",
+    "test_start": "2026-10-01",
+    "test_end": "2026-12-08",
+    "train_ties": {
+      "ties": 0,
+      "score": null,
+      "rows": [],
+      "average": null,
+      "worst": null
+    },
+    "q4": {
+      "rows": [],
+      "average": null,
+      "worst": null
+    },
+    "rolling_2m": {
+      "selection": "직전 완료 두 달의 청산 거래 복리 최대. 동률이면 고정 격자의 첫 설정. 청산 거래가 없으면 신규 진입 대기.",
+      "total": {
+        "trades": 3,
+        "cum": 0.07560952566447887,
+        "mdd": -0.0611260366327383,
+        "cum_marked_close": 0.12166343656911627,
+        "mdd_close": -0.09097410035927911,
+        "mdd_open_close": -0.09514631507063476,
+        "win": 0.6666666666666666,
+        "mean": 0.026827229913766848,
+        "std": 0.08237063125937909,
+        "worst_trade": -0.06112603663273841,
+        "without_best3": 0.0,
+        "cost_sensitivity": {
+          "0.001": 0.0691751886796732,
+          "0.0025": 0.05959575297037345
+        }
+      },
+      "months": {
+        "2026-07": {
+          "train_start": "2026-05-01",
+          "train_end_exclusive": "2026-07-01",
+          "ties": 3,
+          "train_best": 0.04004324703385276,
+          "config": {
+            "period": 25,
+            "width": 1.5,
+            "vix_days": 126,
+            "quantile": 0.8
+          },
+          "test": {
+            "trades": 0,
+            "cum": 0.0,
+            "mdd": 0.0,
+            "cum_marked_close": 0.0,
+            "mdd_close": 0.0,
+            "mdd_open_close": 0.0,
+            "win": null,
+            "mean": null,
+            "std": null,
+            "worst_trade": null,
+            "without_best3": 0.0,
+            "cost_sensitivity": {
+              "0.001": 0.0,
+              "0.0025": 0.0
+            }
+          }
+        },
+        "2026-08": {
+          "train_start": "2026-06-01",
+          "train_end_exclusive": "2026-08-01",
+          "ties": 3,
+          "train_best": 0.04004324703385276,
+          "config": {
+            "period": 25,
+            "width": 1.5,
+            "vix_days": 126,
+            "quantile": 0.8
+          },
+          "test": {
+            "trades": 0,
+            "cum": 0.0,
+            "mdd": 0.0,
+            "cum_marked_close": 0.0,
+            "mdd_close": 0.0,
+            "mdd_open_close": 0.0,
+            "win": null,
+            "mean": null,
+            "std": null,
+            "worst_trade": null,
+            "without_best3": 0.0,
+            "cost_sensitivity": {
+              "0.001": 0.0,
+              "0.0025": 0.0
+            }
+          }
+        },
+        "2026-09": {
+          "train_start": "2026-07-01",
+          "train_end_exclusive": "2026-09-01",
+          "ties": 0,
+          "train_best": null,
+          "config": null,
+          "test": {
+            "trades": 0,
+            "cum": 0.0,
+            "mdd": 0.0,
+            "cum_marked_close": 0.0,
+            "mdd_close": 0.0,
+            "mdd_open_close": 0.0,
+            "win": null,
+            "mean": null,
+            "std": null,
+            "worst_trade": null,
+            "without_best3": 0.0,
+            "cost_sensitivity": {
+              "0.001": 0.0,
+              "0.0025": 0.0
+            }
+          }
+        },
+        "2026-10": {
+          "train_start": "2026-08-01",
+          "train_end_exclusive": "2026-10-01",
+          "ties": 0,
+          "train_best": null,
+          "config": null,
+          "test": {
+            "trades": 0,
+            "cum": 0.0,
+            "mdd": 0.0,
+            "cum_marked_close": 0.0,
+            "mdd_close": 0.0,
+            "mdd_open_close": 0.0,
+            "win": null,
+            "mean": null,
+            "std": null,
+            "worst_trade": null,
+            "without_best3": 0.0,
+            "cost_sensitivity": {
+              "0.001": 0.0,
+              "0.0025": 0.0
+            }
+          }
+        },
+        "2026-11": {
+          "train_start": "2026-09-01",
+          "train_end_exclusive": "2026-11-01",
+          "ties": 5,
+          "train_best": 0.06386304330372616,
+          "config": {
+            "period": 20,
+            "width": 1.5,
+            "vix_days": 126,
+            "quantile": 0.8
+          },
+          "test": {
+            "trades": 2,
+            "cum": 0.1456378253443269,
+            "mdd": 0.0,
+            "cum_marked_close": 0.0813139684622457,
+            "mdd_close": -0.09097410035927911,
+            "mdd_open_close": -0.09514631507063476,
+            "win": 1.0,
+            "mean": 0.07080386318701948,
+            "std": 0.04434158481421587,
+            "worst_trade": 0.039449627876328996,
+            "without_best3": 0.0,
+            "cost_sensitivity": {
+              "0.001": 0.14106442541620612,
+              "0.0025": 0.13423851488885163
+            }
+          }
+        },
+        "2026-12": {
+          "train_start": "2026-10-01",
+          "train_end_exclusive": "2026-12-01",
+          "ties": 3,
+          "train_best": 0.6196916673308337,
+          "config": {
+            "period": 15,
+            "width": 1.5,
+            "vix_days": 126,
+            "quantile": 0.8
+          },
+          "test": {
+            "trades": 1,
+            "cum": -0.06112603663273841,
+            "mdd": -0.06112603663273841,
+            "cum_marked_close": 0.037315219523384346,
+            "mdd_close": -0.007233381554217266,
+            "mdd_open_close": -0.00922716107438648,
+            "win": 0.0,
+            "mean": -0.06112603663273841,
+            "std": null,
+            "worst_trade": -0.06112603663273841,
+            "without_best3": 0.0,
+            "cost_sensitivity": {
+              "0.001": -0.06300190868741806,
+              "0.0025": -0.06580869979167725
+            }
+          }
+        }
+      }
+    }
+  },
+  "monthly": {
+    "2026-01": {
+      "trades": 1,
+      "cum": 0.027267920330171114,
+      "mdd": 0.0,
+      "cum_marked_close": 0.027267920330171114,
+      "mdd_close": 0.0,
+      "mdd_open_close": 0.0,
+      "win": 1.0,
+      "mean": 0.027267920330171114,
+      "std": null,
+      "worst_trade": 0.027267920330171114,
+      "without_best3": 0.0,
+      "cost_sensitivity": {
+        "0.001": 0.0252154369728681,
+        "0.0025": 0.022144389555457167
+      }
+    },
+    "2026-02": {
+      "trades": 2,
+      "cum": -0.0365324096186318,
+      "mdd": -0.0505190458001622,
+      "cum_marked_close": -0.03653240961863169,
+      "mdd_close": -0.11177230535429405,
+      "mdd_open_close": -0.1125399696934154,
+      "win": 0.5,
+      "mean": -0.017894111240340405,
+      "std": 0.04613862492603468,
+      "worst_trade": -0.0505190458001622,
+      "without_best3": 0.0,
+      "cost_sensitivity": {
+        "0.001": -0.04037858378564896,
+        "0.0025": -0.046119092192808187
+      }
+    },
+    "2026-03": {
+      "trades": 0,
+      "cum": 0.0,
+      "mdd": 0.0,
+      "cum_marked_close": -0.011876555602084782,
+      "mdd_close": -0.07665042965863467,
+      "mdd_open_close": -0.07665042965863467,
+      "win": null,
+      "mean": null,
+      "std": null,
+      "worst_trade": null,
+      "without_best3": 0.0,
+      "cost_sensitivity": {
+        "0.001": 0.0,
+        "0.0025": 0.0
+      }
+    },
+    "2026-04": {
+      "trades": 2,
+      "cum": -0.018825972165715132,
+      "mdd": -0.018825972165715132,
+      "cum_marked_close": -0.007032943710656214,
+      "mdd_close": -0.03394437160993846,
+      "mdd_open_close": -0.03394437160993846,
+      "win": 0.0,
+      "mean": -0.009453504597368323,
+      "std": 0.004082087738137956,
+      "worst_trade": -0.012339976518404128,
+      "without_best3": 0.0,
+      "cost_sensitivity": {
+        "0.001": -0.022742830643238565,
+        "0.0025": -0.028588837101473197
+      }
+    },
+    "2026-05": {
+      "trades": 0,
+      "cum": 0.0,
+      "mdd": 0.0,
+      "cum_marked_close": 0.0,
+      "mdd_close": 0.0,
+      "mdd_open_close": 0.0,
+      "win": null,
+      "mean": null,
+      "std": null,
+      "worst_trade": null,
+      "without_best3": 0.0,
+      "cost_sensitivity": {
+        "0.001": 0.0,
+        "0.0025": 0.0
+      }
+    },
+    "2026-06": {
+      "trades": 2,
+      "cum": -0.011593513744371231,
+      "mdd": -0.011593513744371231,
+      "cum_marked_close": -0.011593513744371231,
+      "mdd_close": -0.011593513744371342,
+      "mdd_open_close": -0.011593513744371342,
+      "win": 0.0,
+      "mean": -0.005807477726618493,
+      "std": 0.004956831382929756,
+      "worst_trade": -0.009312486810686416,
+      "without_best3": 0.0,
+      "cost_sensitivity": {
+        "0.001": -0.015539244282586573,
+        "0.0025": -0.021428342993001448
+      }
+    },
+    "2026-07": {
+      "trades": 0,
+      "cum": 0.0,
+      "mdd": 0.0,
+      "cum_marked_close": 0.0,
+      "mdd_close": 0.0,
+      "mdd_open_close": 0.0,
+      "win": null,
+      "mean": null,
+      "std": null,
+      "worst_trade": null,
+      "without_best3": 0.0,
+      "cost_sensitivity": {
+        "0.001": 0.0,
+        "0.0025": 0.0
+      }
+    },
+    "2026-08": {
+      "trades": 0,
+      "cum": 0.0,
+      "mdd": 0.0,
+      "cum_marked_close": 0.0,
+      "mdd_close": 0.0,
+      "mdd_open_close": 0.0,
+      "win": null,
+      "mean": null,
+      "std": null,
+      "worst_trade": null,
+      "without_best3": 0.0,
+      "cost_sensitivity": {
+        "0.001": 0.0,
+        "0.0025": 0.0
+      }
+    },
+    "2026-09": {
+      "trades": 0,
+      "cum": 0.0,
+      "mdd": 0.0,
+      "cum_marked_close": 0.0,
+      "mdd_close": 0.0,
+      "mdd_open_close": 0.0,
+      "win": null,
+      "mean": null,
+      "std": null,
+      "worst_trade": null,
+      "without_best3": 0.0,
+      "cost_sensitivity": {
+        "0.001": 0.0,
+        "0.0025": 0.0
+      }
+    },
+    "2026-10": {
+      "trades": 2,
+      "cum": 0.06386304330372616,
+      "mdd": 0.0,
+      "cum_marked_close": 0.06386304330372616,
+      "mdd_close": -0.009620084920437755,
+      "mdd_open_close": -0.011663892483398719,
+      "win": 1.0,
+      "mean": 0.03145869050865446,
+      "std": 0.009379437307446066,
+      "worst_trade": 0.024826426784845257,
+      "without_best3": 0.0,
+      "cost_sensitivity": {
+        "0.001": 0.05961608928550177,
+        "0.0025": 0.053277407211376415
+      }
+    },
+    "2026-11": {
+      "trades": 2,
+      "cum": 0.1456378253443269,
+      "mdd": 0.0,
+      "cum_marked_close": 0.0813139684622457,
+      "mdd_close": -0.09097410035927933,
+      "mdd_open_close": -0.09514631507063498,
+      "win": 1.0,
+      "mean": 0.07080386318701948,
+      "std": 0.04434158481421587,
+      "worst_trade": 0.039449627876328996,
+      "without_best3": 0.0,
+      "cost_sensitivity": {
+        "0.001": 0.14106442541620612,
+        "0.0025": 0.13423851488885163
+      }
+    },
+    "2026-12": {
+      "trades": 1,
+      "cum": -0.06112603663273841,
+      "mdd": -0.06112603663273841,
+      "cum_marked_close": 0.08221709881317452,
+      "mdd_close": -0.007233381554217377,
+      "mdd_open_close": -0.00922716107438648,
+      "win": 0.0,
+      "mean": -0.06112603663273841,
+      "std": null,
+      "worst_trade": -0.06112603663273841,
+      "without_best3": 0.0,
+      "cost_sensitivity": {
+        "0.001": -0.06300190868741806,
+        "0.0025": -0.06580869979167725
+      }
+    }
+  },
+  "configs_tested": 13,
+  "overfit_line": null,
+  "data_inputs": {
+    "manifest": "data/derived/analysis/raw_rescan_20261211/cands/paper-kim-vix-bollinger-reversion/inputs_manifest.json",
+    "sha12": "8a5487a8dad8",
+    "universe_size": 503,
+    "cache_day": "2026-12-10",
+    "last_data_session": "2026-12-08"
+  },
+  "implementable_kst": {
+    "eligible": true,
+    "note": "미국 종목·VIX 종가와 전월 자료는 다음 정규장 시가 전에 확인할 수 있다. 서머타임 22:30 KST, 표준시 23:30 KST로 08:00~24:00 주문 시간 안이다. 시가로 평가했으며 지정가의 실제 체결 가격은 다를 수 있다."
+  },
+  "tradingview_ready": false,
+  "notes": [
+    "2026-12-04 명단으로 진행해 편출·상장폐지 생존편향이 있다. 2025년 가격은 지표 준비에만 사용했다.",
+    "2026-12-10 이름의 원본 캐시는 12/08 미국장으로 끝난다. 바구니 엔진은 12/07 시가→12/08 시가까지 집계하고, 한 자리 평가는 12/08 종가까지 보유를 평가한다.",
+    "본값 및 순위는 실제 청산된 거래 복리다. 분기·월은 청산일에 거래를 귀속하고, 보유 기간 시가·종가 평가는 별도로 남겼다.",
+    "평가 시작에 현금으로 시작하고, 평가 첫 시가에 직전 세션의 진입 신호를 반영할 수 있다. 자료 끝이나 분기 경계에서 강제 청산하지 않는다.",
+    "선정 후 다음 시가가 결측이면 진입을 건너뛴다. 청산 시가 결측은 다음 유효 시가까지 기다린다. 확인되지 않은 장중 가격은 사용하지 않는다.",
+    "같은 비용과 같은 캐시에서 원 바구니 수치(전체·상하반기·3·4분기 수익과 낙폭)를 재현했다. 한 자리 수치와의 차이는 바구니 일별 등비중과 종목 한 곳의 청산 거래 복리, 그리고 평가 구간의 차이다.",
+    "7월 시작 기본형의 청산이 5건이어서 2026년 전체로 평가했다."
+  ],
+  "original_reproduction": {
+    "source": "data/paperlab/results/kim_vix_bollinger_reversion.json",
+    "last_return_label": "2026-12-07",
+    "cost_per_side": 0.0,
+    "verdict": "FAILED",
+    "reason": "불통과: 상반기, 급락 3건, 설정값 이웃, 다른 종목, 우연 확률, 하루 지연, 최고 3주 빼기",
+    "rebalance_days": 77,
+    "matching": true,
+    "differences": [],
+    "windows": {
+      "full": {
+        "recorded": {
+          "benchmark": 0.1747600010813859,
+          "days": 234,
+          "excess": 0.0009781376399016217,
+          "mdd": -0.09299153313266939,
+          "mdd_benchmark": -0.0626339885817494,
+          "strategy": 0.17573813872128752
+        },
+        "reproduced": {
+          "days": 234,
+          "strategy": 0.17573813872128752,
+          "benchmark": 0.1747600010813859,
+          "excess": 0.0009781376399016217,
+          "mdd": -0.09299153313266939,
+          "mdd_benchmark": -0.0626339885817494
+        }
+      },
+      "h1": {
+        "recorded": {
+          "benchmark": 0.12475193719157329,
+          "days": 123,
+          "excess": -0.03820986188428921,
+          "mdd": -0.07105606694575384,
+          "mdd_benchmark": -0.0626339885817494,
+          "strategy": 0.08654207530728408
+        },
+        "reproduced": {
+          "days": 123,
+          "strategy": 0.08654207530728408,
+          "benchmark": 0.12475193719157329,
+          "excess": -0.03820986188428921,
+          "mdd": -0.07105606694575384,
+          "mdd_benchmark": -0.0626339885817494
+        }
+      },
+      "h2": {
+        "recorded": {
+          "benchmark": 0.04446141610094023,
+          "days": 111,
+          "excess": 0.037630263035165035,
+          "mdd": -0.09299153313266928,
+          "mdd_benchmark": -0.06039010616806506,
+          "strategy": 0.08209167913610527
+        },
+        "reproduced": {
+          "days": 111,
+          "strategy": 0.08209167913610527,
+          "benchmark": 0.04446141610094023,
+          "excess": 0.037630263035165035,
+          "mdd": -0.09299153313266928,
+          "mdd_benchmark": -0.06039010616806506
+        }
+      },
+      "q3": {
+        "recorded": {
+          "benchmark": -0.0036233949873858418,
+          "days": 64,
+          "excess": 0.0036233949873858418,
+          "mdd": 0.0,
+          "mdd_benchmark": -0.06039010616806506,
+          "strategy": 0.0
+        },
+        "reproduced": {
+          "days": 64,
+          "strategy": 0.0,
+          "benchmark": -0.0036233949873858418,
+          "excess": 0.0036233949873858418,
+          "mdd": 0.0,
+          "mdd_benchmark": -0.06039010616806506
+        }
+      },
+      "q4": {
+        "recorded": {
+          "benchmark": 0.04825967495264094,
+          "days": 47,
+          "excess": 0.033832004183464326,
+          "mdd": -0.09299153313266928,
+          "mdd_benchmark": -0.05674932320700132,
+          "strategy": 0.08209167913610527
+        },
+        "reproduced": {
+          "days": 47,
+          "strategy": 0.08209167913610527,
+          "benchmark": 0.04825967495264094,
+          "excess": 0.033832004183464326,
+          "mdd": -0.09299153313266928,
+          "mdd_benchmark": -0.05674932320700132
+        }
+      }
+    }
+  },
+  "promising": false,
+  "promising_checks": {
+    "baseline_positive": true,
+    "q3_positive": false,
+    "q4_positive": true,
+    "forward_q4_positive": false,
+    "baseline_min_trades_15": false
+  },
+  "grid": [
+    {
+      "config": {
+        "period": 15,
+        "width": 1.5,
+        "vix_days": 126,
+        "quantile": 0.8
+      },
+      "trades": 13,
+      "cum": 0.5197286941974832,
+      "mdd": -0.09777191121549589,
+      "cum_marked_close": 0.5847982647170957,
+      "mdd_close": -0.1504789827001073,
+      "mdd_open_close": -0.1504789827001073,
+      "win": 0.6923076923076923,
+      "mean": 0.04015088656925824,
+      "std": 0.14238813188793462,
+      "worst_trade": -0.09462671631055997,
+      "without_best3": -0.05581019089312389,
+      "cost_sensitivity": {
+        "0.001": 0.4807249806089373,
+        "0.0025": 0.4240881196474897
+      }
+    },
+    {
+      "config": {
+        "period": 15,
+        "width": 2.0,
+        "vix_days": 126,
+        "quantile": 0.8
+      },
+      "trades": 13,
+      "cum": 0.5197286941974832,
+      "mdd": -0.09777191121549589,
+      "cum_marked_close": 0.5847982647170957,
+      "mdd_close": -0.1504789827001073,
+      "mdd_open_close": -0.1504789827001073,
+      "win": 0.6923076923076923,
+      "mean": 0.04015088656925824,
+      "std": 0.14238813188793462,
+      "worst_trade": -0.09462671631055997,
+      "without_best3": -0.05581019089312389,
+      "cost_sensitivity": {
+        "0.001": 0.4807249806089373,
+        "0.0025": 0.4240881196474897
+      }
+    },
+    {
+      "config": {
+        "period": 15,
+        "width": 2.5,
+        "vix_days": 126,
+        "quantile": 0.8
+      },
+      "trades": 13,
+      "cum": 0.6867381025876758,
+      "mdd": -0.09777191121549589,
+      "cum_marked_close": 0.7067485868817995,
+      "mdd_close": -0.1504789827001073,
+      "mdd_open_close": -0.1504789827001073,
+      "win": 0.7692307692307693,
+      "mean": 0.04794225228259553,
+      "std": 0.13807127360259241,
+      "worst_trade": -0.09462671631055997,
+      "without_best3": 0.04795081725856987,
+      "cost_sensitivity": {
+        "0.001": 0.6434481060880322,
+        "0.0025": 0.5805871811351866
+      }
+    },
+    {
+      "config": {
+        "period": 20,
+        "width": 1.5,
+        "vix_days": 126,
+        "quantile": 0.8
+      },
+      "trades": 12,
+      "cum": 0.0983552468549802,
+      "mdd": -0.06563031277530207,
+      "cum_marked_close": 0.19496282299500134,
+      "mdd_close": -0.137046072844627,
+      "mdd_open_close": -0.137046072844627,
+      "win": 0.5,
+      "mean": 0.008696400330010512,
+      "std": 0.04336821378296856,
+      "worst_trade": -0.06112603663273841,
+      "without_best3": -0.07645071146713056,
+      "cost_sensitivity": {
+        "0.001": 0.0723085231636662,
+        "0.0025": 0.03439188746471533
+      }
+    },
+    {
+      "config": {
+        "period": 20,
+        "width": 2.0,
+        "vix_days": 126,
+        "quantile": 0.8
+      },
+      "trades": 12,
+      "cum": 0.0983552468549802,
+      "mdd": -0.06563031277530207,
+      "cum_marked_close": 0.19496282299500134,
+      "mdd_close": -0.137046072844627,
+      "mdd_open_close": -0.137046072844627,
+      "win": 0.5,
+      "mean": 0.008696400330010512,
+      "std": 0.04336821378296856,
+      "worst_trade": -0.06112603663273841,
+      "without_best3": -0.07645071146713056,
+      "cost_sensitivity": {
+        "0.001": 0.0723085231636662,
+        "0.0025": 0.03439188746471533
+      }
+    },
+    {
+      "config": {
+        "period": 20,
+        "width": 2.5,
+        "vix_days": 126,
+        "quantile": 0.8
+      },
+      "trades": 13,
+      "cum": 0.2428754863090019,
+      "mdd": -0.06563031277530207,
+      "cum_marked_close": 0.2428754863090019,
+      "mdd_close": -0.137046072844627,
+      "mdd_open_close": -0.137046072844627,
+      "win": 0.5384615384615384,
+      "mean": 0.017546445078352464,
+      "std": 0.038945602630700765,
+      "worst_trade": -0.0505190458001622,
+      "without_best3": 0.017872231179330234,
+      "cost_sensitivity": {
+        "0.001": 0.21097718783025887,
+        "0.0025": 0.16465802153482567
+      }
+    },
+    {
+      "config": {
+        "period": 25,
+        "width": 1.5,
+        "vix_days": 126,
+        "quantile": 0.8
+      },
+      "trades": 12,
+      "cum": 0.02152782781289586,
+      "mdd": -0.09749451536651688,
+      "cum_marked_close": 0.11137792657389811,
+      "mdd_close": -0.26770862664622364,
+      "mdd_open_close": -0.26770862664622364,
+      "win": 0.6666666666666666,
+      "mean": 0.0032499462807226063,
+      "std": 0.05621217413208093,
+      "worst_trade": -0.09749451536651699,
+      "without_best3": -0.14105085645601523,
+      "cost_sensitivity": {
+        "0.001": -0.0026969875646593033,
+        "0.0025": -0.037961441951734565
+      }
+    },
+    {
+      "config": {
+        "period": 25,
+        "width": 2.0,
+        "vix_days": 126,
+        "quantile": 0.8
+      },
+      "trades": 12,
+      "cum": 0.02152782781289586,
+      "mdd": -0.09749451536651688,
+      "cum_marked_close": 0.11137792657389811,
+      "mdd_close": -0.26770862664622364,
+      "mdd_open_close": -0.26770862664622364,
+      "win": 0.6666666666666666,
+      "mean": 0.0032499462807226063,
+      "std": 0.05621217413208093,
+      "worst_trade": -0.09749451536651699,
+      "without_best3": -0.14105085645601523,
+      "cost_sensitivity": {
+        "0.001": -0.0026969875646593033,
+        "0.0025": -0.037961441951734565
+      }
+    },
+    {
+      "config": {
+        "period": 25,
+        "width": 2.5,
+        "vix_days": 126,
+        "quantile": 0.8
+      },
+      "trades": 12,
+      "cum": 0.05413125109524741,
+      "mdd": -0.09462671631055997,
+      "cum_marked_close": 0.1468490356129244,
+      "mdd_close": -0.15047898270010718,
+      "mdd_open_close": -0.15047898270010718,
+      "win": 0.6666666666666666,
+      "mean": 0.005650335149973827,
+      "std": 0.05197432837441439,
+      "worst_trade": -0.09462671631055997,
+      "without_best3": -0.11363634875245465,
+      "cost_sensitivity": {
+        "0.001": 0.029133268420446834,
+        "0.0025": -0.007256698069088352
+      }
+    },
+    {
+      "config": {
+        "period": 20,
+        "width": 2.0,
+        "vix_days": 105,
+        "quantile": 0.8
+      },
+      "trades": 11,
+      "cum": 0.20922695649780731,
+      "mdd": -0.08217237224025375,
+      "cum_marked_close": 0.3155864295416433,
+      "mdd_close": -0.09097410035927933,
+      "mdd_open_close": -0.09514631507063498,
+      "win": 0.6363636363636364,
+      "mean": 0.018738866420856103,
+      "std": 0.0542259249877495,
+      "worst_trade": -0.08217237224025387,
+      "without_best3": -0.041367324362567404,
+      "cost_sensitivity": {
+        "0.001": 0.18291445347996405,
+        "0.0025": 0.14451522368730085
+      }
+    },
+    {
+      "config": {
+        "period": 20,
+        "width": 2.0,
+        "vix_days": 147,
+        "quantile": 0.8
+      },
+      "trades": 12,
+      "cum": 0.009170108883384431,
+      "mdd": -0.09787875594996676,
+      "cum_marked_close": 0.09793326489447196,
+      "mdd_close": -0.137046072844627,
+      "mdd_open_close": -0.13905772598209754,
+      "win": 0.4166666666666667,
+      "mean": 0.001776782961860827,
+      "std": 0.04728418141152028,
+      "worst_trade": -0.08217237224025387,
+      "without_best3": -0.1494305841478738,
+      "cost_sensitivity": {
+        "0.001": -0.014761651864229397,
+        "0.0025": -0.04959950190078832
+      }
+    },
+    {
+      "config": {
+        "period": 20,
+        "width": 2.0,
+        "vix_days": 126,
+        "quantile": 0.75
+      },
+      "trades": 13,
+      "cum": 0.031079636976308667,
+      "mdd": -0.10274829822747367,
+      "cum_marked_close": 0.12176988024763347,
+      "mdd_close": -0.1428303564810286,
+      "mdd_open_close": -0.1507954916605454,
+      "win": 0.46153846153846156,
+      "mean": 0.0033198667486472257,
+      "std": 0.045845605525845864,
+      "worst_trade": -0.08217237224025387,
+      "without_best3": -0.13301924138217525,
+      "cost_sensitivity": {
+        "0.001": 0.004617061780382903,
+        "0.0025": -0.033808950877386224
+      }
+    },
+    {
+      "config": {
+        "period": 20,
+        "width": 2.0,
+        "vix_days": 126,
+        "quantile": 0.85
+      },
+      "trades": 12,
+      "cum": 0.39648189015080004,
+      "mdd": -0.04624797028860872,
+      "cum_marked_close": 0.5193116675995866,
+      "mdd_close": -0.1796893591482921,
+      "mdd_open_close": -0.1804028441548875,
+      "win": 0.75,
+      "mean": 0.02918582153232287,
+      "std": 0.04655150184173222,
+      "worst_trade": -0.04624797028860861,
+      "without_best3": 0.07845174705018465,
+      "cost_sensitivity": {
+        "0.001": 0.36336530238301235,
+        "0.0025": 0.3151569515414743
+      }
+    }
+  ],
+  "distinct_one_slot_paths": 10,
+  "baseline_trade_ledger": [
+    {
+      "symbol": "NTAP",
+      "config": {
+        "period": 20,
+        "width": 2.0,
+        "vix_days": 126,
+        "quantile": 0.8
+      },
+      "entry_signal": "2026-01-20",
+      "entry_day": "2026-01-21",
+      "entry_price": 94.36398632011569,
+      "exit_signal": "2026-01-21",
+      "exit_day": "2026-01-22",
+      "exit_price": 96.93709598112996,
+      "return": 0.027267920330171114
+    },
+    {
+      "symbol": "NDAQ",
+      "config": {
+        "period": 20,
+        "width": 2.0,
+        "vix_days": 126,
+        "quantile": 0.8
+      },
+      "entry_signal": "2026-02-03",
+      "entry_day": "2026-02-04",
+      "entry_price": 85.58882854154449,
+      "exit_signal": "2026-02-09",
+      "exit_day": "2026-02-10",
+      "exit_price": 81.26496259247197,
+      "return": -0.0505190458001622
+    },
+    {
+      "symbol": "EXPD",
+      "config": {
+        "period": 20,
+        "width": 2.0,
+        "vix_days": 126,
+        "quantile": 0.8
+      },
+      "entry_signal": "2026-02-12",
+      "entry_day": "2026-02-13",
+      "entry_price": 139.23097319241276,
+      "exit_signal": "2026-02-25",
+      "exit_day": "2026-02-26",
+      "exit_price": 141.28196005910965,
+      "return": 0.01473082331948139
+    },
+    {
+      "symbol": "MET",
+      "config": {
+        "period": 20,
+        "width": 2.0,
+        "vix_days": 126,
+        "quantile": 0.8
+      },
+      "entry_signal": "2026-02-27",
+      "entry_day": "2026-03-02",
+      "entry_price": 70.17373908652829,
+      "exit_signal": "2026-03-31",
+      "exit_day": "2026-04-01",
+      "exit_price": 69.71290584892662,
+      "return": -0.006567032676332518
+    },
+    {
+      "symbol": "NKE",
+      "config": {
+        "period": 20,
+        "width": 2.0,
+        "vix_days": 126,
+        "quantile": 0.8
+      },
+      "entry_signal": "2026-04-01",
+      "entry_day": "2026-04-02",
+      "entry_price": 42.43151118789528,
+      "exit_signal": "2026-04-08",
+      "exit_day": "2026-04-09",
+      "exit_price": 41.90790733619625,
+      "return": -0.012339976518404128
+    },
+    {
+      "symbol": "PYPL",
+      "config": {
+        "period": 20,
+        "width": 2.0,
+        "vix_days": 126,
+        "quantile": 0.8
+      },
+      "entry_signal": "2026-06-05",
+      "entry_day": "2026-06-08",
+      "entry_price": 41.05904006958008,
+      "exit_signal": "2026-06-08",
+      "exit_day": "2026-06-09",
+      "exit_price": 40.96450291732664,
+      "return": -0.0023024686425505703
+    },
+    {
+      "symbol": "TRMB",
+      "config": {
+        "period": 20,
+        "width": 2.0,
+        "vix_days": 126,
+        "quantile": 0.8
+      },
+      "entry_signal": "2026-06-10",
+      "entry_day": "2026-06-11",
+      "entry_price": 50.470001220703125,
+      "exit_signal": "2026-06-11",
+      "exit_day": "2026-06-12",
+      "exit_price": 50.0,
+      "return": -0.009312486810686416
+    },
+    {
+      "symbol": "ANET",
+      "config": {
+        "period": 20,
+        "width": 2.0,
+        "vix_days": 126,
+        "quantile": 0.8
+      },
+      "entry_signal": "2026-10-16",
+      "entry_day": "2026-10-19",
+      "entry_price": 182.8699951171875,
+      "exit_signal": "2026-10-20",
+      "exit_day": "2026-10-21",
+      "exit_price": 187.41000366210935,
+      "return": 0.024826426784845257
+    },
+    {
+      "symbol": "PH",
+      "config": {
+        "period": 20,
+        "width": 2.0,
+        "vix_days": 126,
+        "quantile": 0.8
+      },
+      "entry_signal": "2026-10-22",
+      "entry_day": "2026-10-23",
+      "entry_price": 878.1628111063924,
+      "exit_signal": "2026-10-27",
+      "exit_day": "2026-10-28",
+      "exit_price": 911.6128705528976,
+      "return": 0.03809095423246367
+    },
+    {
+      "symbol": "RDDT",
+      "config": {
+        "period": 20,
+        "width": 2.0,
+        "vix_days": 126,
+        "quantile": 0.8
+      },
+      "entry_signal": "2026-10-30",
+      "entry_day": "2026-11-02",
+      "entry_price": 92.20999908447266,
+      "exit_signal": "2026-11-04",
+      "exit_day": "2026-11-05",
+      "exit_price": 101.62999725341795,
+      "return": 0.10215809849770996
+    },
+    {
+      "symbol": "ROK",
+      "config": {
+        "period": 20,
+        "width": 2.0,
+        "vix_days": 126,
+        "quantile": 0.8
+      },
+      "entry_signal": "2026-11-05",
+      "entry_day": "2026-11-06",
+      "entry_price": 385.9344742604808,
+      "exit_signal": "2026-11-11",
+      "exit_day": "2026-11-12",
+      "exit_price": 401.1594456547034,
+      "return": 0.039449627876328996
+    },
+    {
+      "symbol": "COF",
+      "config": {
+        "period": 20,
+        "width": 2.0,
+        "vix_days": 126,
+        "quantile": 0.8
+      },
+      "entry_signal": "2026-11-12",
+      "entry_day": "2026-11-13",
+      "entry_price": 194.8078240880336,
+      "exit_signal": "2026-12-01",
+      "exit_day": "2026-12-02",
+      "exit_price": 182.8999938964844,
+      "return": -0.06112603663273841
+    }
+  ],
+  "baseline_open_position": {
+    "symbol": "DXCM",
+    "config": {
+      "period": 20,
+      "width": 2.0,
+      "vix_days": 126,
+      "quantile": 0.8
+    },
+    "entry_signal": "2026-12-04",
+    "entry_day": "2026-12-07",
+    "entry_price": 71.73999786376953,
+    "exit_signal": null,
+    "last_session_close": 78.05000305175781
+  },
+  "missing_open_counts": {
+    "skipped_entries": 0,
+    "delayed_exit_sessions": 0
+  }
+}

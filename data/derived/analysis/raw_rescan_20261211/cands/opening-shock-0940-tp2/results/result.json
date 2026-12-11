@@ -1,0 +1,2143 @@
+{
+  "id": "opening-shock-0940-tp2",
+  "source_folder": "data/derived/analysis/premarket_shock",
+  "rule": "09:40 ET에 끝나는 5분봉 종가가 전일 정규장 종가 대비 −7% 이하이면 그 종가에 매수한다. 당일 +2% 지정가에 닿으면 청산하고 미체결이면 다음 정규장 시가에 청산한다.",
+  "window": {
+    "start": "2026-07-01",
+    "data_end": "2026-12-10",
+    "timezone": "America/New_York"
+  },
+  "baseline_config": {
+    "entry_time_et": "09:40",
+    "crash_threshold": -0.07,
+    "tp": 0.02
+  },
+  "baseline_rule_metrics": {
+    "trades": 112,
+    "cum": 0.006155672789392774,
+    "mdd": -0.3929362267111661,
+    "mdd_marked_rth_close_and_exits": -0.42005995747730995,
+    "win": 0.7410714285714286,
+    "mean": 0.0008103229546125182,
+    "std": 0.03805456431756534,
+    "worst_trade": {
+      "symbol": "CHRN",
+      "entry": "2026-12-09T09:40:00-05:00",
+      "exit": "2026-12-10T09:30:00-05:00",
+      "return_": -0.12493923189110356,
+      "exit_type": "다음 시가"
+    },
+    "cum_without_top_3": -0.05345724243684902,
+    "cost_sensitivity": {
+      "0.001": -0.1957646032574597,
+      "0.0025": -0.4252754305746974
+    },
+    "cancelled_orders": 0,
+    "unfinished_positions": 1
+  },
+  "max_point": {
+    "count": 1,
+    "settings": [
+      {
+        "config": {
+          "entry_time_et": "09:35",
+          "crash_threshold": -0.08,
+          "tp": 0.025
+        },
+        "metrics": {
+          "trades": 109,
+          "cum": 0.5762253964200561,
+          "mdd": -0.18637645348837228,
+          "mdd_marked_rth_close_and_exits": -0.18637645348837228,
+          "win": 0.7522935779816514,
+          "mean": 0.005138586789299798,
+          "std": 0.04264400293704104,
+          "worst_trade": {
+            "symbol": "AI",
+            "entry": "2026-12-03T09:35:00-05:00",
+            "exit": "2026-12-04T09:30:00-05:00",
+            "return_": -0.13953488372093015,
+            "exit_type": "다음 시가"
+          },
+          "cum_without_top_3": 0.4043589424200871,
+          "cost_sensitivity": {
+            "0.001": 0.26748285095852875,
+            "0.0025": -0.08603969292447744
+          },
+          "cancelled_orders": 0,
+          "unfinished_positions": 0
+        }
+      }
+    ],
+    "cum_mean": 0.5762253964200561,
+    "cum_worst": 0.5762253964200561,
+    "mdd_worst": -0.18637645348837228,
+    "score": null
+  },
+  "vol_adjusted_best": {
+    "count": 1,
+    "settings": [
+      {
+        "config": {
+          "entry_time_et": "09:35",
+          "crash_threshold": -0.08,
+          "tp": 0.025
+        },
+        "metrics": {
+          "trades": 109,
+          "cum": 0.5762253964200561,
+          "mdd": -0.18637645348837228,
+          "mdd_marked_rth_close_and_exits": -0.18637645348837228,
+          "win": 0.7522935779816514,
+          "mean": 0.005138586789299798,
+          "std": 0.04264400293704104,
+          "worst_trade": {
+            "symbol": "AI",
+            "entry": "2026-12-03T09:35:00-05:00",
+            "exit": "2026-12-04T09:30:00-05:00",
+            "return_": -0.13953488372093015,
+            "exit_type": "다음 시가"
+          },
+          "cum_without_top_3": 0.4043589424200871,
+          "cost_sensitivity": {
+            "0.001": 0.26748285095852875,
+            "0.0025": -0.08603969292447744
+          },
+          "cancelled_orders": 0,
+          "unfinished_positions": 0
+        }
+      }
+    ],
+    "cum_mean": 0.5762253964200561,
+    "cum_worst": 0.5762253964200561,
+    "mdd_worst": -0.18637645348837228,
+    "score": 3.091728518463336
+  },
+  "zero_drawdown_settings": [],
+  "forward": {
+    "train": [
+      "2026-07-01",
+      "2026-09-30"
+    ],
+    "test": [
+      "2026-10-01",
+      "2026-12-11"
+    ],
+    "train_raw_winners": {
+      "count": 1,
+      "settings": [
+        {
+          "config": {
+            "entry_time_et": "09:35",
+            "crash_threshold": -0.08,
+            "tp": 0.025
+          },
+          "metrics": {
+            "trades": 60,
+            "cum": 0.6113512654017812,
+            "mdd": -0.15142240203284407,
+            "mdd_marked_rth_close_and_exits": null,
+            "win": 0.7666666666666667,
+            "mean": 0.008624301077045805,
+            "std": 0.03516824859181772,
+            "worst_trade": {
+              "symbol": "DKS",
+              "entry": "2026-08-25T09:35:00-04:00",
+              "exit": "2026-08-26T09:30:00-04:00",
+              "return_": -0.13634753029551416,
+              "exit_type": "다음 시가"
+            },
+            "cum_without_top_3": 0.49609748731959913,
+            "cost_sensitivity": {
+              "0.001": 0.42914031084925375,
+              "0.0025": 0.19371763125163644
+            },
+            "cancelled_orders": 0,
+            "unfinished_positions": 1
+          }
+        }
+      ],
+      "cum_mean": 0.6113512654017812,
+      "cum_worst": 0.6113512654017812,
+      "mdd_worst": -0.15142240203284407,
+      "score": null
+    },
+    "test_raw_winners": {
+      "count": 1,
+      "settings": [
+        {
+          "config": {
+            "entry_time_et": "09:35",
+            "crash_threshold": -0.08,
+            "tp": 0.025
+          },
+          "metrics": {
+            "trades": 47,
+            "cum": 0.059998255029976244,
+            "mdd": -0.18637645348837206,
+            "mdd_marked_rth_close_and_exits": null,
+            "win": 0.7446808510638298,
+            "mean": 0.002496241927828994,
+            "std": 0.04912053072482258,
+            "worst_trade": {
+              "symbol": "AI",
+              "entry": "2026-12-03T09:35:00-05:00",
+              "exit": "2026-12-04T09:30:00-05:00",
+              "return_": -0.13953488372093015,
+              "exit_type": "다음 시가"
+            },
+            "cum_without_top_3": -0.0554527488922153,
+            "cost_sensitivity": {
+              "0.001": -0.03510189067440872,
+              "0.0025": -0.1619966891900656
+            },
+            "cancelled_orders": 0,
+            "unfinished_positions": 0
+          }
+        }
+      ],
+      "cum_mean": 0.059998255029976244,
+      "cum_worst": 0.059998255029976244,
+      "mdd_worst": -0.18637645348837206,
+      "score": null
+    },
+    "train_vol_winners": {
+      "count": 1,
+      "settings": [
+        {
+          "config": {
+            "entry_time_et": "09:35",
+            "crash_threshold": -0.08,
+            "tp": 0.025
+          },
+          "metrics": {
+            "trades": 60,
+            "cum": 0.6113512654017812,
+            "mdd": -0.15142240203284407,
+            "mdd_marked_rth_close_and_exits": null,
+            "win": 0.7666666666666667,
+            "mean": 0.008624301077045805,
+            "std": 0.03516824859181772,
+            "worst_trade": {
+              "symbol": "DKS",
+              "entry": "2026-08-25T09:35:00-04:00",
+              "exit": "2026-08-26T09:30:00-04:00",
+              "return_": -0.13634753029551416,
+              "exit_type": "다음 시가"
+            },
+            "cum_without_top_3": 0.49609748731959913,
+            "cost_sensitivity": {
+              "0.001": 0.42914031084925375,
+              "0.0025": 0.19371763125163644
+            },
+            "cancelled_orders": 0,
+            "unfinished_positions": 1
+          }
+        }
+      ],
+      "cum_mean": 0.6113512654017812,
+      "cum_worst": 0.6113512654017812,
+      "mdd_worst": -0.15142240203284407,
+      "score": 4.03738982603893
+    },
+    "test_vol_winners": {
+      "count": 1,
+      "settings": [
+        {
+          "config": {
+            "entry_time_et": "09:35",
+            "crash_threshold": -0.08,
+            "tp": 0.025
+          },
+          "metrics": {
+            "trades": 47,
+            "cum": 0.059998255029976244,
+            "mdd": -0.18637645348837206,
+            "mdd_marked_rth_close_and_exits": null,
+            "win": 0.7446808510638298,
+            "mean": 0.002496241927828994,
+            "std": 0.04912053072482258,
+            "worst_trade": {
+              "symbol": "AI",
+              "entry": "2026-12-03T09:35:00-05:00",
+              "exit": "2026-12-04T09:30:00-05:00",
+              "return_": -0.13953488372093015,
+              "exit_type": "다음 시가"
+            },
+            "cum_without_top_3": -0.0554527488922153,
+            "cost_sensitivity": {
+              "0.001": -0.03510189067440872,
+              "0.0025": -0.1619966891900656
+            },
+            "cancelled_orders": 0,
+            "unfinished_positions": 0
+          }
+        }
+      ],
+      "cum_mean": 0.059998255029976244,
+      "cum_worst": 0.059998255029976244,
+      "mdd_worst": -0.18637645348837206,
+      "score": null
+    },
+    "rolling_two_month": [
+      {
+        "train": [
+          "2026-07-01",
+          "2026-09-01"
+        ],
+        "test": [
+          "2026-09-01",
+          "2026-10-01"
+        ],
+        "train_raw_winners": {
+          "count": 1,
+          "settings": [
+            {
+              "config": {
+                "entry_time_et": "09:35",
+                "crash_threshold": -0.08,
+                "tp": 0.025
+              },
+              "metrics": {
+                "trades": 43,
+                "cum": 0.5341622802264983,
+                "mdd": -0.15142240203284407,
+                "mdd_marked_rth_close_and_exits": null,
+                "win": 0.813953488372093,
+                "mean": 0.010680633423023226,
+                "std": 0.03608500121935661,
+                "worst_trade": {
+                  "symbol": "DKS",
+                  "entry": "2026-08-25T09:35:00-04:00",
+                  "exit": "2026-08-26T09:30:00-04:00",
+                  "return_": -0.13634753029551416,
+                  "exit_type": "다음 시가"
+                },
+                "cum_without_top_3": 0.42442953431079555,
+                "cost_sensitivity": {
+                  "0.001": 0.40773841773620134,
+                  "0.0025": 0.237364900721051
+                },
+                "cancelled_orders": 0,
+                "unfinished_positions": 0
+              }
+            }
+          ],
+          "cum_mean": 0.5341622802264983,
+          "cum_worst": 0.5341622802264983,
+          "mdd_worst": -0.15142240203284407,
+          "score": null
+        },
+        "test_raw_winners": {
+          "count": 1,
+          "settings": [
+            {
+              "config": {
+                "entry_time_et": "09:35",
+                "crash_threshold": -0.08,
+                "tp": 0.025
+              },
+              "metrics": {
+                "trades": 19,
+                "cum": -0.030736475510387273,
+                "mdd": -0.0996754751970329,
+                "mdd_marked_rth_close_and_exits": null,
+                "win": 0.631578947368421,
+                "mean": -0.0008676130402254468,
+                "std": 0.039711135358785614,
+                "worst_trade": {
+                  "symbol": "FICO",
+                  "entry": "2026-09-29T09:35:00-04:00",
+                  "exit": "2026-09-30T09:30:00-04:00",
+                  "return_": -0.0996754751970329,
+                  "exit_type": "다음 시가"
+                },
+                "cum_without_top_3": -0.09994246213294611,
+                "cost_sensitivity": {
+                  "0.001": -0.06687747365959362,
+                  "0.0025": -0.11857815891060386
+                },
+                "cancelled_orders": 0,
+                "unfinished_positions": 0
+              }
+            }
+          ],
+          "cum_mean": -0.030736475510387273,
+          "cum_worst": -0.030736475510387273,
+          "mdd_worst": -0.0996754751970329,
+          "score": null
+        },
+        "train_vol_winners": {
+          "count": 1,
+          "settings": [
+            {
+              "config": {
+                "entry_time_et": "09:35",
+                "crash_threshold": -0.08,
+                "tp": 0.025
+              },
+              "metrics": {
+                "trades": 43,
+                "cum": 0.5341622802264983,
+                "mdd": -0.15142240203284407,
+                "mdd_marked_rth_close_and_exits": null,
+                "win": 0.813953488372093,
+                "mean": 0.010680633423023226,
+                "std": 0.03608500121935661,
+                "worst_trade": {
+                  "symbol": "DKS",
+                  "entry": "2026-08-25T09:35:00-04:00",
+                  "exit": "2026-08-26T09:30:00-04:00",
+                  "return_": -0.13634753029551416,
+                  "exit_type": "다음 시가"
+                },
+                "cum_without_top_3": 0.42442953431079555,
+                "cost_sensitivity": {
+                  "0.001": 0.40773841773620134,
+                  "0.0025": 0.237364900721051
+                },
+                "cancelled_orders": 0,
+                "unfinished_positions": 0
+              }
+            }
+          ],
+          "cum_mean": 0.5341622802264983,
+          "cum_worst": 0.5341622802264983,
+          "mdd_worst": -0.15142240203284407,
+          "score": 3.5276304764379347
+        },
+        "test_vol_winners": {
+          "count": 1,
+          "settings": [
+            {
+              "config": {
+                "entry_time_et": "09:35",
+                "crash_threshold": -0.08,
+                "tp": 0.025
+              },
+              "metrics": {
+                "trades": 19,
+                "cum": -0.030736475510387273,
+                "mdd": -0.0996754751970329,
+                "mdd_marked_rth_close_and_exits": null,
+                "win": 0.631578947368421,
+                "mean": -0.0008676130402254468,
+                "std": 0.039711135358785614,
+                "worst_trade": {
+                  "symbol": "FICO",
+                  "entry": "2026-09-29T09:35:00-04:00",
+                  "exit": "2026-09-30T09:30:00-04:00",
+                  "return_": -0.0996754751970329,
+                  "exit_type": "다음 시가"
+                },
+                "cum_without_top_3": -0.09994246213294611,
+                "cost_sensitivity": {
+                  "0.001": -0.06687747365959362,
+                  "0.0025": -0.11857815891060386
+                },
+                "cancelled_orders": 0,
+                "unfinished_positions": 0
+              }
+            }
+          ],
+          "cum_mean": -0.030736475510387273,
+          "cum_worst": -0.030736475510387273,
+          "mdd_worst": -0.0996754751970329,
+          "score": null
+        }
+      },
+      {
+        "train": [
+          "2026-08-01",
+          "2026-10-01"
+        ],
+        "test": [
+          "2026-10-01",
+          "2026-11-01"
+        ],
+        "train_raw_winners": {
+          "count": 1,
+          "settings": [
+            {
+              "config": {
+                "entry_time_et": "09:45",
+                "crash_threshold": -0.08,
+                "tp": 0.025
+              },
+              "metrics": {
+                "trades": 40,
+                "cum": 0.2196693819595441,
+                "mdd": -0.14184115765891248,
+                "mdd_marked_rth_close_and_exits": null,
+                "win": 0.725,
+                "mean": 0.005719838159071114,
+                "std": 0.03810950952737718,
+                "worst_trade": {
+                  "symbol": "DKS",
+                  "entry": "2026-08-25T09:45:00-04:00",
+                  "exit": "2026-08-26T09:30:00-04:00",
+                  "return_": -0.12323741007194244,
+                  "exit_type": "다음 시가"
+                },
+                "cum_without_top_3": 0.13258426960448677,
+                "cost_sensitivity": {
+                  "0.001": 0.12589671365021404,
+                  "0.0025": -0.0014195844789239853
+                },
+                "cancelled_orders": 0,
+                "unfinished_positions": 1
+              }
+            }
+          ],
+          "cum_mean": 0.2196693819595441,
+          "cum_worst": 0.2196693819595441,
+          "mdd_worst": -0.14184115765891248,
+          "score": null
+        },
+        "test_raw_winners": {
+          "count": 1,
+          "settings": [
+            {
+              "config": {
+                "entry_time_et": "09:45",
+                "crash_threshold": -0.08,
+                "tp": 0.025
+              },
+              "metrics": {
+                "trades": 20,
+                "cum": -0.3691120353037759,
+                "mdd": -0.40532460116404556,
+                "mdd_marked_rth_close_and_exits": null,
+                "win": 0.45,
+                "mean": -0.020789576746301875,
+                "std": 0.060728606783223074,
+                "worst_trade": {
+                  "symbol": "CORZW",
+                  "entry": "2026-10-14T09:45:00-04:00",
+                  "exit": "2026-10-15T09:30:00-04:00",
+                  "return_": -0.2322165957393072,
+                  "exit_type": "다음 시가"
+                },
+                "cum_without_top_3": -0.4141578076267268,
+                "cost_sensitivity": {
+                  "0.001": -0.3938495143135742,
+                  "0.0025": -0.42914908188203893
+                },
+                "cancelled_orders": 0,
+                "unfinished_positions": 1
+              }
+            }
+          ],
+          "cum_mean": -0.3691120353037759,
+          "cum_worst": -0.3691120353037759,
+          "mdd_worst": -0.40532460116404556,
+          "score": null
+        },
+        "train_vol_winners": {
+          "count": 1,
+          "settings": [
+            {
+              "config": {
+                "entry_time_et": "09:45",
+                "crash_threshold": -0.08,
+                "tp": 0.025
+              },
+              "metrics": {
+                "trades": 40,
+                "cum": 0.2196693819595441,
+                "mdd": -0.14184115765891248,
+                "mdd_marked_rth_close_and_exits": null,
+                "win": 0.725,
+                "mean": 0.005719838159071114,
+                "std": 0.03810950952737718,
+                "worst_trade": {
+                  "symbol": "DKS",
+                  "entry": "2026-08-25T09:45:00-04:00",
+                  "exit": "2026-08-26T09:30:00-04:00",
+                  "return_": -0.12323741007194244,
+                  "exit_type": "다음 시가"
+                },
+                "cum_without_top_3": 0.13258426960448677,
+                "cost_sensitivity": {
+                  "0.001": 0.12589671365021404,
+                  "0.0025": -0.0014195844789239853
+                },
+                "cancelled_orders": 0,
+                "unfinished_positions": 1
+              }
+            }
+          ],
+          "cum_mean": 0.2196693819595441,
+          "cum_worst": 0.2196693819595441,
+          "mdd_worst": -0.14184115765891248,
+          "score": 1.5486998667043195
+        },
+        "test_vol_winners": {
+          "count": 1,
+          "settings": [
+            {
+              "config": {
+                "entry_time_et": "09:45",
+                "crash_threshold": -0.08,
+                "tp": 0.025
+              },
+              "metrics": {
+                "trades": 20,
+                "cum": -0.3691120353037759,
+                "mdd": -0.40532460116404556,
+                "mdd_marked_rth_close_and_exits": null,
+                "win": 0.45,
+                "mean": -0.020789576746301875,
+                "std": 0.060728606783223074,
+                "worst_trade": {
+                  "symbol": "CORZW",
+                  "entry": "2026-10-14T09:45:00-04:00",
+                  "exit": "2026-10-15T09:30:00-04:00",
+                  "return_": -0.2322165957393072,
+                  "exit_type": "다음 시가"
+                },
+                "cum_without_top_3": -0.4141578076267268,
+                "cost_sensitivity": {
+                  "0.001": -0.3938495143135742,
+                  "0.0025": -0.42914908188203893
+                },
+                "cancelled_orders": 0,
+                "unfinished_positions": 1
+              }
+            }
+          ],
+          "cum_mean": -0.3691120353037759,
+          "cum_worst": -0.3691120353037759,
+          "mdd_worst": -0.40532460116404556,
+          "score": null
+        }
+      },
+      {
+        "train": [
+          "2026-09-01",
+          "2026-11-01"
+        ],
+        "test": [
+          "2026-11-01",
+          "2026-12-01"
+        ],
+        "train_raw_winners": {
+          "count": 1,
+          "settings": [
+            {
+              "config": {
+                "entry_time_et": "09:35",
+                "crash_threshold": -0.08,
+                "tp": 0.025
+              },
+              "metrics": {
+                "trades": 39,
+                "cum": 0.07014322118847027,
+                "mdd": -0.15670208219370463,
+                "mdd_marked_rth_close_and_exits": null,
+                "win": 0.6666666666666666,
+                "mean": 0.0024914169360817687,
+                "std": 0.038474250339683866,
+                "worst_trade": {
+                  "symbol": "CRWV",
+                  "entry": "2026-10-14T09:35:00-04:00",
+                  "exit": "2026-10-15T09:30:00-04:00",
+                  "return_": -0.10491038904269268,
+                  "exit_type": "다음 시가"
+                },
+                "cum_without_top_3": -0.006265635204623643,
+                "cost_sensitivity": {
+                  "0.001": -0.01015561482991656,
+                  "0.0025": -0.11944942624750188
+                },
+                "cancelled_orders": 0,
+                "unfinished_positions": 0
+              }
+            }
+          ],
+          "cum_mean": 0.07014322118847027,
+          "cum_worst": 0.07014322118847027,
+          "mdd_worst": -0.15670208219370463,
+          "score": null
+        },
+        "test_raw_winners": {
+          "count": 1,
+          "settings": [
+            {
+              "config": {
+                "entry_time_et": "09:35",
+                "crash_threshold": -0.08,
+                "tp": 0.025
+              },
+              "metrics": {
+                "trades": 19,
+                "cum": 0.09574629341459961,
+                "mdd": -0.1366867140513942,
+                "mdd_marked_rth_close_and_exits": null,
+                "win": 0.7894736842105263,
+                "mean": 0.006061029766821897,
+                "std": 0.049665770317934295,
+                "worst_trade": {
+                  "symbol": "HTFL",
+                  "entry": "2026-11-13T09:35:00-05:00",
+                  "exit": "2026-11-16T09:30:00-05:00",
+                  "return_": -0.1366867140513942,
+                  "exit_type": "다음 시가"
+                },
+                "cum_without_top_3": -0.02359825174708774,
+                "cost_sensitivity": {
+                  "0.001": 0.05488912324186557,
+                  "0.0025": -0.003558174938080194
+                },
+                "cancelled_orders": 0,
+                "unfinished_positions": 0
+              }
+            }
+          ],
+          "cum_mean": 0.09574629341459961,
+          "cum_worst": 0.09574629341459961,
+          "mdd_worst": -0.1366867140513942,
+          "score": null
+        },
+        "train_vol_winners": {
+          "count": 1,
+          "settings": [
+            {
+              "config": {
+                "entry_time_et": "09:35",
+                "crash_threshold": -0.08,
+                "tp": 0.025
+              },
+              "metrics": {
+                "trades": 39,
+                "cum": 0.07014322118847027,
+                "mdd": -0.15670208219370463,
+                "mdd_marked_rth_close_and_exits": null,
+                "win": 0.6666666666666666,
+                "mean": 0.0024914169360817687,
+                "std": 0.038474250339683866,
+                "worst_trade": {
+                  "symbol": "CRWV",
+                  "entry": "2026-10-14T09:35:00-04:00",
+                  "exit": "2026-10-15T09:30:00-04:00",
+                  "return_": -0.10491038904269268,
+                  "exit_type": "다음 시가"
+                },
+                "cum_without_top_3": -0.006265635204623643,
+                "cost_sensitivity": {
+                  "0.001": -0.01015561482991656,
+                  "0.0025": -0.11944942624750188
+                },
+                "cancelled_orders": 0,
+                "unfinished_positions": 0
+              }
+            }
+          ],
+          "cum_mean": 0.07014322118847027,
+          "cum_worst": 0.07014322118847027,
+          "mdd_worst": -0.15670208219370463,
+          "score": 0.4476215006624093
+        },
+        "test_vol_winners": {
+          "count": 1,
+          "settings": [
+            {
+              "config": {
+                "entry_time_et": "09:35",
+                "crash_threshold": -0.08,
+                "tp": 0.025
+              },
+              "metrics": {
+                "trades": 19,
+                "cum": 0.09574629341459961,
+                "mdd": -0.1366867140513942,
+                "mdd_marked_rth_close_and_exits": null,
+                "win": 0.7894736842105263,
+                "mean": 0.006061029766821897,
+                "std": 0.049665770317934295,
+                "worst_trade": {
+                  "symbol": "HTFL",
+                  "entry": "2026-11-13T09:35:00-05:00",
+                  "exit": "2026-11-16T09:30:00-05:00",
+                  "return_": -0.1366867140513942,
+                  "exit_type": "다음 시가"
+                },
+                "cum_without_top_3": -0.02359825174708774,
+                "cost_sensitivity": {
+                  "0.001": 0.05488912324186557,
+                  "0.0025": -0.003558174938080194
+                },
+                "cancelled_orders": 0,
+                "unfinished_positions": 0
+              }
+            }
+          ],
+          "cum_mean": 0.09574629341459961,
+          "cum_worst": 0.09574629341459961,
+          "mdd_worst": -0.1366867140513942,
+          "score": null
+        }
+      },
+      {
+        "train": [
+          "2026-10-01",
+          "2026-12-01"
+        ],
+        "test": [
+          "2026-12-01",
+          "2026-12-11"
+        ],
+        "train_raw_winners": {
+          "count": 1,
+          "settings": [
+            {
+              "config": {
+                "entry_time_et": "09:35",
+                "crash_threshold": -0.07,
+                "tp": 0.025
+              },
+              "metrics": {
+                "trades": 41,
+                "cum": 0.37495732118691194,
+                "mdd": -0.0960077903970078,
+                "mdd_marked_rth_close_and_exits": null,
+                "win": 0.7317073170731707,
+                "mean": 0.008400208768297423,
+                "std": 0.03465388310700655,
+                "worst_trade": {
+                  "symbol": "AAOI",
+                  "entry": "2026-11-05T09:35:00-05:00",
+                  "exit": "2026-11-06T09:30:00-05:00",
+                  "return_": -0.09600779039700769,
+                  "exit_type": "다음 시가"
+                },
+                "cum_without_top_3": 0.22520216609308985,
+                "cost_sensitivity": {
+                  "0.001": 0.26670958979034,
+                  "0.0025": 0.12010481350515456
+                },
+                "cancelled_orders": 0,
+                "unfinished_positions": 0
+              }
+            }
+          ],
+          "cum_mean": 0.37495732118691194,
+          "cum_worst": 0.37495732118691194,
+          "mdd_worst": -0.0960077903970078,
+          "score": null
+        },
+        "test_raw_winners": {
+          "count": 1,
+          "settings": [
+            {
+              "config": {
+                "entry_time_et": "09:35",
+                "crash_threshold": -0.07,
+                "tp": 0.025
+              },
+              "metrics": {
+                "trades": 8,
+                "cum": -0.13998148328663507,
+                "mdd": -0.18637645348837228,
+                "mdd_marked_rth_close_and_exits": null,
+                "win": 0.75,
+                "mean": -0.01629959105910811,
+                "std": 0.07109224475581277,
+                "worst_trade": {
+                  "symbol": "AI",
+                  "entry": "2026-12-03T09:35:00-05:00",
+                  "exit": "2026-12-04T09:30:00-05:00",
+                  "return_": -0.13953488372093015,
+                  "exit_type": "다음 시가"
+                },
+                "cum_without_top_3": -0.20138731199989302,
+                "cost_sensitivity": {
+                  "0.001": -0.15363228646291793,
+                  "0.0025": -0.17370336052466695
+                },
+                "cancelled_orders": 0,
+                "unfinished_positions": 0
+              }
+            }
+          ],
+          "cum_mean": -0.13998148328663507,
+          "cum_worst": -0.13998148328663507,
+          "mdd_worst": -0.18637645348837228,
+          "score": null
+        },
+        "train_vol_winners": {
+          "count": 1,
+          "settings": [
+            {
+              "config": {
+                "entry_time_et": "09:35",
+                "crash_threshold": -0.07,
+                "tp": 0.025
+              },
+              "metrics": {
+                "trades": 41,
+                "cum": 0.37495732118691194,
+                "mdd": -0.0960077903970078,
+                "mdd_marked_rth_close_and_exits": null,
+                "win": 0.7317073170731707,
+                "mean": 0.008400208768297423,
+                "std": 0.03465388310700655,
+                "worst_trade": {
+                  "symbol": "AAOI",
+                  "entry": "2026-11-05T09:35:00-05:00",
+                  "exit": "2026-11-06T09:30:00-05:00",
+                  "return_": -0.09600779039700769,
+                  "exit_type": "다음 시가"
+                },
+                "cum_without_top_3": 0.22520216609308985,
+                "cost_sensitivity": {
+                  "0.001": 0.26670958979034,
+                  "0.0025": 0.12010481350515456
+                },
+                "cancelled_orders": 0,
+                "unfinished_positions": 0
+              }
+            }
+          ],
+          "cum_mean": 0.37495732118691194,
+          "cum_worst": 0.37495732118691194,
+          "mdd_worst": -0.0960077903970078,
+          "score": 3.9054884987603877
+        },
+        "test_vol_winners": {
+          "count": 1,
+          "settings": [
+            {
+              "config": {
+                "entry_time_et": "09:35",
+                "crash_threshold": -0.07,
+                "tp": 0.025
+              },
+              "metrics": {
+                "trades": 8,
+                "cum": -0.13998148328663507,
+                "mdd": -0.18637645348837228,
+                "mdd_marked_rth_close_and_exits": null,
+                "win": 0.75,
+                "mean": -0.01629959105910811,
+                "std": 0.07109224475581277,
+                "worst_trade": {
+                  "symbol": "AI",
+                  "entry": "2026-12-03T09:35:00-05:00",
+                  "exit": "2026-12-04T09:30:00-05:00",
+                  "return_": -0.13953488372093015,
+                  "exit_type": "다음 시가"
+                },
+                "cum_without_top_3": -0.20138731199989302,
+                "cost_sensitivity": {
+                  "0.001": -0.15363228646291793,
+                  "0.0025": -0.17370336052466695
+                },
+                "cancelled_orders": 0,
+                "unfinished_positions": 0
+              }
+            }
+          ],
+          "cum_mean": -0.13998148328663507,
+          "cum_worst": -0.13998148328663507,
+          "mdd_worst": -0.18637645348837228,
+          "score": null
+        }
+      }
+    ]
+  },
+  "monthly": {
+    "2026-07": {
+      "trades": 22,
+      "cum": 0.2686687643164467,
+      "mdd": -0.08003455226029366,
+      "mdd_marked_rth_close_and_exits": -0.08003455226029366,
+      "win": 0.8636363636363636,
+      "mean": 0.011177427706762798,
+      "std": 0.024709352406951875,
+      "worst_trade": {
+        "symbol": "AEVA",
+        "entry": "2026-07-16T09:40:00-04:00",
+        "exit": "2026-07-17T09:30:00-04:00",
+        "return_": -0.08003455226029366,
+        "exit_type": "다음 시가"
+      },
+      "cum_without_top_3": 0.19549491175758815,
+      "cost_sensitivity": {
+        "0.001": 0.21405757692887528,
+        "0.0025": 0.13651652500642975
+      },
+      "cancelled_orders": null,
+      "unfinished_positions": null
+    },
+    "2026-08": {
+      "trades": 21,
+      "cum": 0.010400807227033182,
+      "mdd": -0.22741405222420075,
+      "mdd_marked_rth_close_and_exits": -0.22741405222420075,
+      "win": 0.7619047619047619,
+      "mean": 0.001288952172537428,
+      "std": 0.039769856210438666,
+      "worst_trade": {
+        "symbol": "DKS",
+        "entry": "2026-08-25T09:40:00-04:00",
+        "exit": "2026-08-26T09:30:00-04:00",
+        "return_": -0.12408811585869828,
+        "exit_type": "다음 시가"
+      },
+      "cum_without_top_3": -0.04787675250560386,
+      "cost_sensitivity": {
+        "0.001": -0.03115721324776033,
+        "0.0025": -0.09031157460765449
+      },
+      "cancelled_orders": null,
+      "unfinished_positions": null
+    },
+    "2026-09": {
+      "trades": 20,
+      "cum": -0.05816527477174638,
+      "mdd": -0.16669470806013198,
+      "mdd_marked_rth_close_and_exits": -0.16669470806013198,
+      "win": 0.7,
+      "mean": -0.0021584595525501737,
+      "std": 0.04084031878914914,
+      "worst_trade": {
+        "symbol": "FICO",
+        "entry": "2026-09-29T09:40:00-04:00",
+        "exit": "2026-09-30T09:30:00-04:00",
+        "return_": -0.10573380867498527,
+        "exit_type": "다음 시가"
+      },
+      "cum_without_top_3": -0.1124881029654381,
+      "cost_sensitivity": {
+        "0.001": -0.0950951546391684,
+        "0.0025": -0.14779287655169382
+      },
+      "cancelled_orders": null,
+      "unfinished_positions": null
+    },
+    "2026-10": {
+      "trades": 21,
+      "cum": -0.06909715194505572,
+      "mdd": -0.11760213759904836,
+      "mdd_marked_rth_close_and_exits": -0.22347377893638898,
+      "win": 0.6190476190476191,
+      "mean": -0.002770977972539514,
+      "std": 0.035766969721561535,
+      "worst_trade": {
+        "symbol": "IART",
+        "entry": "2026-10-02T09:40:00-04:00",
+        "exit": "2026-10-05T09:30:00-04:00",
+        "return_": -0.09058231488138024,
+        "exit_type": "다음 시가"
+      },
+      "cum_without_top_3": -0.12425147255939828,
+      "cost_sensitivity": {
+        "0.001": -0.10738540284786557,
+        "0.0025": -0.16188552108898646
+      },
+      "cancelled_orders": null,
+      "unfinished_positions": null
+    },
+    "2026-11": {
+      "trades": 21,
+      "cum": -0.0321106315327776,
+      "mdd": -0.18169504117749002,
+      "mdd_marked_rth_close_and_exits": -0.21825707034858655,
+      "win": 0.7619047619047619,
+      "mean": -0.0006326360907177362,
+      "std": 0.04278670233876379,
+      "worst_trade": {
+        "symbol": "AAON",
+        "entry": "2026-11-04T09:40:00-05:00",
+        "exit": "2026-11-05T09:30:00-05:00",
+        "return_": -0.11115870636110514,
+        "exit_type": "다음 시가"
+      },
+      "cum_without_top_3": -0.0879362307227024,
+      "cost_sensitivity": {
+        "0.001": -0.07192014663251844,
+        "0.0025": -0.1285856570410484
+      },
+      "cancelled_orders": null,
+      "unfinished_positions": null
+    },
+    "2026-12": {
+      "trades": 7,
+      "cum": -0.07504954349600368,
+      "mdd": -0.12493923189110356,
+      "mdd_marked_rth_close_and_exits": -0.12493923189110356,
+      "win": 0.7142857142857143,
+      "mean": -0.009652878268008536,
+      "std": 0.05593889560829807,
+      "worst_trade": {
+        "symbol": "CHRN",
+        "entry": "2026-12-09T09:40:00-05:00",
+        "exit": "2026-12-10T09:30:00-05:00",
+        "return_": -0.12493923189110356,
+        "exit_type": "다음 시가"
+      },
+      "cum_without_top_3": -0.12839852648679984,
+      "cost_sensitivity": {
+        "0.001": -0.08790863053302489,
+        "0.0025": -0.10686289455465958
+      },
+      "cancelled_orders": null,
+      "unfinished_positions": null
+    }
+  },
+  "period_metrics": {
+    "jul_sep": {
+      "trades": 63,
+      "cum": 0.20730397507137188,
+      "mdd": -0.2891928244321855,
+      "mdd_marked_rth_close_and_exits": -0.2891928244321855,
+      "win": 0.7777777777777778,
+      "mean": 0.003647654192397842,
+      "std": 0.03551090729730842,
+      "worst_trade": {
+        "symbol": "DKS",
+        "entry": "2026-08-25T09:40:00-04:00",
+        "exit": "2026-08-26T09:30:00-04:00",
+        "return_": -0.12408811585869828,
+        "exit_type": "다음 시가"
+      },
+      "cum_without_top_3": 0.1376695002971815,
+      "cost_sensitivity": {
+        "0.001": 0.06437706429969348,
+        "0.0025": -0.11892356934086978
+      },
+      "cancelled_orders": null,
+      "unfinished_positions": null
+    },
+    "oct_dec": {
+      "trades": 49,
+      "cum": -0.16660949225325594,
+      "mdd": -0.2650538031416595,
+      "mdd_marked_rth_close_and_exits": -0.29789134616154656,
+      "win": 0.6938775510204082,
+      "mean": -0.0028376743511114694,
+      "std": 0.04118096474933108,
+      "worst_trade": {
+        "symbol": "CHRN",
+        "entry": "2026-12-09T09:40:00-05:00",
+        "exit": "2026-12-10T09:30:00-05:00",
+        "return_": -0.12493923189110356,
+        "exit_type": "다음 시가"
+      },
+      "cum_without_top_3": -0.21598638196549014,
+      "cost_sensitivity": {
+        "0.001": -0.24440743443519553,
+        "0.0025": -0.347701800404134
+      },
+      "cancelled_orders": null,
+      "unfinished_positions": null
+    }
+  },
+  "half_year_reference": {
+    "symbols": 400,
+    "metrics": {
+      "trades": 105,
+      "cum": 0.14961559767654475,
+      "mdd": -0.17528027445194294,
+      "mdd_marked_rth_close_and_exits": null,
+      "win": 0.6952380952380952,
+      "mean": 0.0019148116230530592,
+      "std": 0.03353459786325746,
+      "worst_trade": {
+        "symbol": "CHTR",
+        "entry": "2026-04-24T09:40:00-04:00",
+        "exit": "2026-04-27T09:30:00-04:00",
+        "return_": -0.17234524524987282,
+        "exit_type": "다음 시가"
+      },
+      "cum_without_top_3": 0.058400889383895205,
+      "cost_sensitivity": {
+        "0.001": -0.06813977283204442,
+        "0.0025": -0.3199394700540754
+      },
+      "cancelled_orders": 0,
+      "unfinished_positions": 0
+    },
+    "scope": "원 연구 우주와 기존 Alpaca SIP 패널이 겹치는 종목"
+  },
+  "configs_tested": 27,
+  "overfit_line": null,
+  "data_inputs": {
+    "manifest": "data/derived/analysis/raw_rescan_20261211/cands/opening-shock-0940-tp2/inputs_manifest.json",
+    "sha12": "817bd0b026e2",
+    "files": 1076
+  },
+  "implementable_kst": {
+    "full_rule": false,
+    "detail": "신호 KST 22:40/23:40. 신호 확인 후 주문은 다음 봉 시가로 점검했다. 익절 지정가를 유지하고 다음 정규장 시가에 대응.",
+    "restricted_metrics": {
+      "trades": 112,
+      "cum": -0.10809439750886485,
+      "mdd": -0.4668986011305445,
+      "mdd_marked_rth_close_and_exits": -0.4907176782196826,
+      "win": 0.7321428571428571,
+      "mean": -0.00021453347646143865,
+      "std": 0.03929167799370341,
+      "worst_trade": {
+        "symbol": "DKS",
+        "entry": "2026-08-25T09:40:00-04:00",
+        "exit": "2026-08-26T09:30:00-04:00",
+        "return_": -0.1238992128248444,
+        "exit_type": "다음 시가"
+      },
+      "cum_without_top_3": -0.1595374304649657,
+      "cost_sensitivity": {
+        "0.001": -0.2870864067309218,
+        "0.0025": -0.4905360301367303
+      },
+      "cancelled_orders": 0,
+      "unfinished_positions": 1
+    }
+  },
+  "tradingview_ready": true,
+  "notes": [
+    "원래 표는 시점별 동일 금액 종목 행의 평균이다. 원 Yahoo 표를 표본 행으로 재생하고 SIP로 기간을 늘려 한 자리 복리로 계산했다.",
+    "일봉 저가 −5.5%로 분봉을 수집하고, 당시 연구 종목표와 시총 추정 10억 달러·시가 갭 −60% 초과 조건을 적용했다. 주식 수는 원 연구 스냅샷이다.",
+    "동시 신호는 티커 순, 익절·손절 같은 봉은 손절 우선, 장중 해제는 봉 마감 시점으로 보수적으로 기록했다. 정규장 시가는 SIP 일봉 시가다.",
+    "다음 정규장 자료가 없는 보유분은 미청산 건으로 기록했다. 월·분기는 청산 ET, 앞→뒤 선택은 9/30 00:00 ET 전 청산만 썼다.",
+    "신호봉 종가 가정과 다음 봉 시가 진입을 둘 다 계산했다. 지정가에 가격이 닿더라도 매매 체결은 호가와 수량에 좌우된다."
+  ],
+  "confirmation": {
+    "original_yahoo": {
+      "앞5": {
+        "original_rows": 133,
+        "original_mean": 0.001796643268425003,
+        "original_strict_before_1100_rows": null,
+        "replayed": 32,
+        "max_abs_ret_error": 8.326672684688674e-17
+      },
+      "뒤5": {
+        "original_rows": 180,
+        "original_mean": 0.005460458125924979,
+        "original_strict_before_1100_rows": null,
+        "replayed": 32,
+        "max_abs_ret_error": 9.020562075079397e-17
+      },
+      "뒤1": {
+        "original_rows": 167,
+        "original_mean": 0.005647812708085247,
+        "original_strict_before_1100_rows": null,
+        "replayed": 32,
+        "max_abs_ret_error": 9.020562075079397e-17
+      }
+    },
+    "matching_sip_windows": {
+      "앞5": {
+        "trades": 20,
+        "cum": -0.08870974959296551,
+        "mdd": -0.22741405222420075,
+        "mdd_marked_rth_close_and_exits": null,
+        "win": 0.7,
+        "mean": -0.0037416846113665137,
+        "std": 0.04225668806461501,
+        "worst_trade": {
+          "symbol": "DKS",
+          "entry": "2026-08-25T09:40:00-04:00",
+          "exit": "2026-08-26T09:30:00-04:00",
+          "return_": -0.12408811585869828,
+          "exit_type": "다음 시가"
+        },
+        "cum_without_top_3": -0.1412708437864827,
+        "cost_sensitivity": {
+          "0.001": -0.12444196308055888,
+          "0.0025": -0.17543065452629736
+        },
+        "cancelled_orders": 0,
+        "unfinished_positions": 0
+      },
+      "뒤5": {
+        "trades": 20,
+        "cum": -0.08764621991009403,
+        "mdd": -0.161769245900394,
+        "mdd_marked_rth_close_and_exits": null,
+        "win": 0.7,
+        "mean": -0.0036166123016665554,
+        "std": 0.0437679209440373,
+        "worst_trade": {
+          "symbol": "FICO",
+          "entry": "2026-09-29T09:40:00-04:00",
+          "exit": "2026-09-30T09:30:00-04:00",
+          "return_": -0.10573380867498527,
+          "exit_type": "다음 시가"
+        },
+        "cum_without_top_3": -0.1402686560128592,
+        "cost_sensitivity": {
+          "0.001": -0.12342013500665538,
+          "0.0025": -0.17446833327452793
+        },
+        "cancelled_orders": 0,
+        "unfinished_positions": 0
+      }
+    },
+    "fixed_1m": {
+      "trades": 112,
+      "cum": -0.03020495111064303,
+      "mdd": -0.4172279912330915,
+      "mdd_marked_rth_close_and_exits": -0.4172279912330915,
+      "win": 0.7410714285714286,
+      "mean": 0.0006703030172326231,
+      "std": 0.041693217729599844,
+      "worst_trade": {
+        "symbol": "ADIG",
+        "entry": "2026-11-12T09:36:00-05:00",
+        "exit": "2026-11-13T09:30:00-05:00",
+        "return_": -0.24630924630924633,
+        "exit_type": "다음 시가"
+      },
+      "cum_without_top_3": -0.093768544981078,
+      "cost_sensitivity": {
+        "0.001": -0.2248281980657877,
+        "0.0025": -0.44604492428241427
+      },
+      "cancelled_orders": 0,
+      "unfinished_positions": 1
+    },
+    "fixed_delayed": {
+      "trades": 112,
+      "cum": -0.10809439750886485,
+      "mdd": -0.4668986011305445,
+      "mdd_marked_rth_close_and_exits": -0.4907176782196826,
+      "win": 0.7321428571428571,
+      "mean": -0.00021453347646143865,
+      "std": 0.03929167799370341,
+      "worst_trade": {
+        "symbol": "DKS",
+        "entry": "2026-08-25T09:40:00-04:00",
+        "exit": "2026-08-26T09:30:00-04:00",
+        "return_": -0.1238992128248444,
+        "exit_type": "다음 시가"
+      },
+      "cum_without_top_3": -0.1595374304649657,
+      "cost_sensitivity": {
+        "0.001": -0.2870864067309218,
+        "0.0025": -0.4905360301367303
+      },
+      "cancelled_orders": 0,
+      "unfinished_positions": 1
+    }
+  },
+  "promising": false,
+  "grid_results": [
+    {
+      "config": {
+        "entry_time_et": "09:35",
+        "crash_threshold": -0.06,
+        "tp": 0.015
+      },
+      "metrics": {
+        "trades": 113,
+        "cum": 0.0765453218117702,
+        "mdd": -0.30921717186505415,
+        "mdd_marked_rth_close_and_exits": null,
+        "win": 0.8053097345132744,
+        "mean": 0.0012900955320324112,
+        "std": 0.03466013844011272,
+        "worst_trade": {
+          "symbol": "AI",
+          "entry": "2026-12-03T09:35:00-05:00",
+          "exit": "2026-12-04T09:30:00-05:00",
+          "return_": -0.13953488372093015,
+          "exit_type": "다음 시가"
+        },
+        "cum_without_top_3": 0.029518585780996753,
+        "cost_sensitivity": {
+          "0.001": -0.14122037422201328,
+          "0.0025": -0.38813526312281466
+        },
+        "cancelled_orders": 0,
+        "unfinished_positions": 0
+      }
+    },
+    {
+      "config": {
+        "entry_time_et": "09:35",
+        "crash_threshold": -0.06,
+        "tp": 0.02
+      },
+      "metrics": {
+        "trades": 113,
+        "cum": -0.011247240233853928,
+        "mdd": -0.3530113529699729,
+        "mdd_marked_rth_close_and_exits": null,
+        "win": 0.7433628318584071,
+        "mean": 0.0007832699028510284,
+        "std": 0.04100908431566477,
+        "worst_trade": {
+          "symbol": "AI",
+          "entry": "2026-12-03T09:35:00-05:00",
+          "exit": "2026-12-04T09:30:00-05:00",
+          "return_": -0.13953488372093015,
+          "exit_type": "다음 시가"
+        },
+        "cum_without_top_3": -0.13162749088115533,
+        "cost_sensitivity": {
+          "0.001": -0.2112540848815465,
+          "0.0025": -0.43803299783724947
+        },
+        "cancelled_orders": 0,
+        "unfinished_positions": 0
+      }
+    },
+    {
+      "config": {
+        "entry_time_et": "09:35",
+        "crash_threshold": -0.06,
+        "tp": 0.025
+      },
+      "metrics": {
+        "trades": 113,
+        "cum": 0.04990002172747876,
+        "mdd": -0.33921056946175254,
+        "mdd_marked_rth_close_and_exits": null,
+        "win": 0.6902654867256637,
+        "mean": 0.0014007126268941125,
+        "std": 0.04308667487044866,
+        "worst_trade": {
+          "symbol": "AI",
+          "entry": "2026-12-03T09:35:00-05:00",
+          "exit": "2026-12-04T09:30:00-05:00",
+          "return_": -0.13953488372093015,
+          "exit_type": "다음 시가"
+        },
+        "cum_without_top_3": -0.08101860514043058,
+        "cost_sensitivity": {
+          "0.001": -0.16247581082232398,
+          "0.0025": -0.40327937196317354
+        },
+        "cancelled_orders": 0,
+        "unfinished_positions": 0
+      }
+    },
+    {
+      "config": {
+        "entry_time_et": "09:35",
+        "crash_threshold": -0.07,
+        "tp": 0.015
+      },
+      "metrics": {
+        "trades": 112,
+        "cum": 0.11669538793864853,
+        "mdd": -0.3201197479045029,
+        "mdd_marked_rth_close_and_exits": null,
+        "win": 0.8035714285714286,
+        "mean": 0.0015869768106854373,
+        "std": 0.03369946006806085,
+        "worst_trade": {
+          "symbol": "AI",
+          "entry": "2026-12-03T09:35:00-05:00",
+          "exit": "2026-12-04T09:30:00-05:00",
+          "return_": -0.13953488372093015,
+          "exit_type": "다음 시가"
+        },
+        "cum_without_top_3": 0.06791477631795573,
+        "cost_sensitivity": {
+          "0.001": -0.10740854258702726,
+          "0.0025": -0.3621342170312347
+        },
+        "cancelled_orders": 0,
+        "unfinished_positions": 0
+      }
+    },
+    {
+      "config": {
+        "entry_time_et": "09:35",
+        "crash_threshold": -0.07,
+        "tp": 0.02
+      },
+      "metrics": {
+        "trades": 112,
+        "cum": 0.163256755519813,
+        "mdd": -0.33703541044123797,
+        "mdd_marked_rth_close_and_exits": null,
+        "win": 0.7589285714285714,
+        "mean": 0.0021660498212978077,
+        "std": 0.03937583039416003,
+        "worst_trade": {
+          "symbol": "AI",
+          "entry": "2026-12-03T09:35:00-05:00",
+          "exit": "2026-12-04T09:30:00-05:00",
+          "return_": -0.13953488372093015,
+          "exit_type": "다음 시가"
+        },
+        "cum_without_top_3": 0.046746479027442556,
+        "cost_sensitivity": {
+          "0.001": -0.07019133958136003,
+          "0.0025": -0.3355379728727719
+        },
+        "cancelled_orders": 0,
+        "unfinished_positions": 0
+      }
+    },
+    {
+      "config": {
+        "entry_time_et": "09:35",
+        "crash_threshold": -0.07,
+        "tp": 0.025
+      },
+      "metrics": {
+        "trades": 112,
+        "cum": 0.34943962763579517,
+        "mdd": -0.31450494833727416,
+        "mdd_marked_rth_close_and_exits": null,
+        "win": 0.7142857142857143,
+        "mean": 0.0035678145150814583,
+        "std": 0.04121427388557438,
+        "worst_trade": {
+          "symbol": "AI",
+          "entry": "2026-12-03T09:35:00-05:00",
+          "exit": "2026-12-04T09:30:00-05:00",
+          "return_": -0.13953488372093015,
+          "exit_type": "다음 시가"
+        },
+        "cum_without_top_3": 0.20230115098419987,
+        "cost_sensitivity": {
+          "0.001": 0.07862743674949835,
+          "0.0025": -0.22918875286134255
+        },
+        "cancelled_orders": 0,
+        "unfinished_positions": 0
+      }
+    },
+    {
+      "config": {
+        "entry_time_et": "09:35",
+        "crash_threshold": -0.08,
+        "tp": 0.015
+      },
+      "metrics": {
+        "trades": 109,
+        "cum": 0.09448775165221734,
+        "mdd": -0.24538238080228225,
+        "mdd_marked_rth_close_and_exits": null,
+        "win": 0.8165137614678899,
+        "mean": 0.0014919517033286445,
+        "std": 0.03534316413267407,
+        "worst_trade": {
+          "symbol": "AI",
+          "entry": "2026-12-03T09:35:00-05:00",
+          "exit": "2026-12-04T09:30:00-05:00",
+          "return_": -0.13953488372093015,
+          "exit_type": "다음 시가"
+        },
+        "cum_without_top_3": 0.04667723634642296,
+        "cost_sensitivity": {
+          "0.001": -0.11989461725837425,
+          "0.0025": -0.3653709908098126
+        },
+        "cancelled_orders": 0,
+        "unfinished_positions": 0
+      }
+    },
+    {
+      "config": {
+        "entry_time_et": "09:35",
+        "crash_threshold": -0.08,
+        "tp": 0.02
+      },
+      "metrics": {
+        "trades": 109,
+        "cum": 0.14249173566959694,
+        "mdd": -0.2152773790959568,
+        "mdd_marked_rth_close_and_exits": null,
+        "win": 0.7706422018348624,
+        "mean": 0.002106224470512996,
+        "std": 0.040938420802662204,
+        "worst_trade": {
+          "symbol": "AI",
+          "entry": "2026-12-03T09:35:00-05:00",
+          "exit": "2026-12-04T09:30:00-05:00",
+          "return_": -0.13953488372093015,
+          "exit_type": "다음 시가"
+        },
+        "cum_without_top_3": 0.028061256429755987,
+        "cost_sensitivity": {
+          "0.001": -0.08129339521367551,
+          "0.0025": -0.33753630671386825
+        },
+        "cancelled_orders": 0,
+        "unfinished_positions": 0
+      }
+    },
+    {
+      "config": {
+        "entry_time_et": "09:35",
+        "crash_threshold": -0.08,
+        "tp": 0.025
+      },
+      "metrics": {
+        "trades": 109,
+        "cum": 0.5762253964200561,
+        "mdd": -0.18637645348837228,
+        "mdd_marked_rth_close_and_exits": -0.18637645348837228,
+        "win": 0.7522935779816514,
+        "mean": 0.005138586789299798,
+        "std": 0.04264400293704104,
+        "worst_trade": {
+          "symbol": "AI",
+          "entry": "2026-12-03T09:35:00-05:00",
+          "exit": "2026-12-04T09:30:00-05:00",
+          "return_": -0.13953488372093015,
+          "exit_type": "다음 시가"
+        },
+        "cum_without_top_3": 0.4043589424200871,
+        "cost_sensitivity": {
+          "0.001": 0.26748285095852875,
+          "0.0025": -0.08603969292447744
+        },
+        "cancelled_orders": 0,
+        "unfinished_positions": 0
+      }
+    },
+    {
+      "config": {
+        "entry_time_et": "09:40",
+        "crash_threshold": -0.06,
+        "tp": 0.015
+      },
+      "metrics": {
+        "trades": 112,
+        "cum": -0.3223213590765288,
+        "mdd": -0.5454383534315594,
+        "mdd_marked_rth_close_and_exits": null,
+        "win": 0.7232142857142857,
+        "mean": -0.0028520523876464387,
+        "std": 0.03435672470965468,
+        "worst_trade": {
+          "symbol": "ABSI",
+          "entry": "2026-07-16T09:40:00-04:00",
+          "exit": "2026-07-17T09:30:00-04:00",
+          "return_": -0.12830601092896177,
+          "exit_type": "다음 시가"
+        },
+        "cum_without_top_3": -0.351924399389563,
+        "cost_sensitivity": {
+          "0.001": -0.4583212465163722,
+          "0.0025": -0.6129042695414016
+        },
+        "cancelled_orders": 0,
+        "unfinished_positions": 1
+      }
+    },
+    {
+      "config": {
+        "entry_time_et": "09:40",
+        "crash_threshold": -0.06,
+        "tp": 0.02
+      },
+      "metrics": {
+        "trades": 112,
+        "cum": -0.14845391632171256,
+        "mdd": -0.48332457927765504,
+        "mdd_marked_rth_close_and_exits": null,
+        "win": 0.6964285714285714,
+        "mean": -0.000735736509541733,
+        "std": 0.03666674526169177,
+        "worst_trade": {
+          "symbol": "ABSI",
+          "entry": "2026-07-16T09:40:00-04:00",
+          "exit": "2026-07-17T09:30:00-04:00",
+          "return_": -0.12830601092896177,
+          "exit_type": "다음 시가"
+        },
+        "cum_without_top_3": -0.19756910645388392,
+        "cost_sensitivity": {
+          "0.001": -0.31934637852515013,
+          "0.0025": -0.5135897261991107
+        },
+        "cancelled_orders": 0,
+        "unfinished_positions": 1
+      }
+    },
+    {
+      "config": {
+        "entry_time_et": "09:40",
+        "crash_threshold": -0.06,
+        "tp": 0.025
+      },
+      "metrics": {
+        "trades": 112,
+        "cum": -0.16053005892216732,
+        "mdd": -0.5834190219670196,
+        "mdd_marked_rth_close_and_exits": null,
+        "win": 0.6428571428571429,
+        "mean": -0.0007274033324742311,
+        "std": 0.04014270681300179,
+        "worst_trade": {
+          "symbol": "ABSI",
+          "entry": "2026-07-16T09:40:00-04:00",
+          "exit": "2026-07-17T09:30:00-04:00",
+          "return_": -0.12830601092896177,
+          "exit_type": "다음 시가"
+        },
+        "cum_without_top_3": -0.22823278765293342,
+        "cost_sensitivity": {
+          "0.001": -0.3289990213497602,
+          "0.0025": -0.5204877202611249
+        },
+        "cancelled_orders": 0,
+        "unfinished_positions": 1
+      }
+    },
+    {
+      "config": {
+        "entry_time_et": "09:40",
+        "crash_threshold": -0.07,
+        "tp": 0.015
+      },
+      "metrics": {
+        "trades": 112,
+        "cum": 0.10411835932759916,
+        "mdd": -0.3794805787554838,
+        "mdd_marked_rth_close_and_exits": null,
+        "win": 0.8035714285714286,
+        "mean": 0.0014427398556498153,
+        "std": 0.03263107635482275,
+        "worst_trade": {
+          "symbol": "CHRN",
+          "entry": "2026-12-09T09:40:00-05:00",
+          "exit": "2026-12-10T09:30:00-05:00",
+          "return_": -0.12493923189110356,
+          "exit_type": "다음 시가"
+        },
+        "cum_without_top_3": 0.04742547399136532,
+        "cost_sensitivity": {
+          "0.001": -0.11746155115060919,
+          "0.0025": -0.36931832138865983
+        },
+        "cancelled_orders": 0,
+        "unfinished_positions": 1
+      }
+    },
+    {
+      "config": {
+        "entry_time_et": "09:40",
+        "crash_threshold": -0.07,
+        "tp": 0.02
+      },
+      "metrics": {
+        "trades": 112,
+        "cum": 0.006155672789392774,
+        "mdd": -0.3929362267111661,
+        "mdd_marked_rth_close_and_exits": -0.42005995747730995,
+        "win": 0.7410714285714286,
+        "mean": 0.0008103229546125182,
+        "std": 0.03805456431756534,
+        "worst_trade": {
+          "symbol": "CHRN",
+          "entry": "2026-12-09T09:40:00-05:00",
+          "exit": "2026-12-10T09:30:00-05:00",
+          "return_": -0.12493923189110356,
+          "exit_type": "다음 시가"
+        },
+        "cum_without_top_3": -0.05345724243684902,
+        "cost_sensitivity": {
+          "0.001": -0.1957646032574597,
+          "0.0025": -0.4252754305746974
+        },
+        "cancelled_orders": 0,
+        "unfinished_positions": 1
+      }
+    },
+    {
+      "config": {
+        "entry_time_et": "09:40",
+        "crash_threshold": -0.07,
+        "tp": 0.025
+      },
+      "metrics": {
+        "trades": 112,
+        "cum": 0.06483658544197879,
+        "mdd": -0.4738323000567025,
+        "mdd_marked_rth_close_and_exits": null,
+        "win": 0.6964285714285714,
+        "mean": 0.0014507965005734838,
+        "std": 0.041366118681834645,
+        "worst_trade": {
+          "symbol": "CHRN",
+          "entry": "2026-12-09T09:40:00-05:00",
+          "exit": "2026-12-10T09:30:00-05:00",
+          "return_": -0.12493923189110356,
+          "exit_type": "다음 시가"
+        },
+        "cum_without_top_3": -0.021041823014445904,
+        "cost_sensitivity": {
+          "0.001": -0.14886006517784034,
+          "0.0025": -0.39175640049832094
+        },
+        "cancelled_orders": 0,
+        "unfinished_positions": 1
+      }
+    },
+    {
+      "config": {
+        "entry_time_et": "09:40",
+        "crash_threshold": -0.08,
+        "tp": 0.015
+      },
+      "metrics": {
+        "trades": 109,
+        "cum": -0.2430306974129114,
+        "mdd": -0.5230073980294463,
+        "mdd_marked_rth_close_and_exits": null,
+        "win": 0.7889908256880734,
+        "mean": -0.001596038202595182,
+        "std": 0.04183392561113293,
+        "worst_trade": {
+          "symbol": "ADIG",
+          "entry": "2026-11-12T09:40:00-05:00",
+          "exit": "2026-11-13T09:30:00-05:00",
+          "return_": -0.24630924630924633,
+          "exit_type": "다음 시가"
+        },
+        "cum_without_top_3": -0.30095055042505237,
+        "cost_sensitivity": {
+          "0.001": -0.39130176946122086,
+          "0.0025": -0.561078068015803
+        },
+        "cancelled_orders": 0,
+        "unfinished_positions": 1
+      }
+    },
+    {
+      "config": {
+        "entry_time_et": "09:40",
+        "crash_threshold": -0.08,
+        "tp": 0.02
+      },
+      "metrics": {
+        "trades": 109,
+        "cum": -0.2194638381697568,
+        "mdd": -0.5661979340961141,
+        "mdd_marked_rth_close_and_exits": null,
+        "win": 0.7247706422018348,
+        "mean": -0.0011936658326013453,
+        "std": 0.04460652881331927,
+        "worst_trade": {
+          "symbol": "ADIG",
+          "entry": "2026-11-12T09:40:00-05:00",
+          "exit": "2026-11-13T09:30:00-05:00",
+          "return_": -0.24630924630924633,
+          "exit_type": "다음 시가"
+        },
+        "cum_without_top_3": -0.2827203176645703,
+        "cost_sensitivity": {
+          "0.001": -0.3723510597407176,
+          "0.0025": -0.5474130338401142
+        },
+        "cancelled_orders": 0,
+        "unfinished_positions": 1
+      }
+    },
+    {
+      "config": {
+        "entry_time_et": "09:40",
+        "crash_threshold": -0.08,
+        "tp": 0.025
+      },
+      "metrics": {
+        "trades": 109,
+        "cum": -0.37501579912310967,
+        "mdd": -0.6441909799742336,
+        "mdd_marked_rth_close_and_exits": null,
+        "win": 0.6605504587155964,
+        "mean": -0.003054791864547791,
+        "std": 0.04825927593939076,
+        "worst_trade": {
+          "symbol": "ADIG",
+          "entry": "2026-11-12T09:40:00-05:00",
+          "exit": "2026-11-13T09:30:00-05:00",
+          "return_": -0.24630924630924633,
+          "exit_type": "다음 시가"
+        },
+        "cum_without_top_3": -0.43598019950460076,
+        "cost_sensitivity": {
+          "0.001": -0.4974343399550376,
+          "0.0025": -0.6376084578714856
+        },
+        "cancelled_orders": 0,
+        "unfinished_positions": 1
+      }
+    },
+    {
+      "config": {
+        "entry_time_et": "09:45",
+        "crash_threshold": -0.06,
+        "tp": 0.015
+      },
+      "metrics": {
+        "trades": 113,
+        "cum": -0.10781308914510668,
+        "mdd": -0.4637601440275879,
+        "mdd_marked_rth_close_and_exits": null,
+        "win": 0.7522123893805309,
+        "mean": -0.00041805294914272717,
+        "std": 0.033470826727287274,
+        "worst_trade": {
+          "symbol": "AMN",
+          "entry": "2026-11-06T09:45:00-05:00",
+          "exit": "2026-11-09T09:30:00-05:00",
+          "return_": -0.1531384651216956,
+          "exit_type": "다음 시가"
+        },
+        "cum_without_top_3": -0.15525157611827523,
+        "cost_sensitivity": {
+          "0.001": -0.28828640475765355,
+          "0.0025": -0.4929171132927498
+        },
+        "cancelled_orders": 0,
+        "unfinished_positions": 1
+      }
+    },
+    {
+      "config": {
+        "entry_time_et": "09:45",
+        "crash_threshold": -0.06,
+        "tp": 0.02
+      },
+      "metrics": {
+        "trades": 113,
+        "cum": -0.44197941722388445,
+        "mdd": -0.6427797906700083,
+        "mdd_marked_rth_close_and_exits": null,
+        "win": 0.6371681415929203,
+        "mean": -0.00435767517237922,
+        "std": 0.038925676152415795,
+        "worst_trade": {
+          "symbol": "AMN",
+          "entry": "2026-11-06T09:45:00-05:00",
+          "exit": "2026-11-09T09:30:00-05:00",
+          "return_": -0.1531384651216956,
+          "exit_type": "다음 시가"
+        },
+        "cum_without_top_3": -0.47681714680678966,
+        "cost_sensitivity": {
+          "0.001": -0.5548569135515957,
+          "0.0025": -0.682843713000636
+        },
+        "cancelled_orders": 0,
+        "unfinished_positions": 1
+      }
+    },
+    {
+      "config": {
+        "entry_time_et": "09:45",
+        "crash_threshold": -0.06,
+        "tp": 0.025
+      },
+      "metrics": {
+        "trades": 113,
+        "cum": -0.5932969668841594,
+        "mdd": -0.661133845635197,
+        "mdd_marked_rth_close_and_exits": null,
+        "win": 0.5752212389380531,
+        "mean": -0.0069044414322474035,
+        "std": 0.044344797916633885,
+        "worst_trade": {
+          "symbol": "AMN",
+          "entry": "2026-11-06T09:45:00-05:00",
+          "exit": "2026-11-09T09:30:00-05:00",
+          "return_": -0.1531384651216956,
+          "exit_type": "다음 시가"
+        },
+        "cum_without_top_3": -0.6223988505247404,
+        "cost_sensitivity": {
+          "0.001": -0.6755656529218927,
+          "0.0025": -0.7688464764996826
+        },
+        "cancelled_orders": 0,
+        "unfinished_positions": 1
+      }
+    },
+    {
+      "config": {
+        "entry_time_et": "09:45",
+        "crash_threshold": -0.07,
+        "tp": 0.015
+      },
+      "metrics": {
+        "trades": 113,
+        "cum": 0.025131776782764126,
+        "mdd": -0.4508442180678691,
+        "mdd_marked_rth_close_and_exits": null,
+        "win": 0.7787610619469026,
+        "mean": 0.0008064895681687959,
+        "std": 0.03335349347963793,
+        "worst_trade": {
+          "symbol": "AMN",
+          "entry": "2026-11-06T09:45:00-05:00",
+          "exit": "2026-11-09T09:30:00-05:00",
+          "return_": -0.1531384651216956,
+          "exit_type": "다음 시가"
+        },
+        "cum_without_top_3": -0.044089334368785926,
+        "cost_sensitivity": {
+          "0.001": -0.18223388667276708,
+          "0.0025": -0.41735663872468354
+        },
+        "cancelled_orders": 0,
+        "unfinished_positions": 1
+      }
+    },
+    {
+      "config": {
+        "entry_time_et": "09:45",
+        "crash_threshold": -0.07,
+        "tp": 0.02
+      },
+      "metrics": {
+        "trades": 113,
+        "cum": -0.2579575879201762,
+        "mdd": -0.596587789080667,
+        "mdd_marked_rth_close_and_exits": null,
+        "win": 0.6814159292035398,
+        "mean": -0.0018655897473516946,
+        "std": 0.03840760781805444,
+        "worst_trade": {
+          "symbol": "AMN",
+          "entry": "2026-11-06T09:45:00-05:00",
+          "exit": "2026-11-09T09:30:00-05:00",
+          "return_": -0.1531384651216956,
+          "exit_type": "다음 시가"
+        },
+        "cum_without_top_3": -0.3083081630156448,
+        "cost_sensitivity": {
+          "0.001": -0.4080593802731505,
+          "0.0025": -0.5782531622033178
+        },
+        "cancelled_orders": 0,
+        "unfinished_positions": 1
+      }
+    },
+    {
+      "config": {
+        "entry_time_et": "09:45",
+        "crash_threshold": -0.07,
+        "tp": 0.025
+      },
+      "metrics": {
+        "trades": 113,
+        "cum": -0.4794226616260714,
+        "mdd": -0.5899106035978158,
+        "mdd_marked_rth_close_and_exits": null,
+        "win": 0.6106194690265486,
+        "mean": -0.004772065703290575,
+        "std": 0.04355591775843803,
+        "worst_trade": {
+          "symbol": "AMN",
+          "entry": "2026-11-06T09:45:00-05:00",
+          "exit": "2026-11-09T09:30:00-05:00",
+          "return_": -0.1531384651216956,
+          "exit_type": "다음 시가"
+        },
+        "cum_without_top_3": -0.5171130298665525,
+        "cost_sensitivity": {
+          "0.001": -0.5847260651461651,
+          "0.0025": -0.7041249358342596
+        },
+        "cancelled_orders": 0,
+        "unfinished_positions": 1
+      }
+    },
+    {
+      "config": {
+        "entry_time_et": "09:45",
+        "crash_threshold": -0.08,
+        "tp": 0.015
+      },
+      "metrics": {
+        "trades": 111,
+        "cum": -0.44645451576763207,
+        "mdd": -0.5957885245442265,
+        "mdd_marked_rth_close_and_exits": null,
+        "win": 0.7387387387387387,
+        "mean": -0.004331612148133281,
+        "std": 0.0425502026577731,
+        "worst_trade": {
+          "symbol": "CORZW",
+          "entry": "2026-10-14T09:45:00-04:00",
+          "exit": "2026-10-15T09:30:00-04:00",
+          "return_": -0.2322165957393072,
+          "exit_type": "다음 시가"
+        },
+        "cum_without_top_3": -0.4758870930934441,
+        "cost_sensitivity": {
+          "0.001": -0.5566569496276286,
+          "0.0025": -0.6822252596202766
+        },
+        "cancelled_orders": 0,
+        "unfinished_positions": 1
+      }
+    },
+    {
+      "config": {
+        "entry_time_et": "09:45",
+        "crash_threshold": -0.08,
+        "tp": 0.02
+      },
+      "metrics": {
+        "trades": 111,
+        "cum": -0.37732506108094876,
+        "mdd": -0.6051574866223739,
+        "mdd_marked_rth_close_and_exits": null,
+        "win": 0.6936936936936937,
+        "mean": -0.0031928503569529833,
+        "std": 0.04447773852201656,
+        "worst_trade": {
+          "symbol": "CORZW",
+          "entry": "2026-10-14T09:45:00-04:00",
+          "exit": "2026-10-15T09:30:00-04:00",
+          "return_": -0.2322165957393072,
+          "exit_type": "다음 시가"
+        },
+        "cum_without_top_3": -0.41619922058272674,
+        "cost_sensitivity": {
+          "0.001": -0.5012901113381392,
+          "0.0025": -0.6425400031392962
+        },
+        "cancelled_orders": 0,
+        "unfinished_positions": 1
+      }
+    },
+    {
+      "config": {
+        "entry_time_et": "09:45",
+        "crash_threshold": -0.08,
+        "tp": 0.025
+      },
+      "metrics": {
+        "trades": 111,
+        "cum": -0.4539749046013841,
+        "mdd": -0.6082578876983706,
+        "mdd_marked_rth_close_and_exits": null,
+        "win": 0.6576576576576577,
+        "mean": -0.004142753134398585,
+        "std": 0.049191126358791075,
+        "worst_trade": {
+          "symbol": "CORZW",
+          "entry": "2026-10-14T09:45:00-04:00",
+          "exit": "2026-10-15T09:30:00-04:00",
+          "return_": -0.2322165957393072,
+          "exit_type": "다음 시가"
+        },
+        "cum_without_top_3": -0.49304606340093415,
+        "cost_sensitivity": {
+          "0.001": -0.562680144144635,
+          "0.0025": -0.686542501251316
+        },
+        "cancelled_orders": 0,
+        "unfinished_positions": 1
+      }
+    }
+  ],
+  "auxiliary": {
+    "screened_events": 21119,
+    "missing_minute_pair": 42,
+    "official_vs_minute_prevclose_above_1pct": 251
+  }
+}

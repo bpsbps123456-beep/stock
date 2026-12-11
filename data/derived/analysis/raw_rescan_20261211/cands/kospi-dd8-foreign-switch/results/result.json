@@ -1,0 +1,1086 @@
+{
+  "id": "kospi-dd8-foreign-switch",
+  "source_folder": "data/derived/analysis/kospi_investor_flow_20261204",
+  "rule": "당일 코스피 종가가 당일 포함 20거래일 최고 종가 대비 8% 이상 하락하고 외국인 순매수면 다음 226490 시가 신규 매수. 외국인 순매도 다음 시가 전량 청산. 한 자리, 세전 분배금 배당락일 시가 재투자.",
+  "window": {
+    "start": "2026-01-01",
+    "end": "2026-12-10",
+    "timezone": "Asia/Seoul"
+  },
+  "baseline_rule_metrics": {
+    "trades": 15,
+    "closed_trades": 15,
+    "cum": 0.11894979762644642,
+    "mdd": -0.11699168442108832,
+    "win": 0.4666666666666667,
+    "mean": 0.008772471021362197,
+    "std": 0.05239719130706142,
+    "worst_trade": {
+      "entry": "2026-07-15",
+      "exit_or_mark": "2026-07-20",
+      "closed": true,
+      "return": -0.09356177218578487
+    },
+    "cum_without_top_3": -0.11102529095369729,
+    "removed_top_trades": [
+      {
+        "entry": "2026-07-31",
+        "exit_or_mark": "2026-08-04",
+        "closed": true,
+        "return": 0.13647426981919342
+      },
+      {
+        "entry": "2026-11-30",
+        "exit_or_mark": "2026-12-07",
+        "closed": true,
+        "return": 0.061017929438981655
+      },
+      {
+        "entry": "2026-07-21",
+        "exit_or_mark": "2026-07-27",
+        "closed": true,
+        "return": 0.04385185185185203
+      }
+    ],
+    "mdd_close": -0.12453746113600528,
+    "mdd_open_close": -0.12453746113600528,
+    "q3": {
+      "cum": 0.07332456952333288
+    },
+    "q4": {
+      "cum": 0.053080370567955226
+    },
+    "h1_aux": {
+      "trades": 3,
+      "cum": -0.010039164424355596,
+      "mdd_close": -0.04447177756778076
+    },
+    "h2": {
+      "trades": 12,
+      "cum": 0.13029703541332305,
+      "mdd": -0.10803712243276953,
+      "mdd_close": -0.10803712243276953,
+      "mdd_open_close": -0.11462008552609715
+    },
+    "cost_sensitivity": {
+      "0.001": 0.08586353442946626,
+      "0.0025": 0.038000906622325026
+    }
+  },
+  "max_point": {
+    "ties": 1,
+    "rows": [
+      {
+        "config": {
+          "flow_days": 1,
+          "peak_days": 25,
+          "drawdown": 0.05
+        },
+        "trades": 20,
+        "cum": 0.32230876340079173,
+        "mdd": -0.10803712243276964,
+        "mdd_close": -0.10803712243276964,
+        "mdd_open_close": -0.11462008552609715
+      }
+    ],
+    "mean": {
+      "cum": 0.32230876340079173,
+      "mdd": -0.10803712243276964,
+      "trades": 20.0
+    },
+    "worst": {
+      "cum": 0.32230876340079173,
+      "mdd": -0.10803712243276964,
+      "trades": 20
+    }
+  },
+  "vol_adjusted_best": {
+    "ties": 1,
+    "rows": [
+      {
+        "config": {
+          "flow_days": 1,
+          "peak_days": 25,
+          "drawdown": 0.05
+        },
+        "trades": 20,
+        "cum": 0.32230876340079173,
+        "mdd": -0.10803712243276964,
+        "mdd_close": -0.10803712243276964,
+        "mdd_open_close": -0.11462008552609715,
+        "return_over_abs_mdd": 2.9833149582576217
+      }
+    ],
+    "mean": {
+      "cum": 0.32230876340079173,
+      "mdd": -0.10803712243276964,
+      "trades": 20.0
+    },
+    "worst": {
+      "cum": 0.32230876340079173,
+      "mdd": -0.10803712243276964,
+      "trades": 20
+    }
+  },
+  "zero_drawdown": {
+    "label": "한 번도 안 진 설정(거래 단위)",
+    "rows": []
+  },
+  "forward": {
+    "train_start": "2026-07-01",
+    "train_exit_before": "2026-09-30",
+    "test_start": "2026-10-01",
+    "test_end": "2026-12-10",
+    "raw_winner": {
+      "ties": 1,
+      "rows": [
+        {
+          "config": {
+            "flow_days": 1,
+            "peak_days": 25,
+            "drawdown": 0.05
+          },
+          "trades": 6,
+          "cum": 0.05308037056795567,
+          "mdd": -0.042372998566659104,
+          "mdd_close": -0.06985139365983684,
+          "mdd_open_close": -0.07278969957081549,
+          "train": {
+            "config": {
+              "flow_days": 1,
+              "peak_days": 25,
+              "drawdown": 0.05
+            },
+            "trades": 8,
+            "cum": 0.16867588150397195,
+            "mdd": -0.10803712243276953
+          }
+        }
+      ],
+      "mean": {
+        "cum": 0.05308037056795567,
+        "mdd": -0.042372998566659104,
+        "trades": 6.0
+      },
+      "worst": {
+        "cum": 0.05308037056795567,
+        "mdd": -0.042372998566659104,
+        "trades": 6
+      }
+    },
+    "vol_adjusted_winner": null,
+    "max_completed_train_trades": 8,
+    "rolling_months": {
+      "2026-07": {
+        "train_start": "2026-05-01",
+        "train_exit_before": "2026-07-01",
+        "test_start": "2026-07-01",
+        "test_end": "2026-07-31",
+        "raw_winner": {
+          "ties": 3,
+          "rows": [
+            {
+              "config": {
+                "flow_days": 1,
+                "peak_days": 15,
+                "drawdown": 0.05
+              },
+              "trades": 4,
+              "cum": 0.09828896625387973,
+              "mdd": -0.10803712243276953,
+              "mdd_close": -0.10803712243276953,
+              "mdd_open_close": -0.11462008552609715,
+              "train": {
+                "config": {
+                  "flow_days": 1,
+                  "peak_days": 15,
+                  "drawdown": 0.05
+                },
+                "trades": 1,
+                "cum": 0.03582191391368594,
+                "mdd": 0.0
+              }
+            },
+            {
+              "config": {
+                "flow_days": 1,
+                "peak_days": 20,
+                "drawdown": 0.05
+              },
+              "trades": 4,
+              "cum": 0.09828896625387973,
+              "mdd": -0.10803712243276953,
+              "mdd_close": -0.10803712243276953,
+              "mdd_open_close": -0.11462008552609715,
+              "train": {
+                "config": {
+                  "flow_days": 1,
+                  "peak_days": 20,
+                  "drawdown": 0.05
+                },
+                "trades": 1,
+                "cum": 0.03582191391368594,
+                "mdd": 0.0
+              }
+            },
+            {
+              "config": {
+                "flow_days": 1,
+                "peak_days": 25,
+                "drawdown": 0.05
+              },
+              "trades": 4,
+              "cum": 0.09828896625387973,
+              "mdd": -0.10803712243276953,
+              "mdd_close": -0.10803712243276953,
+              "mdd_open_close": -0.11462008552609715,
+              "train": {
+                "config": {
+                  "flow_days": 1,
+                  "peak_days": 25,
+                  "drawdown": 0.05
+                },
+                "trades": 1,
+                "cum": 0.03582191391368594,
+                "mdd": 0.0
+              }
+            }
+          ],
+          "mean": {
+            "cum": 0.09828896625387973,
+            "mdd": -0.10803712243276953,
+            "trades": 4.0
+          },
+          "worst": {
+            "cum": 0.09828896625387973,
+            "mdd": -0.10803712243276953,
+            "trades": 4
+          }
+        }
+      },
+      "2026-08": {
+        "train_start": "2026-06-01",
+        "train_exit_before": "2026-08-01",
+        "test_start": "2026-08-01",
+        "test_end": "2026-08-31",
+        "raw_winner": {
+          "ties": 3,
+          "rows": [
+            {
+              "config": {
+                "flow_days": 1,
+                "peak_days": 15,
+                "drawdown": 0.05
+              },
+              "trades": 3,
+              "cum": 0.012332086646829055,
+              "mdd": -0.025356403120815663,
+              "mdd_close": -0.07315539407490224,
+              "mdd_open_close": -0.09087793845521208,
+              "train": {
+                "config": {
+                  "flow_days": 1,
+                  "peak_days": 15,
+                  "drawdown": 0.05
+                },
+                "trades": 4,
+                "cum": -0.03556993469026848,
+                "mdd": -0.10803712243276964
+              }
+            },
+            {
+              "config": {
+                "flow_days": 1,
+                "peak_days": 20,
+                "drawdown": 0.05
+              },
+              "trades": 3,
+              "cum": 0.012332086646829055,
+              "mdd": -0.025356403120815663,
+              "mdd_close": -0.07315539407490224,
+              "mdd_open_close": -0.09087793845521208,
+              "train": {
+                "config": {
+                  "flow_days": 1,
+                  "peak_days": 20,
+                  "drawdown": 0.05
+                },
+                "trades": 4,
+                "cum": -0.03556993469026848,
+                "mdd": -0.10803712243276964
+              }
+            },
+            {
+              "config": {
+                "flow_days": 1,
+                "peak_days": 25,
+                "drawdown": 0.05
+              },
+              "trades": 4,
+              "cum": 0.03803025417507366,
+              "mdd": -0.025356403120815663,
+              "mdd_close": -0.07315539407490224,
+              "mdd_open_close": -0.09087793845521208,
+              "train": {
+                "config": {
+                  "flow_days": 1,
+                  "peak_days": 25,
+                  "drawdown": 0.05
+                },
+                "trades": 4,
+                "cum": -0.03556993469026848,
+                "mdd": -0.10803712243276964
+              }
+            }
+          ],
+          "mean": {
+            "cum": 0.02089814248957726,
+            "mdd": -0.025356403120815663,
+            "trades": 3.3333333333333335
+          },
+          "worst": {
+            "cum": 0.012332086646829055,
+            "mdd": -0.025356403120815663,
+            "trades": 3
+          }
+        }
+      },
+      "2026-09": {
+        "train_start": "2026-07-01",
+        "train_exit_before": "2026-09-01",
+        "test_start": "2026-09-01",
+        "test_end": "2026-09-30",
+        "raw_winner": {
+          "ties": 1,
+          "rows": [
+            {
+              "config": {
+                "flow_days": 1,
+                "peak_days": 25,
+                "drawdown": 0.05
+              },
+              "trades": 1,
+              "cum": 0.061881369601876735,
+              "mdd": 0.0,
+              "mdd_close": -0.005791640499616446,
+              "mdd_open_close": -0.011996394147424039,
+              "train": {
+                "config": {
+                  "flow_days": 1,
+                  "peak_days": 25,
+                  "drawdown": 0.05
+                },
+                "trades": 7,
+                "cum": 0.10057103830923664,
+                "mdd": -0.10803712243276953
+              }
+            }
+          ],
+          "mean": {
+            "cum": 0.061881369601876735,
+            "mdd": 0.0,
+            "trades": 1.0
+          },
+          "worst": {
+            "cum": 0.061881369601876735,
+            "mdd": 0.0,
+            "trades": 1
+          }
+        }
+      },
+      "2026-10": {
+        "train_start": "2026-08-01",
+        "train_exit_before": "2026-10-01",
+        "test_start": "2026-10-01",
+        "test_end": "2026-10-31",
+        "raw_winner": {
+          "ties": 1,
+          "rows": [
+            {
+              "config": {
+                "flow_days": 1,
+                "peak_days": 25,
+                "drawdown": 0.05
+              },
+              "trades": 3,
+              "cum": 0.006171019466319594,
+              "mdd": -0.028962929732154308,
+              "mdd_close": -0.048009151061834454,
+              "mdd_open_close": -0.05977922077922071,
+              "train": {
+                "config": {
+                  "flow_days": 1,
+                  "peak_days": 25,
+                  "drawdown": 0.05
+                },
+                "trades": 5,
+                "cum": 0.10226498799161088,
+                "mdd": -0.025356403120815663
+              }
+            }
+          ],
+          "mean": {
+            "cum": 0.006171019466319594,
+            "mdd": -0.028962929732154308,
+            "trades": 3.0
+          },
+          "worst": {
+            "cum": 0.006171019466319594,
+            "mdd": -0.028962929732154308,
+            "trades": 3
+          }
+        }
+      },
+      "2026-11": {
+        "train_start": "2026-09-01",
+        "train_exit_before": "2026-11-01",
+        "test_start": "2026-11-01",
+        "test_end": "2026-11-30",
+        "raw_winner": {
+          "ties": 3,
+          "rows": [
+            {
+              "config": {
+                "flow_days": 1,
+                "peak_days": 15,
+                "drawdown": 0.05
+              },
+              "trades": 3,
+              "cum": 0.03833035513173755,
+              "mdd": -0.017274279401426007,
+              "mdd_close": -0.035936710725653964,
+              "mdd_open_close": -0.04653270613095695,
+              "train": {
+                "config": {
+                  "flow_days": 1,
+                  "peak_days": 15,
+                  "drawdown": 0.05
+                },
+                "trades": 3,
+                "cum": 0.07576719527076858,
+                "mdd": -0.022298456260720245
+              }
+            },
+            {
+              "config": {
+                "flow_days": 1,
+                "peak_days": 20,
+                "drawdown": 0.05
+              },
+              "trades": 3,
+              "cum": 0.03833035513173755,
+              "mdd": -0.017274279401426007,
+              "mdd_close": -0.035936710725653964,
+              "mdd_open_close": -0.04653270613095695,
+              "train": {
+                "config": {
+                  "flow_days": 1,
+                  "peak_days": 20,
+                  "drawdown": 0.05
+                },
+                "trades": 3,
+                "cum": 0.07576719527076858,
+                "mdd": -0.022298456260720245
+              }
+            },
+            {
+              "config": {
+                "flow_days": 1,
+                "peak_days": 25,
+                "drawdown": 0.05
+              },
+              "trades": 3,
+              "cum": 0.03833035513173755,
+              "mdd": -0.017274279401426007,
+              "mdd_close": -0.035936710725653964,
+              "mdd_open_close": -0.04653270613095695,
+              "train": {
+                "config": {
+                  "flow_days": 1,
+                  "peak_days": 25,
+                  "drawdown": 0.05
+                },
+                "trades": 3,
+                "cum": 0.07576719527076858,
+                "mdd": -0.022298456260720245
+              }
+            }
+          ],
+          "mean": {
+            "cum": 0.03833035513173755,
+            "mdd": -0.017274279401426007,
+            "trades": 3.0
+          },
+          "worst": {
+            "cum": 0.03833035513173755,
+            "mdd": -0.017274279401426007,
+            "trades": 3
+          }
+        }
+      },
+      "2026-12": {
+        "train_start": "2026-10-01",
+        "train_exit_before": "2026-12-01",
+        "test_start": "2026-12-01",
+        "test_end": "2026-12-10",
+        "raw_winner": {
+          "ties": 1,
+          "rows": [
+            {
+              "config": {
+                "flow_days": 1,
+                "peak_days": 15,
+                "drawdown": 0.12
+              },
+              "trades": 0,
+              "cum": 0.0,
+              "mdd": 0.0,
+              "mdd_close": 0.0,
+              "mdd_open_close": 0.0,
+              "train": {
+                "config": {
+                  "flow_days": 1,
+                  "peak_days": 15,
+                  "drawdown": 0.12
+                },
+                "trades": 4,
+                "cum": 0.009965344623737993,
+                "mdd": -0.042372998566659104
+              }
+            }
+          ],
+          "mean": {
+            "cum": 0.0,
+            "mdd": 0.0,
+            "trades": 0.0
+          },
+          "worst": {
+            "cum": 0.0,
+            "mdd": 0.0,
+            "trades": 0
+          }
+        }
+      }
+    }
+  },
+  "monthly": {
+    "2026-01": 0.0,
+    "2026-02": 0.0,
+    "2026-03": -0.03623589962761109,
+    "2026-04": 0.027181688125894388,
+    "2026-05": 0.0,
+    "2026-06": 0.0,
+    "2026-07": 0.0982889662538795,
+    "2026-08": -0.02273026270645051,
+    "2026-09": 0.0,
+    "2026-10": 0.006171019466319372,
+    "2026-11": 0.02399096278348023,
+    "2026-12": 0.02210047358157663
+  },
+  "configs_tested": 27,
+  "overfit_line": null,
+  "grid_results": [
+    {
+      "config": {
+        "flow_days": 1,
+        "peak_days": 15,
+        "drawdown": 0.05
+      },
+      "trades": 19,
+      "cum": 0.2895728079801625,
+      "mdd": -0.10803712243276964,
+      "mdd_close": -0.10803712243276964,
+      "mdd_open_close": -0.11462008552609715
+    },
+    {
+      "config": {
+        "flow_days": 1,
+        "peak_days": 15,
+        "drawdown": 0.08
+      },
+      "trades": 15,
+      "cum": 0.11894979762644642,
+      "mdd": -0.11699168442108832,
+      "mdd_close": -0.12453746113600528,
+      "mdd_open_close": -0.12453746113600528
+    },
+    {
+      "config": {
+        "flow_days": 1,
+        "peak_days": 15,
+        "drawdown": 0.12
+      },
+      "trades": 10,
+      "cum": 0.02996500860564444,
+      "mdd": -0.14035819973585084,
+      "mdd_close": -0.1477042971226571,
+      "mdd_open_close": -0.1477042971226571
+    },
+    {
+      "config": {
+        "flow_days": 1,
+        "peak_days": 20,
+        "drawdown": 0.05
+      },
+      "trades": 19,
+      "cum": 0.2895728079801625,
+      "mdd": -0.10803712243276964,
+      "mdd_close": -0.10803712243276964,
+      "mdd_open_close": -0.11462008552609715
+    },
+    {
+      "config": {
+        "flow_days": 1,
+        "peak_days": 20,
+        "drawdown": 0.08
+      },
+      "trades": 15,
+      "cum": 0.11894979762644642,
+      "mdd": -0.11699168442108832,
+      "mdd_close": -0.12453746113600528,
+      "mdd_open_close": -0.12453746113600528
+    },
+    {
+      "config": {
+        "flow_days": 1,
+        "peak_days": 20,
+        "drawdown": 0.12
+      },
+      "trades": 13,
+      "cum": 0.11546175514764023,
+      "mdd": -0.14035819973585084,
+      "mdd_close": -0.1477042971226571,
+      "mdd_open_close": -0.1477042971226571
+    },
+    {
+      "config": {
+        "flow_days": 1,
+        "peak_days": 25,
+        "drawdown": 0.05
+      },
+      "trades": 20,
+      "cum": 0.32230876340079173,
+      "mdd": -0.10803712243276964,
+      "mdd_close": -0.10803712243276964,
+      "mdd_open_close": -0.11462008552609715
+    },
+    {
+      "config": {
+        "flow_days": 1,
+        "peak_days": 25,
+        "drawdown": 0.08
+      },
+      "trades": 15,
+      "cum": 0.11894979762644642,
+      "mdd": -0.11699168442108832,
+      "mdd_close": -0.12453746113600528,
+      "mdd_open_close": -0.12453746113600528
+    },
+    {
+      "config": {
+        "flow_days": 1,
+        "peak_days": 25,
+        "drawdown": 0.12
+      },
+      "trades": 15,
+      "cum": 0.11894979762644642,
+      "mdd": -0.11699168442108832,
+      "mdd_close": -0.12453746113600528,
+      "mdd_open_close": -0.12453746113600528
+    },
+    {
+      "config": {
+        "flow_days": 3,
+        "peak_days": 15,
+        "drawdown": 0.05
+      },
+      "trades": 10,
+      "cum": -0.1884584034894894,
+      "mdd": -0.29257356076589625,
+      "mdd_close": -0.29345467730238595,
+      "mdd_open_close": -0.2955385582603578
+    },
+    {
+      "config": {
+        "flow_days": 3,
+        "peak_days": 15,
+        "drawdown": 0.08
+      },
+      "trades": 8,
+      "cum": -0.1416981187172428,
+      "mdd": -0.25181229616006573,
+      "mdd_close": -0.25274418182575464,
+      "mdd_open_close": -0.25494813409916517
+    },
+    {
+      "config": {
+        "flow_days": 3,
+        "peak_days": 15,
+        "drawdown": 0.12
+      },
+      "trades": 6,
+      "cum": -0.1912353532729668,
+      "mdd": -0.1912353532729668,
+      "mdd_close": -0.19123535327296692,
+      "mdd_open_close": -0.19123535327296692
+    },
+    {
+      "config": {
+        "flow_days": 3,
+        "peak_days": 20,
+        "drawdown": 0.05
+      },
+      "trades": 10,
+      "cum": -0.1834882675693611,
+      "mdd": -0.28824105880715,
+      "mdd_close": -0.28912757157836955,
+      "mdd_open_close": -0.2912242148785885
+    },
+    {
+      "config": {
+        "flow_days": 3,
+        "peak_days": 20,
+        "drawdown": 0.08
+      },
+      "trades": 10,
+      "cum": -0.1834882675693611,
+      "mdd": -0.28824105880715,
+      "mdd_close": -0.28912757157836955,
+      "mdd_open_close": -0.2912242148785885
+    },
+    {
+      "config": {
+        "flow_days": 3,
+        "peak_days": 20,
+        "drawdown": 0.12
+      },
+      "trades": 7,
+      "cum": -0.24334894318833122,
+      "mdd": -0.24334894318833122,
+      "mdd_close": -0.24334894318833133,
+      "mdd_open_close": -0.24334894318833133
+    },
+    {
+      "config": {
+        "flow_days": 3,
+        "peak_days": 25,
+        "drawdown": 0.05
+      },
+      "trades": 10,
+      "cum": -0.1834882675693611,
+      "mdd": -0.28824105880715,
+      "mdd_close": -0.28912757157836955,
+      "mdd_open_close": -0.2912242148785885
+    },
+    {
+      "config": {
+        "flow_days": 3,
+        "peak_days": 25,
+        "drawdown": 0.08
+      },
+      "trades": 10,
+      "cum": -0.1834882675693611,
+      "mdd": -0.28824105880715,
+      "mdd_close": -0.28912757157836955,
+      "mdd_open_close": -0.2912242148785885
+    },
+    {
+      "config": {
+        "flow_days": 3,
+        "peak_days": 25,
+        "drawdown": 0.12
+      },
+      "trades": 9,
+      "cum": -0.17064815474954065,
+      "mdd": -0.2770482433919612,
+      "mdd_close": -0.27794869708227177,
+      "mdd_open_close": -0.28007831129454075
+    },
+    {
+      "config": {
+        "flow_days": 5,
+        "peak_days": 15,
+        "drawdown": 0.05
+      },
+      "trades": 8,
+      "cum": -0.11107165608182845,
+      "mdd": -0.17710039433233626,
+      "mdd_close": -0.19771476014471834,
+      "mdd_open_close": -0.2154526114236649
+    },
+    {
+      "config": {
+        "flow_days": 5,
+        "peak_days": 15,
+        "drawdown": 0.08
+      },
+      "trades": 5,
+      "cum": -0.15065962840081015,
+      "mdd": -0.15065962840081015,
+      "mdd_close": -0.16657424464291504,
+      "mdd_open_close": -0.16657424464291504
+    },
+    {
+      "config": {
+        "flow_days": 5,
+        "peak_days": 15,
+        "drawdown": 0.12
+      },
+      "trades": 5,
+      "cum": -0.15065962840081015,
+      "mdd": -0.15065962840081015,
+      "mdd_close": -0.16657424464291504,
+      "mdd_open_close": -0.16657424464291504
+    },
+    {
+      "config": {
+        "flow_days": 5,
+        "peak_days": 20,
+        "drawdown": 0.05
+      },
+      "trades": 8,
+      "cum": -0.10562757938689982,
+      "mdd": -0.17206069839268956,
+      "mdd_close": -0.19339868489455825,
+      "mdd_open_close": -0.21064779652104926
+    },
+    {
+      "config": {
+        "flow_days": 5,
+        "peak_days": 20,
+        "drawdown": 0.08
+      },
+      "trades": 7,
+      "cum": -0.17206069839268934,
+      "mdd": -0.17206069839268934,
+      "mdd_close": -0.19339868489455814,
+      "mdd_open_close": -0.21064779652104915
+    },
+    {
+      "config": {
+        "flow_days": 5,
+        "peak_days": 20,
+        "drawdown": 0.12
+      },
+      "trades": 5,
+      "cum": -0.15065962840081015,
+      "mdd": -0.15065962840081015,
+      "mdd_close": -0.16657424464291504,
+      "mdd_open_close": -0.16657424464291504
+    },
+    {
+      "config": {
+        "flow_days": 5,
+        "peak_days": 25,
+        "drawdown": 0.05
+      },
+      "trades": 8,
+      "cum": -0.14556217352929168,
+      "mdd": -0.2090289894783628,
+      "mdd_close": -0.2294142142322968,
+      "mdd_open_close": -0.2458931363311987
+    },
+    {
+      "config": {
+        "flow_days": 5,
+        "peak_days": 25,
+        "drawdown": 0.08
+      },
+      "trades": 7,
+      "cum": -0.2090289894783629,
+      "mdd": -0.2090289894783629,
+      "mdd_close": -0.22941421423229713,
+      "mdd_open_close": -0.2458931363311989
+    },
+    {
+      "config": {
+        "flow_days": 5,
+        "peak_days": 25,
+        "drawdown": 0.12
+      },
+      "trades": 6,
+      "cum": -0.15531780228526637,
+      "mdd": -0.15531780228526637,
+      "mdd_close": -0.1770872934764871,
+      "mdd_open_close": -0.1946852230457271
+    }
+  ],
+  "baseline_trade_log": [
+    {
+      "entry": "2026-03-05",
+      "exit_or_mark": "2026-03-06",
+      "closed": true,
+      "return": -0.021069127633640994
+    },
+    {
+      "entry": "2026-03-11",
+      "exit_or_mark": "2026-03-12",
+      "closed": true,
+      "return": -0.015493200206575963
+    },
+    {
+      "entry": "2026-04-06",
+      "exit_or_mark": "2026-04-07",
+      "closed": true,
+      "return": 0.027181688125894388
+    },
+    {
+      "entry": "2026-07-09",
+      "exit_or_mark": "2026-07-13",
+      "closed": true,
+      "return": -0.015969483416305663
+    },
+    {
+      "entry": "2026-07-15",
+      "exit_or_mark": "2026-07-20",
+      "closed": true,
+      "return": -0.09356177218578487
+    },
+    {
+      "entry": "2026-07-21",
+      "exit_or_mark": "2026-07-27",
+      "closed": true,
+      "return": 0.04385185185185203
+    },
+    {
+      "entry": "2026-07-31",
+      "exit_or_mark": "2026-08-04",
+      "closed": true,
+      "return": 0.13647426981919342
+    },
+    {
+      "entry": "2026-08-06",
+      "exit_or_mark": "2026-08-07",
+      "closed": true,
+      "return": -0.02341814906552575
+    },
+    {
+      "entry": "2026-08-12",
+      "exit_or_mark": "2026-08-20",
+      "closed": true,
+      "return": 0.038668996429385816
+    },
+    {
+      "entry": "2026-10-19",
+      "exit_or_mark": "2026-10-21",
+      "closed": true,
+      "return": 0.03618188251946197
+    },
+    {
+      "entry": "2026-10-22",
+      "exit_or_mark": "2026-10-26",
+      "closed": true,
+      "return": -0.022298456260720467
+    },
+    {
+      "entry": "2026-10-28",
+      "exit_or_mark": "2026-11-02",
+      "closed": true,
+      "return": -0.020532382744495203
+    },
+    {
+      "entry": "2026-11-11",
+      "exit_or_mark": "2026-11-16",
+      "closed": true,
+      "return": 0.01782729805013883
+    },
+    {
+      "entry": "2026-11-25",
+      "exit_or_mark": "2026-11-26",
+      "closed": true,
+      "return": -0.01727427940142623
+    },
+    {
+      "entry": "2026-11-30",
+      "exit_or_mark": "2026-12-07",
+      "closed": true,
+      "return": 0.061017929438981655
+    }
+  ],
+  "data_inputs": {
+    "manifest": "inputs_manifest.json",
+    "sha12": "da68379d1684",
+    "files": [
+      {
+        "path": "data/derived/analysis/kospi_investor_flow_20261204/results/daily.csv",
+        "bytes": 67236,
+        "rows": 469,
+        "sha256": "b0bad4a67ec8247ca189ec4c53327f14669a046d4dfb345b2d1023365f2a82cd"
+      },
+      {
+        "path": "data/derived/analysis/kospi_investor_flow_20261204/results/position_summary.csv",
+        "bytes": 3063,
+        "rows": 51,
+        "sha256": "2918fafd0279a1c05a0ca13af6952c5531b4030186828c2b1fd4f7433c133186"
+      },
+      {
+        "path": "data/derived/analysis/raw_rescan_20261211/cands/kospi-foreign-switch/cache/daily_delta.csv",
+        "bytes": 860,
+        "rows": 6,
+        "sha256": "8a70ced4f803ff78d64beabc84a9b2e3429835c558c27362fd7f47bf53aab484"
+      }
+    ]
+  },
+  "implementable_kst": "T일 확정 수급 20:10 이후 확인, 다음 거래일 한국 정규장 시가(통상 09:00) 주문은 08~24시 안. 실제 시가 체결과 비용은 증권사 주문·체결 조건에 따른다. 국내 ETF는 야간 데스크 운용 범위 밖이다.",
+  "tradingview_ready": false,
+  "promising": true,
+  "original_reproduction": {
+    "2026": {
+      "source_csv": {
+        "trades": 15,
+        "cum": 0.15788482,
+        "mdd_close": -0.12453746
+      },
+      "retest": {
+        "trades": 15,
+        "cum": 0.1578848182942878,
+        "mdd_close": -0.12453746113600528
+      }
+    },
+    "2026_h1": {
+      "source_csv": {
+        "trades": 3,
+        "cum": -0.01003916,
+        "mdd_close": -0.04447178
+      },
+      "retest": {
+        "trades": 3,
+        "cum": -0.010039164424355596,
+        "mdd_close": -0.04447177756778076
+      }
+    },
+    "2026_h2": {
+      "source_csv": {
+        "trades": 12,
+        "cum": 0.1696269,
+        "mdd_close": -0.10803712000000001
+      },
+      "retest": {
+        "trades": 12,
+        "cum": 0.16962689500842654,
+        "mdd_close": -0.10803712243276953
+      }
+    },
+    "recent_63": {
+      "source_csv": {
+        "trades": 6,
+        "cum": 0.08972340000000001,
+        "mdd_close": -0.06985139
+      },
+      "retest": {
+        "trades": 6,
+        "cum": 0.08972339609058011,
+        "mdd_close": -0.06985139365983684
+      }
+    }
+  },
+  "notes": [
+    "원 연구와 동일한 T→T+1 이동. 분배금은 직전 종가부터 보유한 자리에 배당락일 시가로 재투자한다. 평가 시작일 시가에서 보유 상태를 평가 이월하고 첫 시가 갭은 제외한다. 마지막 미청산은 종가 평가로 거래 수에 포함한다.",
+    "분기·달별은 계속 보유 중인 거래의 경계 갭을 다음 기간에 포함하는 일별 평가액 증가율이다. 본 구간·상반기·원 보고서 대조의 수익은 각 시작일 시가부터 잰다.",
+    "낙폭 순위는 거래 종료 평가액 기준이다. 일별 종가와 시가·종가 교차 평가 최대 낙폭은 따로 표기한다. 큰 거래 제거는 가장 수익률이 높은 거래 세 건을 제외한 나머지 복리다. 표준편차는 표본 기준이다.",
+    "앞→뒤 원래 수익 1위는 학습 시가 진입부터 9/30 전 신호 청산까지 완료된 거래로 고른다. 시험은 현금에서 시작해 전 거래일 확정 신호부터 적용한다. 이동 전방 시험은 매월 독립 시험이며 비용 본값 0%다. 동률은 전부 평가하고 판정에는 10~12월 최악 수익률을 쓴다.",
+    "원 연구의 연간·상반기·하반기·최근 63일 수익과 종가 낙폭을 재현했다. 신규 Npay/Yahoo 5거래일은 원본에 덧붙였다. 비용 민감도는 실제 모델의 매수·매도와 기간 첫 시가 장부 진입에 적용하며 최종 미청산에는 매도 비용을 떼지 않는다.",
+    "TradingView 단독 준비 미완료. 시점별 외국인·기관 일별 확정 수급 입력은 외부 자료가 필요하다.",
+    "7월 이후 원 규칙 12건으로 15건 미만이어서 2026년 전체를 본 구간으로 썼다."
+  ]
+}

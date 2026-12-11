@@ -1,0 +1,1964 @@
+{
+  "id": "opening-shock-six-supports",
+  "source_folder": "data/derived/analysis/premarket_shock",
+  "rule": "전날 및 당일 확인된 좌우 15분 피벗을 0.5% 폭으로 묶는다. 선이 당일 누적 고가 이하이고 종가가 그 선보다 0.2% 넘게 낮으면 붕괴로 센다. 09:45 이상 11:00 ET 미만의 첫 −7% 이하·6개 이상 붕괴 봉에 매수한다. +3% 지정가와 진입까지의 저가 −1% 손절, 미체결 시 다음 정규장 시가 청산이다.",
+  "window": {
+    "start": "2026-07-01",
+    "data_end": "2026-12-10",
+    "timezone": "America/New_York"
+  },
+  "baseline_config": {
+    "lines": 6,
+    "entry_end_et_exclusive": "11:00",
+    "tp": 0.03,
+    "stop_below_low": 0.01
+  },
+  "baseline_rule_metrics": {
+    "trades": 218,
+    "cum": 1.0610885729471304,
+    "mdd": -0.19446465476405328,
+    "mdd_marked_rth_close_and_exits": -0.19446465476405328,
+    "win": 0.44036697247706424,
+    "mean": 0.0036342013937482923,
+    "std": 0.024998980206572475,
+    "worst_trade": {
+      "symbol": "GENB",
+      "entry": "2026-08-26T10:25:00-04:00",
+      "exit": "2026-08-26T14:50:00-04:00",
+      "return_": -0.10074771531431748,
+      "exit_type": "손절"
+    },
+    "cum_without_top_3": 0.7876036199347138,
+    "cost_sensitivity": {
+      "0.001": 0.332736212299483,
+      "0.0025": -0.3070296004126568
+    },
+    "cancelled_orders": 0,
+    "unfinished_positions": 0
+  },
+  "max_point": {
+    "count": 1,
+    "settings": [
+      {
+        "config": {
+          "lines": 6,
+          "entry_end_et_exclusive": "10:30",
+          "tp": 0.04,
+          "stop_below_low": 0.01
+        },
+        "metrics": {
+          "trades": 145,
+          "cum": 1.5643461097477571,
+          "mdd": -0.1827334168966036,
+          "mdd_marked_rth_close_and_exits": -0.1827334168966036,
+          "win": 0.43448275862068964,
+          "mean": 0.006933072562409468,
+          "std": 0.029137540654225705,
+          "worst_trade": {
+            "symbol": "CHRN",
+            "entry": "2026-07-16T09:45:00-04:00",
+            "exit": "2026-07-16T09:55:00-04:00",
+            "return_": -0.04857142857142849,
+            "exit_type": "손절"
+          },
+          "cum_without_top_3": 1.208228586749125,
+          "cost_sensitivity": {
+            "0.001": 0.9188065831013543,
+            "0.0025": 0.2419739483493637
+          },
+          "cancelled_orders": 0,
+          "unfinished_positions": 0
+        }
+      }
+    ],
+    "cum_mean": 1.5643461097477571,
+    "cum_worst": 1.5643461097477571,
+    "mdd_worst": -0.1827334168966036,
+    "score": null
+  },
+  "vol_adjusted_best": {
+    "count": 1,
+    "settings": [
+      {
+        "config": {
+          "lines": 6,
+          "entry_end_et_exclusive": "10:30",
+          "tp": 0.04,
+          "stop_below_low": 0.01
+        },
+        "metrics": {
+          "trades": 145,
+          "cum": 1.5643461097477571,
+          "mdd": -0.1827334168966036,
+          "mdd_marked_rth_close_and_exits": -0.1827334168966036,
+          "win": 0.43448275862068964,
+          "mean": 0.006933072562409468,
+          "std": 0.029137540654225705,
+          "worst_trade": {
+            "symbol": "CHRN",
+            "entry": "2026-07-16T09:45:00-04:00",
+            "exit": "2026-07-16T09:55:00-04:00",
+            "return_": -0.04857142857142849,
+            "exit_type": "손절"
+          },
+          "cum_without_top_3": 1.208228586749125,
+          "cost_sensitivity": {
+            "0.001": 0.9188065831013543,
+            "0.0025": 0.2419739483493637
+          },
+          "cancelled_orders": 0,
+          "unfinished_positions": 0
+        }
+      }
+    ],
+    "cum_mean": 1.5643461097477571,
+    "cum_worst": 1.5643461097477571,
+    "mdd_worst": -0.1827334168966036,
+    "score": 8.56081025745233
+  },
+  "zero_drawdown_settings": [],
+  "forward": {
+    "train": [
+      "2026-07-01",
+      "2026-09-30"
+    ],
+    "test": [
+      "2026-10-01",
+      "2026-12-11"
+    ],
+    "train_raw_winners": {
+      "count": 1,
+      "settings": [
+        {
+          "config": {
+            "lines": 6,
+            "entry_end_et_exclusive": "11:00",
+            "tp": 0.04,
+            "stop_below_low": 0.01
+          },
+          "metrics": {
+            "trades": 112,
+            "cum": 0.5367978675225167,
+            "mdd": -0.20634205398596173,
+            "mdd_marked_rth_close_and_exits": null,
+            "win": 0.39285714285714285,
+            "mean": 0.004216602483772223,
+            "std": 0.027549591154581957,
+            "worst_trade": {
+              "symbol": "CHRN",
+              "entry": "2026-07-16T09:45:00-04:00",
+              "exit": "2026-07-16T09:55:00-04:00",
+              "return_": -0.04857142857142849,
+              "exit_type": "손절"
+            },
+            "cum_without_top_3": 0.36278643008565825,
+            "cost_sensitivity": {
+              "0.001": 0.22838570225780663,
+              "0.0025": -0.12216815290918936
+            },
+            "cancelled_orders": 0,
+            "unfinished_positions": 0
+          }
+        }
+      ],
+      "cum_mean": 0.5367978675225167,
+      "cum_worst": 0.5367978675225167,
+      "mdd_worst": -0.20634205398596173,
+      "score": null
+    },
+    "test_raw_winners": {
+      "count": 1,
+      "settings": [
+        {
+          "config": {
+            "lines": 6,
+            "entry_end_et_exclusive": "11:00",
+            "tp": 0.04,
+            "stop_below_low": 0.01
+          },
+          "metrics": {
+            "trades": 85,
+            "cum": 0.5850183232792889,
+            "mdd": -0.08845320270536139,
+            "mdd_marked_rth_close_and_exits": null,
+            "win": 0.4,
+            "mean": 0.005819012672895181,
+            "std": 0.028119881358105666,
+            "worst_trade": {
+              "symbol": "ACCV",
+              "entry": "2026-11-05T09:45:00-05:00",
+              "exit": "2026-11-05T10:00:00-05:00",
+              "return_": -0.04465000000000008,
+              "exit_type": "손절"
+            },
+            "cum_without_top_3": 0.36490263879815243,
+            "cost_sensitivity": {
+              "0.001": 0.33722411723526147,
+              "0.0025": 0.03623617113255917
+            },
+            "cancelled_orders": 0,
+            "unfinished_positions": 0
+          }
+        }
+      ],
+      "cum_mean": 0.5850183232792889,
+      "cum_worst": 0.5850183232792889,
+      "mdd_worst": -0.08845320270536139,
+      "score": null
+    },
+    "train_vol_winners": {
+      "count": 1,
+      "settings": [
+        {
+          "config": {
+            "lines": 6,
+            "entry_end_et_exclusive": "11:00",
+            "tp": 0.02,
+            "stop_below_low": 0.01
+          },
+          "metrics": {
+            "trades": 137,
+            "cum": 0.37821011479470124,
+            "mdd": -0.14530544981271565,
+            "mdd_marked_rth_close_and_exits": null,
+            "win": 0.5255474452554745,
+            "mean": 0.002550176451906701,
+            "std": 0.02022463242631896,
+            "worst_trade": {
+              "symbol": "GENB",
+              "entry": "2026-08-26T10:25:00-04:00",
+              "exit": "2026-08-26T14:50:00-04:00",
+              "return_": -0.10074771531431748,
+              "exit_type": "손절"
+            },
+            "cum_without_top_3": 0.29871817286969304,
+            "cost_sensitivity": {
+              "0.001": 0.047897261019389736,
+              "0.0025": -0.3052587382888877
+            },
+            "cancelled_orders": 0,
+            "unfinished_positions": 0
+          }
+        }
+      ],
+      "cum_mean": 0.37821011479470124,
+      "cum_worst": 0.37821011479470124,
+      "mdd_worst": -0.14530544981271565,
+      "score": 2.6028625580263967
+    },
+    "test_vol_winners": {
+      "count": 1,
+      "settings": [
+        {
+          "config": {
+            "lines": 6,
+            "entry_end_et_exclusive": "11:00",
+            "tp": 0.02,
+            "stop_below_low": 0.01
+          },
+          "metrics": {
+            "trades": 102,
+            "cum": 0.16459842986614404,
+            "mdd": -0.10255817154157287,
+            "mdd_marked_rth_close_and_exits": null,
+            "win": 0.49019607843137253,
+            "mean": 0.0016629557253609007,
+            "std": 0.018412757022965884,
+            "worst_trade": {
+              "symbol": "ACCV",
+              "entry": "2026-11-05T09:45:00-05:00",
+              "exit": "2026-11-05T10:00:00-05:00",
+              "return_": -0.04465000000000008,
+              "exit_type": "손절"
+            },
+            "cum_without_top_3": 0.09742711124128722,
+            "cost_sensitivity": {
+              "0.001": -0.05031386747904809,
+              "0.0025": -0.30066453482078215
+            },
+            "cancelled_orders": 0,
+            "unfinished_positions": 0
+          }
+        }
+      ],
+      "cum_mean": 0.16459842986614404,
+      "cum_worst": 0.16459842986614404,
+      "mdd_worst": -0.10255817154157287,
+      "score": null
+    },
+    "rolling_two_month": [
+      {
+        "train": [
+          "2026-07-01",
+          "2026-09-01"
+        ],
+        "test": [
+          "2026-09-01",
+          "2026-10-01"
+        ],
+        "train_raw_winners": {
+          "count": 1,
+          "settings": [
+            {
+              "config": {
+                "lines": 6,
+                "entry_end_et_exclusive": "11:00",
+                "tp": 0.02,
+                "stop_below_low": 0.01
+              },
+              "metrics": {
+                "trades": 105,
+                "cum": 0.24970789100575264,
+                "mdd": -0.14530544981271565,
+                "mdd_marked_rth_close_and_exits": null,
+                "win": 0.5333333333333333,
+                "mean": 0.002350412904244477,
+                "std": 0.021139617814988867,
+                "worst_trade": {
+                  "symbol": "GENB",
+                  "entry": "2026-08-26T10:25:00-04:00",
+                  "exit": "2026-08-26T14:50:00-04:00",
+                  "return_": -0.10074771531431748,
+                  "exit_type": "손절"
+                },
+                "cum_without_top_3": 0.17762765735440422,
+                "cost_sensitivity": {
+                  "0.001": 0.01299345760430981,
+                  "0.0025": -0.2607294017646947
+                },
+                "cancelled_orders": 0,
+                "unfinished_positions": 0
+              }
+            }
+          ],
+          "cum_mean": 0.24970789100575264,
+          "cum_worst": 0.24970789100575264,
+          "mdd_worst": -0.14530544981271565,
+          "score": null
+        },
+        "test_raw_winners": {
+          "count": 1,
+          "settings": [
+            {
+              "config": {
+                "lines": 6,
+                "entry_end_et_exclusive": "11:00",
+                "tp": 0.02,
+                "stop_below_low": 0.01
+              },
+              "metrics": {
+                "trades": 35,
+                "cum": 0.08177118459654831,
+                "mdd": -0.08033742621610052,
+                "mdd_marked_rth_close_and_exits": null,
+                "win": 0.4857142857142857,
+                "mean": 0.002396616890931726,
+                "std": 0.017499639390513032,
+                "worst_trade": {
+                  "symbol": "SECZ",
+                  "entry": "2026-09-30T10:15:00-04:00",
+                  "exit": "2026-09-30T10:20:00-04:00",
+                  "return_": -0.01979865544166237,
+                  "exit_type": "손절"
+                },
+                "cum_without_top_3": 0.019377148114741338,
+                "cost_sensitivity": {
+                  "0.001": 0.008636743535289426,
+                  "0.0025": -0.09189991530406061
+                },
+                "cancelled_orders": 0,
+                "unfinished_positions": 0
+              }
+            }
+          ],
+          "cum_mean": 0.08177118459654831,
+          "cum_worst": 0.08177118459654831,
+          "mdd_worst": -0.08033742621610052,
+          "score": null
+        },
+        "train_vol_winners": {
+          "count": 1,
+          "settings": [
+            {
+              "config": {
+                "lines": 6,
+                "entry_end_et_exclusive": "11:00",
+                "tp": 0.02,
+                "stop_below_low": 0.01
+              },
+              "metrics": {
+                "trades": 105,
+                "cum": 0.24970789100575264,
+                "mdd": -0.14530544981271565,
+                "mdd_marked_rth_close_and_exits": null,
+                "win": 0.5333333333333333,
+                "mean": 0.002350412904244477,
+                "std": 0.021139617814988867,
+                "worst_trade": {
+                  "symbol": "GENB",
+                  "entry": "2026-08-26T10:25:00-04:00",
+                  "exit": "2026-08-26T14:50:00-04:00",
+                  "return_": -0.10074771531431748,
+                  "exit_type": "손절"
+                },
+                "cum_without_top_3": 0.17762765735440422,
+                "cost_sensitivity": {
+                  "0.001": 0.01299345760430981,
+                  "0.0025": -0.2607294017646947
+                },
+                "cancelled_orders": 0,
+                "unfinished_positions": 0
+              }
+            }
+          ],
+          "cum_mean": 0.24970789100575264,
+          "cum_worst": 0.24970789100575264,
+          "mdd_worst": -0.14530544981271565,
+          "score": 1.7185032724347324
+        },
+        "test_vol_winners": {
+          "count": 1,
+          "settings": [
+            {
+              "config": {
+                "lines": 6,
+                "entry_end_et_exclusive": "11:00",
+                "tp": 0.02,
+                "stop_below_low": 0.01
+              },
+              "metrics": {
+                "trades": 35,
+                "cum": 0.08177118459654831,
+                "mdd": -0.08033742621610052,
+                "mdd_marked_rth_close_and_exits": null,
+                "win": 0.4857142857142857,
+                "mean": 0.002396616890931726,
+                "std": 0.017499639390513032,
+                "worst_trade": {
+                  "symbol": "SECZ",
+                  "entry": "2026-09-30T10:15:00-04:00",
+                  "exit": "2026-09-30T10:20:00-04:00",
+                  "return_": -0.01979865544166237,
+                  "exit_type": "손절"
+                },
+                "cum_without_top_3": 0.019377148114741338,
+                "cost_sensitivity": {
+                  "0.001": 0.008636743535289426,
+                  "0.0025": -0.09189991530406061
+                },
+                "cancelled_orders": 0,
+                "unfinished_positions": 0
+              }
+            }
+          ],
+          "cum_mean": 0.08177118459654831,
+          "cum_worst": 0.08177118459654831,
+          "mdd_worst": -0.08033742621610052,
+          "score": null
+        }
+      },
+      {
+        "train": [
+          "2026-08-01",
+          "2026-10-01"
+        ],
+        "test": [
+          "2026-10-01",
+          "2026-11-01"
+        ],
+        "train_raw_winners": {
+          "count": 1,
+          "settings": [
+            {
+              "config": {
+                "lines": 5,
+                "entry_end_et_exclusive": "10:30",
+                "tp": 0.04,
+                "stop_below_low": 0.01
+              },
+              "metrics": {
+                "trades": 58,
+                "cum": 0.7293988477637761,
+                "mdd": -0.08419404026897181,
+                "mdd_marked_rth_close_and_exits": null,
+                "win": 0.4827586206896552,
+                "mean": 0.009849612312316246,
+                "std": 0.027241372862738457,
+                "worst_trade": {
+                  "symbol": "WOLF",
+                  "entry": "2026-08-20T09:45:00-04:00",
+                  "exit": "2026-08-20T11:30:00-04:00",
+                  "return_": -0.04531313092979128,
+                  "exit_type": "손절"
+                },
+                "cum_without_top_3": 0.5208307113011523,
+                "cost_sensitivity": {
+                  "0.001": 0.5399867655866604,
+                  "0.0025": 0.2940453697717491
+                },
+                "cancelled_orders": 0,
+                "unfinished_positions": 0
+              }
+            }
+          ],
+          "cum_mean": 0.7293988477637761,
+          "cum_worst": 0.7293988477637761,
+          "mdd_worst": -0.08419404026897181,
+          "score": null
+        },
+        "test_raw_winners": {
+          "count": 1,
+          "settings": [
+            {
+              "config": {
+                "lines": 5,
+                "entry_end_et_exclusive": "10:30",
+                "tp": 0.04,
+                "stop_below_low": 0.01
+              },
+              "metrics": {
+                "trades": 29,
+                "cum": 0.291170856981535,
+                "mdd": -0.06178758023249309,
+                "mdd_marked_rth_close_and_exits": null,
+                "win": 0.4482758620689655,
+                "mean": 0.009205095560592442,
+                "std": 0.02725176603942271,
+                "worst_trade": {
+                  "symbol": "SLS",
+                  "entry": "2026-10-28T09:45:00-04:00",
+                  "exit": "2026-10-28T09:50:00-04:00",
+                  "return_": -0.02883526682134574,
+                  "exit_type": "손절"
+                },
+                "cum_without_top_3": 0.14784619027858903,
+                "cost_sensitivity": {
+                  "0.001": 0.2184132877665519,
+                  "0.0025": 0.11689123810838775
+                },
+                "cancelled_orders": 0,
+                "unfinished_positions": 0
+              }
+            }
+          ],
+          "cum_mean": 0.291170856981535,
+          "cum_worst": 0.291170856981535,
+          "mdd_worst": -0.06178758023249309,
+          "score": null
+        },
+        "train_vol_winners": {
+          "count": 1,
+          "settings": [
+            {
+              "config": {
+                "lines": 5,
+                "entry_end_et_exclusive": "10:30",
+                "tp": 0.04,
+                "stop_below_low": 0.01
+              },
+              "metrics": {
+                "trades": 58,
+                "cum": 0.7293988477637761,
+                "mdd": -0.08419404026897181,
+                "mdd_marked_rth_close_and_exits": null,
+                "win": 0.4827586206896552,
+                "mean": 0.009849612312316246,
+                "std": 0.027241372862738457,
+                "worst_trade": {
+                  "symbol": "WOLF",
+                  "entry": "2026-08-20T09:45:00-04:00",
+                  "exit": "2026-08-20T11:30:00-04:00",
+                  "return_": -0.04531313092979128,
+                  "exit_type": "손절"
+                },
+                "cum_without_top_3": 0.5208307113011523,
+                "cost_sensitivity": {
+                  "0.001": 0.5399867655866604,
+                  "0.0025": 0.2940453697717491
+                },
+                "cancelled_orders": 0,
+                "unfinished_positions": 0
+              }
+            }
+          ],
+          "cum_mean": 0.7293988477637761,
+          "cum_worst": 0.7293988477637761,
+          "mdd_worst": -0.08419404026897181,
+          "score": 8.663307348520044
+        },
+        "test_vol_winners": {
+          "count": 1,
+          "settings": [
+            {
+              "config": {
+                "lines": 5,
+                "entry_end_et_exclusive": "10:30",
+                "tp": 0.04,
+                "stop_below_low": 0.01
+              },
+              "metrics": {
+                "trades": 29,
+                "cum": 0.291170856981535,
+                "mdd": -0.06178758023249309,
+                "mdd_marked_rth_close_and_exits": null,
+                "win": 0.4482758620689655,
+                "mean": 0.009205095560592442,
+                "std": 0.02725176603942271,
+                "worst_trade": {
+                  "symbol": "SLS",
+                  "entry": "2026-10-28T09:45:00-04:00",
+                  "exit": "2026-10-28T09:50:00-04:00",
+                  "return_": -0.02883526682134574,
+                  "exit_type": "손절"
+                },
+                "cum_without_top_3": 0.14784619027858903,
+                "cost_sensitivity": {
+                  "0.001": 0.2184132877665519,
+                  "0.0025": 0.11689123810838775
+                },
+                "cancelled_orders": 0,
+                "unfinished_positions": 0
+              }
+            }
+          ],
+          "cum_mean": 0.291170856981535,
+          "cum_worst": 0.291170856981535,
+          "mdd_worst": -0.06178758023249309,
+          "score": null
+        }
+      },
+      {
+        "train": [
+          "2026-09-01",
+          "2026-11-01"
+        ],
+        "test": [
+          "2026-11-01",
+          "2026-12-01"
+        ],
+        "train_raw_winners": {
+          "count": 1,
+          "settings": [
+            {
+              "config": {
+                "lines": 5,
+                "entry_end_et_exclusive": "10:30",
+                "tp": 0.04,
+                "stop_below_low": 0.01
+              },
+              "metrics": {
+                "trades": 56,
+                "cum": 0.751235752330184,
+                "mdd": -0.090471175344777,
+                "mdd_marked_rth_close_and_exits": null,
+                "win": 0.4642857142857143,
+                "mean": 0.010406021474689388,
+                "std": 0.02686568974091767,
+                "worst_trade": {
+                  "symbol": "SLS",
+                  "entry": "2026-10-28T09:45:00-04:00",
+                  "exit": "2026-10-28T09:50:00-04:00",
+                  "return_": -0.02883526682134574,
+                  "exit_type": "손절"
+                },
+                "cum_without_top_3": 0.556842206995853,
+                "cost_sensitivity": {
+                  "0.001": 0.5656822094479583,
+                  "0.0025": 0.32355473699043147
+                },
+                "cancelled_orders": 0,
+                "unfinished_positions": 0
+              }
+            }
+          ],
+          "cum_mean": 0.751235752330184,
+          "cum_worst": 0.751235752330184,
+          "mdd_worst": -0.090471175344777,
+          "score": null
+        },
+        "test_raw_winners": {
+          "count": 1,
+          "settings": [
+            {
+              "config": {
+                "lines": 5,
+                "entry_end_et_exclusive": "10:30",
+                "tp": 0.04,
+                "stop_below_low": 0.01
+              },
+              "metrics": {
+                "trades": 31,
+                "cum": 0.060665108142862634,
+                "mdd": -0.1583307801037831,
+                "mdd_marked_rth_close_and_exits": null,
+                "win": 0.3225806451612903,
+                "mean": 0.0023285878713235814,
+                "std": 0.029956613543602417,
+                "worst_trade": {
+                  "symbol": "OPEN",
+                  "entry": "2026-11-06T09:45:00-05:00",
+                  "exit": "2026-11-06T10:00:00-05:00",
+                  "return_": -0.034656232532140896,
+                  "exit_type": "손절"
+                },
+                "cum_without_top_3": -0.0866322592472466,
+                "cost_sensitivity": {
+                  "0.001": -0.003099036842731606,
+                  "0.0025": -0.09163059648791783
+                },
+                "cancelled_orders": 0,
+                "unfinished_positions": 0
+              }
+            }
+          ],
+          "cum_mean": 0.060665108142862634,
+          "cum_worst": 0.060665108142862634,
+          "mdd_worst": -0.1583307801037831,
+          "score": null
+        },
+        "train_vol_winners": {
+          "count": 1,
+          "settings": [
+            {
+              "config": {
+                "lines": 5,
+                "entry_end_et_exclusive": "10:30",
+                "tp": 0.04,
+                "stop_below_low": 0.01
+              },
+              "metrics": {
+                "trades": 56,
+                "cum": 0.751235752330184,
+                "mdd": -0.090471175344777,
+                "mdd_marked_rth_close_and_exits": null,
+                "win": 0.4642857142857143,
+                "mean": 0.010406021474689388,
+                "std": 0.02686568974091767,
+                "worst_trade": {
+                  "symbol": "SLS",
+                  "entry": "2026-10-28T09:45:00-04:00",
+                  "exit": "2026-10-28T09:50:00-04:00",
+                  "return_": -0.02883526682134574,
+                  "exit_type": "손절"
+                },
+                "cum_without_top_3": 0.556842206995853,
+                "cost_sensitivity": {
+                  "0.001": 0.5656822094479583,
+                  "0.0025": 0.32355473699043147
+                },
+                "cancelled_orders": 0,
+                "unfinished_positions": 0
+              }
+            }
+          ],
+          "cum_mean": 0.751235752330184,
+          "cum_worst": 0.751235752330184,
+          "mdd_worst": -0.090471175344777,
+          "score": 8.303592270878502
+        },
+        "test_vol_winners": {
+          "count": 1,
+          "settings": [
+            {
+              "config": {
+                "lines": 5,
+                "entry_end_et_exclusive": "10:30",
+                "tp": 0.04,
+                "stop_below_low": 0.01
+              },
+              "metrics": {
+                "trades": 31,
+                "cum": 0.060665108142862634,
+                "mdd": -0.1583307801037831,
+                "mdd_marked_rth_close_and_exits": null,
+                "win": 0.3225806451612903,
+                "mean": 0.0023285878713235814,
+                "std": 0.029956613543602417,
+                "worst_trade": {
+                  "symbol": "OPEN",
+                  "entry": "2026-11-06T09:45:00-05:00",
+                  "exit": "2026-11-06T10:00:00-05:00",
+                  "return_": -0.034656232532140896,
+                  "exit_type": "손절"
+                },
+                "cum_without_top_3": -0.0866322592472466,
+                "cost_sensitivity": {
+                  "0.001": -0.003099036842731606,
+                  "0.0025": -0.09163059648791783
+                },
+                "cancelled_orders": 0,
+                "unfinished_positions": 0
+              }
+            }
+          ],
+          "cum_mean": 0.060665108142862634,
+          "cum_worst": 0.060665108142862634,
+          "mdd_worst": -0.1583307801037831,
+          "score": null
+        }
+      },
+      {
+        "train": [
+          "2026-10-01",
+          "2026-12-01"
+        ],
+        "test": [
+          "2026-12-01",
+          "2026-12-11"
+        ],
+        "train_raw_winners": {
+          "count": 1,
+          "settings": [
+            {
+              "config": {
+                "lines": 6,
+                "entry_end_et_exclusive": "10:30",
+                "tp": 0.04,
+                "stop_below_low": 0.01
+              },
+              "metrics": {
+                "trades": 52,
+                "cum": 0.473582820410515,
+                "mdd": -0.07037717320852543,
+                "mdd_marked_rth_close_and_exits": null,
+                "win": 0.4423076923076923,
+                "mean": 0.007908143494152232,
+                "std": 0.029609784750284064,
+                "worst_trade": {
+                  "symbol": "ACCV",
+                  "entry": "2026-11-05T09:45:00-05:00",
+                  "exit": "2026-11-05T10:00:00-05:00",
+                  "return_": -0.04465000000000008,
+                  "exit_type": "손절"
+                },
+                "cum_without_top_3": 0.2689424787876946,
+                "cost_sensitivity": {
+                  "0.001": 0.3280300695608491,
+                  "0.0025": 0.1362077550420835
+                },
+                "cancelled_orders": 0,
+                "unfinished_positions": 0
+              }
+            }
+          ],
+          "cum_mean": 0.473582820410515,
+          "cum_worst": 0.473582820410515,
+          "mdd_worst": -0.07037717320852543,
+          "score": null
+        },
+        "test_raw_winners": {
+          "count": 1,
+          "settings": [
+            {
+              "config": {
+                "lines": 6,
+                "entry_end_et_exclusive": "10:30",
+                "tp": 0.04,
+                "stop_below_low": 0.01
+              },
+              "metrics": {
+                "trades": 11,
+                "cum": 0.23896338848450083,
+                "mdd": -0.02183444626474995,
+                "mdd_marked_rth_close_and_exits": null,
+                "win": 0.6363636363636364,
+                "mean": 0.020019886494284503,
+                "std": 0.027851979980119065,
+                "worst_trade": {
+                  "symbol": "POWL",
+                  "entry": "2026-12-10T10:15:00-05:00",
+                  "exit": "2026-12-10T10:45:00-05:00",
+                  "return_": -0.021068801244450097,
+                  "exit_type": "손절"
+                },
+                "cum_without_top_3": 0.10143394088929925,
+                "cost_sensitivity": {
+                  "0.001": 0.21200382748288993,
+                  "0.0025": 0.17266031169086515
+                },
+                "cancelled_orders": 0,
+                "unfinished_positions": 0
+              }
+            }
+          ],
+          "cum_mean": 0.23896338848450083,
+          "cum_worst": 0.23896338848450083,
+          "mdd_worst": -0.02183444626474995,
+          "score": null
+        },
+        "train_vol_winners": {
+          "count": 1,
+          "settings": [
+            {
+              "config": {
+                "lines": 6,
+                "entry_end_et_exclusive": "10:30",
+                "tp": 0.04,
+                "stop_below_low": 0.01
+              },
+              "metrics": {
+                "trades": 52,
+                "cum": 0.473582820410515,
+                "mdd": -0.07037717320852543,
+                "mdd_marked_rth_close_and_exits": null,
+                "win": 0.4423076923076923,
+                "mean": 0.007908143494152232,
+                "std": 0.029609784750284064,
+                "worst_trade": {
+                  "symbol": "ACCV",
+                  "entry": "2026-11-05T09:45:00-05:00",
+                  "exit": "2026-11-05T10:00:00-05:00",
+                  "return_": -0.04465000000000008,
+                  "exit_type": "손절"
+                },
+                "cum_without_top_3": 0.2689424787876946,
+                "cost_sensitivity": {
+                  "0.001": 0.3280300695608491,
+                  "0.0025": 0.1362077550420835
+                },
+                "cancelled_orders": 0,
+                "unfinished_positions": 0
+              }
+            }
+          ],
+          "cum_mean": 0.473582820410515,
+          "cum_worst": 0.473582820410515,
+          "mdd_worst": -0.07037717320852543,
+          "score": 6.7292106065030985
+        },
+        "test_vol_winners": {
+          "count": 1,
+          "settings": [
+            {
+              "config": {
+                "lines": 6,
+                "entry_end_et_exclusive": "10:30",
+                "tp": 0.04,
+                "stop_below_low": 0.01
+              },
+              "metrics": {
+                "trades": 11,
+                "cum": 0.23896338848450083,
+                "mdd": -0.02183444626474995,
+                "mdd_marked_rth_close_and_exits": null,
+                "win": 0.6363636363636364,
+                "mean": 0.020019886494284503,
+                "std": 0.027851979980119065,
+                "worst_trade": {
+                  "symbol": "POWL",
+                  "entry": "2026-12-10T10:15:00-05:00",
+                  "exit": "2026-12-10T10:45:00-05:00",
+                  "return_": -0.021068801244450097,
+                  "exit_type": "손절"
+                },
+                "cum_without_top_3": 0.10143394088929925,
+                "cost_sensitivity": {
+                  "0.001": 0.21200382748288993,
+                  "0.0025": 0.17266031169086515
+                },
+                "cancelled_orders": 0,
+                "unfinished_positions": 0
+              }
+            }
+          ],
+          "cum_mean": 0.23896338848450083,
+          "cum_worst": 0.23896338848450083,
+          "mdd_worst": -0.02183444626474995,
+          "score": null
+        }
+      }
+    ]
+  },
+  "monthly": {
+    "2026-07": {
+      "trades": 51,
+      "cum": -0.05816906084776352,
+      "mdd": -0.19446465476405328,
+      "mdd_marked_rth_close_and_exits": -0.19446465476405328,
+      "win": 0.35294117647058826,
+      "mean": -0.0009033375695415269,
+      "std": 0.02354569755879036,
+      "worst_trade": {
+        "symbol": "CHRN",
+        "entry": "2026-07-16T09:45:00-04:00",
+        "exit": "2026-07-16T09:55:00-04:00",
+        "return_": -0.04857142857142849,
+        "exit_type": "손절"
+      },
+      "cum_without_top_3": -0.13809127151407818,
+      "cost_sensitivity": {
+        "0.001": -0.14949885818653263,
+        "0.0025": -0.27016005468977755
+      },
+      "cancelled_orders": null,
+      "unfinished_positions": null
+    },
+    "2026-08": {
+      "trades": 41,
+      "cum": 0.10651634533165799,
+      "mdd": -0.13192539006746584,
+      "mdd_marked_rth_close_and_exits": -0.13192539006746584,
+      "win": 0.4878048780487805,
+      "mean": 0.0029040061776102405,
+      "std": 0.029480146619595252,
+      "worst_trade": {
+        "symbol": "GENB",
+        "entry": "2026-08-26T10:25:00-04:00",
+        "exit": "2026-08-26T14:50:00-04:00",
+        "return_": -0.10074771531431748,
+        "exit_type": "손절"
+      },
+      "cum_without_top_3": 0.01261920436820696,
+      "cost_sensitivity": {
+        "0.001": 0.019402452929540237,
+        "0.0025": -0.09857981369325841
+      },
+      "cancelled_orders": null,
+      "unfinished_positions": null
+    },
+    "2026-09": {
+      "trades": 34,
+      "cum": 0.26481070073926705,
+      "mdd": -0.08791716322956322,
+      "mdd_marked_rth_close_and_exits": -0.08791716322956322,
+      "win": 0.47058823529411764,
+      "mean": 0.007183354595849691,
+      "std": 0.02279435586442083,
+      "worst_trade": {
+        "symbol": "SECZ",
+        "entry": "2026-09-30T10:15:00-04:00",
+        "exit": "2026-09-30T10:20:00-04:00",
+        "return_": -0.01979865544166237,
+        "exit_type": "손절"
+      },
+      "cum_without_top_3": 0.14348062830814778,
+      "cost_sensitivity": {
+        "0.001": 0.1816626174738285,
+        "0.0025": 0.06707590994413892
+      },
+      "cancelled_orders": null,
+      "unfinished_positions": null
+    },
+    "2026-10": {
+      "trades": 36,
+      "cum": 0.11794626400566455,
+      "mdd": -0.11449579934340604,
+      "mdd_marked_rth_close_and_exits": -0.11449579934340604,
+      "win": 0.4166666666666667,
+      "mean": 0.0033638106070183037,
+      "std": 0.023288277448689467,
+      "worst_trade": {
+        "symbol": "ALM",
+        "entry": "2026-10-19T10:40:00-04:00",
+        "exit": "2026-10-19T13:50:00-04:00",
+        "return_": -0.031818181818181634,
+        "exit_type": "손절"
+      },
+      "cum_without_top_3": 0.023079199109808934,
+      "cost_sensitivity": {
+        "0.001": 0.04028351354716375,
+        "0.0025": -0.06621313788899608
+      },
+      "cancelled_orders": null,
+      "unfinished_positions": null
+    },
+    "2026-11": {
+      "trades": 41,
+      "cum": 0.22215707462249834,
+      "mdd": -0.09398074846946247,
+      "mdd_marked_rth_close_and_exits": -0.09398074846946247,
+      "win": 0.4634146341463415,
+      "mean": 0.005236707551123834,
+      "std": 0.02620168088452102,
+      "worst_trade": {
+        "symbol": "ACCV",
+        "entry": "2026-11-05T09:45:00-05:00",
+        "exit": "2026-11-05T10:00:00-05:00",
+        "return_": -0.04465000000000008,
+        "exit_type": "손절"
+      },
+      "cum_without_top_3": 0.07296768295964262,
+      "cost_sensitivity": {
+        "0.001": 0.12593901119638584,
+        "0.0025": -0.004373444142746763
+      },
+      "cancelled_orders": null,
+      "unfinished_positions": null
+    },
+    "2026-12": {
+      "trades": 15,
+      "cum": 0.14443829763227556,
+      "mdd": -0.04242046143782818,
+      "mdd_marked_rth_close_and_exits": -0.04242046143782818,
+      "win": 0.5333333333333333,
+      "mean": 0.009281707926273341,
+      "std": 0.023075751350802667,
+      "worst_trade": {
+        "symbol": "POWL",
+        "entry": "2026-12-10T10:15:00-05:00",
+        "exit": "2026-12-10T10:45:00-05:00",
+        "return_": -0.021068801244450097,
+        "exit_type": "손절"
+      },
+      "cum_without_top_3": 0.047323162722505696,
+      "cost_sensitivity": {
+        "0.001": 0.1106150232529437,
+        "0.0025": 0.061745010234989905
+      },
+      "cancelled_orders": null,
+      "unfinished_positions": null
+    }
+  },
+  "period_metrics": {
+    "jul_sep": {
+      "trades": 126,
+      "cum": 0.31812415234333846,
+      "mdd": -0.19446465476405328,
+      "mdd_marked_rth_close_and_exits": -0.19446465476405328,
+      "win": 0.42857142857142855,
+      "mean": 0.0025176832817007263,
+      "std": 0.025451523092832173,
+      "worst_trade": {
+        "symbol": "GENB",
+        "entry": "2026-08-26T10:25:00-04:00",
+        "exit": "2026-08-26T14:50:00-04:00",
+        "return_": -0.10074771531431748,
+        "exit_type": "손절"
+      },
+      "cum_without_top_3": 0.19167985614664262,
+      "cost_sensitivity": {
+        "0.001": 0.024504975471984602,
+        "0.0025": -0.29797880515964115
+      },
+      "cancelled_orders": null,
+      "unfinished_positions": null
+    },
+    "oct_dec": {
+      "trades": 92,
+      "cum": 0.563652838985587,
+      "mdd": -0.11449579934340604,
+      "mdd_marked_rth_close_and_exits": -0.11449579934340604,
+      "win": 0.45652173913043476,
+      "mean": 0.005163345764596046,
+      "std": 0.024420590485413486,
+      "worst_trade": {
+        "symbol": "ACCV",
+        "entry": "2026-11-05T09:45:00-05:00",
+        "exit": "2026-11-05T10:00:00-05:00",
+        "return_": -0.04465000000000008,
+        "exit_type": "손절"
+      },
+      "cum_without_top_3": 0.3727768700417293,
+      "cost_sensitivity": {
+        "0.001": 0.30085870172128626,
+        "0.0025": -0.01289248147995603
+      },
+      "cancelled_orders": null,
+      "unfinished_positions": null
+    }
+  },
+  "half_year_reference": {
+    "symbols": 400,
+    "metrics": {
+      "trades": 142,
+      "cum": -0.08239310123171306,
+      "mdd": -0.32786921555634296,
+      "mdd_marked_rth_close_and_exits": null,
+      "win": 0.323943661971831,
+      "mean": -0.0003541645512835254,
+      "std": 0.022532310427816362,
+      "worst_trade": {
+        "symbol": "ALAB",
+        "entry": "2026-04-27T10:40:00-04:00",
+        "exit": "2026-04-28T09:30:00-04:00",
+        "return_": -0.08176658389499836,
+        "exit_type": "다음 시가"
+      },
+      "cum_without_top_3": -0.17664976864330528,
+      "cost_sensitivity": {
+        "0.001": -0.30925619904538704,
+        "0.0025": -0.5488645599779151
+      },
+      "cancelled_orders": 0,
+      "unfinished_positions": 0
+    },
+    "scope": "원 연구 우주와 기존 Alpaca SIP 패널이 겹치는 종목"
+  },
+  "configs_tested": 18,
+  "overfit_line": null,
+  "data_inputs": {
+    "manifest": "data/derived/analysis/raw_rescan_20261211/cands/opening-shock-six-supports/inputs_manifest.json",
+    "sha12": "d25b19cf051f",
+    "files": 1076
+  },
+  "implementable_kst": {
+    "full_rule": false,
+    "detail": "표준시 KST 자정 이후 정규장 신규 주문 제외. 신호 확인 후 다음 봉 시가를 점검했고 수면 중 지정가·손절을 유지한다.",
+    "restricted_metrics": {
+      "trades": 174,
+      "cum": 0.1299851703714685,
+      "mdd": -0.24205015138567776,
+      "mdd_marked_rth_close_and_exits": -0.24205015138567776,
+      "win": 0.41379310344827586,
+      "mean": 0.0010486340834696907,
+      "std": 0.02629929810561866,
+      "worst_trade": {
+        "symbol": "GENB",
+        "entry": "2026-08-26T10:25:00-04:00",
+        "exit": "2026-08-26T14:50:00-04:00",
+        "return_": -0.10248756218905486,
+        "exit_type": "손절"
+      },
+      "cum_without_top_3": 0.021861855756333926,
+      "cost_sensitivity": {
+        "0.001": -0.20211883361605454,
+        "0.0025": -0.5265918203023291
+      },
+      "cancelled_orders": 0,
+      "unfinished_positions": 0
+    }
+  },
+  "tradingview_ready": true,
+  "notes": [
+    "원래 표는 시점별 동일 금액 종목 행의 평균이다. 원 Yahoo 표를 표본 행으로 재생하고 SIP로 기간을 늘려 한 자리 복리로 계산했다.",
+    "일봉 저가 −5.5%로 분봉을 수집하고, 당시 연구 종목표와 시총 추정 10억 달러·시가 갭 −60% 초과 조건을 적용했다. 주식 수는 원 연구 스냅샷이다.",
+    "동시 신호는 티커 순, 익절·손절 같은 봉은 손절 우선, 장중 해제는 봉 마감 시점으로 보수적으로 기록했다. 정규장 시가는 SIP 일봉 시가다.",
+    "다음 정규장 자료가 없는 보유분은 미청산 건으로 기록했다. 월·분기는 청산 ET, 앞→뒤 선택은 9/30 00:00 ET 전 청산만 썼다.",
+    "신호봉 종가 가정과 다음 봉 시가 진입을 둘 다 계산했다. 지정가에 가격이 닿더라도 매매 체결은 호가와 수량에 좌우된다.",
+    "원 보고서는 11:00 마감도 포함한다. 후보의 요청에 따라 11:00 마감은 제외했고 원 Yahoo 표도 두 경계를 별도로 대조했다."
+  ],
+  "confirmation": {
+    "original_yahoo": {
+      "앞5": {
+        "original_rows": 75,
+        "original_mean": 0.004397214620588475,
+        "original_strict_before_1100_rows": 69,
+        "original_strict_before_1100_mean": 0.004404765598622818,
+        "replayed": 32,
+        "max_abs_ret_error": 9.367506770274758e-17
+      },
+      "뒤5": {
+        "original_rows": 83,
+        "original_mean": 0.004350136939718571,
+        "original_strict_before_1100_rows": 78,
+        "original_strict_before_1100_mean": 0.005455914943644741,
+        "replayed": 32,
+        "max_abs_ret_error": 9.8879238130678e-17
+      },
+      "뒤3": {
+        "original_rows": 82,
+        "original_mean": 0.003123540531366213,
+        "original_strict_before_1100_rows": 79,
+        "original_strict_before_1100_mean": 0.00370180595822167,
+        "replayed": 32,
+        "max_abs_ret_error": 9.86623976961809e-17
+      }
+    },
+    "matching_sip_windows": {
+      "앞5": {
+        "trades": 34,
+        "cum": 0.15854357374280204,
+        "mdd": -0.13192539006746573,
+        "mdd_marked_rth_close_and_exits": null,
+        "win": 0.5294117647058824,
+        "mean": 0.0048180876053248,
+        "std": 0.031104021010768614,
+        "worst_trade": {
+          "symbol": "GENB",
+          "entry": "2026-08-26T10:25:00-04:00",
+          "exit": "2026-08-26T14:50:00-04:00",
+          "return_": -0.10074771531431748,
+          "exit_type": "손절"
+        },
+        "cum_without_top_3": 0.06023148850792692,
+        "cost_sensitivity": {
+          "0.001": 0.08238144333079522,
+          "0.0025": -0.022577894511045304
+        },
+        "cancelled_orders": 0,
+        "unfinished_positions": 0
+      },
+      "뒤5": {
+        "trades": 39,
+        "cum": 0.1850255292040961,
+        "mdd": -0.088087235167575,
+        "mdd_marked_rth_close_and_exits": null,
+        "win": 0.41025641025641024,
+        "mean": 0.0046028520338436425,
+        "std": 0.022323616465854255,
+        "worst_trade": {
+          "symbol": "SECZ",
+          "entry": "2026-09-30T10:15:00-04:00",
+          "exit": "2026-09-30T10:20:00-04:00",
+          "return_": -0.01979865544166237,
+          "exit_type": "손절"
+        },
+        "cum_without_top_3": 0.07134904527885588,
+        "cost_sensitivity": {
+          "0.001": 0.09610643056093893,
+          "0.0025": -0.024920320017377873
+        },
+        "cancelled_orders": 0,
+        "unfinished_positions": 0
+      }
+    },
+    "support_3m": {
+      "trades": 244,
+      "cum": 1.4347813771881786,
+      "mdd": -0.17242296006515556,
+      "mdd_marked_rth_close_and_exits": -0.17242296006515556,
+      "win": 0.430327868852459,
+      "mean": 0.003950420869780772,
+      "std": 0.02441317202377837,
+      "worst_trade": {
+        "symbol": "GENB",
+        "entry": "2026-08-26T10:27:00-04:00",
+        "exit": "2026-08-26T14:48:00-04:00",
+        "return_": -0.10422068965517262,
+        "exit_type": "손절"
+      },
+      "cum_without_top_3": 1.129624733665608,
+      "cost_sensitivity": {
+        "0.001": 0.4945973004968034,
+        "0.0025": -0.28118091459691685
+      },
+      "cancelled_orders": 0,
+      "unfinished_positions": 0
+    },
+    "support_delayed": {
+      "trades": 210,
+      "cum": 0.3316892819468009,
+      "mdd": -0.24205015138567776,
+      "mdd_marked_rth_close_and_exits": -0.24205015138567776,
+      "win": 0.41904761904761906,
+      "mean": 0.0016933065622482446,
+      "std": 0.025624723154023473,
+      "worst_trade": {
+        "symbol": "GENB",
+        "entry": "2026-08-26T10:25:00-04:00",
+        "exit": "2026-08-26T14:50:00-04:00",
+        "return_": -0.10248756218905486,
+        "exit_type": "손절"
+      },
+      "cum_without_top_3": 0.20426578739403478,
+      "cost_sensitivity": {
+        "0.001": -0.1250179148126206,
+        "0.0025": -0.533992669556049
+      },
+      "cancelled_orders": 0,
+      "unfinished_positions": 0
+    },
+    "support_kst": {
+      "trades": 178,
+      "cum": 0.7063770607082629,
+      "mdd": -0.19446465476405328,
+      "mdd_marked_rth_close_and_exits": -0.19446465476405328,
+      "win": 0.43820224719101125,
+      "mean": 0.0033337785009200554,
+      "std": 0.025633933048246505,
+      "worst_trade": {
+        "symbol": "GENB",
+        "entry": "2026-08-26T10:25:00-04:00",
+        "exit": "2026-08-26T14:50:00-04:00",
+        "return_": -0.10074771531431748,
+        "exit_type": "손절"
+      },
+      "cum_without_top_3": 0.4799586251327448,
+      "cost_sensitivity": {
+        "0.001": 0.19527026898482558,
+        "0.0025": -0.29926774293597147
+      },
+      "cancelled_orders": 0,
+      "unfinished_positions": 0
+    },
+    "support_kst_delayed": {
+      "trades": 174,
+      "cum": 0.1299851703714685,
+      "mdd": -0.24205015138567776,
+      "mdd_marked_rth_close_and_exits": -0.24205015138567776,
+      "win": 0.41379310344827586,
+      "mean": 0.0010486340834696907,
+      "std": 0.02629929810561866,
+      "worst_trade": {
+        "symbol": "GENB",
+        "entry": "2026-08-26T10:25:00-04:00",
+        "exit": "2026-08-26T14:50:00-04:00",
+        "return_": -0.10248756218905486,
+        "exit_type": "손절"
+      },
+      "cum_without_top_3": 0.021861855756333926,
+      "cost_sensitivity": {
+        "0.001": -0.20211883361605454,
+        "0.0025": -0.5265918203023291
+      },
+      "cancelled_orders": 0,
+      "unfinished_positions": 0
+    }
+  },
+  "promising": true,
+  "grid_results": [
+    {
+      "config": {
+        "lines": 5,
+        "entry_end_et_exclusive": "10:30",
+        "tp": 0.02,
+        "stop_below_low": 0.01
+      },
+      "metrics": {
+        "trades": 192,
+        "cum": 0.7127897887607617,
+        "mdd": -0.18633430956574948,
+        "mdd_marked_rth_close_and_exits": null,
+        "win": 0.515625,
+        "mean": 0.002982441293274834,
+        "std": 0.0187731674021322,
+        "worst_trade": {
+          "symbol": "FBYD",
+          "entry": "2026-07-14T10:25:00-04:00",
+          "exit": "2026-07-15T09:30:00-04:00",
+          "return_": -0.055801594331266524,
+          "exit_type": "다음 시가"
+        },
+        "cum_without_top_3": 0.5849431029665169,
+        "cost_sensitivity": {
+          "0.001": 0.1666348039478316,
+          "0.0025": -0.3441862863463394
+        },
+        "cancelled_orders": 0,
+        "unfinished_positions": 0
+      }
+    },
+    {
+      "config": {
+        "lines": 5,
+        "entry_end_et_exclusive": "10:30",
+        "tp": 0.03,
+        "stop_below_low": 0.01
+      },
+      "metrics": {
+        "trades": 175,
+        "cum": 0.9953227430520879,
+        "mdd": -0.28050503350369405,
+        "mdd_marked_rth_close_and_exits": null,
+        "win": 0.44571428571428573,
+        "mean": 0.0042494150537158125,
+        "std": 0.02437788119254589,
+        "worst_trade": {
+          "symbol": "FBYD",
+          "entry": "2026-07-14T10:25:00-04:00",
+          "exit": "2026-07-15T09:30:00-04:00",
+          "return_": -0.055801594331266524,
+          "exit_type": "다음 시가"
+        },
+        "cum_without_top_3": 0.7370805102290539,
+        "cost_sensitivity": {
+          "0.001": 0.4060800081309188,
+          "0.0025": -0.1682272476803114
+        },
+        "cancelled_orders": 0,
+        "unfinished_positions": 0
+      }
+    },
+    {
+      "config": {
+        "lines": 5,
+        "entry_end_et_exclusive": "10:30",
+        "tp": 0.04,
+        "stop_below_low": 0.01
+      },
+      "metrics": {
+        "trades": 167,
+        "cum": 1.2897676458473084,
+        "mdd": -0.3104074294345036,
+        "mdd_marked_rth_close_and_exits": null,
+        "win": 0.40119760479041916,
+        "mean": 0.005372576024837393,
+        "std": 0.02849459218571912,
+        "worst_trade": {
+          "symbol": "FBYD",
+          "entry": "2026-07-14T10:25:00-04:00",
+          "exit": "2026-07-15T09:30:00-04:00",
+          "return_": -0.055801594331266524,
+          "exit_type": "다음 시가"
+        },
+        "cum_without_top_3": 0.9504935899164617,
+        "cost_sensitivity": {
+          "0.001": 0.6395966006886153,
+          "0.0025": -0.006529978287813321
+        },
+        "cancelled_orders": 0,
+        "unfinished_positions": 0
+      }
+    },
+    {
+      "config": {
+        "lines": 5,
+        "entry_end_et_exclusive": "11:00",
+        "tp": 0.02,
+        "stop_below_low": 0.01
+      },
+      "metrics": {
+        "trades": 276,
+        "cum": 0.7207079974317572,
+        "mdd": -0.22727991032532557,
+        "mdd_marked_rth_close_and_exits": null,
+        "win": 0.4963768115942029,
+        "mean": 0.0021430106883504572,
+        "std": 0.01870220591510068,
+        "worst_trade": {
+          "symbol": "FBYD",
+          "entry": "2026-07-14T10:25:00-04:00",
+          "exit": "2026-07-15T09:30:00-04:00",
+          "return_": -0.055801594331266524,
+          "exit_type": "다음 시가"
+        },
+        "cum_without_top_3": 0.5922702777916451,
+        "cost_sensitivity": {
+          "0.001": -0.009221569569292876,
+          "0.0025": -0.5671080163386683
+        },
+        "cancelled_orders": 0,
+        "unfinished_positions": 0
+      }
+    },
+    {
+      "config": {
+        "lines": 5,
+        "entry_end_et_exclusive": "11:00",
+        "tp": 0.03,
+        "stop_below_low": 0.01
+      },
+      "metrics": {
+        "trades": 242,
+        "cum": 0.6157731314421353,
+        "mdd": -0.3350282175565721,
+        "mdd_marked_rth_close_and_exits": null,
+        "win": 0.4049586776859504,
+        "mean": 0.002259438703759202,
+        "std": 0.023552466482749692,
+        "worst_trade": {
+          "symbol": "FBYD",
+          "entry": "2026-07-14T10:25:00-04:00",
+          "exit": "2026-07-15T09:30:00-04:00",
+          "return_": -0.055801594331266524,
+          "exit_type": "다음 시가"
+        },
+        "cum_without_top_3": 0.4066536480643086,
+        "cost_sensitivity": {
+          "0.001": -0.004177848456451194,
+          "0.0025": -0.5181820626168354
+        },
+        "cancelled_orders": 0,
+        "unfinished_positions": 0
+      }
+    },
+    {
+      "config": {
+        "lines": 5,
+        "entry_end_et_exclusive": "11:00",
+        "tp": 0.04,
+        "stop_below_low": 0.01
+      },
+      "metrics": {
+        "trades": 222,
+        "cum": 0.7519156411275478,
+        "mdd": -0.33149178426995496,
+        "mdd_marked_rth_close_and_exits": null,
+        "win": 0.36486486486486486,
+        "mean": 0.0028869729142525793,
+        "std": 0.026970128050878818,
+        "worst_trade": {
+          "symbol": "FBYD",
+          "entry": "2026-07-14T10:25:00-04:00",
+          "exit": "2026-07-15T09:30:00-04:00",
+          "return_": -0.055801594331266524,
+          "exit_type": "다음 시가"
+        },
+        "cum_without_top_3": 0.4923349250265099,
+        "cost_sensitivity": {
+          "0.001": 0.12379313766838251,
+          "0.0025": -0.422641836565919
+        },
+        "cancelled_orders": 0,
+        "unfinished_positions": 0
+      }
+    },
+    {
+      "config": {
+        "lines": 6,
+        "entry_end_et_exclusive": "10:30",
+        "tp": 0.02,
+        "stop_below_low": 0.01
+      },
+      "metrics": {
+        "trades": 169,
+        "cum": 0.5840724340278063,
+        "mdd": -0.1447431756102585,
+        "mdd_marked_rth_close_and_exits": null,
+        "win": 0.5443786982248521,
+        "mean": 0.0029352422860044894,
+        "std": 0.020409776826941173,
+        "worst_trade": {
+          "symbol": "GENB",
+          "entry": "2026-08-26T10:25:00-04:00",
+          "exit": "2026-08-26T14:50:00-04:00",
+          "return_": -0.10074771531431748,
+          "exit_type": "손절"
+        },
+        "cum_without_top_3": 0.4927068341247045,
+        "cost_sensitivity": {
+          "0.001": 0.12975286835263233,
+          "0.0025": -0.3195512279034589
+        },
+        "cancelled_orders": 0,
+        "unfinished_positions": 0
+      }
+    },
+    {
+      "config": {
+        "lines": 6,
+        "entry_end_et_exclusive": "10:30",
+        "tp": 0.03,
+        "stop_below_low": 0.01
+      },
+      "metrics": {
+        "trades": 156,
+        "cum": 0.7791748467053112,
+        "mdd": -0.14435817698616626,
+        "mdd_marked_rth_close_and_exits": null,
+        "win": 0.4551282051282051,
+        "mean": 0.0040407645676750654,
+        "std": 0.02615569179032144,
+        "worst_trade": {
+          "symbol": "GENB",
+          "entry": "2026-08-26T10:25:00-04:00",
+          "exit": "2026-08-26T14:50:00-04:00",
+          "return_": -0.10074771531431748,
+          "exit_type": "손절"
+        },
+        "cum_without_top_3": 0.5619899867937419,
+        "cost_sensitivity": {
+          "0.001": 0.3023229878350584,
+          "0.0025": -0.18441688043584037
+        },
+        "cancelled_orders": 0,
+        "unfinished_positions": 0
+      }
+    },
+    {
+      "config": {
+        "lines": 6,
+        "entry_end_et_exclusive": "10:30",
+        "tp": 0.04,
+        "stop_below_low": 0.01
+      },
+      "metrics": {
+        "trades": 145,
+        "cum": 1.5643461097477571,
+        "mdd": -0.1827334168966036,
+        "mdd_marked_rth_close_and_exits": -0.1827334168966036,
+        "win": 0.43448275862068964,
+        "mean": 0.006933072562409468,
+        "std": 0.029137540654225705,
+        "worst_trade": {
+          "symbol": "CHRN",
+          "entry": "2026-07-16T09:45:00-04:00",
+          "exit": "2026-07-16T09:55:00-04:00",
+          "return_": -0.04857142857142849,
+          "exit_type": "손절"
+        },
+        "cum_without_top_3": 1.208228586749125,
+        "cost_sensitivity": {
+          "0.001": 0.9188065831013543,
+          "0.0025": 0.2419739483493637
+        },
+        "cancelled_orders": 0,
+        "unfinished_positions": 0
+      }
+    },
+    {
+      "config": {
+        "lines": 6,
+        "entry_end_et_exclusive": "11:00",
+        "tp": 0.02,
+        "stop_below_low": 0.01
+      },
+      "metrics": {
+        "trades": 242,
+        "cum": 0.574418271430627,
+        "mdd": -0.14530544981271565,
+        "mdd_marked_rth_close_and_exits": null,
+        "win": 0.5082644628099173,
+        "mean": 0.002067340620310299,
+        "std": 0.01944871207492898,
+        "worst_trade": {
+          "symbol": "GENB",
+          "entry": "2026-08-26T10:25:00-04:00",
+          "exit": "2026-08-26T14:50:00-04:00",
+          "return_": -0.10074771531431748,
+          "exit_type": "손절"
+        },
+        "cum_without_top_3": 0.4836095010880308,
+        "cost_sensitivity": {
+          "0.001": -0.029665390532788716,
+          "0.0025": -0.5305139382767181
+        },
+        "cancelled_orders": 0,
+        "unfinished_positions": 0
+      }
+    },
+    {
+      "config": {
+        "lines": 6,
+        "entry_end_et_exclusive": "11:00",
+        "tp": 0.03,
+        "stop_below_low": 0.01
+      },
+      "metrics": {
+        "trades": 218,
+        "cum": 1.0610885729471304,
+        "mdd": -0.19446465476405328,
+        "mdd_marked_rth_close_and_exits": -0.19446465476405328,
+        "win": 0.44036697247706424,
+        "mean": 0.0036342013937482923,
+        "std": 0.024998980206572475,
+        "worst_trade": {
+          "symbol": "GENB",
+          "entry": "2026-08-26T10:25:00-04:00",
+          "exit": "2026-08-26T14:50:00-04:00",
+          "return_": -0.10074771531431748,
+          "exit_type": "손절"
+        },
+        "cum_without_top_3": 0.7876036199347138,
+        "cost_sensitivity": {
+          "0.001": 0.332736212299483,
+          "0.0025": -0.3070296004126568
+        },
+        "cancelled_orders": 0,
+        "unfinished_positions": 0
+      }
+    },
+    {
+      "config": {
+        "lines": 6,
+        "entry_end_et_exclusive": "11:00",
+        "tp": 0.04,
+        "stop_below_low": 0.01
+      },
+      "metrics": {
+        "trades": 200,
+        "cum": 1.4361986149078483,
+        "mdd": -0.20634205398596173,
+        "mdd_marked_rth_close_and_exits": null,
+        "win": 0.395,
+        "mean": 0.0048408816379782085,
+        "std": 0.02774613968284029,
+        "worst_trade": {
+          "symbol": "CHRN",
+          "entry": "2026-07-16T09:45:00-04:00",
+          "exit": "2026-07-16T09:55:00-04:00",
+          "return_": -0.04857142857142849,
+          "exit_type": "손절"
+        },
+        "cum_without_top_3": 1.09262373704428,
+        "cost_sensitivity": {
+          "0.001": 0.633032549959212,
+          "0.0025": -0.10377448211048013
+        },
+        "cancelled_orders": 0,
+        "unfinished_positions": 0
+      }
+    },
+    {
+      "config": {
+        "lines": 7,
+        "entry_end_et_exclusive": "10:30",
+        "tp": 0.02,
+        "stop_below_low": 0.01
+      },
+      "metrics": {
+        "trades": 130,
+        "cum": -0.08087775533351371,
+        "mdd": -0.20107861620605683,
+        "mdd_marked_rth_close_and_exits": null,
+        "win": 0.43846153846153846,
+        "mean": -0.00047097433139487143,
+        "std": 0.018905385898132145,
+        "worst_trade": {
+          "symbol": "PLBL",
+          "entry": "2026-07-09T10:10:00-04:00",
+          "exit": "2026-07-09T10:15:00-04:00",
+          "return_": -0.048417910447761114,
+          "exit_type": "손절"
+        },
+        "cum_without_top_3": -0.13389058067175763,
+        "cost_sensitivity": {
+          "0.001": -0.2913093971224584,
+          "0.0025": -0.5201767636082613
+        },
+        "cancelled_orders": 0,
+        "unfinished_positions": 0
+      }
+    },
+    {
+      "config": {
+        "lines": 7,
+        "entry_end_et_exclusive": "10:30",
+        "tp": 0.03,
+        "stop_below_low": 0.01
+      },
+      "metrics": {
+        "trades": 126,
+        "cum": -0.07595212325765754,
+        "mdd": -0.23726219926065362,
+        "mdd_marked_rth_close_and_exits": null,
+        "win": 0.35714285714285715,
+        "mean": -0.00036893688931043795,
+        "std": 0.022857302969187556,
+        "worst_trade": {
+          "symbol": "PLBL",
+          "entry": "2026-07-09T10:10:00-04:00",
+          "exit": "2026-07-09T10:15:00-04:00",
+          "return_": -0.048417910447761114,
+          "exit_type": "손절"
+        },
+        "cum_without_top_3": -0.15436529275624855,
+        "cost_sensitivity": {
+          "0.001": -0.2817887104080138,
+          "0.0025": -0.5078603230453631
+        },
+        "cancelled_orders": 0,
+        "unfinished_positions": 0
+      }
+    },
+    {
+      "config": {
+        "lines": 7,
+        "entry_end_et_exclusive": "10:30",
+        "tp": 0.04,
+        "stop_below_low": 0.01
+      },
+      "metrics": {
+        "trades": 119,
+        "cum": 0.1201297348505237,
+        "mdd": -0.2285766513532691,
+        "mdd_marked_rth_close_and_exits": null,
+        "win": 0.3277310924369748,
+        "mean": 0.0013321586994265075,
+        "std": 0.02784446400318771,
+        "worst_trade": {
+          "symbol": "PLBL",
+          "entry": "2026-07-09T10:10:00-04:00",
+          "exit": "2026-07-09T10:15:00-04:00",
+          "return_": -0.048417910447761114,
+          "exit_type": "손절"
+        },
+        "cum_without_top_3": -0.0561014545697639,
+        "cost_sensitivity": {
+          "0.001": -0.11711079865924112,
+          "0.0025": -0.3821791351847773
+        },
+        "cancelled_orders": 0,
+        "unfinished_positions": 0
+      }
+    },
+    {
+      "config": {
+        "lines": 7,
+        "entry_end_et_exclusive": "11:00",
+        "tp": 0.02,
+        "stop_below_low": 0.01
+      },
+      "metrics": {
+        "trades": 189,
+        "cum": -0.18771428779244703,
+        "mdd": -0.29724748015520974,
+        "mdd_marked_rth_close_and_exits": null,
+        "win": 0.42328042328042326,
+        "mean": -0.0009104560621808002,
+        "std": 0.01941829582794134,
+        "worst_trade": {
+          "symbol": "GENB",
+          "entry": "2026-08-26T10:50:00-04:00",
+          "exit": "2026-08-26T14:50:00-04:00",
+          "return_": -0.0922001677383284,
+          "exit_type": "손절"
+        },
+        "cum_without_top_3": -0.23456503135336904,
+        "cost_sensitivity": {
+          "0.001": -0.4433971248722869,
+          "0.0025": -0.6842817595027679
+        },
+        "cancelled_orders": 0,
+        "unfinished_positions": 0
+      }
+    },
+    {
+      "config": {
+        "lines": 7,
+        "entry_end_et_exclusive": "11:00",
+        "tp": 0.03,
+        "stop_below_low": 0.01
+      },
+      "metrics": {
+        "trades": 178,
+        "cum": -0.056513015802652444,
+        "mdd": -0.33716435574634374,
+        "mdd_marked_rth_close_and_exits": null,
+        "win": 0.3595505617977528,
+        "mean": -5.1061458248572854e-05,
+        "std": 0.023549219331609278,
+        "worst_trade": {
+          "symbol": "GENB",
+          "entry": "2026-08-26T10:50:00-04:00",
+          "exit": "2026-08-26T14:50:00-04:00",
+          "return_": -0.0922001677383284,
+          "exit_type": "손절"
+        },
+        "cum_without_top_3": -0.13657575570353098,
+        "cost_sensitivity": {
+          "0.001": -0.3391132784466967,
+          "0.0025": -0.6125523606882495
+        },
+        "cancelled_orders": 0,
+        "unfinished_positions": 0
+      }
+    },
+    {
+      "config": {
+        "lines": 7,
+        "entry_end_et_exclusive": "11:00",
+        "tp": 0.04,
+        "stop_below_low": 0.01
+      },
+      "metrics": {
+        "trades": 170,
+        "cum": 0.11675268938138794,
+        "mdd": -0.27172726795849766,
+        "mdd_marked_rth_close_and_exits": null,
+        "win": 0.31176470588235294,
+        "mean": 0.00099381255052512,
+        "std": 0.026514770762009695,
+        "worst_trade": {
+          "symbol": "PLBL",
+          "entry": "2026-07-09T10:10:00-04:00",
+          "exit": "2026-07-09T10:15:00-04:00",
+          "return_": -0.048417910447761114,
+          "exit_type": "손절"
+        },
+        "cum_without_top_3": -0.05894718592301129,
+        "cost_sensitivity": {
+          "0.001": -0.20512866791845752,
+          "0.0025": -0.5226840705153635
+        },
+        "cancelled_orders": 0,
+        "unfinished_positions": 0
+      }
+    }
+  ],
+  "auxiliary": {
+    "screened_events": 21119,
+    "missing_minute_pair": 42,
+    "official_vs_minute_prevclose_above_1pct": 251
+  }
+}

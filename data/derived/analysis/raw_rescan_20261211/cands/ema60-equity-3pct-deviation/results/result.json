@@ -1,0 +1,1534 @@
+{
+  "id": "ema60-equity-3pct-deviation",
+  "source_folder": "data/derived/analysis/trend_zones",
+  "rule": "3분 EMA60 직전 값 대비 −3%에 닿을 때 min(시가, 지정가)에 사고 RSI14>70 다음 봉 시가 또는 매수 뒤 첫 한국 08시 이후 첫 봉 시가에 판다. 전일 정규장 +7% 이상이면 그날 정규장 신규 매수 제외.",
+  "window": {
+    "start": "2026-07-01",
+    "data_end": "2026-12-10",
+    "timezone": "America/New_York"
+  },
+  "baseline_config": {
+    "gap": 0.03,
+    "rsi": 70
+  },
+  "baseline_rule_metrics": {
+    "trades": 228,
+    "cum": 1.1281700321698946,
+    "mdd": -0.4367421207814106,
+    "mdd_marked_rth_close_and_exits": -0.4367421207814106,
+    "win": 0.6096491228070176,
+    "mean": 0.004580688607712913,
+    "std": 0.04978489253549945,
+    "worst_trade": {
+      "symbol": "AMKR",
+      "entry": "2026-07-27T19:18:00-04:00",
+      "exit": "2026-07-28T17:21:00-04:00",
+      "return_": -0.19036265782477013,
+      "exit_type": "RSI"
+    },
+    "cum_without_top_3": 0.4945148922184568,
+    "cost_sensitivity": {
+      "0.001": 0.34886340906039837,
+      "0.0025": -0.31937235855126755
+    },
+    "cancelled_orders": 0,
+    "unfinished_positions": 1
+  },
+  "max_point": {
+    "count": 1,
+    "settings": [
+      {
+        "config": {
+          "gap": 0.035,
+          "rsi": 65
+        },
+        "metrics": {
+          "trades": 294,
+          "cum": 11.732660739657623,
+          "mdd": -0.2831829766671141,
+          "mdd_marked_rth_close_and_exits": -0.30556460524375273,
+          "win": 0.6870748299319728,
+          "mean": 0.009909618972109999,
+          "std": 0.04888769067994252,
+          "worst_trade": {
+            "symbol": "AMKR",
+            "entry": "2026-07-27T19:21:00-04:00",
+            "exit": "2026-07-28T15:12:00-04:00",
+            "return_": -0.18917975567190226,
+            "exit_type": "RSI"
+          },
+          "cum_without_top_3": 7.605863330223885,
+          "cost_sensitivity": {
+            "0.001": 6.072190117158542,
+            "0.0025": 1.9275542326016324
+          },
+          "cancelled_orders": 0,
+          "unfinished_positions": 1
+        }
+      }
+    ],
+    "cum_mean": 11.732660739657623,
+    "cum_worst": 11.732660739657623,
+    "mdd_worst": -0.2831829766671141,
+    "score": null
+  },
+  "vol_adjusted_best": {
+    "count": 1,
+    "settings": [
+      {
+        "config": {
+          "gap": 0.035,
+          "rsi": 65
+        },
+        "metrics": {
+          "trades": 294,
+          "cum": 11.732660739657623,
+          "mdd": -0.2831829766671141,
+          "mdd_marked_rth_close_and_exits": -0.30556460524375273,
+          "win": 0.6870748299319728,
+          "mean": 0.009909618972109999,
+          "std": 0.04888769067994252,
+          "worst_trade": {
+            "symbol": "AMKR",
+            "entry": "2026-07-27T19:21:00-04:00",
+            "exit": "2026-07-28T15:12:00-04:00",
+            "return_": -0.18917975567190226,
+            "exit_type": "RSI"
+          },
+          "cum_without_top_3": 7.605863330223885,
+          "cost_sensitivity": {
+            "0.001": 6.072190117158542,
+            "0.0025": 1.9275542326016324
+          },
+          "cancelled_orders": 0,
+          "unfinished_positions": 1
+        }
+      }
+    ],
+    "cum_mean": 11.732660739657623,
+    "cum_worst": 11.732660739657623,
+    "mdd_worst": -0.2831829766671141,
+    "score": 41.431377259126506
+  },
+  "zero_drawdown_settings": [],
+  "forward": {
+    "train": [
+      "2026-07-01",
+      "2026-09-30"
+    ],
+    "test": [
+      "2026-10-01",
+      "2026-12-11"
+    ],
+    "train_raw_winners": {
+      "count": 1,
+      "settings": [
+        {
+          "config": {
+            "gap": 0.035,
+            "rsi": 65
+          },
+          "metrics": {
+            "trades": 162,
+            "cum": 3.407777591993667,
+            "mdd": -0.2490690250981339,
+            "mdd_marked_rth_close_and_exits": null,
+            "win": 0.6975308641975309,
+            "mean": 0.010377659208547406,
+            "std": 0.04797907436665855,
+            "worst_trade": {
+              "symbol": "AMKR",
+              "entry": "2026-07-27T19:21:00-04:00",
+              "exit": "2026-07-28T15:12:00-04:00",
+              "return_": -0.18917975567190226,
+              "exit_type": "RSI"
+            },
+            "cum_without_top_3": 2.0647501774178414,
+            "cost_sensitivity": {
+              "0.001": 2.1879258674696933,
+              "0.0025": 0.9608321069957666
+            },
+            "cancelled_orders": 0,
+            "unfinished_positions": 0
+          }
+        }
+      ],
+      "cum_mean": 3.407777591993667,
+      "cum_worst": 3.407777591993667,
+      "mdd_worst": -0.2490690250981339,
+      "score": null
+    },
+    "test_raw_winners": {
+      "count": 1,
+      "settings": [
+        {
+          "config": {
+            "gap": 0.035,
+            "rsi": 65
+          },
+          "metrics": {
+            "trades": 131,
+            "cum": 1.7720594403894045,
+            "mdd": -0.28318297666711434,
+            "mdd_marked_rth_close_and_exits": null,
+            "win": 0.6717557251908397,
+            "mean": 0.009085320875640611,
+            "std": 0.05026792859977484,
+            "worst_trade": {
+              "symbol": "MTSI",
+              "entry": "2026-10-22T06:36:00-04:00",
+              "exit": "2026-10-22T19:15:00-04:00",
+              "return_": -0.13292589763177998,
+              "exit_type": "08시"
+            },
+            "cum_without_top_3": 0.898875519443648,
+            "cost_sensitivity": {
+              "0.001": 1.133130111458847,
+              "0.0025": 0.4399223084270978
+            },
+            "cancelled_orders": 0,
+            "unfinished_positions": 1
+          }
+        }
+      ],
+      "cum_mean": 1.7720594403894045,
+      "cum_worst": 1.7720594403894045,
+      "mdd_worst": -0.28318297666711434,
+      "score": null
+    },
+    "train_vol_winners": {
+      "count": 1,
+      "settings": [
+        {
+          "config": {
+            "gap": 0.035,
+            "rsi": 65
+          },
+          "metrics": {
+            "trades": 162,
+            "cum": 3.407777591993667,
+            "mdd": -0.2490690250981339,
+            "mdd_marked_rth_close_and_exits": null,
+            "win": 0.6975308641975309,
+            "mean": 0.010377659208547406,
+            "std": 0.04797907436665855,
+            "worst_trade": {
+              "symbol": "AMKR",
+              "entry": "2026-07-27T19:21:00-04:00",
+              "exit": "2026-07-28T15:12:00-04:00",
+              "return_": -0.18917975567190226,
+              "exit_type": "RSI"
+            },
+            "cum_without_top_3": 2.0647501774178414,
+            "cost_sensitivity": {
+              "0.001": 2.1879258674696933,
+              "0.0025": 0.9608321069957666
+            },
+            "cancelled_orders": 0,
+            "unfinished_positions": 0
+          }
+        }
+      ],
+      "cum_mean": 3.407777591993667,
+      "cum_worst": 3.407777591993667,
+      "mdd_worst": -0.2490690250981339,
+      "score": 13.682060989522856
+    },
+    "test_vol_winners": {
+      "count": 1,
+      "settings": [
+        {
+          "config": {
+            "gap": 0.035,
+            "rsi": 65
+          },
+          "metrics": {
+            "trades": 131,
+            "cum": 1.7720594403894045,
+            "mdd": -0.28318297666711434,
+            "mdd_marked_rth_close_and_exits": null,
+            "win": 0.6717557251908397,
+            "mean": 0.009085320875640611,
+            "std": 0.05026792859977484,
+            "worst_trade": {
+              "symbol": "MTSI",
+              "entry": "2026-10-22T06:36:00-04:00",
+              "exit": "2026-10-22T19:15:00-04:00",
+              "return_": -0.13292589763177998,
+              "exit_type": "08시"
+            },
+            "cum_without_top_3": 0.898875519443648,
+            "cost_sensitivity": {
+              "0.001": 1.133130111458847,
+              "0.0025": 0.4399223084270978
+            },
+            "cancelled_orders": 0,
+            "unfinished_positions": 1
+          }
+        }
+      ],
+      "cum_mean": 1.7720594403894045,
+      "cum_worst": 1.7720594403894045,
+      "mdd_worst": -0.28318297666711434,
+      "score": null
+    },
+    "rolling_two_month": [
+      {
+        "train": [
+          "2026-07-01",
+          "2026-09-01"
+        ],
+        "test": [
+          "2026-09-01",
+          "2026-10-01"
+        ],
+        "train_raw_winners": {
+          "count": 1,
+          "settings": [
+            {
+              "config": {
+                "gap": 0.035,
+                "rsi": 65
+              },
+              "metrics": {
+                "trades": 121,
+                "cum": 2.507980790202458,
+                "mdd": -0.2490690250981339,
+                "mdd_marked_rth_close_and_exits": null,
+                "win": 0.7107438016528925,
+                "mean": 0.011689627940942986,
+                "std": 0.04971925082616403,
+                "worst_trade": {
+                  "symbol": "AMKR",
+                  "entry": "2026-07-27T19:21:00-04:00",
+                  "exit": "2026-07-28T15:12:00-04:00",
+                  "return_": -0.18917975567190226,
+                  "exit_type": "RSI"
+                },
+                "cum_without_top_3": 1.43911688481736,
+                "cost_sensitivity": {
+                  "0.001": 1.7539617679285633,
+                  "0.0025": 0.9156161841878039
+                },
+                "cancelled_orders": 0,
+                "unfinished_positions": 0
+              }
+            }
+          ],
+          "cum_mean": 2.507980790202458,
+          "cum_worst": 2.507980790202458,
+          "mdd_worst": -0.2490690250981339,
+          "score": null
+        },
+        "test_raw_winners": {
+          "count": 1,
+          "settings": [
+            {
+              "config": {
+                "gap": 0.035,
+                "rsi": 65
+              },
+              "metrics": {
+                "trades": 42,
+                "cum": 0.3093610646454563,
+                "mdd": -0.13661800635513366,
+                "mdd_marked_rth_close_and_exits": null,
+                "win": 0.6666666666666666,
+                "mean": 0.007352522910412345,
+                "std": 0.042596219933923034,
+                "worst_trade": {
+                  "symbol": "AKAM",
+                  "entry": "2026-09-25T08:15:00-04:00",
+                  "exit": "2026-09-25T19:00:00-04:00",
+                  "return_": -0.11156773087813088,
+                  "exit_type": "08시"
+                },
+                "cum_without_top_3": 0.08088602597310568,
+                "cost_sensitivity": {
+                  "0.001": 0.20386745464071887,
+                  "0.0025": 0.06134698694721319
+                },
+                "cancelled_orders": 0,
+                "unfinished_positions": 0
+              }
+            }
+          ],
+          "cum_mean": 0.3093610646454563,
+          "cum_worst": 0.3093610646454563,
+          "mdd_worst": -0.13661800635513366,
+          "score": null
+        },
+        "train_vol_winners": {
+          "count": 1,
+          "settings": [
+            {
+              "config": {
+                "gap": 0.035,
+                "rsi": 65
+              },
+              "metrics": {
+                "trades": 121,
+                "cum": 2.507980790202458,
+                "mdd": -0.2490690250981339,
+                "mdd_marked_rth_close_and_exits": null,
+                "win": 0.7107438016528925,
+                "mean": 0.011689627940942986,
+                "std": 0.04971925082616403,
+                "worst_trade": {
+                  "symbol": "AMKR",
+                  "entry": "2026-07-27T19:21:00-04:00",
+                  "exit": "2026-07-28T15:12:00-04:00",
+                  "return_": -0.18917975567190226,
+                  "exit_type": "RSI"
+                },
+                "cum_without_top_3": 1.43911688481736,
+                "cost_sensitivity": {
+                  "0.001": 1.7539617679285633,
+                  "0.0025": 0.9156161841878039
+                },
+                "cancelled_orders": 0,
+                "unfinished_positions": 0
+              }
+            }
+          ],
+          "cum_mean": 2.507980790202458,
+          "cum_worst": 2.507980790202458,
+          "mdd_worst": -0.2490690250981339,
+          "score": 10.069420672499547
+        },
+        "test_vol_winners": {
+          "count": 1,
+          "settings": [
+            {
+              "config": {
+                "gap": 0.035,
+                "rsi": 65
+              },
+              "metrics": {
+                "trades": 42,
+                "cum": 0.3093610646454563,
+                "mdd": -0.13661800635513366,
+                "mdd_marked_rth_close_and_exits": null,
+                "win": 0.6666666666666666,
+                "mean": 0.007352522910412345,
+                "std": 0.042596219933923034,
+                "worst_trade": {
+                  "symbol": "AKAM",
+                  "entry": "2026-09-25T08:15:00-04:00",
+                  "exit": "2026-09-25T19:00:00-04:00",
+                  "return_": -0.11156773087813088,
+                  "exit_type": "08시"
+                },
+                "cum_without_top_3": 0.08088602597310568,
+                "cost_sensitivity": {
+                  "0.001": 0.20386745464071887,
+                  "0.0025": 0.06134698694721319
+                },
+                "cancelled_orders": 0,
+                "unfinished_positions": 0
+              }
+            }
+          ],
+          "cum_mean": 0.3093610646454563,
+          "cum_worst": 0.3093610646454563,
+          "mdd_worst": -0.13661800635513366,
+          "score": null
+        }
+      },
+      {
+        "train": [
+          "2026-08-01",
+          "2026-10-01"
+        ],
+        "test": [
+          "2026-10-01",
+          "2026-11-01"
+        ],
+        "train_raw_winners": {
+          "count": 1,
+          "settings": [
+            {
+              "config": {
+                "gap": 0.035,
+                "rsi": 65
+              },
+              "metrics": {
+                "trades": 100,
+                "cum": 2.351771101838665,
+                "mdd": -0.13661800635513344,
+                "mdd_marked_rth_close_and_exits": null,
+                "win": 0.72,
+                "mean": 0.013071523379379859,
+                "std": 0.04237288977722616,
+                "worst_trade": {
+                  "symbol": "WDC",
+                  "entry": "2026-08-05T15:33:00-04:00",
+                  "exit": "2026-08-05T19:00:00-04:00",
+                  "return_": -0.12175397873617,
+                  "exit_type": "08시"
+                },
+                "cum_without_top_3": 1.5283632280072528,
+                "cost_sensitivity": {
+                  "0.001": 1.7441978954067756,
+                  "0.0025": 1.0329498199388594
+                },
+                "cancelled_orders": 0,
+                "unfinished_positions": 0
+              }
+            }
+          ],
+          "cum_mean": 2.351771101838665,
+          "cum_worst": 2.351771101838665,
+          "mdd_worst": -0.13661800635513344,
+          "score": null
+        },
+        "test_raw_winners": {
+          "count": 1,
+          "settings": [
+            {
+              "config": {
+                "gap": 0.035,
+                "rsi": 65
+              },
+              "metrics": {
+                "trades": 49,
+                "cum": 0.26610309362302575,
+                "mdd": -0.15825650475008912,
+                "mdd_marked_rth_close_and_exits": null,
+                "win": 0.673469387755102,
+                "mean": 0.005725739065120464,
+                "std": 0.04241711328916938,
+                "worst_trade": {
+                  "symbol": "MTSI",
+                  "entry": "2026-10-22T06:36:00-04:00",
+                  "exit": "2026-10-22T19:15:00-04:00",
+                  "return_": -0.13292589763177998,
+                  "exit_type": "08시"
+                },
+                "cum_without_top_3": 0.0030138070669294414,
+                "cost_sensitivity": {
+                  "0.001": 0.14791094437432362,
+                  "0.0025": -0.009015868556027096
+                },
+                "cancelled_orders": 0,
+                "unfinished_positions": 0
+              }
+            }
+          ],
+          "cum_mean": 0.26610309362302575,
+          "cum_worst": 0.26610309362302575,
+          "mdd_worst": -0.15825650475008912,
+          "score": null
+        },
+        "train_vol_winners": {
+          "count": 1,
+          "settings": [
+            {
+              "config": {
+                "gap": 0.035,
+                "rsi": 65
+              },
+              "metrics": {
+                "trades": 100,
+                "cum": 2.351771101838665,
+                "mdd": -0.13661800635513344,
+                "mdd_marked_rth_close_and_exits": null,
+                "win": 0.72,
+                "mean": 0.013071523379379859,
+                "std": 0.04237288977722616,
+                "worst_trade": {
+                  "symbol": "WDC",
+                  "entry": "2026-08-05T15:33:00-04:00",
+                  "exit": "2026-08-05T19:00:00-04:00",
+                  "return_": -0.12175397873617,
+                  "exit_type": "08시"
+                },
+                "cum_without_top_3": 1.5283632280072528,
+                "cost_sensitivity": {
+                  "0.001": 1.7441978954067756,
+                  "0.0025": 1.0329498199388594
+                },
+                "cancelled_orders": 0,
+                "unfinished_positions": 0
+              }
+            }
+          ],
+          "cum_mean": 2.351771101838665,
+          "cum_worst": 2.351771101838665,
+          "mdd_worst": -0.13661800635513344,
+          "score": 17.21421037081542
+        },
+        "test_vol_winners": {
+          "count": 1,
+          "settings": [
+            {
+              "config": {
+                "gap": 0.035,
+                "rsi": 65
+              },
+              "metrics": {
+                "trades": 49,
+                "cum": 0.26610309362302575,
+                "mdd": -0.15825650475008912,
+                "mdd_marked_rth_close_and_exits": null,
+                "win": 0.673469387755102,
+                "mean": 0.005725739065120464,
+                "std": 0.04241711328916938,
+                "worst_trade": {
+                  "symbol": "MTSI",
+                  "entry": "2026-10-22T06:36:00-04:00",
+                  "exit": "2026-10-22T19:15:00-04:00",
+                  "return_": -0.13292589763177998,
+                  "exit_type": "08시"
+                },
+                "cum_without_top_3": 0.0030138070669294414,
+                "cost_sensitivity": {
+                  "0.001": 0.14791094437432362,
+                  "0.0025": -0.009015868556027096
+                },
+                "cancelled_orders": 0,
+                "unfinished_positions": 0
+              }
+            }
+          ],
+          "cum_mean": 0.26610309362302575,
+          "cum_worst": 0.26610309362302575,
+          "mdd_worst": -0.15825650475008912,
+          "score": null
+        }
+      },
+      {
+        "train": [
+          "2026-09-01",
+          "2026-11-01"
+        ],
+        "test": [
+          "2026-11-01",
+          "2026-12-01"
+        ],
+        "train_raw_winners": {
+          "count": 1,
+          "settings": [
+            {
+              "config": {
+                "gap": 0.035,
+                "rsi": 65
+              },
+              "metrics": {
+                "trades": 91,
+                "cum": 0.6577860946171512,
+                "mdd": -0.15825650475008923,
+                "mdd_marked_rth_close_and_exits": null,
+                "win": 0.6703296703296703,
+                "mean": 0.006476562378332102,
+                "std": 0.0422708144630623,
+                "worst_trade": {
+                  "symbol": "MTSI",
+                  "entry": "2026-10-22T06:36:00-04:00",
+                  "exit": "2026-10-22T19:15:00-04:00",
+                  "return_": -0.13292589763177998,
+                  "exit_type": "08시"
+                },
+                "cum_without_top_3": 0.3070958556119776,
+                "cost_sensitivity": {
+                  "0.001": 0.38193262675813977,
+                  "0.0025": 0.051778022020561476
+                },
+                "cancelled_orders": 0,
+                "unfinished_positions": 0
+              }
+            }
+          ],
+          "cum_mean": 0.6577860946171512,
+          "cum_worst": 0.6577860946171512,
+          "mdd_worst": -0.15825650475008923,
+          "score": null
+        },
+        "test_raw_winners": {
+          "count": 1,
+          "settings": [
+            {
+              "config": {
+                "gap": 0.035,
+                "rsi": 65
+              },
+              "metrics": {
+                "trades": 55,
+                "cum": 0.30383137965216855,
+                "mdd": -0.28318297666711434,
+                "mdd_marked_rth_close_and_exits": null,
+                "win": 0.6727272727272727,
+                "mean": 0.006671779292553565,
+                "std": 0.060671475333874146,
+                "worst_trade": {
+                  "symbol": "LITE",
+                  "entry": "2026-11-02T08:42:00-05:00",
+                  "exit": "2026-11-02T18:00:00-05:00",
+                  "return_": -0.1323510876963021,
+                  "exit_type": "08시"
+                },
+                "cum_without_top_3": -0.10686854248834243,
+                "cost_sensitivity": {
+                  "0.001": 0.1680166137358845,
+                  "0.0025": -0.00964659802251655
+                },
+                "cancelled_orders": 0,
+                "unfinished_positions": 0
+              }
+            }
+          ],
+          "cum_mean": 0.30383137965216855,
+          "cum_worst": 0.30383137965216855,
+          "mdd_worst": -0.28318297666711434,
+          "score": null
+        },
+        "train_vol_winners": {
+          "count": 1,
+          "settings": [
+            {
+              "config": {
+                "gap": 0.035,
+                "rsi": 65
+              },
+              "metrics": {
+                "trades": 91,
+                "cum": 0.6577860946171512,
+                "mdd": -0.15825650475008923,
+                "mdd_marked_rth_close_and_exits": null,
+                "win": 0.6703296703296703,
+                "mean": 0.006476562378332102,
+                "std": 0.0422708144630623,
+                "worst_trade": {
+                  "symbol": "MTSI",
+                  "entry": "2026-10-22T06:36:00-04:00",
+                  "exit": "2026-10-22T19:15:00-04:00",
+                  "return_": -0.13292589763177998,
+                  "exit_type": "08시"
+                },
+                "cum_without_top_3": 0.3070958556119776,
+                "cost_sensitivity": {
+                  "0.001": 0.38193262675813977,
+                  "0.0025": 0.051778022020561476
+                },
+                "cancelled_orders": 0,
+                "unfinished_positions": 0
+              }
+            }
+          ],
+          "cum_mean": 0.6577860946171512,
+          "cum_worst": 0.6577860946171512,
+          "mdd_worst": -0.15825650475008923,
+          "score": 4.1564553422678845
+        },
+        "test_vol_winners": {
+          "count": 1,
+          "settings": [
+            {
+              "config": {
+                "gap": 0.035,
+                "rsi": 65
+              },
+              "metrics": {
+                "trades": 55,
+                "cum": 0.30383137965216855,
+                "mdd": -0.28318297666711434,
+                "mdd_marked_rth_close_and_exits": null,
+                "win": 0.6727272727272727,
+                "mean": 0.006671779292553565,
+                "std": 0.060671475333874146,
+                "worst_trade": {
+                  "symbol": "LITE",
+                  "entry": "2026-11-02T08:42:00-05:00",
+                  "exit": "2026-11-02T18:00:00-05:00",
+                  "return_": -0.1323510876963021,
+                  "exit_type": "08시"
+                },
+                "cum_without_top_3": -0.10686854248834243,
+                "cost_sensitivity": {
+                  "0.001": 0.1680166137358845,
+                  "0.0025": -0.00964659802251655
+                },
+                "cancelled_orders": 0,
+                "unfinished_positions": 0
+              }
+            }
+          ],
+          "cum_mean": 0.30383137965216855,
+          "cum_worst": 0.30383137965216855,
+          "mdd_worst": -0.28318297666711434,
+          "score": null
+        }
+      },
+      {
+        "train": [
+          "2026-10-01",
+          "2026-12-01"
+        ],
+        "test": [
+          "2026-12-01",
+          "2026-12-11"
+        ],
+        "train_raw_winners": {
+          "count": 1,
+          "settings": [
+            {
+              "config": {
+                "gap": 0.035,
+                "rsi": 75
+              },
+              "metrics": {
+                "trades": 60,
+                "cum": 0.6855404747869358,
+                "mdd": -0.20250941824691238,
+                "mdd_marked_rth_close_and_exits": null,
+                "win": 0.5833333333333334,
+                "mean": 0.010749405491855681,
+                "std": 0.06432365263875635,
+                "worst_trade": {
+                  "symbol": "FSLY",
+                  "entry": "2026-11-04T18:03:00-05:00",
+                  "exit": "2026-11-05T18:00:00-05:00",
+                  "return_": -0.13464788732394373,
+                  "exit_type": "08시"
+                },
+                "cum_without_top_3": 0.08616605592549731,
+                "cost_sensitivity": {
+                  "0.001": 0.4949402342048368,
+                  "0.0025": 0.24867831499156656
+                },
+                "cancelled_orders": 0,
+                "unfinished_positions": 0
+              }
+            }
+          ],
+          "cum_mean": 0.6855404747869358,
+          "cum_worst": 0.6855404747869358,
+          "mdd_worst": -0.20250941824691238,
+          "score": null
+        },
+        "test_raw_winners": {
+          "count": 1,
+          "settings": [
+            {
+              "config": {
+                "gap": 0.035,
+                "rsi": 75
+              },
+              "metrics": {
+                "trades": 17,
+                "cum": 0.18011247368301064,
+                "mdd": -0.09935936311969795,
+                "mdd_marked_rth_close_and_exits": null,
+                "win": 0.5882352941176471,
+                "mean": 0.011652434078297733,
+                "std": 0.06291186135871558,
+                "worst_trade": {
+                  "symbol": "TXG",
+                  "entry": "2026-12-01T14:57:00-05:00",
+                  "exit": "2026-12-02T05:48:00-05:00",
+                  "return_": -0.09873861879277934,
+                  "exit_type": "08시"
+                },
+                "cum_without_top_3": -0.08055046877920935,
+                "cost_sensitivity": {
+                  "0.001": 0.1406630764017569,
+                  "0.0025": 0.08394761210344637
+                },
+                "cancelled_orders": 0,
+                "unfinished_positions": 1
+              }
+            }
+          ],
+          "cum_mean": 0.18011247368301064,
+          "cum_worst": 0.18011247368301064,
+          "mdd_worst": -0.09935936311969795,
+          "score": null
+        },
+        "train_vol_winners": {
+          "count": 1,
+          "settings": [
+            {
+              "config": {
+                "gap": 0.035,
+                "rsi": 75
+              },
+              "metrics": {
+                "trades": 60,
+                "cum": 0.6855404747869358,
+                "mdd": -0.20250941824691238,
+                "mdd_marked_rth_close_and_exits": null,
+                "win": 0.5833333333333334,
+                "mean": 0.010749405491855681,
+                "std": 0.06432365263875635,
+                "worst_trade": {
+                  "symbol": "FSLY",
+                  "entry": "2026-11-04T18:03:00-05:00",
+                  "exit": "2026-11-05T18:00:00-05:00",
+                  "return_": -0.13464788732394373,
+                  "exit_type": "08시"
+                },
+                "cum_without_top_3": 0.08616605592549731,
+                "cost_sensitivity": {
+                  "0.001": 0.4949402342048368,
+                  "0.0025": 0.24867831499156656
+                },
+                "cancelled_orders": 0,
+                "unfinished_positions": 0
+              }
+            }
+          ],
+          "cum_mean": 0.6855404747869358,
+          "cum_worst": 0.6855404747869358,
+          "mdd_worst": -0.20250941824691238,
+          "score": 3.385227614209435
+        },
+        "test_vol_winners": {
+          "count": 1,
+          "settings": [
+            {
+              "config": {
+                "gap": 0.035,
+                "rsi": 75
+              },
+              "metrics": {
+                "trades": 17,
+                "cum": 0.18011247368301064,
+                "mdd": -0.09935936311969795,
+                "mdd_marked_rth_close_and_exits": null,
+                "win": 0.5882352941176471,
+                "mean": 0.011652434078297733,
+                "std": 0.06291186135871558,
+                "worst_trade": {
+                  "symbol": "TXG",
+                  "entry": "2026-12-01T14:57:00-05:00",
+                  "exit": "2026-12-02T05:48:00-05:00",
+                  "return_": -0.09873861879277934,
+                  "exit_type": "08시"
+                },
+                "cum_without_top_3": -0.08055046877920935,
+                "cost_sensitivity": {
+                  "0.001": 0.1406630764017569,
+                  "0.0025": 0.08394761210344637
+                },
+                "cancelled_orders": 0,
+                "unfinished_positions": 1
+              }
+            }
+          ],
+          "cum_mean": 0.18011247368301064,
+          "cum_worst": 0.18011247368301064,
+          "mdd_worst": -0.09935936311969795,
+          "score": null
+        }
+      }
+    ]
+  },
+  "monthly": {
+    "2026-07": {
+      "trades": 49,
+      "cum": 0.0358600617816458,
+      "mdd": -0.2912976804590073,
+      "mdd_marked_rth_close_and_exits": -0.2978588598637132,
+      "win": 0.5918367346938775,
+      "mean": 0.002620990857072372,
+      "std": 0.06117335605291356,
+      "worst_trade": {
+        "symbol": "AMKR",
+        "entry": "2026-07-27T19:18:00-04:00",
+        "exit": "2026-07-28T17:21:00-04:00",
+        "return_": -0.19036265782477013,
+        "exit_type": "RSI"
+      },
+      "cum_without_top_3": -0.261883133656197,
+      "cost_sensitivity": {
+        "0.001": -0.060838641222487166,
+        "0.0025": -0.1892280424931777
+      },
+      "cancelled_orders": null,
+      "unfinished_positions": null
+    },
+    "2026-08": {
+      "trades": 42,
+      "cum": 0.5719044735284871,
+      "mdd": -0.2072672532619514,
+      "mdd_marked_rth_close_and_exits": -0.21098191392897803,
+      "win": 0.6666666666666666,
+      "mean": 0.011737402345315237,
+      "std": 0.042837291664677486,
+      "worst_trade": {
+        "symbol": "WDC",
+        "entry": "2026-08-05T15:30:00-04:00",
+        "exit": "2026-08-05T19:00:00-04:00",
+        "return_": -0.1271830740483899,
+        "exit_type": "08시"
+      },
+      "cum_without_top_3": 0.2636397513830304,
+      "cost_sensitivity": {
+        "0.001": 0.4452580640905981,
+        "0.0025": 0.27416044496485115
+      },
+      "cancelled_orders": null,
+      "unfinished_positions": null
+    },
+    "2026-09": {
+      "trades": 32,
+      "cum": 0.0202664301400739,
+      "mdd": -0.18868168380102035,
+      "mdd_marked_rth_close_and_exits": -0.19891160424634435,
+      "win": 0.59375,
+      "mean": 0.0014072436752968556,
+      "std": 0.03961136673847485,
+      "worst_trade": {
+        "symbol": "AKAM",
+        "entry": "2026-09-25T08:09:00-04:00",
+        "exit": "2026-09-25T19:00:00-04:00",
+        "return_": -0.11768668308665664,
+        "exit_type": "08시"
+      },
+      "cum_without_top_3": -0.1411066430212149,
+      "cost_sensitivity": {
+        "0.001": -0.04298500809156924,
+        "0.0025": -0.13058658827101066
+      },
+      "cancelled_orders": null,
+      "unfinished_positions": null
+    },
+    "2026-10": {
+      "trades": 40,
+      "cum": -0.10745636200836528,
+      "mdd": -0.24016418953572005,
+      "mdd_marked_rth_close_and_exits": -0.24016418953572005,
+      "win": 0.55,
+      "mean": -0.0017566472262518147,
+      "std": 0.04665244424137944,
+      "worst_trade": {
+        "symbol": "FORM",
+        "entry": "2026-10-28T19:03:00-04:00",
+        "exit": "2026-10-29T19:18:00-04:00",
+        "return_": -0.10097087378640779,
+        "exit_type": "08시"
+      },
+      "cum_without_top_3": -0.26741273756584116,
+      "cost_sensitivity": {
+        "0.001": -0.1760783998777784,
+        "0.0025": -0.26924737959360767
+      },
+      "cancelled_orders": null,
+      "unfinished_positions": null
+    },
+    "2026-11": {
+      "trades": 43,
+      "cum": 0.09537942101494079,
+      "mdd": -0.25969719114621226,
+      "mdd_marked_rth_close_and_exits": -0.25969719114621226,
+      "win": 0.627906976744186,
+      "mean": 0.003588815363663537,
+      "std": 0.05428078052204236,
+      "worst_trade": {
+        "symbol": "LITE",
+        "entry": "2026-11-02T08:45:00-05:00",
+        "exit": "2026-11-02T18:00:00-05:00",
+        "return_": -0.13554341683932947,
+        "exit_type": "08시"
+      },
+      "cum_without_top_3": -0.16372406396025463,
+      "cost_sensitivity": {
+        "0.001": 0.005113808907302841,
+        "0.0025": -0.11653149995583723
+      },
+      "cancelled_orders": null,
+      "unfinished_positions": null
+    },
+    "2026-12": {
+      "trades": 22,
+      "cum": 0.3103021421374452,
+      "mdd": -0.09509806220668615,
+      "mdd_marked_rth_close_and_exits": -0.09509806220668615,
+      "win": 0.6363636363636364,
+      "mean": 0.01335966285735451,
+      "std": 0.04602755321898321,
+      "worst_trade": {
+        "symbol": "CRM",
+        "entry": "2026-12-02T16:00:00-05:00",
+        "exit": "2026-12-02T18:00:00-05:00",
+        "return_": -0.0823155492524803,
+        "exit_type": "08시"
+      },
+      "cum_without_top_3": 0.021700823141222125,
+      "cost_sensitivity": {
+        "0.001": 0.2538988020133137,
+        "0.0025": 0.17381311747901051
+      },
+      "cancelled_orders": null,
+      "unfinished_positions": null
+    }
+  },
+  "period_metrics": {
+    "jul_sep": {
+      "trades": 123,
+      "cum": 0.6612723473861495,
+      "mdd": -0.3835746783916729,
+      "mdd_marked_rth_close_and_exits": -0.3864631813654176,
+      "win": 0.6178861788617886,
+      "mean": 0.005418140228530777,
+      "std": 0.05008821919184757,
+      "worst_trade": {
+        "symbol": "AMKR",
+        "entry": "2026-07-27T19:18:00-04:00",
+        "exit": "2026-07-28T17:21:00-04:00",
+        "return_": -0.19036265782477013,
+        "exit_type": "RSI"
+      },
+      "cum_without_top_3": 0.18376331363449894,
+      "cost_sensitivity": {
+        "0.001": 0.29898566355847156,
+        "0.0025": -0.10184938151706513
+      },
+      "cancelled_orders": null,
+      "unfinished_positions": null
+    },
+    "oct_dec": {
+      "trades": 105,
+      "cum": 0.28104824926410443,
+      "mdd": -0.3543242883219869,
+      "mdd_marked_rth_close_and_exits": -0.3543242883219869,
+      "win": 0.6,
+      "mean": 0.003599673851897702,
+      "std": 0.04964905942206861,
+      "worst_trade": {
+        "symbol": "LITE",
+        "entry": "2026-11-02T08:45:00-05:00",
+        "exit": "2026-11-02T18:00:00-05:00",
+        "return_": -0.13554341683932947,
+        "exit_type": "08시"
+      },
+      "cum_without_top_3": -0.03401380618551675,
+      "cost_sensitivity": {
+        "0.001": 0.03839745649331494,
+        "0.0025": -0.24218986499349082
+      },
+      "cancelled_orders": null,
+      "unfinished_positions": null
+    }
+  },
+  "half_year_reference": {
+    "symbols": 123,
+    "metrics": {
+      "trades": 274,
+      "cum": 16.297246373647262,
+      "mdd": -0.30059288818540175,
+      "mdd_marked_rth_close_and_exits": null,
+      "win": 0.6532846715328468,
+      "mean": 0.011754385418109014,
+      "std": 0.0507912450536743,
+      "worst_trade": {
+        "symbol": "AOSL",
+        "entry": "2026-05-06T16:00:00-04:00",
+        "exit": "2026-05-06T19:00:00-04:00",
+        "return_": -0.17925931836876585,
+        "exit_type": "08시"
+      },
+      "cum_without_top_3": 10.139584360195057,
+      "cost_sensitivity": {
+        "0.001": 8.99962044741168,
+        "0.0025": 3.39533813955077
+      },
+      "cancelled_orders": 0,
+      "unfinished_positions": 0
+    }
+  },
+  "configs_tested": 9,
+  "overfit_line": null,
+  "data_inputs": {
+    "manifest": "data/derived/analysis/raw_rescan_20261211/cands/ema60-equity-3pct-deviation/inputs_manifest.json",
+    "sha12": "8375380af90a",
+    "files": 939
+  },
+  "implementable_kst": {
+    "full_rule": false,
+    "restricted_metrics": {
+      "trades": 172,
+      "cum": -0.023982560670788855,
+      "mdd": -0.5660488323259253,
+      "mdd_marked_rth_close_and_exits": -0.5706394211031338,
+      "win": 0.563953488372093,
+      "mean": 0.0013350898763364767,
+      "std": 0.053713052320780455,
+      "worst_trade": {
+        "symbol": "AMKR",
+        "entry": "2026-07-27T19:18:00-04:00",
+        "exit": "2026-07-28T19:00:00-04:00",
+        "return_": -0.20768851577844505,
+        "exit_type": "RSI"
+      },
+      "cum_without_top_3": -0.3239794097576495,
+      "cost_sensitivity": {
+        "0.001": -0.30807308231970754,
+        "0.0025": -0.5869871679797691
+      },
+      "cancelled_orders": 0,
+      "unfinished_positions": 1
+    },
+    "detail": "프리·자정 전 주문. 08시 청산과 깨어 있는 RSI 다음 봉 시가만 직접 가능. 수면 중 RSI는 첫 깨어 있는 봉 시가에 이월."
+  },
+  "tradingview_ready": true,
+  "notes": [
+    "본값은 SIP 1분→3분, 04~20 ET, 한 자리 복리다. 동시 신호는 티커 순서, 보유·대기 중 신호는 건너뛰고 이후 신호는 다시 평가한다.",
+    "기준은 원래 세션 전체를 포함한다. 실행판은 한국 08~24시 주문과 첫 깨어 있는 시가 청산이며 정규장 지정가는 장 마감까지 유지한다.",
+    "3분봉 안의 터치 순서는 알 수 없어 속행 가능한 주문을 시각과 티커로 정렬했다. 장외 저가의 지정가 체결과 그 수량은 체결 자료로 확인해야 한다.",
+    "월·분기 기준은 실제 본구간 청산 ET 날짜다. 전방은 구간마다 빈 계좌에서 시작하며 선택은 9/30 00:00 ET 전 청산만 썼다.",
+    "원 창은 Yahoo 종목별 평균이며 앞 5분 근사·뒤 정확 3분이다. 재시험은 전 기간 SIP 정확 3분과 한 자리로 평가했다."
+  ],
+  "confirmation": {
+    "original_report": {
+      "late_individual_mean": 0.0206
+    },
+    "saved_yahoo": {
+      "trend_early": {
+        "individual_trades": 2411,
+        "individual_mean": 0.01473834264680447,
+        "one_slot_same_panel": {
+          "trades": 110,
+          "cum": 8.816265626927743,
+          "mdd": -0.3218206105544631,
+          "mdd_marked_rth_close_and_exits": null,
+          "win": 0.7909090909090909,
+          "mean": 0.022225160817742243,
+          "std": 0.049580043639293185,
+          "worst_trade": {
+            "symbol": "AMKR",
+            "entry": "2026-07-27T19:15:00-04:00",
+            "exit": "2026-07-28T17:20:00-04:00",
+            "return_": -0.19305784476492227,
+            "exit_type": "RSI"
+          },
+          "cum_without_top_3": 5.571828920139408,
+          "cost_sensitivity": {
+            "0.001": 6.877737113701448,
+            "0.0025": 4.6634861026613015
+          },
+          "cancelled_orders": 0,
+          "unfinished_positions": 0
+        }
+      },
+      "trend_late": {
+        "individual_trades": 987,
+        "individual_mean": 0.02057226837931078,
+        "one_slot_same_panel": {
+          "trades": 45,
+          "cum": 1.284892162935889,
+          "mdd": -0.11868387341116315,
+          "mdd_marked_rth_close_and_exits": null,
+          "win": 0.7555555555555555,
+          "mean": 0.019054896236644237,
+          "std": 0.03292792724712066,
+          "worst_trade": {
+            "symbol": "RXRX",
+            "entry": "2026-10-08T04:06:00-04:00",
+            "exit": "2026-10-08T16:00:00-04:00",
+            "return_": -0.061757719714964354,
+            "exit_type": "RSI"
+          },
+          "cum_without_top_3": 0.7884702276133426,
+          "cost_sensitivity": {
+            "0.001": 1.0882341400418865,
+            "0.0025": 0.8245225949721351
+          },
+          "cancelled_orders": 0,
+          "unfinished_positions": 0
+        }
+      }
+    },
+    "matching_sip_window": {
+      "trades": 33,
+      "cum": -0.14268185818638524,
+      "mdd": -0.24126809612526523,
+      "mdd_marked_rth_close_and_exits": null,
+      "win": 0.5757575757575758,
+      "mean": -0.0038512589063204013,
+      "std": 0.04001249912918015,
+      "worst_trade": {
+        "symbol": "AKAM",
+        "entry": "2026-09-25T08:09:00-04:00",
+        "exit": "2026-09-25T19:00:00-04:00",
+        "return_": -0.11768668308665664,
+        "exit_type": "08시"
+      },
+      "cum_without_top_3": -0.2449242281175109,
+      "cost_sensitivity": {
+        "0.001": -0.1974380445875069,
+        "0.0025": -0.2730855950336897
+      },
+      "cancelled_orders": 0,
+      "unfinished_positions": 0
+    }
+  },
+  "promising": true,
+  "grid_results": [
+    {
+      "config": {
+        "gap": 0.025,
+        "rsi": 65
+      },
+      "metrics": {
+        "trades": 356,
+        "cum": 0.9265084524416582,
+        "mdd": -0.6336708941896103,
+        "mdd_marked_rth_close_and_exits": null,
+        "win": 0.6460674157303371,
+        "mean": 0.0028867852990191118,
+        "std": 0.04456275596027071,
+        "worst_trade": {
+          "symbol": "FTNT",
+          "entry": "2026-10-28T15:39:00-04:00",
+          "exit": "2026-10-28T19:00:00-04:00",
+          "return_": -0.2601405135932957,
+          "exit_type": "08시"
+        },
+        "cum_without_top_3": 0.39103292351385477,
+        "cost_sensitivity": {
+          "0.001": -0.05473594269319382,
+          "0.0025": -0.6751183886589979
+        },
+        "cancelled_orders": 0,
+        "unfinished_positions": 1
+      }
+    },
+    {
+      "config": {
+        "gap": 0.025,
+        "rsi": 70
+      },
+      "metrics": {
+        "trades": 254,
+        "cum": -0.16135107552050976,
+        "mdd": -0.629526039871139,
+        "mdd_marked_rth_close_and_exits": null,
+        "win": 0.5748031496062992,
+        "mean": 0.000539148537553988,
+        "std": 0.04849866519654462,
+        "worst_trade": {
+          "symbol": "FTNT",
+          "entry": "2026-10-28T15:39:00-04:00",
+          "exit": "2026-10-28T19:00:00-04:00",
+          "return_": -0.2601405135932957,
+          "exit_type": "08시"
+        },
+        "cum_without_top_3": -0.38592482217942226,
+        "cost_sensitivity": {
+          "0.001": -0.4953868962978645,
+          "0.0025": -0.7644814855816222
+        },
+        "cancelled_orders": 0,
+        "unfinished_positions": 1
+      }
+    },
+    {
+      "config": {
+        "gap": 0.025,
+        "rsi": 75
+      },
+      "metrics": {
+        "trades": 178,
+        "cum": -0.2570595662753199,
+        "mdd": -0.6068488391803065,
+        "mdd_marked_rth_close_and_exits": null,
+        "win": 0.5393258426966292,
+        "mean": 0.00028979932107876853,
+        "std": 0.06265716904732346,
+        "worst_trade": {
+          "symbol": "FTNT",
+          "entry": "2026-10-28T15:39:00-04:00",
+          "exit": "2026-10-28T19:00:00-04:00",
+          "return_": -0.2601405135932957,
+          "exit_type": "08시"
+        },
+        "cum_without_top_3": -0.5967222072039431,
+        "cost_sensitivity": {
+          "0.001": -0.4795906294654352,
+          "0.0025": -0.6949078026330605
+        },
+        "cancelled_orders": 0,
+        "unfinished_positions": 1
+      }
+    },
+    {
+      "config": {
+        "gap": 0.03,
+        "rsi": 65
+      },
+      "metrics": {
+        "trades": 318,
+        "cum": 0.9819774009343563,
+        "mdd": -0.476508235772068,
+        "mdd_marked_rth_close_and_exits": null,
+        "win": 0.660377358490566,
+        "mean": 0.0032816490608780923,
+        "std": 0.046892517461401,
+        "worst_trade": {
+          "symbol": "AMKR",
+          "entry": "2026-07-27T19:18:00-04:00",
+          "exit": "2026-07-28T15:12:00-04:00",
+          "return_": -0.19504063947226236,
+          "exit_type": "RSI"
+        },
+        "cum_without_top_3": 0.35351420291074787,
+        "cost_sensitivity": {
+          "0.001": 0.04927014417641673,
+          "0.0025": -0.5958253849067116
+        },
+        "cancelled_orders": 0,
+        "unfinished_positions": 1
+      }
+    },
+    {
+      "config": {
+        "gap": 0.03,
+        "rsi": 70
+      },
+      "metrics": {
+        "trades": 228,
+        "cum": 1.1281700321698946,
+        "mdd": -0.4367421207814106,
+        "mdd_marked_rth_close_and_exits": -0.4367421207814106,
+        "win": 0.6096491228070176,
+        "mean": 0.004580688607712913,
+        "std": 0.04978489253549945,
+        "worst_trade": {
+          "symbol": "AMKR",
+          "entry": "2026-07-27T19:18:00-04:00",
+          "exit": "2026-07-28T17:21:00-04:00",
+          "return_": -0.19036265782477013,
+          "exit_type": "RSI"
+        },
+        "cum_without_top_3": 0.4945148922184568,
+        "cost_sensitivity": {
+          "0.001": 0.34886340906039837,
+          "0.0025": -0.31937235855126755
+        },
+        "cancelled_orders": 0,
+        "unfinished_positions": 1
+      }
+    },
+    {
+      "config": {
+        "gap": 0.03,
+        "rsi": 75
+      },
+      "metrics": {
+        "trades": 159,
+        "cum": -0.20130916130945908,
+        "mdd": -0.5140566312381512,
+        "mdd_marked_rth_close_and_exits": null,
+        "win": 0.5534591194968553,
+        "mean": 0.00040905137029299745,
+        "std": 0.06012054071749817,
+        "worst_trade": {
+          "symbol": "AMKR",
+          "entry": "2026-07-27T19:18:00-04:00",
+          "exit": "2026-07-28T19:00:00-04:00",
+          "return_": -0.20768851577844505,
+          "exit_type": "08시"
+        },
+        "cum_without_top_3": -0.5060595592966505,
+        "cost_sensitivity": {
+          "0.001": -0.4188703802873399,
+          "0.0025": -0.639326802110477
+        },
+        "cancelled_orders": 0,
+        "unfinished_positions": 1
+      }
+    },
+    {
+      "config": {
+        "gap": 0.035,
+        "rsi": 65
+      },
+      "metrics": {
+        "trades": 294,
+        "cum": 11.732660739657623,
+        "mdd": -0.2831829766671141,
+        "mdd_marked_rth_close_and_exits": -0.30556460524375273,
+        "win": 0.6870748299319728,
+        "mean": 0.009909618972109999,
+        "std": 0.04888769067994252,
+        "worst_trade": {
+          "symbol": "AMKR",
+          "entry": "2026-07-27T19:21:00-04:00",
+          "exit": "2026-07-28T15:12:00-04:00",
+          "return_": -0.18917975567190226,
+          "exit_type": "RSI"
+        },
+        "cum_without_top_3": 7.605863330223885,
+        "cost_sensitivity": {
+          "0.001": 6.072190117158542,
+          "0.0025": 1.9275542326016324
+        },
+        "cancelled_orders": 0,
+        "unfinished_positions": 1
+      }
+    },
+    {
+      "config": {
+        "gap": 0.035,
+        "rsi": 70
+      },
+      "metrics": {
+        "trades": 218,
+        "cum": 2.3689952359724358,
+        "mdd": -0.44079508583248106,
+        "mdd_marked_rth_close_and_exits": null,
+        "win": 0.6376146788990825,
+        "mean": 0.007031470831846799,
+        "std": 0.05328848560184742,
+        "worst_trade": {
+          "symbol": "AMKR",
+          "entry": "2026-07-27T19:21:00-04:00",
+          "exit": "2026-07-28T17:21:00-04:00",
+          "return_": -0.18446771378708549,
+          "exit_type": "RSI"
+        },
+        "cum_without_top_3": 1.3606371695453876,
+        "cost_sensitivity": {
+          "0.001": 1.1784517215700152,
+          "0.0025": 0.13270919334700926
+        },
+        "cancelled_orders": 0,
+        "unfinished_positions": 1
+      }
+    },
+    {
+      "config": {
+        "gap": 0.035,
+        "rsi": 75
+      },
+      "metrics": {
+        "trades": 162,
+        "cum": 0.412820362721821,
+        "mdd": -0.5328798508948542,
+        "mdd_marked_rth_close_and_exits": null,
+        "win": 0.5617283950617284,
+        "mean": 0.004237716263942147,
+        "std": 0.0647424457509941,
+        "worst_trade": {
+          "symbol": "AMKR",
+          "entry": "2026-07-27T19:21:00-04:00",
+          "exit": "2026-07-28T19:00:00-04:00",
+          "return_": -0.20191972076788833,
+          "exit_type": "08시"
+        },
+        "cum_without_top_3": -0.13524319992801892,
+        "cost_sensitivity": {
+          "0.001": 0.02182255942084388,
+          "0.0025": -0.37149652612364903
+        },
+        "cancelled_orders": 0,
+        "unfinished_positions": 1
+      }
+    }
+  ],
+  "auxiliary": {
+    "missing": [],
+    "no_tail": {}
+  }
+}
