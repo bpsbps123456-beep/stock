@@ -1,0 +1,4085 @@
+{
+ "summary": {
+  "n_checks": 291,
+  "by_status": {
+   "ok": 224,
+   "note": 50,
+   "mismatch": 12,
+   "rounding(double)": 5
+  },
+  "problems": [
+   {
+    "section": "§1 table",
+    "claim": "-15% UP3 평소(짝지은 대조)",
+    "report": 44,
+    "source": "summary P|HIGH_15 2026 UP3 null×100",
+    "exact": 43.4989,
+    "rounded": 43.0,
+    "status": "rounding(double)",
+    "note": ""
+   },
+   {
+    "section": "§1 table",
+    "claim": "-15% DN3 평소(짝지은 대조)",
+    "report": 40,
+    "source": "summary P|HIGH_15 2026 DN3 null×100",
+    "exact": 39.4752,
+    "rounded": 39.0,
+    "status": "rounding(double)",
+    "note": ""
+   },
+   {
+    "section": "headline",
+    "claim": "'+3% 먼저'는 반반(46~55%)",
+    "report": "46~55",
+    "source": "summary RACE3 event 10 D",
+    "exact": {
+     "2": 49.52,
+     "3": 50.56,
+     "4": 50.31,
+     "5": 48.51,
+     "6": 50.49,
+     "7": 54.32,
+     "8": 50.82,
+     "10": 55.26,
+     "12": 55.56,
+     "15": 45.45
+    },
+    "status": "mismatch",
+    "note": "FAIL: 범위 45.45~55.56% → 45~56% (본표 −15% 45, −12% 56과 머리말이 어긋남)"
+   },
+   {
+    "section": "headline",
+    "claim": "−6% 이상 −3% 더 빠짐 50% 안팎, 평소 38~42%",
+    "report": "50 / 38~42",
+    "source": "summary DN3 event/null D≥6",
+    "exact": {
+     "event": {
+      "6": 50.7,
+      "7": 50.0,
+      "8": 48.8,
+      "10": 50.0,
+      "12": 41.4,
+      "15": 54.5
+     },
+     "null": {
+      "6": 42.4,
+      "7": 41.6,
+      "8": 40.4,
+      "10": 38.0,
+      "12": 33.8,
+      "15": 39.5
+     }
+    },
+    "status": "mismatch",
+    "note": "FAIL: −12%는 41.4% 대 33.8%(범위 밖), −15%는 54.5% 대 39.5%"
+   },
+   {
+    "section": "§1 bullet",
+    "claim": "변동 감안 가짜 자료 대비 절반 회복 3~6%p 덜",
+    "report": "3~6",
+    "source": "현재 HALF 효과 − bias 모형 b 평균(200회/40회)",
+    "exact": {
+     "resid_b200": {
+      "6": -4.2,
+      "7": -0.41,
+      "8": 0.58,
+      "10": -5.13,
+      "12": -4.61,
+      "15": -3.61
+     },
+     "resid_b40": {
+      "6": -5.26,
+      "7": -1.52,
+      "8": 0.35,
+      "10": -6.16,
+      "12": -6.48,
+      "15": -3.76
+     },
+     "stale_bias_real_HALF": {
+      "3": {
+       "bias_real": 71.88,
+       "now": 72.32
+      },
+      "7": {
+       "bias_real": 36.54,
+       "now": 37.5
+      }
+     }
+    },
+    "status": "mismatch",
+    "note": "FAIL(부분): −6·−10·−12·−15%만 −3.6~−5.1%p(200회), −7%는 −0.4, −8%는 +0.6. bias*.json의 'real' HALF는 수정 전 값(−3·−7%)"
+   },
+   {
+    "section": "§1 bullet",
+    "claim": "−6% 이상 '−3% 더 빠짐' 평소보다 8~12%p 높음",
+    "report": "8~12",
+    "source": "summary DN3 effect D≥6",
+    "exact": {
+     "6": 8.38,
+     "7": 8.4,
+     "8": 8.42,
+     "10": 12.0,
+     "12": 7.61,
+     "15": 15.07
+    },
+    "status": "mismatch",
+    "note": "FAIL(부분): −12% +7.6, −15% +15.1 — '−6% 이상' 전체 범위는 7.6~15.1%p"
+   },
+   {
+    "section": "§1 bullet",
+    "claim": "그날 변동 탓 몫 15~30%뿐",
+    "report": "15~30%",
+    "source": "bias_200 models.b DN3 vs_real.share_explained; real_rv_matched",
+    "exact": {
+     "model_b_share": {
+      "6": 0.15,
+      "7": 0.2,
+      "8": 0.28,
+      "10": 0.29,
+      "12": 0.74,
+      "15": 0.51
+     },
+     "rv_matched_remaining_share": {
+      "6": 0.72,
+      "7": 0.63,
+      "10": 0.55
+     }
+    },
+    "status": "mismatch",
+    "note": "FAIL(부분): −6~−10%는 0.15~0.29 맞음, −12% 0.74·−15% 0.51. 사후 실현변동 맞춤(rv_matched)으로는 −6/−7/−10%에서 DN3 효과의 55~72%만 남음(28~45% 설명)"
+   },
+   {
+    "section": "§1 bullet",
+    "claim": "아래쪽만 늘어난 것은 −6% 하나, z 1.6",
+    "report": "−6%만; z 1.6",
+    "source": "summary DN3/UP3 effect; bias_200 models.b ASYM",
+    "exact": {
+     "5": {
+      "DN3": 1.92,
+      "UP3": -0.14,
+      "ASYM": 1.03,
+      "z": 0.44
+     },
+     "6": {
+      "DN3": 8.38,
+      "UP3": -1.09,
+      "ASYM": 4.73,
+      "z": 1.56
+     },
+     "7": {
+      "DN3": 8.4,
+      "UP3": 3.78,
+      "ASYM": 2.31,
+      "z": 0.6
+     },
+     "8": {
+      "DN3": 8.42,
+      "UP3": -2.26,
+      "ASYM": 5.34,
+      "z": 1.24
+     },
+     "10": {
+      "DN3": 12.0,
+      "UP3": 5.11,
+      "ASYM": 3.44,
+      "z": 0.57
+     },
+     "12": {
+      "DN3": 7.61,
+      "UP3": 6.9,
+      "ASYM": 0.36,
+      "z": -0.06
+     },
+     "15": {
+      "DN3": 15.07,
+      "UP3": 11.05,
+      "ASYM": 2.01,
+      "z": 0.1
+     }
+    },
+    "status": "mismatch",
+    "note": "FAIL: −8%도 DN3 +8.42·UP3 −2.26로 아래쪽만 늘었고 비대칭(+5.34)이 −6%(+4.73)보다 큼(z 1.24). D≥5 전부 ASYM>0, 어느 것도 z<2"
+   },
+   {
+    "section": "§1 bullet",
+    "claim": "낙폭 10개 중 보정 전 p 최저는 −7%의 0.13",
+    "report": 0.13,
+    "source": "CONT 문맥인데 0.13은 RC p",
+    "exact": {
+     "CONT_p": {
+      "2": 0.97,
+      "3": 0.411,
+      "4": 0.566,
+      "5": 0.552,
+      "6": 0.275,
+      "7": 0.141,
+      "8": 0.744,
+      "10": 0.498,
+      "12": 0.529,
+      "15": 0.732
+     },
+     "RC_p": {
+      "2": 0.8924,
+      "3": 0.5252,
+      "4": 0.92,
+      "5": 0.9656,
+      "6": 0.2452,
+      "7": 0.1304,
+      "8": 0.3352,
+      "10": 0.656,
+      "12": 0.616,
+      "15": 0.6732
+     }
+    },
+    "status": "mismatch",
+    "note": "FAIL(라벨): CONT p 최저 0.141(−7%), RC p 최저 0.130(−7%). 문장이 CONT 단락 안이라 어느 p인지 흐림"
+   },
+   {
+    "section": "§3 table",
+    "claim": "S|HIGH_7|U3|any RACE3 평소",
+    "report": 55,
+    "source": "summary null×100",
+    "exact": 54.454899999999995,
+    "rounded": 54.0,
+    "status": "rounding(double)",
+    "note": ""
+   },
+   {
+    "section": "§3 table",
+    "claim": "S|HIGH_7|U5|any RACE3 평소",
+    "report": 56,
+    "source": "summary null×100",
+    "exact": 55.4843,
+    "rounded": 55.0,
+    "status": "rounding(double)",
+    "note": ""
+   },
+   {
+    "section": "§4 rebuttal",
+    "claim": "−6%·−8% 장 초반 칸은 ①과 같은 날(37/37, 26/26)",
+    "report": "37/37; 26/26",
+    "source": "posthoc_critic concentration.day_overlap_2026 / nested",
+    "exact": {
+     "6&7": 37,
+     "7&8": 26,
+     "6&8": 26,
+     "5&7": 37,
+     "n5": 94,
+     "n6": 56,
+     "n7": 37,
+     "n8": 26,
+     "n10": 11,
+     "D6early_not_D7early": {
+      "n": 19,
+      "mean": 0.028431733858459103,
+      "lo": 0.004733239629425154,
+      "hi": 0.05552561457285622,
+      "p": 0.0092
+     }
+    },
+    "status": "mismatch",
+    "note": "FAIL(라벨): −6% 장 초반은 56일(①의 37일 전부 + 19일), 그 19일 효과 +2.84%p(p 0.009). −8% 26일은 모두 ① 안"
+   },
+   {
+    "section": "§4 rebuttal",
+    "claim": "2·5분 지연, 닿음, 변동 맞춤에서 유의성을 잃는다",
+    "report": "lose",
+    "source": "posthoc_critic robustness p",
+    "exact": {
+     "6": {
+      "delay2": 0.204,
+      "delay5": 0.1492,
+      "touch": 0.306,
+      "vol_matched_null": 0.0544,
+      "entry_before_min30": 0.1348,
+      "entry_before_min45": 0.1672,
+      "entry_before_min90": 0.0908
+     },
+     "7": {
+      "delay2": 0.0024,
+      "delay5": 0.0004,
+      "touch": 0.1304,
+      "vol_matched_null": 0.0004,
+      "entry_before_min30": 0.0416,
+      "entry_before_min45": 0.0036,
+      "entry_before_min90": 0.006
+     },
+     "8": {
+      "delay2": 0.2612,
+      "delay5": 0.0456,
+      "touch": 0.0744,
+      "vol_matched_null": 0.5868,
+      "entry_before_min30": 0.508,
+      "entry_before_min45": 0.146,
+      "entry_before_min90": 0.0692
+     }
+    },
+    "status": "mismatch",
+    "note": "FAIL(모호·부분 오류): ① 자체는 2분 p 0.0024, 5분 0.0004, 변동 맞춤 0.0004로 유지(닿음만 0.13). 이웃 −8%는 5분 지연 p 0.046으로 유지"
+   },
+   {
+    "section": "§4 text",
+    "claim": "한국 24:00 전 −7% −3% 더 빠짐 사건",
+    "report": 80,
+    "source": "summary P|HIGH_7|manual 2026 DN3 event×100",
+    "exact": 79.4872,
+    "rounded": 79.0,
+    "status": "rounding(double)",
+    "note": ""
+   },
+   {
+    "section": "§5",
+    "claim": "하반기 −2~−6% 손절 −1.0~−1.7%p 손해",
+    "report": "−1.0~−1.7",
+    "source": "main.json midnight_stop[D]['H2']",
+    "exact": {
+     "2": [
+      -1.31,
+      0.178
+     ],
+     "3": [
+      -1.13,
+      0.046
+     ],
+     "4": [
+      -1.38,
+      0.101
+     ],
+     "5": [
+      -1.65,
+      0.04
+     ],
+     "6": [
+      -1.55,
+      0.318
+     ],
+     "7": [
+      -1.03,
+      0.339
+     ]
+    },
+    "status": "mismatch",
+    "note": "FAIL(반올림): −2~−6%는 −1.13~−1.65 → −1.1~−1.7. −1.0은 −7%(−1.03) 값. −3·−5%는 p 0.046·0.040"
+   },
+   {
+    "section": "§7",
+    "claim": "사건 정의 1,500개, 결과 12종",
+    "report": "1500; 12",
+    "source": "summary.csv 태그·결과 종류",
+    "exact": {
+     "summary_rows": 9970,
+     "tags": 340,
+     "desc_configs": 240,
+     "primary_tags": 100,
+     "event_definitions_actually_run": 280,
+     "outcomes_summarized": [
+      "CONT",
+      "DN3",
+      "FULL",
+      "HALF",
+      "RACE3",
+      "RC",
+      "UP3"
+     ],
+     "posthoc_cells": 30,
+     "overview_2026_RC": {
+      "cells": 250,
+      "p05": 14,
+      "neg": 148,
+      "neg_p05": 10,
+      "pos_p05": 4
+     }
+    },
+    "status": "mismatch",
+    "note": "FAIL(부정확): 실제로 돌린 사건 정의는 250(서술) + 10(본 묶음) + 30(닿음·2·5분 지연) = 290, 방아쇠·지연 변형은 본 묶음에만. 요약한 결과는 7종(UP2·UP5·DN2·DN5·RACE2는 표만 만들고 안 봄). 1,500·12는 가상의 곱"
+   },
+   {
+    "section": "rules",
+    "claim": "보고 규칙 준수 점검",
+    "report": null,
+    "source": "report.md·inputs_manifest.json·git·docs/research_index.md",
+    "exact": {
+     "cost_base_0": true,
+     "cost_sensitivity_only_in_trading": true,
+     "main_window_2026_and_recent_quarter_column": true,
+     "conclusion_block_mentions_recent_quarter": false,
+     "walk_forward_reported": true,
+     "pbo_eff_dsr_generation": true,
+     "manifest_hash_in_head": true,
+     "manifest_matches_main": true,
+     "brief_unchanged_since_01c920b9": true,
+     "research_index_has_line": false,
+     "brief10_one_table": 7
+    },
+    "status": "mismatch",
+    "note": "FAIL(부분): 결론 블록(§1 앞)에 최근 분기 성적 없음; research_index 줄 없음(아직 커밋 전); BRIEF §10 '표 하나'와 달리 표 다수"
+   }
+  ]
+ },
+ "checks": [
+  {
+   "section": "§1 table",
+   "claim": "-3% 2026 날",
+   "report": 224,
+   "source": "summary.csv RC n",
+   "exact": 224.0,
+   "rounded": 224.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-3% CONT 사건",
+   "report": 56,
+   "source": "summary P|HIGH_3 2026 CONT event×100",
+   "exact": 56.25,
+   "rounded": 56.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-3% CONT 평소(짝지은 대조)",
+   "report": 53,
+   "source": "summary P|HIGH_3 2026 CONT null×100",
+   "exact": 53.39319999999999,
+   "rounded": 53.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-3% UP3 사건",
+   "report": 50,
+   "source": "summary P|HIGH_3 2026 UP3 event×100",
+   "exact": 50.446400000000004,
+   "rounded": 50.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-3% UP3 평소(짝지은 대조)",
+   "report": 51,
+   "source": "summary P|HIGH_3 2026 UP3 null×100",
+   "exact": 51.186699999999995,
+   "rounded": 51.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-3% DN3 사건",
+   "report": 49,
+   "source": "summary P|HIGH_3 2026 DN3 event×100",
+   "exact": 49.107099999999996,
+   "rounded": 49.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-3% DN3 평소(짝지은 대조)",
+   "report": 50,
+   "source": "summary P|HIGH_3 2026 DN3 null×100",
+   "exact": 49.5844,
+   "rounded": 50.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-3% RACE3 사건",
+   "report": 51,
+   "source": "summary P|HIGH_3 2026 RACE3 event×100",
+   "exact": 50.5618,
+   "rounded": 51.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-3% RACE3 평소(짝지은 대조)",
+   "report": 52,
+   "source": "summary P|HIGH_3 2026 RACE3 null×100",
+   "exact": 52.412800000000004,
+   "rounded": 52.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-3% RC 사건",
+   "report": -0.2,
+   "source": "summary P|HIGH_3 2026 RC event×100",
+   "exact": -0.19629600000000003,
+   "rounded": -0.2,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-3% RC 평소",
+   "report": 0.1,
+   "source": "summary P|HIGH_3 2026 RC null×100",
+   "exact": 0.0592437,
+   "rounded": 0.1,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-3% Q4 RC 사건",
+   "report": 0.0,
+   "source": "summary P|HIGH_3 Q4 RC event×100",
+   "exact": -0.0336774,
+   "rounded": -0.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-3% Q4 RC 평소",
+   "report": 1.1,
+   "source": "summary P|HIGH_3 Q4 RC null×100",
+   "exact": 1.13685,
+   "rounded": 1.1,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-3% Q4 날",
+   "report": 44,
+   "source": "summary P|HIGH_3 Q4 RC n",
+   "exact": 44.0,
+   "rounded": 44.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-5% 2026 날",
+   "report": 168,
+   "source": "summary.csv RC n",
+   "exact": 168.0,
+   "rounded": 168.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-5% CONT 사건",
+   "report": 56,
+   "source": "summary P|HIGH_5 2026 CONT event×100",
+   "exact": 55.952400000000004,
+   "rounded": 56.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-5% CONT 평소(짝지은 대조)",
+   "report": 54,
+   "source": "summary P|HIGH_5 2026 CONT null×100",
+   "exact": 53.6828,
+   "rounded": 54.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-5% UP3 사건",
+   "report": 48,
+   "source": "summary P|HIGH_5 2026 UP3 event×100",
+   "exact": 48.2143,
+   "rounded": 48.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-5% UP3 평소(짝지은 대조)",
+   "report": 48,
+   "source": "summary P|HIGH_5 2026 UP3 null×100",
+   "exact": 48.358200000000004,
+   "rounded": 48.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-5% DN3 사건",
+   "report": 48,
+   "source": "summary P|HIGH_5 2026 DN3 event×100",
+   "exact": 48.2143,
+   "rounded": 48.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-5% DN3 평소(짝지은 대조)",
+   "report": 46,
+   "source": "summary P|HIGH_5 2026 DN3 null×100",
+   "exact": 46.294000000000004,
+   "rounded": 46.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-5% RACE3 사건",
+   "report": 49,
+   "source": "summary P|HIGH_5 2026 RACE3 event×100",
+   "exact": 48.5075,
+   "rounded": 49.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-5% RACE3 평소(짝지은 대조)",
+   "report": 53,
+   "source": "summary P|HIGH_5 2026 RACE3 null×100",
+   "exact": 52.5945,
+   "rounded": 53.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-5% RC 사건",
+   "report": 0.1,
+   "source": "summary P|HIGH_5 2026 RC event×100",
+   "exact": 0.11507799999999999,
+   "rounded": 0.1,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-5% RC 평소",
+   "report": 0.1,
+   "source": "summary P|HIGH_5 2026 RC null×100",
+   "exact": 0.129447,
+   "rounded": 0.1,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-5% Q4 RC 사건",
+   "report": 0.9,
+   "source": "summary P|HIGH_5 Q4 RC event×100",
+   "exact": 0.896908,
+   "rounded": 0.9,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-5% Q4 RC 평소",
+   "report": 1.2,
+   "source": "summary P|HIGH_5 Q4 RC null×100",
+   "exact": 1.2450599999999998,
+   "rounded": 1.2,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-5% Q4 날",
+   "report": 37,
+   "source": "summary P|HIGH_5 Q4 RC n",
+   "exact": 37.0,
+   "rounded": 37.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-7% 2026 날",
+   "report": 104,
+   "source": "summary.csv RC n",
+   "exact": 104.0,
+   "rounded": 104.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-7% CONT 사건",
+   "report": 59,
+   "source": "summary P|HIGH_7 2026 CONT event×100",
+   "exact": 58.653800000000004,
+   "rounded": 59.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-7% CONT 평소(짝지은 대조)",
+   "report": 51,
+   "source": "summary P|HIGH_7 2026 CONT null×100",
+   "exact": 51.3374,
+   "rounded": 51.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-7% UP3 사건",
+   "report": 49,
+   "source": "summary P|HIGH_7 2026 UP3 event×100",
+   "exact": 49.0385,
+   "rounded": 49.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-7% UP3 평소(짝지은 대조)",
+   "report": 45,
+   "source": "summary P|HIGH_7 2026 UP3 null×100",
+   "exact": 45.2607,
+   "rounded": 45.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-7% DN3 사건",
+   "report": 50,
+   "source": "summary P|HIGH_7 2026 DN3 event×100",
+   "exact": 50.0,
+   "rounded": 50.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-7% DN3 평소(짝지은 대조)",
+   "report": 42,
+   "source": "summary P|HIGH_7 2026 DN3 null×100",
+   "exact": 41.5956,
+   "rounded": 42.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-7% RACE3 사건",
+   "report": 54,
+   "source": "summary P|HIGH_7 2026 RACE3 event×100",
+   "exact": 54.321,
+   "rounded": 54.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-7% RACE3 평소(짝지은 대조)",
+   "report": 54,
+   "source": "summary P|HIGH_7 2026 RACE3 null×100",
+   "exact": 53.5255,
+   "rounded": 54.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-7% RC 사건",
+   "report": -0.5,
+   "source": "summary P|HIGH_7 2026 RC event×100",
+   "exact": -0.465575,
+   "rounded": -0.5,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-7% RC 평소",
+   "report": 0.3,
+   "source": "summary P|HIGH_7 2026 RC null×100",
+   "exact": 0.283964,
+   "rounded": 0.3,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-7% Q4 RC 사건",
+   "report": 0.4,
+   "source": "summary P|HIGH_7 Q4 RC event×100",
+   "exact": 0.370021,
+   "rounded": 0.4,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-7% Q4 RC 평소",
+   "report": 1.2,
+   "source": "summary P|HIGH_7 Q4 RC null×100",
+   "exact": 1.16902,
+   "rounded": 1.2,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-7% Q4 날",
+   "report": 28,
+   "source": "summary P|HIGH_7 Q4 RC n",
+   "exact": 28.0,
+   "rounded": 28.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-10% 2026 날",
+   "report": 50,
+   "source": "summary.csv RC n",
+   "exact": 50.0,
+   "rounded": 50.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-10% CONT 사건",
+   "report": 54,
+   "source": "summary P|HIGH_10 2026 CONT event×100",
+   "exact": 54.0,
+   "rounded": 54.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-10% CONT 평소(짝지은 대조)",
+   "report": 49,
+   "source": "summary P|HIGH_10 2026 CONT null×100",
+   "exact": 49.321,
+   "rounded": 49.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-10% UP3 사건",
+   "report": 48,
+   "source": "summary P|HIGH_10 2026 UP3 event×100",
+   "exact": 48.0,
+   "rounded": 48.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-10% UP3 평소(짝지은 대조)",
+   "report": 43,
+   "source": "summary P|HIGH_10 2026 UP3 null×100",
+   "exact": 42.886,
+   "rounded": 43.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-10% DN3 사건",
+   "report": 50,
+   "source": "summary P|HIGH_10 2026 DN3 event×100",
+   "exact": 50.0,
+   "rounded": 50.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-10% DN3 평소(짝지은 대조)",
+   "report": 38,
+   "source": "summary P|HIGH_10 2026 DN3 null×100",
+   "exact": 38.0028,
+   "rounded": 38.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-10% RACE3 사건",
+   "report": 55,
+   "source": "summary P|HIGH_10 2026 RACE3 event×100",
+   "exact": 55.2632,
+   "rounded": 55.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-10% RACE3 평소(짝지은 대조)",
+   "report": 55,
+   "source": "summary P|HIGH_10 2026 RACE3 null×100",
+   "exact": 55.3484,
+   "rounded": 55.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-10% RC 사건",
+   "report": 0.0,
+   "source": "summary P|HIGH_10 2026 RC event×100",
+   "exact": 0.017412999999999998,
+   "rounded": 0.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-10% RC 평소",
+   "report": 0.3,
+   "source": "summary P|HIGH_10 2026 RC null×100",
+   "exact": 0.315343,
+   "rounded": 0.3,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-10% Q4 RC 사건",
+   "report": -0.3,
+   "source": "summary P|HIGH_10 Q4 RC event×100",
+   "exact": -0.314663,
+   "rounded": -0.3,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-10% Q4 RC 평소",
+   "report": 1.2,
+   "source": "summary P|HIGH_10 Q4 RC null×100",
+   "exact": 1.1794499999999999,
+   "rounded": 1.2,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-10% Q4 날",
+   "report": 14,
+   "source": "summary P|HIGH_10 Q4 RC n",
+   "exact": 14.0,
+   "rounded": 14.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-12% 2026 날",
+   "report": 29,
+   "source": "summary.csv RC n",
+   "exact": 29.0,
+   "rounded": 29.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-12% CONT 사건",
+   "report": 41,
+   "source": "summary P|HIGH_12 2026 CONT event×100",
+   "exact": 41.3793,
+   "rounded": 41.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-12% CONT 평소(짝지은 대조)",
+   "report": 48,
+   "source": "summary P|HIGH_12 2026 CONT null×100",
+   "exact": 47.7337,
+   "rounded": 48.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-12% UP3 사건",
+   "report": 48,
+   "source": "summary P|HIGH_12 2026 UP3 event×100",
+   "exact": 48.2759,
+   "rounded": 48.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-12% UP3 평소(짝지은 대조)",
+   "report": 41,
+   "source": "summary P|HIGH_12 2026 UP3 null×100",
+   "exact": 41.375,
+   "rounded": 41.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-12% DN3 사건",
+   "report": 41,
+   "source": "summary P|HIGH_12 2026 DN3 event×100",
+   "exact": 41.3793,
+   "rounded": 41.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-12% DN3 평소(짝지은 대조)",
+   "report": 34,
+   "source": "summary P|HIGH_12 2026 DN3 null×100",
+   "exact": 33.7644,
+   "rounded": 34.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-12% RACE3 사건",
+   "report": 56,
+   "source": "summary P|HIGH_12 2026 RACE3 event×100",
+   "exact": 55.555600000000005,
+   "rounded": 56.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-12% RACE3 평소(짝지은 대조)",
+   "report": 59,
+   "source": "summary P|HIGH_12 2026 RACE3 null×100",
+   "exact": 59.2467,
+   "rounded": 59.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-12% RC 사건",
+   "report": 0.2,
+   "source": "summary P|HIGH_12 2026 RC event×100",
+   "exact": 0.155786,
+   "rounded": 0.2,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-12% RC 평소",
+   "report": 0.5,
+   "source": "summary P|HIGH_12 2026 RC null×100",
+   "exact": 0.517882,
+   "rounded": 0.5,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-12% Q4 RC 사건",
+   "report": -0.1,
+   "source": "summary P|HIGH_12 Q4 RC event×100",
+   "exact": -0.139347,
+   "rounded": -0.1,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-12% Q4 RC 평소",
+   "report": 1.1,
+   "source": "summary P|HIGH_12 Q4 RC null×100",
+   "exact": 1.05352,
+   "rounded": 1.1,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-12% Q4 날",
+   "report": 9,
+   "source": "summary P|HIGH_12 Q4 RC n",
+   "exact": 9.0,
+   "rounded": 9.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-15% 2026 날",
+   "report": 11,
+   "source": "summary.csv RC n",
+   "exact": 11.0,
+   "rounded": 11.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-15% CONT 사건",
+   "report": 55,
+   "source": "summary P|HIGH_15 2026 CONT event×100",
+   "exact": 54.545500000000004,
+   "rounded": 55.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-15% CONT 평소(짝지은 대조)",
+   "report": 49,
+   "source": "summary P|HIGH_15 2026 CONT null×100",
+   "exact": 49.2793,
+   "rounded": 49.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-15% UP3 사건",
+   "report": 55,
+   "source": "summary P|HIGH_15 2026 UP3 event×100",
+   "exact": 54.545500000000004,
+   "rounded": 55.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-15% UP3 평소(짝지은 대조)",
+   "report": 44,
+   "source": "summary P|HIGH_15 2026 UP3 null×100",
+   "exact": 43.4989,
+   "rounded": 43.0,
+   "status": "rounding(double)",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-15% DN3 사건",
+   "report": 55,
+   "source": "summary P|HIGH_15 2026 DN3 event×100",
+   "exact": 54.545500000000004,
+   "rounded": 55.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-15% DN3 평소(짝지은 대조)",
+   "report": 40,
+   "source": "summary P|HIGH_15 2026 DN3 null×100",
+   "exact": 39.4752,
+   "rounded": 39.0,
+   "status": "rounding(double)",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-15% RACE3 사건",
+   "report": 45,
+   "source": "summary P|HIGH_15 2026 RACE3 event×100",
+   "exact": 45.454499999999996,
+   "rounded": 45.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-15% RACE3 평소(짝지은 대조)",
+   "report": 49,
+   "source": "summary P|HIGH_15 2026 RACE3 null×100",
+   "exact": 48.7408,
+   "rounded": 49.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-15% RC 사건",
+   "report": -0.1,
+   "source": "summary P|HIGH_15 2026 RC event×100",
+   "exact": -0.0792229,
+   "rounded": -0.1,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-15% RC 평소",
+   "report": 0.4,
+   "source": "summary P|HIGH_15 2026 RC null×100",
+   "exact": 0.38456100000000004,
+   "rounded": 0.4,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "-15% Q4 날",
+   "report": 4,
+   "source": "summary P|HIGH_15 Q4 RC n",
+   "exact": 4.0,
+   "rounded": 4.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 table",
+   "claim": "별표(*)는 −10% DN3 한 칸",
+   "report": null,
+   "source": "summary P|HIGH_D 2026 p<0.05 (표에 나온 6행)",
+   "exact": [
+    "-10% DN3 p=0.049"
+   ],
+   "status": "note",
+   "note": "ok"
+  },
+  {
+   "section": "headline",
+   "claim": "'+3% 먼저'는 반반(46~55%)",
+   "report": "46~55",
+   "source": "summary RACE3 event 10 D",
+   "exact": {
+    "2": 49.52,
+    "3": 50.56,
+    "4": 50.31,
+    "5": 48.51,
+    "6": 50.49,
+    "7": 54.32,
+    "8": 50.82,
+    "10": 55.26,
+    "12": 55.56,
+    "15": 45.45
+   },
+   "status": "mismatch",
+   "note": "FAIL: 범위 45.45~55.56% → 45~56% (본표 −15% 45, −12% 56과 머리말이 어긋남)"
+  },
+  {
+   "section": "headline",
+   "claim": "−6% 이상 −3% 더 빠짐 50% 안팎, 평소 38~42%",
+   "report": "50 / 38~42",
+   "source": "summary DN3 event/null D≥6",
+   "exact": {
+    "event": {
+     "6": 50.7,
+     "7": 50.0,
+     "8": 48.8,
+     "10": 50.0,
+     "12": 41.4,
+     "15": 54.5
+    },
+    "null": {
+     "6": 42.4,
+     "7": 41.6,
+     "8": 40.4,
+     "10": 38.0,
+     "12": 33.8,
+     "15": 39.5
+    }
+   },
+   "status": "mismatch",
+   "note": "FAIL: −12%는 41.4% 대 33.8%(범위 밖), −15%는 54.5% 대 39.5%"
+  },
+  {
+   "section": "headline",
+   "claim": "종가까지 평균은 평소보다 0~0.75%p 낮음",
+   "report": "0~0.75",
+   "source": "main.json judge rc_eff",
+   "exact": {
+    "2": -0.05,
+    "3": -0.26,
+    "4": -0.04,
+    "5": -0.01,
+    "6": -0.52,
+    "7": -0.75,
+    "8": -0.53,
+    "10": -0.3,
+    "12": -0.36,
+    "15": -0.46
+   },
+   "status": "note",
+   "note": "ok: 10개 모두 음수, −0.01~−0.75"
+  },
+  {
+   "section": "§1 bullet",
+   "claim": "'+3%가 먼저'는 모든 낙폭에서 평소와 4%p 안",
+   "report": "≤4",
+   "source": "summary RACE3 effect",
+   "exact": {
+    "2": -1.02,
+    "3": -1.85,
+    "4": -1.8,
+    "5": -4.09,
+    "6": -2.85,
+    "7": 0.8,
+    "8": -2.42,
+    "10": -0.09,
+    "12": -3.69,
+    "15": -3.29
+   },
+   "status": "note",
+   "note": "borderline: −5%가 −4.09%p. 10개 중 9개가 음수(−7%만 +0.80) — 방향은 일관되게 '+3% 먼저'가 덜 옴(서로 겹친 사건이라 독립 아님)"
+  },
+  {
+   "section": "§1 bullet",
+   "claim": "절반 회복 −7% 사건",
+   "report": 38,
+   "source": "summary P|HIGH_7 2026 HALF event×100",
+   "exact": 37.5,
+   "rounded": 38.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 bullet",
+   "claim": "절반 회복 −7% 평소",
+   "report": 36,
+   "source": "summary P|HIGH_7 2026 HALF null×100",
+   "exact": 35.998999999999995,
+   "rounded": 36.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 bullet",
+   "claim": "절반 회복 −10% 사건",
+   "report": 18,
+   "source": "summary P|HIGH_10 2026 HALF event×100",
+   "exact": 18.0,
+   "rounded": 18.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 bullet",
+   "claim": "절반 회복 −10% 평소",
+   "report": 20,
+   "source": "summary P|HIGH_10 2026 HALF null×100",
+   "exact": 20.2003,
+   "rounded": 20.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§1 bullet",
+   "claim": "변동 감안 가짜 자료 대비 절반 회복 3~6%p 덜",
+   "report": "3~6",
+   "source": "현재 HALF 효과 − bias 모형 b 평균(200회/40회)",
+   "exact": {
+    "resid_b200": {
+     "6": -4.2,
+     "7": -0.41,
+     "8": 0.58,
+     "10": -5.13,
+     "12": -4.61,
+     "15": -3.61
+    },
+    "resid_b40": {
+     "6": -5.26,
+     "7": -1.52,
+     "8": 0.35,
+     "10": -6.16,
+     "12": -6.48,
+     "15": -3.76
+    },
+    "stale_bias_real_HALF": {
+     "3": {
+      "bias_real": 71.88,
+      "now": 72.32
+     },
+     "7": {
+      "bias_real": 36.54,
+      "now": 37.5
+     }
+    }
+   },
+   "status": "mismatch",
+   "note": "FAIL(부분): −6·−10·−12·−15%만 −3.6~−5.1%p(200회), −7%는 −0.4, −8%는 +0.6. bias*.json의 'real' HALF는 수정 전 값(−3·−7%)"
+  },
+  {
+   "section": "§1 bullet",
+   "claim": "−6% 이상 '−3% 더 빠짐' 평소보다 8~12%p 높음",
+   "report": "8~12",
+   "source": "summary DN3 effect D≥6",
+   "exact": {
+    "6": 8.38,
+    "7": 8.4,
+    "8": 8.42,
+    "10": 12.0,
+    "12": 7.61,
+    "15": 15.07
+   },
+   "status": "mismatch",
+   "note": "FAIL(부분): −12% +7.6, −15% +15.1 — '−6% 이상' 전체 범위는 7.6~15.1%p"
+  },
+  {
+   "section": "§1 bullet",
+   "claim": "그날 변동 탓 몫 15~30%뿐",
+   "report": "15~30%",
+   "source": "bias_200 models.b DN3 vs_real.share_explained; real_rv_matched",
+   "exact": {
+    "model_b_share": {
+     "6": 0.15,
+     "7": 0.2,
+     "8": 0.28,
+     "10": 0.29,
+     "12": 0.74,
+     "15": 0.51
+    },
+    "rv_matched_remaining_share": {
+     "6": 0.72,
+     "7": 0.63,
+     "10": 0.55
+    }
+   },
+   "status": "mismatch",
+   "note": "FAIL(부분): −6~−10%는 0.15~0.29 맞음, −12% 0.74·−15% 0.51. 사후 실현변동 맞춤(rv_matched)으로는 −6/−7/−10%에서 DN3 효과의 55~72%만 남음(28~45% 설명)"
+  },
+  {
+   "section": "§1 bullet",
+   "claim": "−7%·−10%에서 +3% 반등도 4~5%p 함께 오름",
+   "report": "4~5",
+   "source": "summary UP3 effect",
+   "exact": {
+    "7": 3.78,
+    "10": 5.11
+   },
+   "status": "note",
+   "note": "ok(3.78·5.11). 다만 −12% +6.90, −15% +11.05도 함께 오름"
+  },
+  {
+   "section": "§1 bullet",
+   "claim": "아래쪽만 늘어난 것은 −6% 하나, z 1.6",
+   "report": "−6%만; z 1.6",
+   "source": "summary DN3/UP3 effect; bias_200 models.b ASYM",
+   "exact": {
+    "5": {
+     "DN3": 1.92,
+     "UP3": -0.14,
+     "ASYM": 1.03,
+     "z": 0.44
+    },
+    "6": {
+     "DN3": 8.38,
+     "UP3": -1.09,
+     "ASYM": 4.73,
+     "z": 1.56
+    },
+    "7": {
+     "DN3": 8.4,
+     "UP3": 3.78,
+     "ASYM": 2.31,
+     "z": 0.6
+    },
+    "8": {
+     "DN3": 8.42,
+     "UP3": -2.26,
+     "ASYM": 5.34,
+     "z": 1.24
+    },
+    "10": {
+     "DN3": 12.0,
+     "UP3": 5.11,
+     "ASYM": 3.44,
+     "z": 0.57
+    },
+    "12": {
+     "DN3": 7.61,
+     "UP3": 6.9,
+     "ASYM": 0.36,
+     "z": -0.06
+    },
+    "15": {
+     "DN3": 15.07,
+     "UP3": 11.05,
+     "ASYM": 2.01,
+     "z": 0.1
+    }
+   },
+   "status": "mismatch",
+   "note": "FAIL: −8%도 DN3 +8.42·UP3 −2.26로 아래쪽만 늘었고 비대칭(+5.34)이 −6%(+4.73)보다 큼(z 1.24). D≥5 전부 ASYM>0, 어느 것도 z<2"
+  },
+  {
+   "section": "§1 bullet",
+   "claim": "−6% DN3 50.7 대 42.4, UP3 44.8 대 45.9",
+   "report": "50.7/42.4/44.8/45.9",
+   "source": "summary P|HIGH_6",
+   "exact": [
+    50.75,
+    42.36,
+    44.78,
+    45.86
+   ],
+   "status": "note",
+   "note": "ok"
+  },
+  {
+   "section": "§1 bullet",
+   "claim": "종가가 더 낮을 확률 −3~−10%에서 2~7%p 높음, −12% 반대",
+   "report": "2~7",
+   "source": "summary CONT effect",
+   "exact": {
+    "2": 0.11,
+    "3": 2.86,
+    "4": 2.19,
+    "5": 2.27,
+    "6": 4.62,
+    "7": 7.32,
+    "8": 1.84,
+    "10": 4.68,
+    "12": -6.35,
+    "15": 5.27
+   },
+   "status": "note",
+   "note": "ok(1.84~7.32; −12% −6.35). −15%도 +5.27"
+  },
+  {
+   "section": "§1 bullet",
+   "claim": "낙폭 10개 중 보정 전 p 최저는 −7%의 0.13",
+   "report": 0.13,
+   "source": "CONT 문맥인데 0.13은 RC p",
+   "exact": {
+    "CONT_p": {
+     "2": 0.97,
+     "3": 0.411,
+     "4": 0.566,
+     "5": 0.552,
+     "6": 0.275,
+     "7": 0.141,
+     "8": 0.744,
+     "10": 0.498,
+     "12": 0.529,
+     "15": 0.732
+    },
+    "RC_p": {
+     "2": 0.8924,
+     "3": 0.5252,
+     "4": 0.92,
+     "5": 0.9656,
+     "6": 0.2452,
+     "7": 0.1304,
+     "8": 0.3352,
+     "10": 0.656,
+     "12": 0.616,
+     "15": 0.6732
+    }
+   },
+   "status": "mismatch",
+   "note": "FAIL(라벨): CONT p 최저 0.141(−7%), RC p 최저 0.130(−7%). 문장이 CONT 단락 안이라 어느 p인지 흐림"
+  },
+  {
+   "section": "§1 bullet",
+   "claim": "2025 −10% 사건 17일, 2025-04-09 종가까지 −50%",
+   "report": "17; −50%",
+   "source": "events_primary.csv D=0.10 2025",
+   "exact": {
+    "n": 17,
+    "rc_0409": -0.50808,
+    "mean": -0.03302081882352941,
+    "mean_ex0409": -0.003329620000000002
+   },
+   "status": "note",
+   "note": "ok"
+  },
+  {
+   "section": "§2 table",
+   "claim": "2% 효과",
+   "report": -0.05,
+   "source": "main.json judge rc_eff×100",
+   "exact": -0.0492079298094211,
+   "rounded": -0.05,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "2% 95% 아래",
+   "report": -0.8,
+   "source": "main.json judge lo×100",
+   "exact": -0.8140292888567913,
+   "rounded": -0.8,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "2% 95% 위",
+   "report": 0.7,
+   "source": "main.json judge hi×100",
+   "exact": 0.7418690804695479,
+   "rounded": 0.7,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "2% Holm p",
+   "report": 1.0,
+   "source": "main.json judge p_holm",
+   "exact": 1.0,
+   "rounded": 1.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "2% 상반기",
+   "report": 0.11,
+   "source": "main.json judge h1×100",
+   "exact": 0.10779572127536625,
+   "rounded": 0.11,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "2% 하반기",
+   "report": -0.22,
+   "source": "main.json judge h2×100",
+   "exact": -0.22163158234003588,
+   "rounded": -0.22,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "2% 최근 분기",
+   "report": -0.47,
+   "source": "main.json judge q4×100",
+   "exact": -0.46791667335753945,
+   "rounded": -0.47,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "2% 관문 J1~J6",
+   "report": "✗✗✓✓✗✗",
+   "source": "judgement.json down.per_D",
+   "exact": "✗✗✓✓✗✗",
+   "status": "note",
+   "note": "ok"
+  },
+  {
+   "section": "§2 table",
+   "claim": "3% 효과",
+   "report": -0.26,
+   "source": "main.json judge rc_eff×100",
+   "exact": -0.2555393989584218,
+   "rounded": -0.26,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "3% 95% 아래",
+   "report": -1.1,
+   "source": "main.json judge lo×100",
+   "exact": -1.0705238390759337,
+   "rounded": -1.1,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "3% 95% 위",
+   "report": 0.5,
+   "source": "main.json judge hi×100",
+   "exact": 0.5250438258140748,
+   "rounded": 0.5,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "3% Holm p",
+   "report": 1.0,
+   "source": "main.json judge p_holm",
+   "exact": 1.0,
+   "rounded": 1.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "3% 상반기",
+   "report": 0.05,
+   "source": "main.json judge h1×100",
+   "exact": 0.0506303008867273,
+   "rounded": 0.05,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "3% 하반기",
+   "report": -0.61,
+   "source": "main.json judge h2×100",
+   "exact": -0.6088121295489786,
+   "rounded": -0.61,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "3% 최근 분기",
+   "report": -1.17,
+   "source": "main.json judge q4×100",
+   "exact": -1.1705299097664414,
+   "rounded": -1.17,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "3% 관문 J1~J6",
+   "report": "✗✗✓✗✗✓",
+   "source": "judgement.json down.per_D",
+   "exact": "✗✗✓✗✗✓",
+   "status": "note",
+   "note": "ok"
+  },
+  {
+   "section": "§2 table",
+   "claim": "4% 효과",
+   "report": -0.04,
+   "source": "main.json judge rc_eff×100",
+   "exact": -0.04339751200133578,
+   "rounded": -0.04,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "4% 95% 아래",
+   "report": -0.9,
+   "source": "main.json judge lo×100",
+   "exact": -0.9377448696619226,
+   "rounded": -0.9,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "4% 95% 위",
+   "report": 0.8,
+   "source": "main.json judge hi×100",
+   "exact": 0.7916609749991427,
+   "rounded": 0.8,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "4% Holm p",
+   "report": 1.0,
+   "source": "main.json judge p_holm",
+   "exact": 1.0,
+   "rounded": 1.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "4% 상반기",
+   "report": 0.15,
+   "source": "main.json judge h1×100",
+   "exact": 0.15002623398963835,
+   "rounded": 0.15,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "4% 하반기",
+   "report": -0.26,
+   "source": "main.json judge h2×100",
+   "exact": -0.25994801023036124,
+   "rounded": -0.26,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "4% 최근 분기",
+   "report": -0.5,
+   "source": "main.json judge q4×100",
+   "exact": -0.5046206853239685,
+   "rounded": -0.5,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "4% 관문 J1~J6",
+   "report": "✗✗✓✗✗✗",
+   "source": "judgement.json down.per_D",
+   "exact": "✗✗✓✗✗✗",
+   "status": "note",
+   "note": "ok"
+  },
+  {
+   "section": "§2 table",
+   "claim": "5% 효과",
+   "report": -0.01,
+   "source": "main.json judge rc_eff×100",
+   "exact": -0.01436919832903939,
+   "rounded": -0.01,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "5% 95% 아래",
+   "report": -1.0,
+   "source": "main.json judge lo×100",
+   "exact": -0.9539917529034797,
+   "rounded": -1.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "5% 95% 위",
+   "report": 0.9,
+   "source": "main.json judge hi×100",
+   "exact": 0.9178855826729256,
+   "rounded": 0.9,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "5% Holm p",
+   "report": 1.0,
+   "source": "main.json judge p_holm",
+   "exact": 1.0,
+   "rounded": 1.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "5% 상반기",
+   "report": -0.02,
+   "source": "main.json judge h1×100",
+   "exact": -0.016686572415158665,
+   "rounded": -0.02,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "5% 하반기",
+   "report": -0.01,
+   "source": "main.json judge h2×100",
+   "exact": -0.01188016690320758,
+   "rounded": -0.01,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "5% 최근 분기",
+   "report": -0.35,
+   "source": "main.json judge q4×100",
+   "exact": -0.3481519829838842,
+   "rounded": -0.35,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "5% 관문 J1~J6",
+   "report": "✗✓✓✓✗✗",
+   "source": "judgement.json down.per_D",
+   "exact": "✗✓✓✓✗✗",
+   "status": "note",
+   "note": "ok"
+  },
+  {
+   "section": "§2 table",
+   "claim": "6% 효과",
+   "report": -0.52,
+   "source": "main.json judge rc_eff×100",
+   "exact": -0.5163712495269283,
+   "rounded": -0.52,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "6% 95% 아래",
+   "report": -1.4,
+   "source": "main.json judge lo×100",
+   "exact": -1.4238962580294425,
+   "rounded": -1.4,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "6% 95% 위",
+   "report": 0.4,
+   "source": "main.json judge hi×100",
+   "exact": 0.3676852730502226,
+   "rounded": 0.4,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "6% Holm p",
+   "report": 1.0,
+   "source": "main.json judge p_holm",
+   "exact": 1.0,
+   "rounded": 1.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "6% 상반기",
+   "report": -0.63,
+   "source": "main.json judge h1×100",
+   "exact": -0.6262927461477286,
+   "rounded": -0.63,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "6% 하반기",
+   "report": -0.4,
+   "source": "main.json judge h2×100",
+   "exact": -0.3961446125979276,
+   "rounded": -0.4,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "6% 최근 분기",
+   "report": -0.68,
+   "source": "main.json judge q4×100",
+   "exact": -0.6814537788348716,
+   "rounded": -0.68,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "6% 관문 J1~J6",
+   "report": "✗✓✓✗✗✓",
+   "source": "judgement.json down.per_D",
+   "exact": "✗✓✓✗✗✓",
+   "status": "note",
+   "note": "ok"
+  },
+  {
+   "section": "§2 table",
+   "claim": "7% 효과",
+   "report": -0.75,
+   "source": "main.json judge rc_eff×100",
+   "exact": -0.749538994383578,
+   "rounded": -0.75,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "7% 95% 아래",
+   "report": -1.8,
+   "source": "main.json judge lo×100",
+   "exact": -1.767427146938147,
+   "rounded": -1.8,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "7% 95% 위",
+   "report": 0.2,
+   "source": "main.json judge hi×100",
+   "exact": 0.2386648473649929,
+   "rounded": 0.2,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "7% Holm p",
+   "report": 1.0,
+   "source": "main.json judge p_holm",
+   "exact": 1.0,
+   "rounded": 1.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "7% 상반기",
+   "report": -0.91,
+   "source": "main.json judge h1×100",
+   "exact": -0.9053602327682206,
+   "rounded": -0.91,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "7% 하반기",
+   "report": -0.59,
+   "source": "main.json judge h2×100",
+   "exact": -0.5937177559989351,
+   "rounded": -0.59,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "7% 최근 분기",
+   "report": -0.8,
+   "source": "main.json judge q4×100",
+   "exact": -0.7990040468238704,
+   "rounded": -0.8,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "7% 관문 J1~J6",
+   "report": "✗✓✓✗✓✓",
+   "source": "judgement.json down.per_D",
+   "exact": "✗✓✓✗✓✓",
+   "status": "note",
+   "note": "ok"
+  },
+  {
+   "section": "§2 table",
+   "claim": "8% 효과",
+   "report": -0.53,
+   "source": "main.json judge rc_eff×100",
+   "exact": -0.5257394245045415,
+   "rounded": -0.53,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "8% 95% 아래",
+   "report": -1.5,
+   "source": "main.json judge lo×100",
+   "exact": -1.5303635032497118,
+   "rounded": -1.5,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "8% 95% 위",
+   "report": 0.6,
+   "source": "main.json judge hi×100",
+   "exact": 0.5732216250959657,
+   "rounded": 0.6,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "8% Holm p",
+   "report": 1.0,
+   "source": "main.json judge p_holm",
+   "exact": 1.0,
+   "rounded": 1.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "8% 상반기",
+   "report": -0.34,
+   "source": "main.json judge h1×100",
+   "exact": -0.336438476844309,
+   "rounded": -0.34,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "8% 하반기",
+   "report": -0.73,
+   "source": "main.json judge h2×100",
+   "exact": -0.7344558539760803,
+   "rounded": -0.73,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "8% 최근 분기",
+   "report": -1.01,
+   "source": "main.json judge q4×100",
+   "exact": -1.009064923903268,
+   "rounded": -1.01,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "8% 관문 J1~J6",
+   "report": "✗✓✓✗✗✓",
+   "source": "judgement.json down.per_D",
+   "exact": "✗✓✓✗✗✓",
+   "status": "note",
+   "note": "ok"
+  },
+  {
+   "section": "§2 table",
+   "claim": "10% 효과",
+   "report": -0.3,
+   "source": "main.json judge rc_eff×100",
+   "exact": -0.29792957067791104,
+   "rounded": -0.3,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "10% 95% 아래",
+   "report": -1.7,
+   "source": "main.json judge lo×100",
+   "exact": -1.6761207068313355,
+   "rounded": -1.7,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "10% 95% 위",
+   "report": 1.0,
+   "source": "main.json judge hi×100",
+   "exact": 1.03446651996239,
+   "rounded": 1.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "10% Holm p",
+   "report": 1.0,
+   "source": "main.json judge p_holm",
+   "exact": 1.0,
+   "rounded": 1.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "10% 상반기",
+   "report": 0.19,
+   "source": "main.json judge h1×100",
+   "exact": 0.19038828890298093,
+   "rounded": 0.19,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "10% 하반기",
+   "report": -0.83,
+   "source": "main.json judge h2×100",
+   "exact": -0.8269405852238777,
+   "rounded": -0.83,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "10% 최근 분기",
+   "report": -1.49,
+   "source": "main.json judge q4×100",
+   "exact": -1.4941158285601293,
+   "rounded": -1.49,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "10% 관문 J1~J6",
+   "report": "✗✗✓✗✗✗",
+   "source": "judgement.json down.per_D",
+   "exact": "✗✗✓✗✗✗",
+   "status": "note",
+   "note": "ok"
+  },
+  {
+   "section": "§2 table",
+   "claim": "12% 효과",
+   "report": -0.36,
+   "source": "main.json judge rc_eff×100",
+   "exact": -0.3620964763511487,
+   "rounded": -0.36,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "12% 95% 아래",
+   "report": -1.7,
+   "source": "main.json judge lo×100",
+   "exact": -1.7064766350570069,
+   "rounded": -1.7,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "12% 95% 위",
+   "report": 1.1,
+   "source": "main.json judge hi×100",
+   "exact": 1.081490367406075,
+   "rounded": 1.1,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "12% Holm p",
+   "report": 1.0,
+   "source": "main.json judge p_holm",
+   "exact": 1.0,
+   "rounded": 1.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "12% 상반기",
+   "report": -1.39,
+   "source": "main.json judge h1×100",
+   "exact": -1.3859439099875468,
+   "rounded": -1.39,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "12% 하반기",
+   "report": 0.47,
+   "source": "main.json judge h2×100",
+   "exact": 0.4697795634784251,
+   "rounded": 0.47,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "12% 최근 분기",
+   "report": -1.19,
+   "source": "main.json judge q4×100",
+   "exact": -1.192866403015758,
+   "rounded": -1.19,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "12% 관문 J1~J6",
+   "report": "✗✗✓✗✗✗",
+   "source": "judgement.json down.per_D",
+   "exact": "✗✗✓✗✗✗",
+   "status": "note",
+   "note": "ok"
+  },
+  {
+   "section": "§2 table",
+   "claim": "15% 효과",
+   "report": -0.46,
+   "source": "main.json judge rc_eff×100",
+   "exact": -0.46378377148197475,
+   "rounded": -0.46,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "15% 95% 아래",
+   "report": -2.4,
+   "source": "main.json judge lo×100",
+   "exact": -2.3698680544516226,
+   "rounded": -2.4,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "15% 95% 위",
+   "report": 2.0,
+   "source": "main.json judge hi×100",
+   "exact": 2.0098895659563363,
+   "rounded": 2.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "15% Holm p",
+   "report": 1.0,
+   "source": "main.json judge p_holm",
+   "exact": 1.0,
+   "rounded": 1.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "15% 상반기",
+   "report": -1.44,
+   "source": "main.json judge h1×100",
+   "exact": -1.442681867993939,
+   "rounded": -1.44,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "15% 하반기",
+   "report": 0.35,
+   "source": "main.json judge h2×100",
+   "exact": 0.3519646422779957,
+   "rounded": 0.35,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "15% 최근 분기",
+   "report": -0.71,
+   "source": "main.json judge q4×100",
+   "exact": -0.7145759076814734,
+   "rounded": -0.71,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§2 table",
+   "claim": "15% 관문 J1~J6",
+   "report": "✗✗✓✓✗✗",
+   "source": "judgement.json down.per_D",
+   "exact": "✗✗✓✓✗✗",
+   "status": "note",
+   "note": "ok"
+  },
+  {
+   "section": "§2 bullet",
+   "claim": "문턱 없음(하락·거울 모두)",
+   "report": "null/null",
+   "source": "judgement.json threshold",
+   "exact": [
+    null,
+    null
+   ],
+   "status": "note",
+   "note": "ok"
+  },
+  {
+   "section": "§2 bullet",
+   "claim": "J4는 2·5·15%만, 차이 1~4%p",
+   "report": "1~4",
+   "source": "main.json race3 − race3_null",
+   "exact": {
+    "2": -1.02,
+    "5": -4.09,
+    "15": -3.29
+   },
+   "status": "note",
+   "note": "ok(5%는 4.09)"
+  },
+  {
+   "section": "§2 bullet",
+   "claim": "J5 |평균| ≤ 0.09%p",
+   "report": 0.09,
+   "source": "rw_null.json RC mean×100",
+   "exact": {
+    "2": -0.028,
+    "3": -0.027,
+    "4": -0.017,
+    "5": -0.014,
+    "6": -0.028,
+    "7": -0.002,
+    "8": -0.015,
+    "10": 0.029,
+    "12": -0.019,
+    "15": -0.091
+   },
+   "status": "note",
+   "note": "ok(최대 |−0.091| at 15%, 반올림)"
+  },
+  {
+   "section": "§2 bullet",
+   "claim": "J5 실제 효과 5백분위 아래는 −7%(4백분위)뿐",
+   "report": 0.035,
+   "source": "rw_null.json RC pct_real",
+   "exact": {
+    "2": 0.44,
+    "3": 0.075,
+    "4": 0.43,
+    "5": 0.49,
+    "6": 0.065,
+    "7": 0.035,
+    "8": 0.12,
+    "10": 0.26,
+    "12": 0.35,
+    "15": 0.43
+   },
+   "status": "note",
+   "note": "ok(−7% 0.035; 다음은 −6% 0.065)"
+  },
+  {
+   "section": "§3 table",
+   "claim": "S|HIGH_5|U3|any 날",
+   "report": 86,
+   "source": "summary S|HIGH_5|U3|any 2026 RC n",
+   "exact": 86.0,
+   "rounded": 86.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§3 table",
+   "claim": "S|HIGH_5|U3|any CONT 사건",
+   "report": 45,
+   "source": "summary event×100",
+   "exact": 45.3488,
+   "rounded": 45.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§3 table",
+   "claim": "S|HIGH_5|U3|any CONT 평소",
+   "report": 54,
+   "source": "summary null×100",
+   "exact": 53.5996,
+   "rounded": 54.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§3 table",
+   "claim": "S|HIGH_5|U3|any RACE3 사건",
+   "report": 51,
+   "source": "summary event×100",
+   "exact": 50.7463,
+   "rounded": 51.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§3 table",
+   "claim": "S|HIGH_5|U3|any RACE3 평소",
+   "report": 53,
+   "source": "summary null×100",
+   "exact": 53.3392,
+   "rounded": 53.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§3 table",
+   "claim": "S|HIGH_5|U3|any RC 사건",
+   "report": 1.2,
+   "source": "summary event×100",
+   "exact": 1.2461099999999998,
+   "rounded": 1.2,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§3 table",
+   "claim": "S|HIGH_5|U3|any RC 평소",
+   "report": 0.2,
+   "source": "summary null×100",
+   "exact": 0.23010399999999998,
+   "rounded": 0.2,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§3 table",
+   "claim": "S|HIGH_5|U3|first60 날",
+   "report": 60,
+   "source": "summary S|HIGH_5|U3|first60 2026 RC n",
+   "exact": 60.0,
+   "rounded": 60.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§3 table",
+   "claim": "S|HIGH_5|U3|first60 CONT 사건",
+   "report": 40,
+   "source": "summary event×100",
+   "exact": 40.0,
+   "rounded": 40.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§3 table",
+   "claim": "S|HIGH_5|U3|first60 CONT 평소",
+   "report": 53,
+   "source": "summary null×100",
+   "exact": 53.2509,
+   "rounded": 53.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§3 table",
+   "claim": "S|HIGH_5|U3|first60 RACE3 사건",
+   "report": 54,
+   "source": "summary event×100",
+   "exact": 54.0,
+   "rounded": 54.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§3 table",
+   "claim": "S|HIGH_5|U3|first60 RACE3 평소",
+   "report": 53,
+   "source": "summary null×100",
+   "exact": 52.873000000000005,
+   "rounded": 53.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§3 table",
+   "claim": "S|HIGH_5|U3|first60 RC 사건",
+   "report": 1.6,
+   "source": "summary event×100",
+   "exact": 1.56148,
+   "rounded": 1.6,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§3 table",
+   "claim": "S|HIGH_5|U3|first60 RC 평소",
+   "report": 0.3,
+   "source": "summary null×100",
+   "exact": 0.302688,
+   "rounded": 0.3,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§3 table",
+   "claim": "S|HIGH_7|U3|any 날",
+   "report": 49,
+   "source": "summary S|HIGH_7|U3|any 2026 RC n",
+   "exact": 49.0,
+   "rounded": 49.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§3 table",
+   "claim": "S|HIGH_7|U3|any CONT 사건",
+   "report": 57,
+   "source": "summary event×100",
+   "exact": 57.1429,
+   "rounded": 57.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§3 table",
+   "claim": "S|HIGH_7|U3|any CONT 평소",
+   "report": 51,
+   "source": "summary null×100",
+   "exact": 50.9899,
+   "rounded": 51.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§3 table",
+   "claim": "S|HIGH_7|U3|any RACE3 사건",
+   "report": 51,
+   "source": "summary event×100",
+   "exact": 51.4286,
+   "rounded": 51.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§3 table",
+   "claim": "S|HIGH_7|U3|any RACE3 평소",
+   "report": 55,
+   "source": "summary null×100",
+   "exact": 54.454899999999995,
+   "rounded": 54.0,
+   "status": "rounding(double)",
+   "note": ""
+  },
+  {
+   "section": "§3 table",
+   "claim": "S|HIGH_7|U3|any RC 사건",
+   "report": 0.3,
+   "source": "summary event×100",
+   "exact": 0.32781,
+   "rounded": 0.3,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§3 table",
+   "claim": "S|HIGH_7|U3|any RC 평소",
+   "report": 0.4,
+   "source": "summary null×100",
+   "exact": 0.35302100000000003,
+   "rounded": 0.4,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§3 table",
+   "claim": "S|HIGH_10|U3|any 날",
+   "report": 20,
+   "source": "summary S|HIGH_10|U3|any 2026 RC n",
+   "exact": 20.0,
+   "rounded": 20.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§3 table",
+   "claim": "S|HIGH_10|U3|any CONT 사건",
+   "report": 55,
+   "source": "summary event×100",
+   "exact": 55.00000000000001,
+   "rounded": 55.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§3 table",
+   "claim": "S|HIGH_10|U3|any CONT 평소",
+   "report": 49,
+   "source": "summary null×100",
+   "exact": 49.3461,
+   "rounded": 49.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§3 table",
+   "claim": "S|HIGH_10|U3|any RACE3 사건",
+   "report": 50,
+   "source": "summary event×100",
+   "exact": 50.0,
+   "rounded": 50.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§3 table",
+   "claim": "S|HIGH_10|U3|any RACE3 평소",
+   "report": 51,
+   "source": "summary null×100",
+   "exact": 51.164500000000004,
+   "rounded": 51.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§3 table",
+   "claim": "S|HIGH_10|U3|any RC 사건",
+   "report": 0.6,
+   "source": "summary event×100",
+   "exact": 0.591797,
+   "rounded": 0.6,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§3 table",
+   "claim": "S|HIGH_10|U3|any RC 평소",
+   "report": 0.3,
+   "source": "summary null×100",
+   "exact": 0.31517300000000004,
+   "rounded": 0.3,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§3 table",
+   "claim": "S|HIGH_7|U5|any 날",
+   "report": 37,
+   "source": "summary S|HIGH_7|U5|any 2026 RC n",
+   "exact": 37.0,
+   "rounded": 37.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§3 table",
+   "claim": "S|HIGH_7|U5|any CONT 사건",
+   "report": 51,
+   "source": "summary event×100",
+   "exact": 51.351400000000005,
+   "rounded": 51.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§3 table",
+   "claim": "S|HIGH_7|U5|any CONT 평소",
+   "report": 48,
+   "source": "summary null×100",
+   "exact": 48.0195,
+   "rounded": 48.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§3 table",
+   "claim": "S|HIGH_7|U5|any RACE3 사건",
+   "report": 61,
+   "source": "summary event×100",
+   "exact": 60.7143,
+   "rounded": 61.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§3 table",
+   "claim": "S|HIGH_7|U5|any RACE3 평소",
+   "report": 56,
+   "source": "summary null×100",
+   "exact": 55.4843,
+   "rounded": 55.0,
+   "status": "rounding(double)",
+   "note": ""
+  },
+  {
+   "section": "§3 table",
+   "claim": "S|HIGH_7|U5|any RC 사건",
+   "report": 0.5,
+   "source": "summary event×100",
+   "exact": 0.507742,
+   "rounded": 0.5,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§3 table",
+   "claim": "S|HIGH_7|U5|any RC 평소",
+   "report": 0.6,
+   "source": "summary null×100",
+   "exact": 0.566773,
+   "rounded": 0.6,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§3 table",
+   "claim": "별표: U3 first60 CONT p<0.05",
+   "report": 0.05,
+   "source": "summary p",
+   "exact": 0.0388,
+   "status": "note",
+   "note": "ok(0.039)"
+  },
+  {
+   "section": "§3 text",
+   "claim": "최근 분기 15일, 종가 더 낮음 27% 대 44%",
+   "report": "15; 27/44",
+   "source": "summary S|HIGH_5|U3|first60 Q4 CONT",
+   "exact": [
+    15.0,
+    26.67,
+    43.9
+   ],
+   "status": "note",
+   "note": "ok(첫 1시간 고점 행의 Q4다; 문장은 어느 행인지 안 밝힘)"
+  },
+  {
+   "section": "§4 table",
+   "claim": "① 2026 효과",
+   "report": -2.77,
+   "source": "posthoc.json early_high.7.2026.RC.eff×100",
+   "exact": -2.765703867701207,
+   "rounded": -2.77,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§4 table",
+   "claim": "① 2026 아래",
+   "report": -4.4,
+   "source": "lo×100",
+   "exact": -4.405908807051807,
+   "rounded": -4.4,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§4 table",
+   "claim": "① 2026 위",
+   "report": -1.0,
+   "source": "hi×100",
+   "exact": -0.9505393838185279,
+   "rounded": -1.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§4 table",
+   "claim": "① 2026 날",
+   "report": 37,
+   "source": "n",
+   "exact": 37,
+   "rounded": 37.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§4 table",
+   "claim": "① 종가 더 낮음 사건",
+   "report": 73,
+   "source": "CONT event×100",
+   "exact": 72.97297297297297,
+   "rounded": 73.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§4 table",
+   "claim": "① 종가 더 낮음 평소",
+   "report": 50,
+   "source": "CONT null×100",
+   "exact": 50.16417169048747,
+   "rounded": 50.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§4 table",
+   "claim": "① H1",
+   "report": -1.28,
+   "source": "posthoc early_high.7.H1.RC.eff×100",
+   "exact": -1.279613001417223,
+   "rounded": -1.28,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§4 table",
+   "claim": "① H1 날",
+   "report": 16,
+   "source": "n",
+   "exact": 16,
+   "rounded": 16.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§4 table",
+   "claim": "① H2",
+   "report": -3.9,
+   "source": "posthoc early_high.7.H2.RC.eff×100",
+   "exact": -3.8979635753461475,
+   "rounded": -3.9,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§4 table",
+   "claim": "① H2 날",
+   "report": 21,
+   "source": "n",
+   "exact": 21,
+   "rounded": 21.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§4 table",
+   "claim": "① Q4",
+   "report": -4.21,
+   "source": "posthoc early_high.7.Q4.RC.eff×100",
+   "exact": -4.211001248192375,
+   "rounded": -4.21,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§4 table",
+   "claim": "① Q4 날",
+   "report": 13,
+   "source": "n",
+   "exact": 13,
+   "rounded": 13.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§4 table",
+   "claim": "① 2025",
+   "report": -4.72,
+   "source": "posthoc early_high.7.2025.RC.eff×100",
+   "exact": -4.719752268026495,
+   "rounded": -4.72,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§4 table",
+   "claim": "① 2025 날",
+   "report": 10,
+   "source": "n",
+   "exact": 10,
+   "rounded": 10.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§4 table",
+   "claim": "② 2026 효과",
+   "report": -1.07,
+   "source": "posthoc open.5.2026.RC.eff×100",
+   "exact": -1.0679170045952444,
+   "rounded": -1.07,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§4 table",
+   "claim": "② 2026 아래",
+   "report": -2.0,
+   "source": "lo×100",
+   "exact": -2.0035203055110884,
+   "rounded": -2.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§4 table",
+   "claim": "② 2026 위",
+   "report": -0.1,
+   "source": "hi×100",
+   "exact": -0.12512077298084734,
+   "rounded": -0.1,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§4 table",
+   "claim": "② 2026 날",
+   "report": 81,
+   "source": "n",
+   "exact": 81,
+   "rounded": 81.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§4 table",
+   "claim": "② H1",
+   "report": -0.37,
+   "source": "posthoc open.5.H1.RC.eff×100",
+   "exact": -0.37065991260265796,
+   "rounded": -0.37,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§4 table",
+   "claim": "② H2",
+   "report": -1.98,
+   "source": "posthoc open.5.H2.RC.eff×100",
+   "exact": -1.9843120397855005,
+   "rounded": -1.98,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§4 table",
+   "claim": "② Q4",
+   "report": -2.54,
+   "source": "posthoc open.5.Q4.RC.eff×100",
+   "exact": -2.538837131483149,
+   "rounded": -2.54,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§4 table",
+   "claim": "② 2025",
+   "report": -0.89,
+   "source": "posthoc open.5.2025.RC.eff×100",
+   "exact": -0.888305085516908,
+   "rounded": -0.89,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§4 rebuttal",
+   "claim": "볼 수 있었던 칸 44~231개, t −3.0",
+   "report": "44/231; −3.0",
+   "source": "posthoc_critic familywise.observed",
+   "exact": [
+    44,
+    231,
+    -3.04
+   ],
+   "status": "note",
+   "note": "ok"
+  },
+  {
+   "section": "§4 rebuttal",
+   "claim": "잡음에서 가장 센 칸이 이만큼 나올 확률 15~40%, 좁은 묶음 4~15%",
+   "report": "15~40; 4~15",
+   "source": "posthoc_critic familywise.nulls",
+   "exact": {
+    "signflip_maxT": [
+     0.15355,
+     0.39615
+    ],
+    "placebo_maxT": [
+     0.1668,
+     0.3243
+    ],
+    "signflip_minp": [
+     0.2555,
+     0.5334
+    ],
+    "placebo_minp": [
+     0.07085,
+     0.2017
+    ],
+    "strict": [
+     0.0894,
+     0.14465,
+     0.04865,
+     0.04115
+    ]
+   },
+   "status": "note",
+   "note": "ok for max-t(0.154~0.396), strict 0.041~0.145. min-p 방식은 0.071~0.533으로 넓음 — 같은 반박의 다른 통계는 생략"
+  },
+  {
+   "section": "§4 rebuttal",
+   "claim": "−6%·−8% 장 초반 칸은 ①과 같은 날(37/37, 26/26)",
+   "report": "37/37; 26/26",
+   "source": "posthoc_critic concentration.day_overlap_2026 / nested",
+   "exact": {
+    "6&7": 37,
+    "7&8": 26,
+    "6&8": 26,
+    "5&7": 37,
+    "n5": 94,
+    "n6": 56,
+    "n7": 37,
+    "n8": 26,
+    "n10": 11,
+    "D6early_not_D7early": {
+     "n": 19,
+     "mean": 0.028431733858459103,
+     "lo": 0.004733239629425154,
+     "hi": 0.05552561457285622,
+     "p": 0.0092
+    }
+   },
+   "status": "mismatch",
+   "note": "FAIL(라벨): −6% 장 초반은 56일(①의 37일 전부 + 19일), 그 19일 효과 +2.84%p(p 0.009). −8% 26일은 모두 ① 안"
+  },
+  {
+   "section": "§4 rebuttal",
+   "claim": "2·5분 지연, 닿음, 변동 맞춤에서 유의성을 잃는다",
+   "report": "lose",
+   "source": "posthoc_critic robustness p",
+   "exact": {
+    "6": {
+     "delay2": 0.204,
+     "delay5": 0.1492,
+     "touch": 0.306,
+     "vol_matched_null": 0.0544,
+     "entry_before_min30": 0.1348,
+     "entry_before_min45": 0.1672,
+     "entry_before_min90": 0.0908
+    },
+    "7": {
+     "delay2": 0.0024,
+     "delay5": 0.0004,
+     "touch": 0.1304,
+     "vol_matched_null": 0.0004,
+     "entry_before_min30": 0.0416,
+     "entry_before_min45": 0.0036,
+     "entry_before_min90": 0.006
+    },
+    "8": {
+     "delay2": 0.2612,
+     "delay5": 0.0456,
+     "touch": 0.0744,
+     "vol_matched_null": 0.5868,
+     "entry_before_min30": 0.508,
+     "entry_before_min45": 0.146,
+     "entry_before_min90": 0.0692
+    }
+   },
+   "status": "mismatch",
+   "note": "FAIL(모호·부분 오류): ① 자체는 2분 p 0.0024, 5분 0.0004, 변동 맞춤 0.0004로 유지(닿음만 0.13). 이웃 −8%는 5분 지연 p 0.046으로 유지"
+  },
+  {
+   "section": "§4 rebuttal",
+   "claim": "2025 재현은 04-09(−52%p) 하루, 빼면 +0.58%p",
+   "report": "−52; +0.58",
+   "source": "posthoc_critic extras.D7early_2025",
+   "exact": {
+    "eff_0409": -0.5239167169188488,
+    "eff_0408": 0.3434253692401691,
+    "ex0409": {
+     "n": 9,
+     "mean": 0.005771276679577704,
+     "t": 0.2809999719761534,
+     "median": -0.02625943405316343,
+     "frac_neg": 0.7777777777777778
+    },
+    "ex0407to09": {
+     "n": 7,
+     "mean": -0.02285341949477288,
+     "t": -2.505731421707741,
+     "median": -0.02625943405316343,
+     "frac_neg": 0.8571428571428571
+    }
+   },
+   "status": "note",
+   "note": "숫자 ok. 다만 4/8이 +34%p라 4/9만 뺀 값이 +0.58로 뒤집힘. 관세 급변 4/7~4/9를 함께 빼면 −2.29%p(t −2.5, 7일, 중앙값 −2.6, 음수 86%) — 반박이 한쪽만 보임"
+  },
+  {
+   "section": "§4 rebuttal",
+   "claim": "상위 5일 59%, 빼면 −1.30 [−2.9, +0.6]",
+   "report": "59%; −1.30 [−2.9,+0.6]",
+   "source": "posthoc_critic concentration.7",
+   "exact": {
+    "top5": [
+     [
+      "2026-11-09",
+      -16.7
+     ],
+     [
+      "2026-11-25",
+      -15.8
+     ],
+     [
+      "2026-06-11",
+      -12.4
+     ],
+     [
+      "2026-07-30",
+      -9.1
+     ],
+     [
+      "2026-07-08",
+      -6.8
+     ]
+    ],
+    "share": 0.5945458611556291,
+    "without": -0.012965795299737974,
+    "ci": [
+     -0.02878848448545852,
+     0.006083946851205167
+    ],
+    "sym_trim": -0.019501853863357343,
+    "sym_ci": [
+     -0.032125525270057624,
+     -0.005291860903677098
+    ],
+    "median": -0.034875437290971714,
+    "wilcoxon": 0.003158962179441005,
+    "sign": 0.007632078602910042,
+    "lowo_p_max": 0.009
+   },
+   "status": "note",
+   "note": "숫자 ok. 다만 음수 꼬리만 자른 비대칭 절단. 양쪽 |효과| 상위 5일을 빼면 −1.95 [−3.2, −0.5]로 유지, 중앙값 −3.5, Wilcoxon p 0.003, 부호 p 0.008, 주 하나 빼기 최대 p 0.009 — 칸 안에서는 견고"
+  },
+  {
+   "section": "§4 rebuttal",
+   "claim": "② 날 중 32일이 ①과 같음, ① 날 빼면 +0.28%p",
+   "report": "32; +0.28",
+   "source": "posthoc_critic open_overlap.OPEN_5",
+   "exact": [
+    32,
+    0.28
+   ],
+   "status": "note",
+   "note": "ok"
+  },
+  {
+   "section": "§4 rebuttal",
+   "claim": "시가 대비 수익 짝지어도 −1.83%p(p 0.067)",
+   "report": "−1.83; 0.067",
+   "source": "posthoc_critic extras.D7early_matched_no_lookahead",
+   "exact": {
+    "r_open": [
+     -1.83,
+     0.0668
+    ],
+    "r_pc": [
+     -3.0,
+     0.0036
+    ],
+    "r_open+gap": [
+     -2.17,
+     0.0384
+    ],
+    "momentum_resid": [
+     -2.86,
+     0.0012
+    ]
+   },
+   "status": "note",
+   "note": "숫자 ok. 세 짝짓기 중 가장 약한 것만 인용(전일 종가 기준 −3.00 p 0.004, 시가+갭 −2.17 p 0.038, 회귀 잔차 −2.86 p 0.001)"
+  },
+  {
+   "section": "§4 text",
+   "claim": "한국 24:00 전 −7%: −1.3% 대 +0.8%, 39일, p 0.011",
+   "report": "−1.3/+0.8; 39; 0.011",
+   "source": "summary P|HIGH_7|manual 2026 RC",
+   "exact": [
+    -1.26,
+    0.75,
+    39.0,
+    0.0108
+   ],
+   "status": "note",
+   "note": "ok"
+  },
+  {
+   "section": "§4 text",
+   "claim": "한국 24:00 전 −7% −3% 더 빠짐 사건",
+   "report": 80,
+   "source": "summary P|HIGH_7|manual 2026 DN3 event×100",
+   "exact": 79.4872,
+   "rounded": 79.0,
+   "status": "rounding(double)",
+   "note": ""
+  },
+  {
+   "section": "§4 text",
+   "claim": "한국 24:00 전 −7% −3% 더 빠짐 평소",
+   "report": 55,
+   "source": "summary P|HIGH_7|manual 2026 DN3 null×100",
+   "exact": 55.0492,
+   "rounded": 55.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§4 text",
+   "claim": "확인에 약 36건(11개월), −1%p면 275건(7년)",
+   "report": "36/11개월; 275/7년",
+   "source": "posthoc_critic extras.forward_record_power",
+   "exact": {
+    "n36": 35.886472893741924,
+    "months": 10.959922802683344,
+    "n275": 275.35331786639244,
+    "years": 7.007865972725754
+   },
+   "status": "note",
+   "note": "ok"
+  },
+  {
+   "section": "§5",
+   "claim": "PBO 34%",
+   "report": 34,
+   "source": "main.json overfit.pbo.pbo×100",
+   "exact": 34.285714285714285,
+   "rounded": 34.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§5",
+   "claim": "표본 밖 백분위 중앙 73%",
+   "report": 73,
+   "source": "overfit.pbo.median_oos_percentile×100",
+   "exact": 73.40896513558384,
+   "rounded": 73.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§5",
+   "claim": "조합 70",
+   "report": 70,
+   "source": "overfit.pbo.splits",
+   "exact": 70,
+   "rounded": 70.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§5",
+   "claim": "유효 시행 347",
+   "report": 347,
+   "source": "overfit.eff",
+   "exact": 347,
+   "rounded": 347.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§5",
+   "claim": "설정 1,808",
+   "report": 1808,
+   "source": "info.grid_live",
+   "exact": 1808,
+   "rounded": 1808.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§5",
+   "claim": "DSR 0.39",
+   "report": 0.39,
+   "source": "overfit.dsr.dsr",
+   "exact": 0.38649992300805813,
+   "rounded": 0.39,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§5",
+   "claim": "모두 넣거나 1건 이상: PBO 34%, DSR 0.34~0.39",
+   "report": "34; 0.34~0.39",
+   "source": "audit.json 5_grid.pbo_variants",
+   "exact": {
+    "code_nonzero>=5": [
+     0.343,
+     0.386
+    ],
+    "events>=5": [
+     0.343,
+     0.386
+    ],
+    "nonzero>=1": [
+     0.343,
+     0.344
+    ],
+    "all_2000": [
+     0.343,
+     0.342
+    ]
+   },
+   "status": "note",
+   "note": "ok"
+  },
+  {
+   "section": "§5",
+   "claim": "1위 OPEN_3|U5|first60|sell|B3, 7건 +18.7%",
+   "report": "7; 18.7",
+   "source": "main.json overfit.top20[0]",
+   "exact": [
+    "OPEN_3|U5|first60|sell|B3",
+    7,
+    18.71
+   ],
+   "status": "note",
+   "note": "ok"
+  },
+  {
+   "section": "§5",
+   "claim": "이동 전방 +5.8%",
+   "report": 5.8,
+   "source": "main.json wf.total×100",
+   "exact": 5.766882961774433,
+   "rounded": 5.8,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§5",
+   "claim": "이동 전방 10~12월 −4.0%",
+   "report": -4.0,
+   "source": "main.json wf.q4×100",
+   "exact": -4.036816633599994,
+   "rounded": -4.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§5",
+   "claim": "편도 0.1% −10.8%",
+   "report": -10.8,
+   "source": "main.json costs.0.001.wf.total×100",
+   "exact": -10.77591198088551,
+   "rounded": -10.8,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§5",
+   "claim": "편도 0.25% −23.0%",
+   "report": -23.0,
+   "source": "main.json costs.0.0025.wf.total×100",
+   "exact": -23.03207988794457,
+   "rounded": -23.0,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§5",
+   "claim": "본 묶음 규칙 4~12월 −15.4%",
+   "report": -15.4,
+   "source": "main.json wf_primary.total×100",
+   "exact": -15.390077153684912,
+   "rounded": -15.4,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§5",
+   "claim": "본 묶음 규칙 10~12월 −30.1%",
+   "report": -30.1,
+   "source": "main.json wf_primary.q4×100",
+   "exact": -30.08330992178979,
+   "rounded": -30.1,
+   "status": "ok",
+   "note": ""
+  },
+  {
+   "section": "§5",
+   "claim": "11월 17건 −27.1%",
+   "report": -27.1,
+   "source": "main.json wf_primary.months[202611].ret×100",
+   "exact": -27.104550324055054,
+   "rounded": -27.1,
+   "status": "ok",
+   "note": "trades=17"
+  },
+  {
+   "section": "§5",
+   "claim": "자정 손절 2026 −0.7~+0.3%p, 모두 p ≥ 0.22",
+   "report": "−0.7~+0.3; p≥0.22",
+   "source": "main.json midnight_stop[D]['2026']",
+   "exact": {
+    "2": [
+     -0.7,
+     0.2204
+    ],
+    "3": [
+     -0.26,
+     0.5436
+    ],
+    "4": [
+     -0.36,
+     0.5396
+    ],
+    "5": [
+     -0.5,
+     0.3788
+    ],
+    "6": [
+     -0.33,
+     0.7124
+    ],
+    "7": [
+     -0.01,
+     0.98
+    ],
+    "8": [
+     0.21,
+     0.6884
+    ],
+    "10": [
+     0.21,
+     0.7364
+    ],
+    "12": [
+     0.11,
+     0.8308
+    ],
+    "15": [
+     0.33,
+     0.7548
+    ]
+   },
+   "status": "note",
+   "note": "ok(−0.70~+0.33, p 최소 0.2204)"
+  },
+  {
+   "section": "§5",
+   "claim": "하반기 −2~−6% 손절 −1.0~−1.7%p 손해",
+   "report": "−1.0~−1.7",
+   "source": "main.json midnight_stop[D]['H2']",
+   "exact": {
+    "2": [
+     -1.31,
+     0.178
+    ],
+    "3": [
+     -1.13,
+     0.046
+    ],
+    "4": [
+     -1.38,
+     0.101
+    ],
+    "5": [
+     -1.65,
+     0.04
+    ],
+    "6": [
+     -1.55,
+     0.318
+    ],
+    "7": [
+     -1.03,
+     0.339
+    ]
+   },
+   "status": "mismatch",
+   "note": "FAIL(반올림): −2~−6%는 −1.13~−1.65 → −1.1~−1.7. −1.0은 −7%(−1.03) 값. −3·−5%는 p 0.046·0.040"
+  },
+  {
+   "section": "§5",
+   "claim": "자정 손절 최근 분기(보고서에 없음)",
+   "report": null,
+   "source": "main.json midnight_stop[D]['Q4']",
+   "exact": {
+    "2": [
+     -3.0,
+     10
+    ],
+    "3": [
+     -2.09,
+     10
+    ],
+    "4": [
+     -2.55,
+     16
+    ],
+    "5": [
+     -2.26,
+     15
+    ],
+    "6": [
+     -3.1,
+     15
+    ],
+    "7": [
+     -0.78,
+     16
+    ],
+    "8": [
+     1.48,
+     13
+    ],
+    "10": [
+     1.57,
+     9
+    ],
+    "12": [
+     -0.56,
+     8
+    ],
+    "15": [
+     0.21,
+     4
+    ]
+   },
+   "status": "note",
+   "note": "참고: 최근 분기 −2~−7% 손절은 −0.8~−3.1%p(10~16건)"
+  },
+  {
+   "section": "§6",
+   "claim": "자정 손절 −3%: 19일 대 112일",
+   "report": "19; 112",
+   "source": "audit 3d_midnight_stop.by_D_2026.3 / main.json",
+   "exact": {
+    "audit_code": 19,
+    "audit_literal": 111,
+    "main_now": 112
+   },
+   "status": "note",
+   "note": "ok(수정 뒤 112; 감사관 글자 그대로 구현은 111로 1일 차이 — 감사 json은 수정 전 산출)"
+  },
+  {
+   "section": "§6",
+   "claim": "자정 손절 날 수: 감사관 literal vs 수정 코드",
+   "report": null,
+   "source": "audit 3d vs main.json",
+   "exact": {
+    "2": [
+     75,
+     76
+    ],
+    "3": [
+     111,
+     112
+    ],
+    "4": [
+     147,
+     149
+    ],
+    "5": [
+     175,
+     176
+    ],
+    "6": [
+     191,
+     192
+    ],
+    "7": [
+     209,
+     210
+    ],
+    "8": [
+     221,
+     221
+    ],
+    "10": [
+     227,
+     227
+    ],
+    "12": [
+     233,
+     233
+    ],
+    "15": [
+     235,
+     235
+    ]
+   },
+   "status": "note",
+   "note": "참고: 1~2일 차이가 여러 D에 남음"
+  },
+  {
+   "section": "§6",
+   "claim": "60쌍 × 설정 62개 = 3,720회, 바뀐 사건 0",
+   "report": "3720; 0",
+   "source": "audit 1a_truncation",
+   "exact": {
+    "pairs": 60,
+    "settings": 62,
+    "violations": 0
+   },
+   "status": "note",
+   "note": "ok"
+  },
+  {
+   "section": "§6",
+   "claim": "대조 2,139건 차이 0",
+   "report": "2139; 0",
+   "source": "audit 2_null",
+   "exact": [
+    2139,
+    0.0
+   ],
+   "status": "note",
+   "note": "ok"
+  },
+  {
+   "section": "§6",
+   "claim": "부트스트랩 실제 크기 5.5~7.75%",
+   "report": "5.5~7.75",
+   "source": "audit 4_stats.size_signflip_400",
+   "exact": {
+    "3": 0.055,
+    "5": 0.065,
+    "7": 0.0775,
+    "10": 0.075
+   },
+   "status": "note",
+   "note": "ok"
+  },
+  {
+   "section": "§6",
+   "claim": "목표 갭 체결 2만 8천 건 중 38건",
+   "report": "28,000; 38",
+   "source": "audit 3b_fill_bias_grid2026",
+   "exact": [
+    28681,
+    38
+   ],
+   "status": "note",
+   "note": "ok"
+  },
+  {
+   "section": "§6",
+   "claim": "J5 '종가가 더 낮음' −3% 가짜 평균 +0.42 > 기준 0.40, 실제 +2.86",
+   "report": "0.42; 0.40; 2.86",
+   "source": "rw_null.json 3.CONT",
+   "exact": [
+    0.424,
+    0.402,
+    2.857
+   ],
+   "status": "note",
+   "note": "ok"
+  },
+  {
+   "section": "§6",
+   "claim": "가짜 자료 2종 최대 |t| 2.97",
+   "report": 2.97,
+   "source": "bias_200 models.a 최대 |t|",
+   "exact": 2.9684438105318827,
+   "rounded": 2.97,
+   "status": "ok",
+   "note": "모형 a(기계적 편향)만의 값. 변동 살린 모형 b의 접촉 확률 칸은 |t| 최대 10.2(변동 효과라 의도된 것) — '코드가 만드는 효과 없음'은 RC·모형 a 한정"
+  },
+  {
+   "section": "§6",
+   "claim": "독립 재구현 10개 낙폭 행 단위 일치(수정 뒤 결과 기준 아님)",
+   "report": null,
+   "source": "reimpl.json compare D2~D15",
+   "exact": {
+    "D2": 0,
+    "D3": 0,
+    "D4": 0,
+    "D5": 0,
+    "D6": 0,
+    "D7": 0,
+    "D8": 0,
+    "D10": 0,
+    "D12": 0,
+    "D15": 0
+   },
+   "status": "note",
+   "note": "RC 0 불일치. reimpl.json은 수정 전 main.json과 비교한 산출(09:15) — CONT·FULL·N_CONT 불일치가 '다른 점 3개'의 근거"
+  },
+  {
+   "section": "§7",
+   "claim": "482일(2026 235일), 반일장 4일",
+   "report": "482; 235; 4",
+   "source": "main.json info",
+   "exact": [
+    482,
+    235,
+    4
+   ],
+   "status": "note",
+   "note": "ok"
+  },
+  {
+   "section": "§7",
+   "claim": "12월은 7일뿐이라 11월 더함",
+   "report": 7,
+   "source": "audit 2_null.months_extended_with_prev",
+   "exact": {
+    "2026-12": {
+     "days": 7,
+     "pool": 26
+    }
+   },
+   "status": "note",
+   "note": "ok"
+  },
+  {
+   "section": "§8",
+   "claim": "상반기·하반기 '평소' −0.7%와 +1.0%",
+   "report": "−0.7; +1.0",
+   "source": "summary P|HIGH_D H1/H2 RC null",
+   "exact": {
+    "H1": {
+     "2": -0.74,
+     "3": -0.68,
+     "4": -0.73,
+     "5": -0.72,
+     "6": -0.58,
+     "7": -0.53,
+     "8": -0.54,
+     "10": -0.36,
+     "12": 0.01,
+     "15": -0.15
+    },
+    "H2": {
+     "2": 0.92,
+     "3": 0.92,
+     "4": 0.91,
+     "5": 1.04,
+     "6": 1.08,
+     "7": 1.09,
+     "8": 1.0,
+     "10": 1.05,
+     "12": 0.93,
+     "15": 0.83
+    }
+   },
+   "status": "note",
+   "note": "ok(낙폭마다 −0.2~−0.7, +0.8~+1.1)"
+  },
+  {
+   "section": "§8",
+   "claim": "−10% 이상 2026 50일·최근 분기 14일",
+   "report": "50; 14",
+   "source": "main.json judge.10",
+   "exact": [
+    50,
+    14
+   ],
+   "status": "note",
+   "note": "ok"
+  },
+  {
+   "section": "§7",
+   "claim": "사건 정의 1,500개, 결과 12종",
+   "report": "1500; 12",
+   "source": "summary.csv 태그·결과 종류",
+   "exact": {
+    "summary_rows": 9970,
+    "tags": 340,
+    "desc_configs": 240,
+    "primary_tags": 100,
+    "event_definitions_actually_run": 280,
+    "outcomes_summarized": [
+     "CONT",
+     "DN3",
+     "FULL",
+     "HALF",
+     "RACE3",
+     "RC",
+     "UP3"
+    ],
+    "posthoc_cells": 30,
+    "overview_2026_RC": {
+     "cells": 250,
+     "p05": 14,
+     "neg": 148,
+     "neg_p05": 10,
+     "pos_p05": 4
+    }
+   },
+   "status": "mismatch",
+   "note": "FAIL(부정확): 실제로 돌린 사건 정의는 250(서술) + 10(본 묶음) + 30(닿음·2·5분 지연) = 290, 방아쇠·지연 변형은 본 묶음에만. 요약한 결과는 7종(UP2·UP5·DN2·DN5·RACE2는 표만 만들고 안 봄). 1,500·12는 가상의 곱"
+  },
+  {
+   "section": "§4 text",
+   "claim": "손 대응 −7%는 ①과 거의 같은 날",
+   "report": null,
+   "source": "study.load → P|HIGH_7 2026 j<m_mid vs j<60",
+   "exact": {
+    "manual": 39,
+    "early": 37,
+    "both": 33,
+    "manual_only": 6,
+    "early_only": 4
+   },
+   "status": "note",
+   "note": "겹침 33/39일"
+  },
+  {
+   "section": "BRIEF",
+   "claim": "닿음 방아쇠 선: 코드는 직전 봉까지 고점, BRIEF §3 REF는 H_i(그 봉 포함)",
+   "report": null,
+   "source": "study.detect(trig='touch') vs 글자 그대로 재계산",
+   "exact": {
+    "2": {
+     "n_literal": 235,
+     "eff_literal": 0.0036045852313951274,
+     "n_code": 235,
+     "eff_code": -0.000234034,
+     "sign_same": false
+    },
+    "3": {
+     "n_literal": 227,
+     "eff_literal": -0.0004096463360915818,
+     "n_code": 227,
+     "eff_code": -0.00362969,
+     "sign_same": true
+    },
+    "4": {
+     "n_literal": 197,
+     "eff_literal": -0.0006235379279406784,
+     "n_code": 197,
+     "eff_code": -0.00225166,
+     "sign_same": true
+    },
+    "5": {
+     "n_literal": 169,
+     "eff_literal": -0.0006883866800729742,
+     "n_code": 169,
+     "eff_code": -0.00154615,
+     "sign_same": true
+    },
+    "6": {
+     "n_literal": 139,
+     "eff_literal": -0.004077692468011587,
+     "n_code": 139,
+     "eff_code": -0.00504867,
+     "sign_same": true
+    },
+    "7": {
+     "n_literal": 107,
+     "eff_literal": -0.004523508978663989,
+     "n_code": 107,
+     "eff_code": -0.00571685,
+     "sign_same": true
+    },
+    "8": {
+     "n_literal": 87,
+     "eff_literal": -0.004833089650327371,
+     "n_code": 87,
+     "eff_code": -0.00618085,
+     "sign_same": true
+    },
+    "10": {
+     "n_literal": 51,
+     "eff_literal": -0.003555088834943069,
+     "n_code": 51,
+     "eff_code": -0.00355509,
+     "sign_same": true
+    },
+    "12": {
+     "n_literal": 31,
+     "eff_literal": -0.004618909531475472,
+     "n_code": 31,
+     "eff_code": -0.00461891,
+     "sign_same": true
+    },
+    "15": {
+     "n_literal": 11,
+     "eff_literal": -0.008054220878785661,
+     "n_code": 11,
+     "eff_code": -0.00805422,
+     "sign_same": true
+    }
+   },
+   "status": "note",
+   "note": "보고서에 안 적힌 차이. 부호가 바뀌는 D: ['2']"
+  },
+  {
+   "section": "§6",
+   "claim": "수정 뒤 결과가 독립 재구현(BRIEF 읽기)과 같음",
+   "report": null,
+   "source": "reimpl.json main_json_full_precision_2026 'mine' vs 현 main.json",
+   "exact": [],
+   "status": "note",
+   "note": "ok: n·RC·CONT·RACE3(짝지은 대조) 모두 1e-9 안"
+  },
+  {
+   "section": "rules",
+   "claim": "보고 규칙 준수 점검",
+   "report": null,
+   "source": "report.md·inputs_manifest.json·git·docs/research_index.md",
+   "exact": {
+    "cost_base_0": true,
+    "cost_sensitivity_only_in_trading": true,
+    "main_window_2026_and_recent_quarter_column": true,
+    "conclusion_block_mentions_recent_quarter": false,
+    "walk_forward_reported": true,
+    "pbo_eff_dsr_generation": true,
+    "manifest_hash_in_head": true,
+    "manifest_matches_main": true,
+    "brief_unchanged_since_01c920b9": true,
+    "research_index_has_line": false,
+    "brief10_one_table": 7
+   },
+   "status": "mismatch",
+   "note": "FAIL(부분): 결론 블록(§1 앞)에 최근 분기 성적 없음; research_index 줄 없음(아직 커밋 전); BRIEF §10 '표 하나'와 달리 표 다수"
+  }
+ ],
+ "extra": {
+  "manual_vs_early_D7_2026": {
+   "manual": 39,
+   "early": 37,
+   "both": 33,
+   "manual_only": 6,
+   "early_only": 4
+  },
+  "touch_literal_H_i": {
+   "2": {
+    "n_literal": 235,
+    "eff_literal": 0.0036045852313951274,
+    "n_code": 235,
+    "eff_code": -0.000234034,
+    "sign_same": false
+   },
+   "3": {
+    "n_literal": 227,
+    "eff_literal": -0.0004096463360915818,
+    "n_code": 227,
+    "eff_code": -0.00362969,
+    "sign_same": true
+   },
+   "4": {
+    "n_literal": 197,
+    "eff_literal": -0.0006235379279406784,
+    "n_code": 197,
+    "eff_code": -0.00225166,
+    "sign_same": true
+   },
+   "5": {
+    "n_literal": 169,
+    "eff_literal": -0.0006883866800729742,
+    "n_code": 169,
+    "eff_code": -0.00154615,
+    "sign_same": true
+   },
+   "6": {
+    "n_literal": 139,
+    "eff_literal": -0.004077692468011587,
+    "n_code": 139,
+    "eff_code": -0.00504867,
+    "sign_same": true
+   },
+   "7": {
+    "n_literal": 107,
+    "eff_literal": -0.004523508978663989,
+    "n_code": 107,
+    "eff_code": -0.00571685,
+    "sign_same": true
+   },
+   "8": {
+    "n_literal": 87,
+    "eff_literal": -0.004833089650327371,
+    "n_code": 87,
+    "eff_code": -0.00618085,
+    "sign_same": true
+   },
+   "10": {
+    "n_literal": 51,
+    "eff_literal": -0.003555088834943069,
+    "n_code": 51,
+    "eff_code": -0.00355509,
+    "sign_same": true
+   },
+   "12": {
+    "n_literal": 31,
+    "eff_literal": -0.004618909531475472,
+    "n_code": 31,
+    "eff_code": -0.00461891,
+    "sign_same": true
+   },
+   "15": {
+    "n_literal": 11,
+    "eff_literal": -0.008054220878785661,
+    "n_code": 11,
+    "eff_code": -0.00805422,
+    "sign_same": true
+   }
+  }
+ }
+}
