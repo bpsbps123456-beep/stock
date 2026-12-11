@@ -1,20 +1,34 @@
 //@version=6
 // SOXS 첫 N분 저점 → 저점 대비 X% 반등 신호 (2026-12-11, data/derived/analysis/soxs_early_low_hold_20261211)
-// 기본값 = 7/1~12/9 원래 수익 최대 지점(276설정 중 1위): 첫 120분 안 저점, 저점 대비 +4% 종가 확정, 다음 1분봉 시가 진입, 다음 날 정규장 종가 청산.
-// 1분봉 차트에서 쓴다. 시각은 뉴욕 기준(서머타임 자동). 한 번에 한 자리(들고 있는 동안 난 신호는 '건너뜀'으로 표시).
-// 연장 시간(ETH) 차트: 종가 = 종가 시각에 시작하는 봉의 시가(연구의 종가 경매가와 같은 정의). 정규장만 보는 차트: 마지막 1분봉 종가.
-// 반일장(추수감사절 다음 금요일·12/24·7/3)은 13:00 마감으로 보고, 연구처럼 그날은 진입하지 않는다.
+// 기본값 = 변동성 줄이기 연구(BRIEF_vol.md, 27,300설정)의 본 순위(누적 ÷ |최대 낙폭|) 1위:
+//   첫 120분 안 저점 +7% 종가 확정 → 다음 1분봉 시가 진입, 전일 종가가 20일선 위일 때만, 목표 +2%, 손절 −10%, 안 걸리면 다음 날 정규장 종가.
+// 1분봉 차트에서 쓴다. 연장 시간(ETH)·23시간 차트를 권한다(종가 경매가·프리장 저점·연장 시간 목표 감시에 필요). 시각은 뉴욕 기준.
+// 한 번에 한 자리(들고 있는 동안 난 신호는 회색 ×). 같은 1분봉에서 목표·손절이 함께 닿으면 손절로 본다(연구와 같음).
+// 반일장(추수감사절 다음 금요일·12/24·7/3)은 13:00 마감으로 보고 그날은 진입하지 않는다.
+// 연구에서 시험한 조합: 끝 = 그날 종가(정규장만 감시) 또는 다음 날 종가(정규장·프리애프터·야간 감시). '다음 날 시가'·'애프터 끝'에 목표·손절을 붙인 조합은 연구 범위 밖이다.
+// '야간까지'는 차트에 야간 봉이 있어야 뜻이 있다(SIP 야간 봉은 2026-12-06 밤부터). 없으면 '프리·애프터까지'와 같다.
+// 큰 시점 필터는 트레이딩뷰 정규장 일봉(공식 시가·종가)을 쓴다. 연구(1분봉 09:30 시가·종가 경매)와 문턱 바로 옆에서 판정이 갈릴 수 있다.
+// '최근 3일' = 4 정규장일 전 종가 → 전일 종가(일간 수익 3개).
 indicator("SOXS 저점 반등 X% 신호", shorttitle="저점+X%", overlay=true, max_labels_count=500)
 
 // ───── 입력 ─────
-xPct    = input.float(4.0, "저점 대비 상승 X(%)", minval=0.5, step=0.5)
-winMin  = input.int(120, "저점 창: 정규장 시작 후 몇 분 안의 저점", minval=1, maxval=390)
-exitSel = input.string("다음 날 종가", "청산", options=["그날 종가", "애프터 끝(20:00 ET)", "다음 날 시가", "다음 날 종가"])
-showLv  = input.bool(true, "저점·방아쇠 선 보기")
-showLb  = input.bool(true, "진입·청산 표시 보기")
-showTb  = input.bool(true, "성적표 보기")
+xPct     = input.float(7.0, "저점 대비 상승 X(%)", minval=0.5, step=0.5, group="신호")
+winMin   = input.int(120, "저점 창: 정규장 시작 후 몇 분 안의 저점", minval=1, maxval=390, group="신호")
+usePre   = input.bool(false, "프리장(04:00~) 저가도 저점에 넣기", group="신호")
+fltSel   = input.string("20일선 위", "큰 시점 필터", options=["없음", "5일선 위", "5일선 아래", "20일선 위", "20일선 아래", "전일 상승", "전일 하락", "최근 3일 상승", "최근 3일 하락", "갭 상승", "갭 하락", "급락 뒤(시가 −3%)", "급락 아님"], group="신호")
+exitSel  = input.string("다음 날 종가", "끝(목표·손절에 안 걸리면)", options=["그날 종가", "애프터 끝(20:00 ET)", "다음 날 시가", "다음 날 종가"], group="청산")
+tgtPct   = input.float(2.0, "목표 수익(%) — 0이면 없음", minval=0, step=0.5, group="청산")
+stpPct   = input.float(10.0, "손절(%) — 0이면 없음", minval=0, step=0.5, group="청산")
+watchSel = input.string("정규장만", "목표·손절 지켜보는 시간", options=["정규장만", "프리·애프터까지", "야간까지"], group="청산")
+showLv   = input.bool(true, "저점·방아쇠·목표·손절 선 보기", group="보기")
+showLb   = input.bool(true, "진입·청산 표시 보기", group="보기")
+showTb   = input.bool(true, "성적표 보기", group="보기")
 
 TZ = "America/New_York"
+
+// ───── 일봉(정규장) 값: 어제까지 확정된 값만 ─────
+dTkr = ticker.new(syminfo.prefix, syminfo.ticker, session.regular)
+[dC1, dO1, dC4, dS5, dS20] = request.security(dTkr, "D", [close[1], open[1], close[4], ta.sma(close, 5)[1], ta.sma(close, 20)[1]], lookahead=barmerge.lookahead_on)
 
 // ───── 시각 ─────
 domET     = dayofmonth(time, TZ)
@@ -25,17 +39,26 @@ inHalfS   = not na(time(timeframe.period, "0930-1300", TZ))
 inReg     = isHalf ? inHalfS : inFull
 hET       = hour(time, TZ)
 mET       = minute(time, TZ)
-minsOpen  = (hET - 9) * 60 + mET - 30
+hm        = hET * 60 + mET
+minsOpen  = hm - 570
 dkey      = year(time, TZ) * 10000 + monET * 100 + domET
 newDay    = inReg and (not inReg[1] or dkey != dkey[1])
 endedSess = inReg[1] and (not inReg or newDay)      // 직전 봉이 그 세션의 마지막 정규장 봉
 closeMin  = isHalf[1] ? 780 : 960                    // 직전 세션 마감 시각(분)
-closePx   = (not inReg and hET * 60 + mET == closeMin) ? open : close[1]   // 종가 경매 봉이 있으면 그 시가
+closePx   = (not inReg and hm == closeMin) ? open : close[1]   // 종가 경매 봉이 있으면 그 시가
+todayEnd  = isHalf ? 780 : 960
+isPre     = hm >= 240 and hm < 570
+isPost    = not inReg and hm > todayEnd and hm < 1200          // 종가 시각 봉(경매)은 따로 처리
+isNight   = hm >= 1200 or hm < 240
+watched   = inReg or (watchSel != "정규장만" and (isPre or isPost)) or (watchSel == "야간까지" and isNight)
 
 // ───── 상태 ─────
 var int   sessIdx   = 0
 var float runLow    = na
 var int   lowMin    = na
+var float preLow    = na
+var int   preKey    = na
+var float dayOpen   = na
 var bool  fired     = false
 var bool  enterNext = false
 var bool  posOpen   = false
@@ -52,21 +75,36 @@ var float mdd       = 0.0
 var float lastR     = na
 var int   firstKey  = na
 
-// ───── 1) 청산(세션 번호가 바뀌기 전에 처리) ─────
+tgtLv = tgtPct > 0 and posOpen ? entryPx * (1 + tgtPct / 100) : na
+stpLv = stpPct > 0 and posOpen ? entryPx * (1 - stpPct / 100) : na
+
+// ───── 프리장 저가 ─────
+if isPre
+    if na(preKey) or preKey != dkey                   // v6: na와의 비교는 늘 false라 na를 먼저 본다
+        preKey := dkey
+        preLow := low
+    else
+        preLow := math.min(preLow, low)
+
+// ───── 1) 세션 끝·다음 날 시가·애프터 끝 청산(세션 번호가 바뀌기 전에) ─────
 float exitPx = na
-if posOpen
-    if exitSel == "그날 종가" and endedSess and sessIdx == entrySess
+if posOpen and endedSess
+    if not na(stpLv) and closePx <= stpLv
         exitPx := closePx
-    else if exitSel == "다음 날 종가" and endedSess and sessIdx == entrySess + 1
+    else if not na(tgtLv) and closePx >= tgtLv
         exitPx := closePx
-    else if exitSel == "다음 날 시가" and newDay and sessIdx == entrySess
-        exitPx := open
-    else if exitSel == "애프터 끝(20:00 ET)"
-        if dkey != entryDate or hET >= 20
-            exitPx := ahLast
-        else
-            ahLast := close
-if not na(exitPx)
+    else if (exitSel == "그날 종가" and sessIdx == entrySess) or (exitSel == "다음 날 종가" and sessIdx == entrySess + 1)
+        exitPx := closePx
+if posOpen and na(exitPx) and exitSel == "다음 날 시가" and newDay and sessIdx == entrySess
+    exitPx := open
+if posOpen and na(exitPx) and exitSel == "애프터 끝(20:00 ET)"
+    if dkey != entryDate or hET >= 20
+        exitPx := ahLast
+    else
+        ahLast := close
+
+f_book = not na(exitPx)
+if f_book
     r = exitPx / entryPx - 1
     trades += 1
     wins   += r > 0 ? 1 : 0
@@ -83,8 +121,13 @@ if not na(exitPx)
 // ───── 2) 새 정규장 세션·달리는 저점 ─────
 if newDay
     sessIdx += 1
-    runLow  := low
-    lowMin  := minsOpen
+    dayOpen := open
+    if usePre and preKey == dkey and not na(preLow) and preLow <= low
+        runLow := preLow
+        lowMin := -1
+    else
+        runLow := low
+        lowMin := minsOpen
     fired   := barstate.isfirst and minsOpen > 0      // 차트 첫 봉이 장중이면 그날은 건너뜀(저점을 모름)
     if na(firstKey) and not fired
         firstKey := dkey
@@ -104,57 +147,103 @@ if enterNext and inReg and not newDay
                   color=color.new(color.blue, 10), textcolor=color.white, size=size.small)
 enterNext := false
 
-// ───── 4) 신호(봉 종가 확정) ─────
+// ───── 4) 목표·손절(지켜보는 봉, 진입 봉 포함) ─────
+tgtNow = tgtPct > 0 and posOpen ? entryPx * (1 + tgtPct / 100) : na
+stpNow = stpPct > 0 and posOpen ? entryPx * (1 - stpPct / 100) : na
+float hitPx = na
+if posOpen and watched
+    if not na(stpNow) and low <= stpNow
+        hitPx := math.min(open, stpNow)
+    else if not na(tgtNow) and high >= tgtNow
+        hitPx := math.max(open, tgtNow)
+if not na(hitPx)
+    r2 = hitPx / entryPx - 1
+    trades += 1
+    wins   += r2 > 0 ? 1 : 0
+    sumR   += r2
+    eq     *= 1 + r2
+    peak   := math.max(peak, eq)
+    mdd    := math.min(mdd, eq / peak - 1)
+    lastR  := r2
+    posOpen := false
+    if showLb
+        label.new(bar_index, high, (r2 > 0 ? "목표 " : "손절 ") + str.tostring(r2 * 100, "+0.0;-0.0") + "%", style=label.style_label_down,
+                  color=r2 > 0 ? color.new(color.teal, 10) : color.new(color.red, 10), textcolor=color.white, size=size.small)
+
+// ───── 5) 신호(봉 종가 확정) ─────
+fOk = switch fltSel
+    "없음"           => true
+    "5일선 위"       => dC1 > dS5
+    "5일선 아래"     => dC1 < dS5
+    "20일선 위"      => dC1 > dS20
+    "20일선 아래"    => dC1 < dS20
+    "전일 상승"      => dC1 > dO1
+    "전일 하락"      => dC1 < dO1
+    "최근 3일 상승"  => dC1 > dC4
+    "최근 3일 하락"  => dC1 < dC4
+    "갭 상승"        => dayOpen > dC1
+    "갭 하락"        => dayOpen < dC1
+    "급락 뒤(시가 −3%)" => runLow <= dayOpen * 0.97
+    "급락 아님"      => runLow > dayOpen * 0.97
+    => true
 trig    = runLow * (1 + xPct / 100)
 armed   = inReg and not isHalf and not fired and not na(runLow) and lowMin <= winMin - 1
-sigNow  = armed and close >= trig and minsOpen <= 388
+sigRaw  = armed and close >= trig and minsOpen <= 388
+sigNow  = sigRaw and fOk
 skipped = false
-if sigNow
+if sigRaw
     fired := true
-    if posOpen
+    if not fOk
+        skipped := true
+    else if posOpen
         skipped := true
     else
         enterNext := true
         alert("SOXS 첫 " + str.tostring(winMin) + "분 저점 " + str.tostring(runLow, "#.##") + " 대비 +" +
-              str.tostring(xPct) + "% 종가 확정(" + str.tostring(close, "#.##") + ") — 다음 봉 시가 진입 규칙, 청산: " + exitSel,
+              str.tostring(xPct) + "% 종가 확정(" + str.tostring(close, "#.##") + ") — 다음 봉 시가 진입 규칙, 목표 +" +
+              str.tostring(tgtPct) + "%, 손절 −" + str.tostring(stpPct) + "%, 끝: " + exitSel,
               alert.freq_once_per_bar_close)
 
 sigConf  = sigNow and not skipped and barstate.isconfirmed     // 봉이 닫힌 뒤에만(실시간 깜빡임 방지)
-skipConf = sigNow and skipped and barstate.isconfirmed
+skipConf = sigRaw and skipped and barstate.isconfirmed
 alertcondition(sigConf, "저점+X% 신호", "SOXS 저점 대비 X% 반등 신호(종가 확정) — 다음 봉 시가 진입 규칙")
 
 // ───── 그림 ─────
-plot(showLv and armed ? runLow : na, "달리는 저점", color=color.new(color.orange, 0), style=plot.style_linebr, linewidth=1)
-plot(showLv and armed ? trig : na, "방아쇠(저점×(1+X))", color=color.new(color.lime, 0), style=plot.style_linebr, linewidth=2)
+plot(showLv and armed ? runLow : na, "오늘 저점(첫 N분 안)", color=color.new(color.orange, 0), style=plot.style_steplinebr, linewidth=1)
+plot(showLv and armed ? trig : na, "방아쇠 = 저점 × (1 + X)", color=color.new(color.lime, 0), style=plot.style_steplinebr, linewidth=2)
+plot(showLv and posOpen ? tgtNow : na, "목표가", color=color.new(color.aqua, 0), style=plot.style_steplinebr, linewidth=1)
+plot(showLv and posOpen ? stpNow : na, "손절가", color=color.new(color.red, 0), style=plot.style_steplinebr, linewidth=1)
 plotshape(sigConf, "신호", shape.triangleup, location.belowbar, color.new(color.lime, 0), size=size.small)
-plotshape(skipConf, "건너뜀(보유 중)", shape.xcross, location.belowbar, color.new(color.gray, 0), size=size.tiny)
+plotshape(skipConf, "건너뜀(보유 중·필터)", shape.xcross, location.belowbar, color.new(color.gray, 0), size=size.tiny)
 bgcolor(posOpen ? color.new(color.blue, 92) : na, title="보유 중")
 
 // ───── 성적표 ─────
-var table tb = table.new(position.top_right, 2, 10, bgcolor=color.new(color.black, 25), border_width=1)
+var table tb = table.new(position.top_right, 2, 11, bgcolor=color.new(color.black, 25), border_width=1)
 TC = color.white
 if showTb and barstate.islast
     st = posOpen ? "보유 중(진입 " + str.tostring(entryPx, "#.##") + ", 지금 " + str.tostring((close / entryPx - 1) * 100, "+0.0;-0.0") + "%)" :
          fired ? "오늘 신호 끝" : armed ? "대기: " + str.tostring(trig, "#.##") + " 종가 돌파 때" : "오늘 조건 아님"
     note = timeframe.period != "1" ? "1분봉에서 쓰세요" :
-         exitSel == "애프터 끝(20:00 ET)" and syminfo.session == session.regular ? "애프터 끝은 연장 시간 차트에서만 맞음" : "차트에 실린 기간만 집계"
+         syminfo.session == session.regular ? "연장 시간 차트 권장(종가 경매가·프리장·애프터)" : "차트에 실린 기간만 집계"
     table.cell(tb, 0, 0, "설정", text_color=TC, bgcolor=color.new(color.gray, 20))
-    table.cell(tb, 1, 0, "첫 " + str.tostring(winMin) + "분 저점 +" + str.tostring(xPct) + "% → " + exitSel, text_color=TC, bgcolor=color.new(color.gray, 20))
-    table.cell(tb, 0, 1, "상태", text_color=TC)
-    table.cell(tb, 1, 1, st, text_color=TC)
-    table.cell(tb, 0, 2, "집계 시작", text_color=TC)
-    table.cell(tb, 1, 2, na(firstKey) ? "-" : str.tostring(firstKey), text_color=TC)
-    table.cell(tb, 0, 3, "거래 수", text_color=TC)
-    table.cell(tb, 1, 3, str.tostring(trades), text_color=TC)
-    table.cell(tb, 0, 4, "이긴 비율", text_color=TC)
-    table.cell(tb, 1, 4, trades > 0 ? str.tostring(wins * 100.0 / trades, "0") + "%" : "-", text_color=TC)
-    table.cell(tb, 0, 5, "거래당 평균", text_color=TC)
-    table.cell(tb, 1, 5, trades > 0 ? str.tostring(sumR / trades * 100, "+0.00;-0.00") + "%" : "-", text_color=TC)
-    table.cell(tb, 0, 6, "누적(한 자리 복리)", text_color=TC)
-    table.cell(tb, 1, 6, str.tostring((eq - 1) * 100, "+0.0;-0.0") + "%", text_color=TC)
-    table.cell(tb, 0, 7, "최대 낙폭", text_color=TC)
-    table.cell(tb, 1, 7, str.tostring(mdd * 100, "0.0") + "%", text_color=TC)
-    table.cell(tb, 0, 8, "마지막 거래", text_color=TC)
-    table.cell(tb, 1, 8, na(lastR) ? "-" : str.tostring(lastR * 100, "+0.0;-0.0") + "%", text_color=TC)
-    table.cell(tb, 0, 9, "참고", text_color=TC)
-    table.cell(tb, 1, 9, note, text_color=TC)
+    table.cell(tb, 1, 0, "첫 " + str.tostring(winMin) + "분 저점 +" + str.tostring(xPct) + "%" + (usePre ? "(프리장 포함)" : "") + " · " + fltSel, text_color=TC, bgcolor=color.new(color.gray, 20))
+    table.cell(tb, 0, 1, "청산", text_color=TC)
+    table.cell(tb, 1, 1, "목표 " + (tgtPct > 0 ? "+" + str.tostring(tgtPct) + "%" : "없음") + " · 손절 " + (stpPct > 0 ? "−" + str.tostring(stpPct) + "%" : "없음") + " · 끝 " + exitSel + " · " + watchSel, text_color=TC)
+    table.cell(tb, 0, 2, "필터 지금", text_color=TC)
+    table.cell(tb, 1, 2, not inReg ? "개장 뒤 판정" : fOk ? "통과" : "막힘", text_color=TC)
+    table.cell(tb, 0, 3, "상태", text_color=TC)
+    table.cell(tb, 1, 3, st, text_color=TC)
+    table.cell(tb, 0, 4, "집계 시작", text_color=TC)
+    table.cell(tb, 1, 4, na(firstKey) ? "-" : str.tostring(firstKey), text_color=TC)
+    table.cell(tb, 0, 5, "거래 수", text_color=TC)
+    table.cell(tb, 1, 5, str.tostring(trades), text_color=TC)
+    table.cell(tb, 0, 6, "이긴 비율", text_color=TC)
+    table.cell(tb, 1, 6, trades > 0 ? str.tostring(wins * 100.0 / trades, "0") + "%" : "-", text_color=TC)
+    table.cell(tb, 0, 7, "거래당 평균", text_color=TC)
+    table.cell(tb, 1, 7, trades > 0 ? str.tostring(sumR / trades * 100, "+0.00;-0.00") + "%" : "-", text_color=TC)
+    table.cell(tb, 0, 8, "누적(한 자리 복리)", text_color=TC)
+    table.cell(tb, 1, 8, str.tostring((eq - 1) * 100, "+0.0;-0.0") + "%", text_color=TC)
+    table.cell(tb, 0, 9, "최대 낙폭 / 마지막", text_color=TC)
+    table.cell(tb, 1, 9, str.tostring(mdd * 100, "0.0") + "% / " + (na(lastR) ? "-" : str.tostring(lastR * 100, "+0.0;-0.0") + "%"), text_color=TC)
+    table.cell(tb, 0, 10, "참고", text_color=TC)
+    table.cell(tb, 1, 10, note, text_color=TC)
