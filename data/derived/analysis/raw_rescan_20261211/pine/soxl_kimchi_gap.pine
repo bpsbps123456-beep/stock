@@ -1,0 +1,255 @@
+//@version=6
+// 컨셉: SOXL 프리장 상승분이 개장 무렵 되돌리는 구간을 SOXS로 관찰한다.
+// 규칙(뉴욕): 전 거래일 SOXL 15:59(반일장 12:59) 종가 대비 08:59 종가 +3% 이상.
+// SOXL·SOXS 09:00 실제 봉이 함께 있으면 SOXS 그 봉 종가(09:01) 진입, 09:44 종가(09:45) 청산.
+// 근거: data/derived/analysis/raw_rescan_20261211/cands/soxl-pre-gap3-soxs-0945/
+// 2026-07-01~12-10 비용 0%: 45건 +75.65%, 청산 기준 최대 낙폭 -7.10%.
+// 차트: SOXS 표준 1분봉, 연장 또는 23시간. 반일장도 오전 신호는 정상 판정한다.
+// 연구는 09:44에 양쪽 봉을 요구했다. 지표는 진입 때 이 미래 조건을 사용하지 않는다.
+// SOXS 청산 봉이 빠지면 이후 첫 실제 봉 시가에 청산한 것으로 본다(연구 범위 밖).
+// 실시간 교차 종목 봉은 공급 지연·정정에 따라 재로딩 후 과거 봉과 다를 수 있다.
+indicator("SOXL 김칫국 마셨다", shorttitle="김칫국", overlay=true, max_labels_count=500)
+
+const string ET = "America/New_York"
+const string KST = "Asia/Seoul"
+const int MINUTE_MS = 60000
+const string CUSTOM = "기본값을 바꾼 결과는 이 지표의 연구 범위 밖입니다."
+
+gapPct = input.float(3.0, "갭 문턱 (%)", minval=0, step=0.1, group="신호", tooltip=CUSTOM)
+decisionHHMM = input.int(859, "판정 봉 시작 (뉴욕 HHMM)", minval=400, maxval=928, group="신호", tooltip="판정 봉이 닫힌 뒤 다음 1분봉 종가에 진입합니다. " + CUSTOM)
+sourceSymbol = input.symbol("AMEX:SOXL", "SOXL 심볼", group="신호", tooltip=CUSTOM)
+exitHHMM = input.int(944, "청산 봉 시작 (뉴욕 HHMM)", minval=402, maxval=1259, group="청산", tooltip="선택한 봉의 종가로 청산합니다. " + CUSTOM)
+feePct = input.float(0.0, "편도 비용 (%)", minval=0, maxval=99.9, step=0.01, group="집계", tooltip="진입가에 더하고 청산가에서 뺍니다. " + CUSTOM)
+countFrom = input.time(timestamp("01 Jul 2026 00:00 -0400"), "집계 시작", group="집계", tooltip=CUSTOM)
+showLines = input.bool(true, "보유 중 진입가·배경 보기", group="보기")
+showLabels = input.bool(true, "신호·가격 라벨 보기", group="보기")
+showTable = input.bool(true, "성적표 보기", group="보기")
+
+f_key(int t) =>
+    year(t, ET) * 10000 + month(t, ET) * 100 + dayofmonth(t, ET)
+
+f_min(int t) =>
+    hour(t, ET) * 60 + minute(t, ET)
+
+f_is_half(int t) =>
+    int m = month(t, ET)
+    int d = dayofmonth(t, ET)
+    (m == 11 and dayofweek(t, ET) == dayofweek.friday and d >= 23 and d <= 29) or (m == 12 and d == 24) or (m == 7 and d == 3)
+
+f_clock(int t) =>
+    str.format_time(t, "HH:mm", KST)
+
+f_korean_time(int t) =>
+    str.format_time(t, "MM/dd HH:mm", KST)
+
+f_hhmm(int t) =>
+    hour(t, KST) * 100 + minute(t, KST)
+
+f_price(float price) =>
+    "$" + str.tostring(price, "0.00##")
+
+f_pct(float value, string pattern) =>
+    str.tostring(value * 100, pattern) + "%"
+
+decisionMin = int(math.floor(decisionHHMM / 100)) * 60 + decisionHHMM % 100
+entryMin = decisionMin + 1
+exitMin = int(math.floor(exitHHMM / 100)) * 60 + exitHHMM % 100
+validInputs = decisionHHMM % 100 < 60 and exitHHMM % 100 < 60 and exitMin > entryMin
+
+// SOXL 문맥에서만 갱신한다. 호스트 차트에 그 분의 봉이 없어도 SOXL 날짜·판정 종가는 남는다.
+// 04:00~19:59 관측 거래일이 넘어가면 종가 슬롯을 비운다. 마지막 정규장 분이 비면 이전 값으로 채우지 않는다.
+f_source(int judgeMin, int buyMin) =>
+    int key = f_key(time)
+    int hm = f_min(time)
+    var int activeDate = na
+    var float finalClose = na
+    var int baseDate = na
+    var float baseClose = na
+    var int judgeDate = na
+    var float judgeClose = na
+    var int entryBarDate = na
+    var float latestClose = na
+    if hm >= 240 and hm < 1200
+        if na(activeDate) or activeDate != key
+            baseDate := activeDate
+            baseClose := finalClose
+            activeDate := key
+            finalClose := na
+            judgeDate := na
+            judgeClose := na
+            entryBarDate := na
+            latestClose := na
+        if volume > 0 and close > 0
+            latestClose := close
+            if hm == (f_is_half(time) ? 779 : 959)
+                finalClose := close
+            if hm == judgeMin
+                judgeDate := key
+                judgeClose := close
+            if hm == buyMin
+                entryBarDate := key
+    [time, activeDate, baseDate, baseClose, judgeDate, judgeClose, entryBarDate, latestClose]
+
+sourceTicker = ticker.modify(sourceSymbol, session=session.extended)
+[sourceTime, sourceDate, baseDate, baseClose, judgeDate, judgeClose, sourceEntryDate, latestClose] = request.security(sourceTicker, "1", f_source(decisionMin, entryMin), gaps=barmerge.gaps_off, lookahead=barmerge.lookahead_off)
+
+isOneMinute = timeframe.isminutes and timeframe.multiplier == 1
+isSoxs = syminfo.ticker == "SOXS"
+hasExtended = syminfo.session != session.regular
+enabled = isOneMinute and isSoxs and chart.is_standard and hasExtended and validInputs
+dayKey = f_key(time)
+hm = f_min(time)
+dayHours = hm >= 240 and hm < 1200
+chartTraded = volume > 0 and close > 0
+
+var int chartDate = na
+var int priorChartDate = na
+var int handledDate = na
+var int blockedDate = na
+var string dayState = "판정 대기"
+var int effectiveStart = math.max(countFrom, time)
+
+var float entryPx = na
+var int plannedExitBar = na
+var int trades = 0
+var int wins = 0
+var float sumR = 0.0
+var float equity = 1.0
+var float peak = 1.0
+var float mdd = 0.0
+var float lastR = na
+var int lastExit = na
+var string lastReason = ""
+
+bool preview = false
+bool bought = false
+bool sold = false
+bool skipped = false
+float exitPx = na
+float tradeReturn = na
+int actualExit = na
+int decisionAt = timestamp(ET, year(time, ET), month(time, ET), dayofmonth(time, ET), int(math.floor(decisionMin / 60)), decisionMin % 60) + MINUTE_MS
+int buyAt = decisionAt + MINUTE_MS
+int sellAt = decisionAt + (exitMin - decisionMin) * MINUTE_MS
+
+if enabled and barstate.isconfirmed and dayHours and (na(chartDate) or chartDate != dayKey)
+    priorChartDate := chartDate
+    chartDate := dayKey
+    dayState := "판정 대기"
+
+// 이전 SOXS 거래일과 맞춰 SOXL 거래일 전체가 빈 경우에도 더 오래된 종가를 거른다.
+// 차트 첫 봉에는 비교할 SOXS 날짜가 없으므로 SOXL 쪽 날짜·종가가 있을 때만 쓴다.
+int expectedBaseDate = chartDate == dayKey ? priorChartDate : chartDate
+bool baseOk = sourceDate == dayKey and not na(baseClose) and (na(expectedBaseDate) or baseDate == expectedBaseDate)
+float fixedGap = baseOk and judgeDate == dayKey ? judgeClose / baseClose - 1 : na
+bool qualified = not na(fixedGap) and fixedGap > 0 and fixedGap >= gapPct / 100 - 1e-12
+
+if enabled and barstate.isconfirmed
+    // 청산 먼저. 대체 체결 알림도 해당 1분봉이 닫힐 때 보내되 체결 시각은 그 봉 시작이다.
+    if not na(entryPx) and time >= plannedExitBar
+        bool scheduledFill = time == plannedExitBar
+        bool fallbackFill = time > plannedExitBar and volume > 0 and open > 0
+        if (scheduledFill and chartTraded) or fallbackFill
+            exitPx := scheduledFill ? close : open
+            actualExit := scheduledFill ? time_close : time
+            lastReason := scheduledFill ? "시간 청산" : "다음 봉 시가"
+            float fee = feePct / 100
+            tradeReturn := exitPx * (1 - fee) / (entryPx * (1 + fee)) - 1
+            trades += 1
+            wins += tradeReturn > 0 ? 1 : 0
+            sumR += tradeReturn
+            equity *= 1 + tradeReturn
+            peak := math.max(peak, equity)
+            mdd := math.min(mdd, equity / peak - 1)
+            lastR := tradeReturn
+            lastExit := actualExit
+            entryPx := na
+            plannedExitBar := na
+            sold := true
+            if showLabels
+                label.new(bar_index, exitPx, "매도 " + f_price(exitPx) + "\n" + f_clock(actualExit) + " " + lastReason + " " + f_pct(tradeReturn, "+0.0;-0.0"), style=label.style_label_down, color=tradeReturn > 0 ? color.teal : color.red, textcolor=color.white, size=size.small)
+            alert("SOXS 매도 " + f_price(exitPx) + " · 한국 " + f_korean_time(actualExit) + " · " + lastReason + " · " + f_pct(tradeReturn, "+0.00;-0.00"), alert.freq_once_per_bar_close)
+
+    if hm == decisionMin and time >= effectiveStart and qualified and sourceTime == time
+        if not na(entryPx)
+            blockedDate := dayKey
+            skipped := true
+            dayState := "건너뜀(보유 중)"
+        else
+            preview := true
+            dayState := "갭 통과 · 진입 봉 확인 대기"
+            alert("SOXL 김칫국 " + f_pct(fixedGap, "+0.0;-0.0") + "(" + f_price(judgeClose) + ") → SOXS 한국 " + f_korean_time(buyAt) + " 매수 · " + f_korean_time(sellAt) + " 매도 예정", alert.freq_once_per_bar_close)
+
+    // 08:59 SOXS 봉이 없었어도 SOXL 판정 봉은 09:00에 읽을 수 있다.
+    // 09:00 SOXS 봉이 없으면 당일 다음 봉에서 건너뜀만 표시한다.
+    if dayHours and hm >= entryMin and (na(handledDate) or handledDate != dayKey)
+        handledDate := dayKey
+        if na(blockedDate) or blockedDate != dayKey
+            if qualified and buyAt - MINUTE_MS >= effectiveStart
+                if hm != entryMin or not chartTraded or na(sourceEntryDate) or sourceEntryDate != dayKey or sourceTime != time or not na(entryPx)
+                    skipped := true
+                    dayState := not na(entryPx) ? "건너뜀(보유 중)" : "건너뜀(진입 분봉 누락)"
+                else
+                    entryPx := close
+                    plannedExitBar := sellAt - MINUTE_MS
+                    bought := true
+                    dayState := "오늘 진입 완료"
+                    if showLabels
+                        label.new(bar_index, entryPx, "매수 " + f_price(entryPx), style=label.style_label_up, color=color.blue, textcolor=color.white, size=size.small)
+                    alert("SOXS 매수 " + f_price(entryPx) + " · 한국 " + f_korean_time(buyAt) + " · 청산 예정 " + f_korean_time(sellAt), alert.freq_once_per_bar_close)
+            else
+                dayState := not baseOk ? "전 거래일 기준가 없음" : na(fixedGap) ? "판정 분봉 없음" : qualified ? "집계 시작 전" : "갭 문턱 미달"
+
+// alertcondition은 고정 문구만 지원한다. 숨은 plot으로 체결가·한국 HHMM을 전달한다.
+plot(preview ? judgeClose : na, "예고 SOXL 가격", display=display.none)
+plot(preview ? fixedGap * 100 : na, "예고 갭 퍼센트", display=display.none)
+plot(preview or bought ? f_hhmm(buyAt) : na, "알림 한국 매수 HHMM", display=display.none)
+plot(preview or bought ? f_hhmm(sellAt) : na, "알림 한국 예정 매도 HHMM", display=display.none)
+plot(bought ? entryPx : na, "알림 매수가", display=display.none)
+plot(sold ? exitPx : na, "알림 매도가", display=display.none)
+plot(sold ? f_hhmm(actualExit) : na, "알림 한국 매도 HHMM", display=display.none)
+plot(sold ? tradeReturn * 100 : na, "알림 청산 수익률", display=display.none)
+alertcondition(preview, "신호(예고)", 'SOXL 김칫국 ${{plot("예고 SOXL 가격")}} · 갭 {{plot("예고 갭 퍼센트")}}% · SOXS 한국 {{plot("알림 한국 매수 HHMM")}} 매수 / {{plot("알림 한국 예정 매도 HHMM")}} 매도 예정(HHMM)')
+alertcondition(bought, "매수", 'SOXS 매수 ${{plot("알림 매수가")}} · 한국 {{plot("알림 한국 매수 HHMM")}}(HHMM)')
+alertcondition(sold, "매도", 'SOXS 매도 ${{plot("알림 매도가")}} · 한국 {{plot("알림 한국 매도 HHMM")}}(HHMM) · 수익 {{plot("알림 청산 수익률")}}%')
+
+plot(showLines ? entryPx : na, "진입가", color=color.blue, style=plot.style_steplinebr, linewidth=2)
+bgcolor(showLines and not na(entryPx) ? color.new(color.blue, 92) : na, title="보유 중")
+plotshape(showLabels and preview, "신호(예고)", shape.triangleup, location.belowbar, color.lime, size=size.small)
+plotshape(showLabels and skipped, "건너뜀", shape.xcross, location.belowbar, color.gray, size=size.tiny)
+
+var table score = table.new(position.top_right, 2, 12, bgcolor=color.new(color.black, 25), border_width=1)
+f_row(int row, string title, string value) =>
+    table.cell(score, 0, row, title, text_color=color.white, bgcolor=row == 0 ? color.new(color.gray, 20) : na)
+    table.cell(score, 1, row, value, text_color=color.white, bgcolor=row == 0 ? color.new(color.gray, 20) : na)
+
+if showTable and barstate.islast
+    bool premarket = hm >= 240 and hm < 570
+    float liveGap = baseOk and not na(latestClose) ? latestClose / baseClose - 1 : na
+    string gapNow = "SOXL 지금 갭 " + (na(liveGap) ? "—" : f_pct(liveGap, "+0.0;-0.0")) + " (한국 " + f_clock(decisionAt) + " 판정, 문턱 +" + str.tostring(gapPct) + "%)"
+    string state = enabled ? (premarket ? gapNow + "\n" + dayState : dayState) : "판정 대기"
+    if not na(entryPx)
+        state := "보유 중 · 진입 " + f_price(entryPx) + (premarket ? "\n" + gapNow : "")
+    bool waitingEntry = na(handledDate) or handledDate != dayKey
+    string nextTask = "다음 거래일 프리장"
+    if not enabled
+        nextTask := "차트·입력 확인"
+    else if not na(entryPx)
+        nextTask := time < plannedExitBar + MINUTE_MS ? f_korean_time(plannedExitBar + MINUTE_MS) + " 청산" : "다음 거래 봉 시가 청산"
+    else if hm < decisionMin or (hm == decisionMin and not barstate.isconfirmed)
+        nextTask := f_korean_time(decisionAt) + " 갭 판정"
+    else if waitingEntry and qualified and (na(blockedDate) or blockedDate != dayKey)
+        nextTask := f_korean_time(buyAt) + " 진입 봉 확인"
+    string note = not isOneMinute ? "1분봉에서 쓰세요" : not isSoxs ? "SOXS 차트에서 쓰세요" : not chart.is_standard ? "표준 캔들 차트에서 쓰세요" : not hasExtended ? "연장 시간 또는 23시간으로 바꾸세요" : not validInputs ? "HHMM과 매수·청산 순서를 확인하세요" : "차트에 실린 기간만 집계"
+    f_row(0, "컨셉", "SOXL 프리장 급등 뒤 SOXS")
+    f_row(1, "규칙", "갭 +" + str.tostring(gapPct) + "% 이상 · " + f_clock(buyAt) + " 매수 → " + f_clock(sellAt) + " 매도 (한국)")
+    f_row(2, "지금 상태", state)
+    f_row(3, "다음 할 일(한국 시각)", nextTask)
+    f_row(4, "집계 시작", str.format_time(effectiveStart, "yyyy-MM-dd", KST))
+    f_row(5, "거래 수", str.tostring(trades))
+    f_row(6, "이긴 비율", trades > 0 ? f_pct(wins * 1.0 / trades, "0.0") : "—")
+    f_row(7, "거래당 평균", trades > 0 ? f_pct(sumR / trades, "+0.00;-0.00") : "—")
+    f_row(8, "누적(한 자리 복리)", f_pct(equity - 1, "+0.00;-0.00"))
+    f_row(9, "최대 낙폭", f_pct(mdd, "0.00"))
+    f_row(10, "마지막 거래", na(lastExit) ? "—" : f_korean_time(lastExit) + " · " + lastReason + " · " + f_pct(lastR, "+0.00;-0.00"))
+    f_row(11, "참고", note)

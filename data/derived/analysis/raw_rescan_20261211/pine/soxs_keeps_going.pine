@@ -1,0 +1,268 @@
+//@version=6
+// SOXS 오늘도 간다 · 전일 강세가 이어지는 날을 보는 지표.
+// 직전 완전 정규장 종가 > 최근 5개 완전 정규장 종가 평균이면 09:30 시가 → 당일 종가. 반일장 제외.
+// 근거: data/derived/analysis/raw_rescan_20261211/cands/soxs-prev-sma5-open/code/rescan.py
+// 2026-07-01~12-10, 비용 0%: 58건, +255.36%, 청산 기준 최대 낙폭 −18.66%.
+// SOXS 표준 캔들 1~60분(연장·23시간 권장) 또는 1일. 2~60분은 내부 1분봉을 쓴다.
+// 연구 차이: 정규장 차트·경매 봉 결측은 마지막 정규장 1분 종가, 일봉은 공식 시가·종가.
+// 봉이 확정된 뒤 알린다. 표와 성적은 차트와 내부 1분 자료에 실린 기간만 집계한다.
+indicator("SOXS 오늘도 간다", shorttitle="오늘도 간다", overlay=true, max_labels_count=500)
+
+const string ET = "America/New_York"
+const string KST = "Asia/Seoul"
+const string NAME = "SOXS 오늘도 간다"
+const string RESEARCH = "기본값 변경 시 연구 범위 밖의 결과입니다."
+const int DAY_MS = 86400000
+int length = input.int(5, "평균 일수", minval=1, maxval=250, tooltip=RESEARCH)
+float threshold = input.float(0.0, "문턱 %", step=0.1, tooltip=RESEARCH) / 100
+float cost = input.float(0.0, "편도 비용 %", minval=0, maxval=99, step=0.01, tooltip=RESEARCH) / 100
+int startAt = input.time(timestamp("01 Jul 2026 00:00 -0400"), "집계 시작", tooltip=RESEARCH)
+bool showLabels = input.bool(true, "매수·매도·건너뜀 라벨 보기")
+bool showPosition = input.bool(true, "보유 선·배경 보기")
+bool showTable = input.bool(true, "성적표 보기")
+
+f_half(int t) =>
+    int m = month(t, ET)
+    int d = dayofmonth(t, ET)
+    (m == 11 and dayofweek(t, ET) == dayofweek.friday and d >= 23 and d <= 29) or (m == 12 and d == 24) or (m == 7 and d == 3)
+
+f_at(int t, int h, int m) =>
+    timestamp(ET, year(t, ET), month(t, ET), dayofmonth(t, ET), h, m)
+
+// 춘분 뒤 부활절 날짜를 계산해 성금요일을 찾는다(Gregorian computus).
+f_goodFriday(int y) =>
+    int a = y % 19
+    int b = math.floor(y / 100)
+    int c = y % 100
+    int f = math.floor((b + 8) / 25)
+    int g = math.floor((b - f + 1) / 3)
+    int h = (19 * a + b - math.floor(b / 4) - g + 15) % 30
+    int l = (32 + 2 * (b % 4) + 2 * math.floor(c / 4) - h - c % 4) % 7
+    int m = math.floor((a + 11 * h + 22 * l) / 451)
+    int n = h + l - 7 * m + 114
+    timestamp(ET, y, math.floor(n / 31), n % 31 + 1, 12, 0) - 2 * DAY_MS
+
+f_closed(int t) =>
+    int y = year(t, ET)
+    int m = month(t, ET)
+    int d = dayofmonth(t, ET)
+    int w = dayofweek(t, ET)
+    bool monday = w == dayofweek.monday
+    bool friday = w == dayofweek.friday
+    bool newYear = m == 1 and (d == 1 or (d == 2 and monday))
+    bool winterMondays = (m == 1 or m == 2) and monday and d >= 15 and d <= 21
+    bool spring = ((m == 3 or m == 4) and f_at(t, 12, 0) == f_goodFriday(y)) or (m == 5 and monday and d >= 25)
+    bool june = y >= 2022 and m == 6 and (d == 19 or (d == 18 and friday) or (d == 20 and monday))
+    bool july = m == 7 and (d == 4 or (d == 3 and friday) or (d == 5 and monday))
+    bool autumn = (m == 9 and monday and d <= 7) or (m == 11 and w == dayofweek.thursday and d >= 22 and d <= 28)
+    bool christmas = m == 12 and (d == 25 or (d == 24 and friday) or (d == 26 and monday))
+    bool special = y == 2025 and m == 1 and d == 9
+    w == dayofweek.saturday or w == dayofweek.sunday or newYear or winterMondays or spring or june or july or autumn or christmas or special
+
+f_nextOpen(int t) =>
+    // ET 정오를 기준으로 날짜를 넘기므로 서머타임 전환일에도 날짜가 밀리지 않는다.
+    int noon = f_at(t, 12, 0)
+    int result = na
+    for day = 1 to 7
+        int candidate = noon + day * DAY_MS
+        if not f_closed(candidate)
+            result := f_at(candidate, 9, 30)
+            break
+    result
+
+f_target(int t) =>
+    int end = f_at(t, f_half(t) ? 13 : 16, 0)
+    not f_closed(t) and t < end ? f_at(t, 9, 30) : f_nextOpen(t)
+
+f_daily(simple int offset) =>
+    var array<float> fullCloses = array.new<float>()
+    if not f_half(time) and not na(close)
+        array.push(fullCloses, close)
+        if array.size(fullCloses) > length
+            array.shift(fullCloses)
+    int count = array.size(fullCloses)
+    float lastFull = count > 0 ? array.get(fullCloses, count - 1) : na
+    float total = array.sum(fullCloses)
+    float average = count == length ? total / length : na
+    int tailLength = length - 1
+    // 배열이 가득 찼을 때만 가장 오래된 종가를 빼면 최근 length−1개의 합이다.
+    float tail = tailLength > 0 and count >= tailLength ? (count == length ? total - array.get(fullCloses, 0) : total) / tailLength : na
+    [lastFull[offset], average[offset], tail[offset], time_close[offset], open[offset], close[offset]]
+
+f_signal(float prev, float avg) =>
+    not na(prev) and not na(avg) and prev > avg * (1 + threshold)
+
+f_price(float px) =>
+    na(px) ? "—" : "$" + str.tostring(px, format.mintick)
+
+f_pct(float r) =>
+    na(r) ? "—" : str.tostring(r * 100, "+0.00;-0.00") + "%"
+
+f_when(int t) =>
+    str.format_time(t, "MM/dd HH:mm", KST)
+
+f_plan(int t) =>
+    f_when(t) + " 시가 매수 → " + f_when(f_at(t, 16, 0)) + " 종가 매도(LOC 미리 걸기)"
+
+bool intraday = timeframe.isminutes and timeframe.multiplier <= 60
+bool daily = timeframe.isdaily and timeframe.multiplier == 1
+bool supported = chart.is_standard and syminfo.ticker == "SOXS" and (intraday or daily)
+bool regularOnly = intraday and syminfo.session == session.regular
+bool useLower = supported and intraday and timeframe.multiplier > 1
+string regularTicker = ticker.new(syminfo.prefix, syminfo.ticker, session.regular, adjustment.splits)
+[prevClose, prevAverage, prevTail, prevEnd, _, _] = request.security(regularTicker, "1D", f_daily(1), lookahead=barmerge.lookahead_on)
+[endClose, endAverage, endTail, officialEnd, _, _] = request.security(regularTicker, "1D", f_daily(0), lookahead=barmerge.lookahead_off)
+[minuteTimes, minuteEnds, minuteOpens, minuteCloses] = if useLower
+    request.security_lower_tf(syminfo.tickerid, "1", [time, time_close, open, close])
+else
+    [array.new<int>(), array.new<int>(), array.new<float>(), array.new<float>()]
+
+// 최신 확정 일봉을 고른다. 오늘 미확정 일봉을 진입 신호에 쓰지 않는다.
+f_snapshot(int target) =>
+    bool useEnd = not daily and not na(officialEnd) and officialEnd < target and (na(prevEnd) or officialEnd >= prevEnd)
+    [useEnd ? endClose : prevClose, useEnd ? endAverage : prevAverage, useEnd ? endTail : prevTail, useEnd ? officialEnd : prevEnd]
+
+var int firstAt = math.max(startAt, time)
+var int marketOpen = na
+var int marketEnd = na
+var int lastRegularAt = na
+var float lastRegularClose = na
+var float marketPrev = na
+var float marketAverage = na
+var float marketTail = na
+var float entryPrice = na
+var int planOpen = na
+var float planPrev = na
+var float planAverage = na
+var int trades = 0
+var int wins = 0
+var float sumReturn = 0.0
+var float equity = 1.0
+var float peak = 1.0
+var float drawdown = 0.0
+var float lastReturn = na
+var int lastExit = na
+var bool lastExitApprox = false
+
+bool previewEvent = false
+bool entryEvent = false
+bool exitEvent = false
+string previewMessage = ""
+string entryMessage = ""
+string exitMessage = ""
+int count = daily ? 2 : useLower ? array.size(minuteTimes) : 1
+int dayOpen = f_at(time, 9, 30)
+int dayEnd = f_at(time, f_half(time) ? 13 : 16, 0)
+
+if supported and barstate.isconfirmed and count > 0
+    for i = 0 to count - 1
+        // 일봉은 확정 시점에 공식 시가·종가를 정규장 시각 두 점으로 처리한다.
+        int t = daily ? (i == 0 ? dayOpen : dayEnd) : useLower ? array.get(minuteTimes, i) : time
+        int tEnd = daily ? t : useLower ? array.get(minuteEnds, i) : time_close
+        float pOpen = daily ? (i == 0 ? open : close) : useLower ? array.get(minuteOpens, i) : open
+        float pClose = useLower ? array.get(minuteCloses, i) : close
+        bool ending = not na(marketEnd) and t >= marketEnd
+        bool lastOnlyRegular = regularOnly and not na(marketEnd) and t < marketEnd and tEnd == marketEnd
+        bool settled = ending or lastOnlyRegular
+        bool auction = settled and t == marketEnd
+        float exitPrice = auction ? pOpen : lastOnlyRegular ? pClose : lastRegularClose
+        if settled
+            if not na(entryPrice) and not na(exitPrice)
+                float r = exitPrice * (1 - cost) / (entryPrice * (1 + cost)) - 1
+                trades += 1
+                wins += r > 0 ? 1 : 0
+                sumReturn += r
+                equity *= 1 + r
+                peak := math.max(peak, equity)
+                drawdown := math.min(drawdown, equity / peak - 1)
+                lastReturn := r
+                lastExit := marketEnd
+                lastExitApprox := not auction
+                exitEvent := true
+                exitMessage := NAME + " | " + f_when(marketEnd) + " 종가 매도 " + f_price(exitPrice) + " " + f_pct(r)
+                if showLabels
+                    int labelAt = daily ? time : (auction or lastOnlyRegular) ? t : lastRegularAt
+                    label.new(labelAt, exitPrice, "매도 " + f_price(exitPrice) + "\n종가 " + f_pct(r), xloc=xloc.bar_time, style=label.style_label_down, color=r > 0 ? color.teal : color.red, textcolor=color.white)
+                entryPrice := na
+        // 공식 종가가 도착했으면 경매 체결 봉이 닫히기 전에도 예고할 수 있다.
+        bool officialReady = not daily and not na(marketEnd) and not na(officialEnd) and officialEnd == marketEnd and tEnd >= marketEnd
+        if settled or officialReady
+            bool halfEnded = f_half(marketOpen)
+            int nextOpen = f_nextOpen(marketEnd)
+            if na(planOpen) or planOpen != nextOpen
+                planOpen := nextOpen
+                planPrev := officialReady ? endClose : halfEnded ? marketPrev : exitPrice
+                planAverage := officialReady ? endAverage : halfEnded ? marketAverage : length == 1 ? exitPrice : (marketTail * (length - 1) + exitPrice) / length
+                if not na(planOpen) and not f_half(planOpen) and f_signal(planPrev, planAverage)
+                    previewEvent := true
+                    previewMessage := NAME + " | 다음 정규장 매수일 — " + f_plan(planOpen) + " (전일 종가 " + f_price(planPrev) + ", 평균 " + f_price(planAverage) + ")"
+        if settled
+            marketEnd := na
+
+        // 16:00 시작 1분봉의 시가는 경매 대용이다. 그 뒤 봉은 진입에 쓰지 않는다.
+        int openedAt = f_at(t, 9, 30)
+        int endedAt = f_at(t, f_half(t) ? 13 : 16, 0)
+        if t >= openedAt and t < endedAt and not f_closed(t)
+            if na(marketOpen) or openedAt != marketOpen
+                marketOpen := openedAt
+                marketEnd := endedAt
+                [prior, average, tail, _] = f_snapshot(openedAt)
+                marketPrev := prior
+                marketAverage := average
+                marketTail := tail
+                bool eligible = not f_half(t) and openedAt >= startAt and f_signal(prior, average)
+                if eligible
+                    if t == openedAt and na(entryPrice) and not na(pOpen)
+                        entryPrice := pOpen
+                        entryEvent := true
+                        entryMessage := NAME + " | " + f_when(openedAt) + " 시가 매수 " + f_price(entryPrice)
+                        if showLabels
+                            label.new(daily ? time : t, entryPrice, "매수 " + f_price(entryPrice), xloc=xloc.bar_time, style=label.style_label_up, color=color.blue, textcolor=color.white)
+                    else if showLabels and not na(pOpen)
+                        label.new(daily ? time : t, pOpen, "×", xloc=xloc.bar_time, style=label.style_none, textcolor=color.gray, tooltip="건너뜀 · 시가 봉 없음 또는 보유 중")
+            lastRegularAt := t
+            lastRegularClose := pClose
+
+if previewEvent or entryEvent or exitEvent
+    string message = entryMessage + (entryEvent and exitEvent ? "\n" : "") + exitMessage + ((entryEvent or exitEvent) and previewEvent ? "\n" : "") + previewMessage
+    alert(message, alert.freq_once_per_bar_close)
+alertcondition(previewEvent, "신호(예고)", "SOXS 오늘도 간다 | 다음 정규장 매수일 · 한국 시각과 가격은 지표 표 참조")
+alertcondition(entryEvent, "매수", "SOXS 오늘도 간다 | 정규장 시가 매수 · 한국 시각과 가격은 지표 표·라벨 참조")
+alertcondition(exitEvent, "매도", "SOXS 오늘도 간다 | 정규장 종가 매도 · 한국 시각과 가격은 지표 표·라벨 참조")
+
+plot(showPosition ? entryPrice : na, "보유 중 진입가", color=color.blue, style=plot.style_steplinebr, linewidth=2)
+bgcolor(showPosition and not na(entryPrice) ? color.new(color.blue, 92) : na, title="보유 중")
+
+var table score = table.new(position.top_right, 2, 12, bgcolor=color.new(color.black, 25), border_width=1)
+f_row(int row, string title, string value) =>
+    table.cell(score, 0, row, title, text_color=color.white)
+    table.cell(score, 1, row, value, text_color=color.white)
+
+if barstate.islast and showTable
+    int observedAt = daily ? (barstate.isconfirmed ? dayEnd : dayOpen) : (barstate.isconfirmed ? time_close : time)
+    int target = f_target(observedAt)
+    [prior, average, _, sourceEnd] = f_snapshot(target)
+    bool havePlan = not na(planOpen) and planOpen == target
+    bool fresh = daily ? not barstate.isconfirmed : not na(sourceEnd) and f_nextOpen(sourceEnd) == target
+    float displayPrev = fresh ? prior : havePlan ? planPrev : na
+    float displayAverage = fresh ? average : havePlan ? planAverage : na
+    bool ready = not na(displayPrev) and not na(displayAverage)
+    bool buyDay = ready and f_signal(displayPrev, displayAverage)
+    bool pending = not na(entryPrice)
+    bool half = f_half(target)
+    string state = not supported ? "지원 차트 확인" : pending ? "보유 중 " + f_price(entryPrice) : half ? "반일장 · 쉬는 날" : not ready ? "전일 값 대기" : buyDay ? "오늘 매수일" : "오늘 쉬는 날"
+    string numbers = "전일 " + f_price(displayPrev) + " · 평균 " + f_price(displayAverage) + " · 차이 " + f_pct(ready ? displayPrev / displayAverage - 1 : na)
+    string action = not supported ? "—" : pending ? f_when(marketEnd) + " 종가 매도(LOC 미리 걸기)" : half ? f_when(target) + " 반일장 · 쉬기" : not ready ? "확정 일봉 대기" : buyDay ? f_plan(target) : f_when(target) + " 정규장 쉬기"
+    string note = not supported ? "SOXS 표준 캔들 1~60분 또는 1일 필요" : regularOnly ? "정규장만: 마지막 1분 종가로 근사" : useLower and count == 0 ? "이 구간의 내부 1분봉 없음" : lastExitApprox ? "최근 거래: 경매 봉 없음 · 마지막 1분 종가" : "차트에 실린 기간만 집계"
+    f_row(0, "컨셉", "어제 5일선 위에서 끝났으면 오늘도 간다")
+    f_row(1, "규칙", "전일 > " + str.tostring(length) + "일 평균 × (1 + " + f_pct(threshold) + ") · 시가→종가")
+    f_row(2, "지금 상태", state + "\n" + numbers)
+    f_row(3, "다음 할 일(한국 시각)", action)
+    f_row(4, "집계 시작", str.format_time(firstAt, "yyyy-MM-dd", ET) + " (미국 거래일)")
+    f_row(5, "거래 수", str.tostring(trades))
+    f_row(6, "이긴 비율", trades > 0 ? str.tostring(wins * 100.0 / trades, "0.0") + "%" : "—")
+    f_row(7, "거래당 평균", f_pct(trades > 0 ? sumReturn / trades : na))
+    f_row(8, "누적(한 자리 복리)", f_pct(equity - 1))
+    f_row(9, "최대 낙폭", f_pct(drawdown))
+    f_row(10, "마지막 거래", na(lastExit) ? "—" : f_when(lastExit) + " 종가 " + f_pct(lastReturn))
+    f_row(11, "참고", note)
