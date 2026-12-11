@@ -45,7 +45,8 @@ dkey      = year(time, TZ) * 10000 + monET * 100 + domET
 newDay    = inReg and (not inReg[1] or dkey != dkey[1])
 endedSess = inReg[1] and (not inReg or newDay)      // 직전 봉이 그 세션의 마지막 정규장 봉
 closeMin  = isHalf[1] ? 780 : 960                    // 직전 세션 마감 시각(분)
-closePx   = (not inReg and hm == closeMin) ? open : close[1]   // 종가 경매 봉이 있으면 그 시가
+atClose   = not inReg and hm == closeMin
+closePx   = atClose ? open : close[1]               // 종가 경매 봉이 있으면 그 시가
 todayEnd  = isHalf ? 780 : 960
 isPre     = hm >= 240 and hm < 570
 isPost    = not inReg and hm > todayEnd and hm < 1200          // 종가 시각 봉(경매)은 따로 처리
@@ -88,6 +89,7 @@ if isPre
 
 // ───── 1) 세션 끝·다음 날 시가·애프터 끝 청산(세션 번호가 바뀌기 전에) ─────
 float exitPx = na
+int exitBar = bar_index
 if posOpen and endedSess
     if not na(stpLv) and closePx <= stpLv
         exitPx := closePx
@@ -95,11 +97,14 @@ if posOpen and endedSess
         exitPx := closePx
     else if (exitSel == "그날 종가" and sessIdx == entrySess) or (exitSel == "다음 날 종가" and sessIdx == entrySess + 1)
         exitPx := closePx
+    if not na(exitPx) and not atClose
+        exitBar := bar_index - 1
 if posOpen and na(exitPx) and exitSel == "다음 날 시가" and newDay and sessIdx == entrySess
     exitPx := open
 if posOpen and na(exitPx) and exitSel == "애프터 끝(20:00 ET)"
     if dkey != entryDate or hET >= 20
         exitPx := ahLast
+        exitBar := bar_index - 1
     else
         ahLast := close
 
@@ -115,7 +120,7 @@ if f_book
     lastR  := r
     posOpen := false
     if showLb
-        label.new(bar_index, high, "청산 " + str.tostring(r * 100, "+0.0;-0.0") + "%", style=label.style_label_down,
+        label.new(exitBar, exitPx, "매도 $" + str.tostring(exitPx, format.mintick) + "\n청산 " + str.tostring(r * 100, "+0.0;-0.0") + "%", style=label.style_label_down,
                   color=r > 0 ? color.new(color.teal, 10) : color.new(color.red, 10), textcolor=color.white, size=size.small)
 
 // ───── 2) 새 정규장 세션·달리는 저점 ─────
@@ -143,7 +148,7 @@ if enterNext and inReg and not newDay
     entryDate := dkey
     ahLast    := close
     if showLb
-        label.new(bar_index, low, "진입 " + str.tostring(open, "#.##"), style=label.style_label_up,
+        label.new(bar_index, entryPx, "매수 $" + str.tostring(entryPx, format.mintick), style=label.style_label_up,
                   color=color.new(color.blue, 10), textcolor=color.white, size=size.small)
 enterNext := false
 
@@ -167,7 +172,8 @@ if not na(hitPx)
     lastR  := r2
     posOpen := false
     if showLb
-        label.new(bar_index, high, (r2 > 0 ? "목표 " : "손절 ") + str.tostring(r2 * 100, "+0.0;-0.0") + "%", style=label.style_label_down,
+        reason = r2 > 0 ? "목표 " : "손절 "
+        label.new(bar_index, hitPx, "매도 $" + str.tostring(hitPx, format.mintick) + "\n" + reason + str.tostring(r2 * 100, "+0.0;-0.0") + "%", style=label.style_label_down,
                   color=r2 > 0 ? color.new(color.teal, 10) : color.new(color.red, 10), textcolor=color.white, size=size.small)
 
 // ───── 5) 신호(봉 종가 확정) ─────
