@@ -1,0 +1,88 @@
+{
+  "id": "soxl-ema10-20-close",
+  "name_kr": "SOXL 매수 · 정규장 일봉 EMA10·20 종가 확인",
+  "family": "p2_soxl_ema",
+  "worker": "w4",
+  "data_end": "2026-12-10T20:00:00-05:00",
+  "baseline_check": {
+    "expected_n": 5,
+    "expected_cum": -0.010307012135490679,
+    "got_n": 5,
+    "got_cum": -0.010307012135490679,
+    "match": true
+  },
+  "windows": {
+    "crash": {
+      "n": 0,
+      "cum": 0.0,
+      "win": null,
+      "mean": null,
+      "worst": null,
+      "best": null,
+      "cum_ex_best": 0.0,
+      "mdd": 0.0,
+      "kst_entries": 0
+    },
+    "recent": {
+      "n": 0,
+      "cum": 0.0,
+      "win": null,
+      "mean": null,
+      "worst": null,
+      "best": null,
+      "cum_ex_best": 0.0,
+      "mdd": 0.0,
+      "kst_entries": 0
+    },
+    "crash_recent": {
+      "n": 0,
+      "cum": 0.0,
+      "win": null,
+      "mean": null,
+      "worst": null,
+      "best": null,
+      "cum_ex_best": 0.0,
+      "mdd": 0.0,
+      "kst_entries": 0,
+      "costs": {
+        "0.001": 0.0,
+        "0.0025": 0.0
+      }
+    }
+  },
+  "open_at_end": [],
+  "reference": {
+    "nov_calendar": {
+      "trades": 0,
+      "cum": 0.0,
+      "mtm_cum": 0.0
+    },
+    "main": {
+      "trades": 5,
+      "cum": -0.010307012135490679,
+      "mdd": -0.14359892057323032,
+      "mtm_cum": -0.010307012135490679,
+      "mtm_mdd": -0.1795335694614466,
+      "open_at_end": null
+    },
+    "q4": {
+      "trades": 1,
+      "cum": 0.12202324612880022,
+      "mtm_cum": 0.0035895699288859273
+    },
+    "h1": {
+      "trades": 5,
+      "cum": 2.3406256951531157,
+      "mdd": -0.14076986319396723,
+      "mtm_cum": 2.3406256951531157,
+      "mtm_mdd": -0.37435705125129837,
+      "open_at_end": null
+    }
+  },
+  "implementable_kst": "정규장 시가 22:30/23:30 KST. 확정 신호를 개장 전에 확인한다.",
+  "notes": [
+    "거래 대상은 SOXL이다. 정규장 일봉 종가가 EMA10·20의 아래쪽 선보다 낮으면 다음 정규장 시가에 청산한다. 위쪽 선보다 높으면 다음 정규장 시가에 진입한다. 두 선 사이는 보유 상태를 유지한다.",
+    "재현 관문은 기존 기준인 7/1~12/9 ET의 한 자리 완료 거래와 대조했다. 구간 성적은 같은 분할조정 SIP 방식으로 수집된 12/10 자료를 이어 계산했다. 7/1~12/10 완료 거래는 5회, 누적 -1.030701%다.",
+    "기존 달력 11월과 분기는 청산일 ET 기준이며, 이번 폭락·최근 구간은 진입 시각 ET 기준이다."
+  ]
+}

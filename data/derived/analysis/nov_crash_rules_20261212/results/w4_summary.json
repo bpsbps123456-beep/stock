@@ -1,0 +1,292 @@
+{
+  "worker": "w4",
+  "family": "p2_soxl_ema",
+  "data_end": "2026-12-10T20:00:00-05:00",
+  "price_inputs": {
+    "files": [
+      {
+        "path": "data/derived/analysis/raw_rescan_20261211/cands/ema60-equity-3pct-deviation/cache/tail/SOXX.parquet",
+        "bytes": 112657,
+        "rows": 2769,
+        "sha256": "dba32e17fe403bf5f0c96c6ccf1682f3f85474286b1d796e9e075ff415f87abc"
+      },
+      {
+        "path": "data/derived/analysis/raw_rescan_20261211/cands/soxs-premarket-gap-fade/cache/SOXL.parquet",
+        "bytes": 50344,
+        "rows": 960,
+        "sha256": "75b493e91790a8a21724d7a2f7b568abf6f546cb2f1d01df43b316d9e34c4791"
+      },
+      {
+        "path": "data/derived/analysis/soxs_minute_run_20261211/cache/m1_SOXL.parquet",
+        "bytes": 15426759,
+        "rows": 667525,
+        "sha256": "99f9520195f5ec2b3986b2c0defa94e265ec639fd6846c730a6597dd2ed1f00e"
+      },
+      {
+        "path": "data/derived/analysis/soxs_minute_run_20261211/cache/m1_SOXX.parquet",
+        "bytes": 6633812,
+        "rows": 355470,
+        "sha256": "3f6a683b9df7a3128a7bd15a9ddf679f418a007873fc645d49ef08532a7228af"
+      }
+    ],
+    "sha12": "5b14dc7932ab"
+  },
+  "candidates": [
+    {
+      "id": "soxl-rth40-ema100-touch",
+      "name_kr": "SOXL 매수 · 정규장 40분 EMA100 닿음",
+      "baseline_check": {
+        "expected_n": 13,
+        "expected_cum": -0.05539377964128467,
+        "got_n": 13,
+        "got_cum": -0.05539377964128467,
+        "match": true
+      },
+      "windows": {
+        "crash": {
+          "n": 1,
+          "cum": 0.005012837755226762,
+          "win": 1.0,
+          "mean": 0.005012837755226762,
+          "worst": 0.005012837755226762,
+          "best": 0.005012837755226762,
+          "cum_ex_best": 0.0,
+          "mdd": 0.0,
+          "kst_entries": 1
+        },
+        "recent": {
+          "n": 2,
+          "cum": -0.0079841822370742,
+          "win": 0.5,
+          "mean": -0.003985251669913148,
+          "worst": -0.009422266303000137,
+          "best": 0.0014517629631738416,
+          "cum_ex_best": -0.009422266303000137,
+          "mdd": -0.009422266303000137,
+          "kst_entries": 2
+        },
+        "crash_recent": {
+          "n": 3,
+          "cum": -0.003011367892009953,
+          "win": 0.6666666666666666,
+          "mean": -0.0009858885281998446,
+          "worst": -0.009422266303000137,
+          "best": 0.005012837755226762,
+          "cum_ex_best": -0.0079841822370742,
+          "mdd": -0.009422266303000137,
+          "kst_entries": 3,
+          "costs": {
+            "0.001": -0.00897539170914785,
+            "0.0025": -0.017854625554051817
+          }
+        }
+      },
+      "eligible": false
+    },
+    {
+      "id": "soxx-rth40-ema100-touch",
+      "name_kr": "SOXX 매수 · 정규장 40분 EMA100 닿음",
+      "baseline_check": {
+        "expected_n": 11,
+        "expected_cum": -0.0020957367848261077,
+        "got_n": 11,
+        "got_cum": -0.0020957367848261077,
+        "match": true
+      },
+      "windows": {
+        "crash": {
+          "n": 1,
+          "cum": 0.0,
+          "win": 0.0,
+          "mean": 0.0,
+          "worst": 0.0,
+          "best": 0.0,
+          "cum_ex_best": 0.0,
+          "mdd": 0.0,
+          "kst_entries": 1
+        },
+        "recent": {
+          "n": 1,
+          "cum": -0.007309209135562655,
+          "win": 0.0,
+          "mean": -0.007309209135562655,
+          "worst": -0.007309209135562655,
+          "best": -0.007309209135562655,
+          "cum_ex_best": 0.0,
+          "mdd": -0.007309209135562655,
+          "kst_entries": 1
+        },
+        "crash_recent": {
+          "n": 2,
+          "cum": -0.007309209135562655,
+          "win": 0.0,
+          "mean": -0.0036546045677813277,
+          "worst": -0.007309209135562655,
+          "best": 0.0,
+          "cum_ex_best": -0.007309209135562655,
+          "mdd": -0.007309209135562655,
+          "kst_entries": 2,
+          "costs": {
+            "0.001": -0.01127204266911952,
+            "0.0025": -0.017186668015688245
+          }
+        }
+      },
+      "eligible": false
+    },
+    {
+      "id": "soxl-ema3-15-touch",
+      "name_kr": "SOXL 매수 · 정규장 일봉 EMA3·15 하단 닿음",
+      "baseline_check": {
+        "expected_n": 8,
+        "expected_cum": 0.0007630390725104075,
+        "got_n": 8,
+        "got_cum": 0.0007630390725104075,
+        "match": true
+      },
+      "windows": {
+        "crash": {
+          "n": 0,
+          "cum": 0.0,
+          "win": null,
+          "mean": null,
+          "worst": null,
+          "best": null,
+          "cum_ex_best": 0.0,
+          "mdd": 0.0,
+          "kst_entries": 0
+        },
+        "recent": {
+          "n": 1,
+          "cum": -0.009422266303000137,
+          "win": 0.0,
+          "mean": -0.009422266303000137,
+          "worst": -0.009422266303000137,
+          "best": -0.009422266303000137,
+          "cum_ex_best": 0.0,
+          "mdd": -0.009422266303000137,
+          "kst_entries": 1
+        },
+        "crash_recent": {
+          "n": 1,
+          "cum": -0.009422266303000137,
+          "win": 0.0,
+          "mean": -0.009422266303000137,
+          "worst": -0.009422266303000137,
+          "best": -0.009422266303000137,
+          "cum_ex_best": 0.0,
+          "mdd": -0.009422266303000137,
+          "kst_entries": 1,
+          "costs": {
+            "0.001": -0.011401442594102917,
+            "0.0025": -0.014362803628172105
+          }
+        }
+      },
+      "eligible": false
+    },
+    {
+      "id": "soxl-ema10-20-close",
+      "name_kr": "SOXL 매수 · 정규장 일봉 EMA10·20 종가 확인",
+      "baseline_check": {
+        "expected_n": 5,
+        "expected_cum": -0.010307012135490679,
+        "got_n": 5,
+        "got_cum": -0.010307012135490679,
+        "match": true
+      },
+      "windows": {
+        "crash": {
+          "n": 0,
+          "cum": 0.0,
+          "win": null,
+          "mean": null,
+          "worst": null,
+          "best": null,
+          "cum_ex_best": 0.0,
+          "mdd": 0.0,
+          "kst_entries": 0
+        },
+        "recent": {
+          "n": 0,
+          "cum": 0.0,
+          "win": null,
+          "mean": null,
+          "worst": null,
+          "best": null,
+          "cum_ex_best": 0.0,
+          "mdd": 0.0,
+          "kst_entries": 0
+        },
+        "crash_recent": {
+          "n": 0,
+          "cum": 0.0,
+          "win": null,
+          "mean": null,
+          "worst": null,
+          "best": null,
+          "cum_ex_best": 0.0,
+          "mdd": 0.0,
+          "kst_entries": 0,
+          "costs": {
+            "0.001": 0.0,
+            "0.0025": 0.0
+          }
+        }
+      },
+      "eligible": false
+    },
+    {
+      "id": "soxl-ext5-ema200-band2",
+      "name_kr": "SOXL 매수 · 연장 포함 5분 EMA200 ±2%",
+      "baseline_check": {
+        "expected_n": 45,
+        "expected_cum": -0.37985067485096446,
+        "got_n": 45,
+        "got_cum": -0.37985067485096446,
+        "match": true
+      },
+      "windows": {
+        "crash": {
+          "n": 7,
+          "cum": -0.1077582514668819,
+          "win": 0.2857142857142857,
+          "mean": -0.013071906217288662,
+          "worst": -0.11373940469150401,
+          "best": 0.125,
+          "cum_ex_best": -0.20689622352611714,
+          "mdd": -0.23517899540776943,
+          "kst_entries": 7
+        },
+        "recent": {
+          "n": 8,
+          "cum": -0.30681410870395265,
+          "win": 0.375,
+          "mean": -0.04249357907170889,
+          "worst": -0.16467189434585228,
+          "best": 0.06503442999234887,
+          "cum_ex_best": -0.34914227016958777,
+          "mdd": -0.30681410870395265,
+          "kst_entries": 8
+        },
+        "crash_recent": {
+          "n": 15,
+          "cum": -0.38151060829152683,
+          "win": 0.3333333333333333,
+          "mean": -0.02876346507297945,
+          "worst": -0.16467189434585228,
+          "best": 0.125,
+          "cum_ex_best": -0.4502316518146904,
+          "mdd": -0.46983687024979637,
+          "kst_entries": 15,
+          "costs": {
+            "0.001": -0.3997897382714838,
+            "0.0025": -0.42620058513565595
+          }
+        }
+      },
+      "eligible": false
+    }
+  ],
+  "winner": null
+}
