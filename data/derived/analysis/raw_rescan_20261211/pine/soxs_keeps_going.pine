@@ -13,13 +13,13 @@ const string KST = "Asia/Seoul"
 const string NAME = "SOXS 오늘도 간다"
 const string RESEARCH = "기본값 변경 시 연구 범위 밖의 결과입니다."
 const int DAY_MS = 86400000
-int length = input.int(5, "평균 일수", minval=1, maxval=250, tooltip=RESEARCH)
-float threshold = input.float(0.0, "문턱 %", step=0.1, tooltip=RESEARCH) / 100
-float cost = input.float(0.0, "편도 비용 %", minval=0, maxval=99, step=0.01, tooltip=RESEARCH) / 100
-int startAt = input.time(timestamp("01 Jul 2026 00:00 -0400"), "집계 시작", tooltip=RESEARCH)
-bool showLabels = input.bool(true, "매수·매도·건너뜀 라벨 보기")
-bool showPosition = input.bool(true, "보유 선·배경 보기")
-bool showTable = input.bool(true, "성적표 보기")
+int length = input.int(5, "평균 일수", minval=1, maxval=250, tooltip=RESEARCH, display=display.none)
+float threshold = input.float(0.0, "문턱 %", step=0.1, tooltip=RESEARCH, display=display.none) / 100
+float cost = input.float(0.0, "편도 비용 %", minval=0, maxval=99, step=0.01, tooltip=RESEARCH, display=display.none) / 100
+int startAt = input.time(timestamp("01 Jul 2026 00:00 -0400"), "집계 시작", tooltip=RESEARCH, display=display.none)
+bool showLabels = input.bool(true, "매수·매도·건너뜀 라벨 보기", display=display.none)
+bool showPosition = input.bool(true, "보유 선·배경 보기", display=display.none)
+bool showTable = input.bool(true, "성적표 보기", display=display.none)
 
 f_half(int t) =>
     int m = month(t, ET)

@@ -19,19 +19,19 @@ const string OUTSIDE = "기본값을 바꾼 결과는 이 지표의 연구 기�
 const string C1 = "이틀째 정규장 종가"
 const string C0 = "그날 정규장 종가"
 
-greenNeed = input.int(5, "3분 연속 양봉 수", minval=1, group="신호", tooltip=OUTSIDE)
-risePct = input.float(0.5, "2분 5봉 상승 (%)", minval=0, step=0.1, group="신호", tooltip=OUTSIDE)
-targetPct = input.float(2.0, "목표 (%)", minval=0.01, step=0.1, group="청산", tooltip=OUTSIDE)
+greenNeed = input.int(5, "3분 연속 양봉 수", minval=1, group="신호", tooltip=OUTSIDE, display=display.none)
+risePct = input.float(0.5, "2분 5봉 상승 (%)", minval=0, step=0.1, group="신호", tooltip=OUTSIDE, display=display.none)
+targetPct = input.float(2.0, "목표 (%)", minval=0.01, step=0.1, group="청산", tooltip=OUTSIDE, display=display.none)
 deadlineMode = input.string(C1, "기한", options=[C1, C0], group="청산",
-     tooltip="진입 봉 시작보다 뒤에 오는 정규장 종가 중 두 번째(C1) 또는 첫 번째(C0)입니다. " + OUTSIDE)
-startHour = input.int(8, "진입 시작 (KST 시)", minval=0, maxval=23, group="진입", tooltip=OUTSIDE)
-endHour = input.int(24, "진입 종료 (KST 시, 미포함)", minval=1, maxval=24, group="진입", tooltip=OUTSIDE)
-costPct = input.float(0.0, "비용 (편도 %)", minval=0, maxval=99, step=0.01, group="집계", tooltip=OUTSIDE)
+     tooltip="진입 봉 시작보다 뒤에 오는 정규장 종가 중 두 번째(C1) 또는 첫 번째(C0)입니다. " + OUTSIDE, display=display.none)
+startHour = input.int(8, "진입 시작 (KST 시)", minval=0, maxval=23, group="진입", tooltip=OUTSIDE, display=display.none)
+endHour = input.int(24, "진입 종료 (KST 시, 미포함)", minval=1, maxval=24, group="진입", tooltip=OUTSIDE, display=display.none)
+costPct = input.float(0.0, "비용 (편도 %)", minval=0, maxval=99, step=0.01, group="집계", tooltip=OUTSIDE, display=display.none)
 startInput = input.time(timestamp("01 Jul 2026 00:00 -0400"), "집계 시작", group="집계",
-     tooltip="기본 시각은 7/1 00:00 뉴욕(7/1 13:00 KST)입니다. 집계 시작 시각에 빈 자리에서 시작합니다. " + OUTSIDE)
-showLevels = input.bool(true, "진입가·목표가 선과 보유 배경", group="보기")
-showMarks = input.bool(true, "매수·매도·건너뜀 표시", group="보기")
-showTable = input.bool(true, "성적표", group="보기")
+     tooltip="기본 시각은 7/1 00:00 뉴욕(7/1 13:00 KST)입니다. 집계 시작 시각에 빈 자리에서 시작합니다. " + OUTSIDE, display=display.none)
+showLevels = input.bool(true, "진입가·목표가 선과 보유 배경", group="보기", display=display.none)
+showMarks = input.bool(true, "매수·매도·건너뜀 표시", group="보기", display=display.none)
+showTable = input.bool(true, "성적표", group="보기", display=display.none)
 
 // epoch 분으로 묶고, 마지막 1분이 비었어도 묶음의 예정 마감 시각을 쓴다.
 type Bucket

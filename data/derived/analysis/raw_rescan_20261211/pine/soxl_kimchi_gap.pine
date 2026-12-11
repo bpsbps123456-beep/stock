@@ -15,15 +15,15 @@ const string KST = "Asia/Seoul"
 const int MINUTE_MS = 60000
 const string CUSTOM = "기본값을 바꾼 결과는 이 지표의 연구 범위 밖입니다."
 
-gapPct = input.float(3.0, "갭 문턱 (%)", minval=0, step=0.1, group="신호", tooltip=CUSTOM)
-decisionHHMM = input.int(859, "판정 봉 시작 (뉴욕 HHMM)", minval=400, maxval=928, group="신호", tooltip="판정 봉이 닫힌 뒤 다음 1분봉 종가에 진입합니다. " + CUSTOM)
-sourceSymbol = input.symbol("AMEX:SOXL", "SOXL 심볼", group="신호", tooltip=CUSTOM)
-exitHHMM = input.int(944, "청산 봉 시작 (뉴욕 HHMM)", minval=402, maxval=1259, group="청산", tooltip="선택한 봉의 종가로 청산합니다. " + CUSTOM)
-feePct = input.float(0.0, "편도 비용 (%)", minval=0, maxval=99.9, step=0.01, group="집계", tooltip="진입가에 더하고 청산가에서 뺍니다. " + CUSTOM)
-countFrom = input.time(timestamp("01 Jul 2026 00:00 -0400"), "집계 시작", group="집계", tooltip=CUSTOM)
-showLines = input.bool(true, "보유 중 진입가·배경 보기", group="보기")
-showLabels = input.bool(true, "신호·가격 라벨 보기", group="보기")
-showTable = input.bool(true, "성적표 보기", group="보기")
+gapPct = input.float(3.0, "갭 문턱 (%)", minval=0, step=0.1, group="신호", tooltip=CUSTOM, display=display.none)
+decisionHHMM = input.int(859, "판정 봉 시작 (뉴욕 HHMM)", minval=400, maxval=928, group="신호", tooltip="판정 봉이 닫힌 뒤 다음 1분봉 종가에 진입합니다. " + CUSTOM, display=display.none)
+sourceSymbol = input.symbol("AMEX:SOXL", "SOXL 심볼", group="신호", tooltip=CUSTOM, display=display.none)
+exitHHMM = input.int(944, "청산 봉 시작 (뉴욕 HHMM)", minval=402, maxval=1259, group="청산", tooltip="선택한 봉의 종가로 청산합니다. " + CUSTOM, display=display.none)
+feePct = input.float(0.0, "편도 비용 (%)", minval=0, maxval=99.9, step=0.01, group="집계", tooltip="진입가에 더하고 청산가에서 뺍니다. " + CUSTOM, display=display.none)
+countFrom = input.time(timestamp("01 Jul 2026 00:00 -0400"), "집계 시작", group="집계", tooltip=CUSTOM, display=display.none)
+showLines = input.bool(true, "보유 중 진입가·배경 보기", group="보기", display=display.none)
+showLabels = input.bool(true, "신호·가격 라벨 보기", group="보기", display=display.none)
+showTable = input.bool(true, "성적표 보기", group="보기", display=display.none)
 
 f_key(int t) =>
     year(t, ET) * 10000 + month(t, ET) * 100 + dayofmonth(t, ET)
