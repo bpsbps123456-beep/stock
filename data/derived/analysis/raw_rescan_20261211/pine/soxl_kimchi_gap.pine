@@ -24,6 +24,8 @@ countFrom = input.time(timestamp("01 Jul 2026 00:00 -0400"), "집계 시작", gr
 showLines = input.bool(true, "보유 중 진입가·배경 보기", group="보기", display=display.none)
 showLabels = input.bool(true, "신호·가격 라벨 보기", group="보기", display=display.none)
 showTable = input.bool(true, "성적표 보기", group="보기", display=display.none)
+tablePosition = input.string("아래 가운데", "표 위치", options=["왼쪽 위", "위 가운데", "오른쪽 위", "왼쪽 가운데", "가운데", "오른쪽 가운데", "왼쪽 아래", "아래 가운데", "오른쪽 아래"], group="보기", display=display.none)
+tableTextSize = input.string("작게", "표 글자 크기", options=["아주 작게", "작게", "보통"], group="보기", display=display.none)
 
 f_key(int t) =>
     year(t, ET) * 10000 + month(t, ET) * 100 + dayofmonth(t, ET)
@@ -218,38 +220,44 @@ bgcolor(showLines and not na(entryPx) ? color.new(color.blue, 92) : na, title="�
 plotshape(showLabels and preview, "신호(예고)", shape.triangleup, location.belowbar, color.lime, size=size.small)
 plotshape(showLabels and skipped, "건너뜀", shape.xcross, location.belowbar, color.gray, size=size.tiny)
 
-var table score = table.new(position.top_right, 2, 12, bgcolor=color.new(color.black, 25), border_width=1)
-f_row(int row, string title, string value) =>
-    table.cell(score, 0, row, title, text_color=color.white, bgcolor=row == 0 ? color.new(color.gray, 20) : na)
-    table.cell(score, 1, row, value, text_color=color.white, bgcolor=row == 0 ? color.new(color.gray, 20) : na)
+// ───── 요약 표 ─────
+string panelPosition = switch tablePosition
+    "왼쪽 위" => position.top_left
+    "위 가운데" => position.top_center
+    "오른쪽 위" => position.top_right
+    "왼쪽 가운데" => position.middle_left
+    "가운데" => position.middle_center
+    "오른쪽 가운데" => position.middle_right
+    "왼쪽 아래" => position.bottom_left
+    "오른쪽 아래" => position.bottom_right
+    => position.bottom_center
+string panelTextSize = switch tableTextSize
+    "아주 작게" => size.tiny
+    "보통" => size.normal
+    => size.small
+var table panel = table.new(panelPosition, 2, 4, bgcolor=color.new(color.black, 20), border_width=1)
+panelRow(int rowIndex, string key, string value, color valueColor = color.white) =>
+    table.cell(panel, 0, rowIndex, key, text_color=color.white, text_size=panelTextSize)
+    table.cell(panel, 1, rowIndex, value, text_color=valueColor, text_size=panelTextSize)
 
 if showTable and barstate.islast
     bool premarket = hm >= 240 and hm < 570
     float liveGap = baseOk and not na(latestClose) ? latestClose / baseClose - 1 : na
-    string gapNow = "SOXL 지금 갭 " + (na(liveGap) ? "—" : f_pct(liveGap, "+0.0;-0.0")) + " (한국 " + f_clock(decisionAt) + " 판정, 문턱 +" + str.tostring(gapPct) + "%)"
-    string state = enabled ? (premarket ? gapNow + "\n" + dayState : dayState) : "판정 대기"
-    if not na(entryPx)
-        state := "보유 중 · 진입 " + f_price(entryPx) + (premarket ? "\n" + gapNow : "")
+    bool holding = not na(entryPx)
     bool waitingEntry = na(handledDate) or handledDate != dayKey
-    string nextTask = "다음 거래일 프리장"
-    if not enabled
-        nextTask := "차트·입력 확인"
-    else if not na(entryPx)
-        nextTask := time < plannedExitBar + MINUTE_MS ? f_korean_time(plannedExitBar + MINUTE_MS) + " 청산" : "다음 거래 봉 시가 청산"
-    else if hm < decisionMin or (hm == decisionMin and not barstate.isconfirmed)
-        nextTask := f_korean_time(decisionAt) + " 갭 판정"
-    else if waitingEntry and qualified and (na(blockedDate) or blockedDate != dayKey)
-        nextTask := f_korean_time(buyAt) + " 진입 봉 확인"
-    string note = not isOneMinute ? "1분봉에서 쓰세요" : not isSoxs ? "SOXS 차트에서 쓰세요" : not chart.is_standard ? "표준 캔들 차트에서 쓰세요" : not hasExtended ? "연장 시간 또는 23시간으로 바꾸세요" : not validInputs ? "HHMM과 매수·청산 순서를 확인하세요" : "차트에 실린 기간만 집계"
-    f_row(0, "컨셉", "SOXL 프리장 급등 뒤 SOXS")
-    f_row(1, "규칙", "갭 +" + str.tostring(gapPct) + "% 이상 · " + f_clock(buyAt) + " 매수 → " + f_clock(sellAt) + " 매도 (한국)")
-    f_row(2, "지금 상태", state)
-    f_row(3, "다음 할 일(한국 시각)", nextTask)
-    f_row(4, "집계 시작", str.format_time(effectiveStart, "yyyy-MM-dd", KST))
-    f_row(5, "거래 수", str.tostring(trades))
-    f_row(6, "이긴 비율", trades > 0 ? f_pct(wins * 1.0 / trades, "0.0") : "—")
-    f_row(7, "거래당 평균", trades > 0 ? f_pct(sumR / trades, "+0.00;-0.00") : "—")
-    f_row(8, "누적(한 자리 복리)", f_pct(equity - 1, "+0.00;-0.00"))
-    f_row(9, "최대 낙폭", f_pct(mdd, "0.00"))
-    f_row(10, "마지막 거래", na(lastExit) ? "—" : f_korean_time(lastExit) + " · " + lastReason + " · " + f_pct(lastR, "+0.00;-0.00"))
-    f_row(11, "참고", note)
+    bool waitingDecision = hm < decisionMin or (hm == decisionMin and not barstate.isconfirmed)
+    bool waitingBuy = waitingEntry and qualified and (na(blockedDate) or blockedDate != dayKey)
+    string warning = not isOneMinute ? "1분봉 필요" : not isSoxs ? "SOXS 차트 필요" : not chart.is_standard ? "표준 봉 필요" : not hasExtended ? "정규장만 표시" : not validInputs ? "입력 시각 확인" : ""
+    float fee = feePct / 100
+    string state = holding ? "보유 중 " + f_pct(close * (1 - fee) / (entryPx * (1 + fee)) - 1, "+0.0;-0.0") : waitingBuy ? "매수 대기" : dayState
+    string exitPlan = time < plannedExitBar + MINUTE_MS ? f_korean_time(plannedExitBar + MINUTE_MS) + " 매도" : "다음 봉 시가 매도"
+    string nextTask = not enabled ? "—" : holding ? "진입 " + f_price(entryPx) + " · " + exitPlan : waitingDecision ? f_korean_time(decisionAt) + " 갭 판정" : waitingBuy ? f_clock(buyAt) + " 매수 · " + f_clock(sellAt) + " 매도" : "다음 거래일 프리장"
+    string gapNow = (na(liveGap) ? "—" : f_pct(liveGap, "+0.0;-0.0")) + " (문턱 +" + str.tostring(gapPct) + "%)"
+    string performance = "차트 구간 누적 " + f_pct(equity - 1, "+0.0;-0.0") + " · 낙폭 " + f_pct(mdd, "0.0")
+    panelRow(0, "속지마", performance)
+    panelRow(1, "지금", state + (warning == "" ? "" : " · " + warning), holding ? color.lime : waitingDecision or waitingBuy or warning != "" ? color.orange : color.white)
+    panelRow(2, "다음 (한국)", nextTask)
+    if enabled and premarket
+        panelRow(3, "SOXL 지금 갭", gapNow)
+    else
+        table.clear(panel, 0, 3, 1, 3)

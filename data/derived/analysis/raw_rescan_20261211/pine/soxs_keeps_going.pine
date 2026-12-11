@@ -20,6 +20,8 @@ int startAt = input.time(timestamp("01 Jul 2026 00:00 -0400"), "집계 시작", 
 bool showLabels = input.bool(true, "매수·매도·건너뜀 라벨 보기", display=display.none)
 bool showPosition = input.bool(true, "보유 선·배경 보기", display=display.none)
 bool showTable = input.bool(true, "성적표 보기", display=display.none)
+tablePosition = input.string("위 가운데", "표 위치", options=["왼쪽 위", "위 가운데", "오른쪽 위", "왼쪽 가운데", "가운데", "오른쪽 가운데", "왼쪽 아래", "아래 가운데", "오른쪽 아래"], group="보기", display=display.none)
+tableTextSize = input.string("작게", "표 글자 크기", options=["아주 작게", "작게", "보통"], group="보기", display=display.none)
 
 f_half(int t) =>
     int m = month(t, ET)
@@ -233,12 +235,27 @@ alertcondition(exitEvent, "매도", "SOXS 오늘도 간다 | 정규장 종가 �
 plot(showPosition ? entryPrice : na, "보유 중 진입가", color=color.blue, style=plot.style_steplinebr, linewidth=2)
 bgcolor(showPosition and not na(entryPrice) ? color.new(color.blue, 92) : na, title="보유 중")
 
-var table score = table.new(position.top_right, 2, 12, bgcolor=color.new(color.black, 25), border_width=1)
-f_row(int row, string title, string value) =>
-    table.cell(score, 0, row, title, text_color=color.white)
-    table.cell(score, 1, row, value, text_color=color.white)
+// ───── 요약 표 ─────
+string panelPosition = switch tablePosition
+    "왼쪽 위" => position.top_left
+    "오른쪽 위" => position.top_right
+    "왼쪽 가운데" => position.middle_left
+    "가운데" => position.middle_center
+    "오른쪽 가운데" => position.middle_right
+    "왼쪽 아래" => position.bottom_left
+    "아래 가운데" => position.bottom_center
+    "오른쪽 아래" => position.bottom_right
+    => position.top_center
+string panelTextSize = switch tableTextSize
+    "아주 작게" => size.tiny
+    "보통" => size.normal
+    => size.small
+var table panel = table.new(panelPosition, 2, 4, bgcolor=color.new(color.black, 20), border_width=1)
+panelRow(int rowIndex, string key, string value, color valueColor = color.white) =>
+    table.cell(panel, 0, rowIndex, key, text_color=color.white, text_size=panelTextSize)
+    table.cell(panel, 1, rowIndex, value, text_color=valueColor, text_size=panelTextSize)
 
-if barstate.islast and showTable
+if showTable and barstate.islast
     int observedAt = daily ? (barstate.isconfirmed ? dayEnd : dayOpen) : (barstate.isconfirmed ? time_close : time)
     int target = f_target(observedAt)
     [prior, average, _, sourceEnd] = f_snapshot(target)
@@ -250,19 +267,18 @@ if barstate.islast and showTable
     bool buyDay = ready and f_signal(displayPrev, displayAverage)
     bool pending = not na(entryPrice)
     bool half = f_half(target)
-    string state = not supported ? "지원 차트 확인" : pending ? "보유 중 " + f_price(entryPrice) : half ? "반일장 · 쉬는 날" : not ready ? "전일 값 대기" : buyDay ? "오늘 매수일" : "오늘 쉬는 날"
-    string numbers = "전일 " + f_price(displayPrev) + " · 평균 " + f_price(displayAverage) + " · 차이 " + f_pct(ready ? displayPrev / displayAverage - 1 : na)
-    string action = not supported ? "—" : pending ? f_when(marketEnd) + " 종가 매도(LOC 미리 걸기)" : half ? f_when(target) + " 반일장 · 쉬기" : not ready ? "확정 일봉 대기" : buyDay ? f_plan(target) : f_when(target) + " 정규장 쉬기"
-    string note = not supported ? "SOXS 표준 캔들 1~60분 또는 1일 필요" : regularOnly ? "정규장만: 마지막 1분 종가로 근사" : useLower and count == 0 ? "이 구간의 내부 1분봉 없음" : lastExitApprox ? "최근 거래: 경매 봉 없음 · 마지막 1분 종가" : "차트에 실린 기간만 집계"
-    f_row(0, "컨셉", "어제 5일선 위에서 끝났으면 오늘도 간다")
-    f_row(1, "규칙", "전일 > " + str.tostring(length) + "일 평균 × (1 + " + f_pct(threshold) + ") · 시가→종가")
-    f_row(2, "지금 상태", state + "\n" + numbers)
-    f_row(3, "다음 할 일(한국 시각)", action)
-    f_row(4, "집계 시작", str.format_time(firstAt, "yyyy-MM-dd", ET) + " (미국 거래일)")
-    f_row(5, "거래 수", str.tostring(trades))
-    f_row(6, "이긴 비율", trades > 0 ? str.tostring(wins * 100.0 / trades, "0.0") + "%" : "—")
-    f_row(7, "거래당 평균", f_pct(trades > 0 ? sumReturn / trades : na))
-    f_row(8, "누적(한 자리 복리)", f_pct(equity - 1))
-    f_row(9, "최대 낙폭", f_pct(drawdown))
-    f_row(10, "마지막 거래", na(lastExit) ? "—" : f_when(lastExit) + " 종가 " + f_pct(lastReturn))
-    f_row(11, "참고", note)
+    string warning = not supported ? "SOXS 표준 봉 필요" : regularOnly ? "정규장만 표시" : useLower and count == 0 ? "내부 1분봉 없음" : ""
+    string state = not supported ? "설정 확인" : pending ? "보유 중 " + f_pct(close * (1 - cost) / (entryPrice * (1 + cost)) - 1) : half ? "반일장 · 쉬는 날" : not ready ? "전일 값 대기" : buyDay ? "오늘 매수일" : "쉬는 날"
+    string action = "—"
+    if supported
+        if pending
+            action := "진입 " + f_price(entryPrice) + " · " + f_when(marketEnd) + " 종가 매도"
+        else if not half and not ready
+            action := "일봉 확정 대기"
+        else if not half and buyDay
+            action := f_when(target) + " 매수 · " + f_when(f_at(target, 16, 0)) + " 매도"
+    string performance = "차트 구간 누적 " + f_pct(equity - 1) + " · 낙폭 " + str.tostring(drawdown * 100, "0.0") + "%"
+    panelRow(0, "오늘도 간다", performance)
+    panelRow(1, "지금", state + (warning == "" ? "" : " · " + warning), pending ? color.lime : not ready or warning != "" ? color.orange : color.white)
+    panelRow(2, "다음 (한국)", action)
+    panelRow(3, "전일 종가 vs " + str.tostring(length) + "일 평균", f_pct(ready ? displayPrev / displayAverage - 1 : na))

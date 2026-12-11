@@ -22,7 +22,9 @@ stpPct   = input.float(10.0, "손절(%) — 0이면 없음", minval=0, step=0.5,
 watchSel = input.string("정규장만", "목표·손절 지켜보는 시간", options=["정규장만", "프리·애프터까지", "야간까지"], group="청산", display=display.data_window)
 showLv   = input.bool(true, "저점·방아쇠·목표·손절 선 보기", group="보기")
 showLb   = input.bool(true, "진입·청산 표시 보기", group="보기")
-showTb   = input.bool(true, "성적표 보기", group="보기")
+showTb   = input.bool(true, "성적표 보기", group="보기", display=display.none)
+tablePosition = input.string("오른쪽 가운데", "표 위치", options=["왼쪽 위", "위 가운데", "오른쪽 위", "왼쪽 가운데", "가운데", "오른쪽 가운데", "왼쪽 아래", "아래 가운데", "오른쪽 아래"], group="보기", display=display.none)
+tableTextSize = input.string("작게", "표 글자 크기", options=["아주 작게", "작게", "보통"], group="보기", display=display.none)
 
 TZ = "America/New_York"
 
@@ -223,33 +225,40 @@ plotshape(sigConf, "신호", shape.triangleup, location.belowbar, color.new(colo
 plotshape(skipConf, "건너뜀(보유 중·필터)", shape.xcross, location.belowbar, color.new(color.gray, 0), size=size.tiny)
 bgcolor(posOpen ? color.new(color.blue, 92) : na, title="보유 중")
 
-// ───── 성적표 ─────
-var table tb = table.new(position.top_right, 2, 11, bgcolor=color.new(color.black, 25), border_width=1)
-TC = color.white
+// ───── 요약 표 ─────
+string panelPosition = switch tablePosition
+    "왼쪽 위" => position.top_left
+    "위 가운데" => position.top_center
+    "오른쪽 위" => position.top_right
+    "왼쪽 가운데" => position.middle_left
+    "가운데" => position.middle_center
+    "왼쪽 아래" => position.bottom_left
+    "아래 가운데" => position.bottom_center
+    "오른쪽 아래" => position.bottom_right
+    => position.middle_right
+string panelTextSize = switch tableTextSize
+    "아주 작게" => size.tiny
+    "보통" => size.normal
+    => size.small
+var table panel = table.new(panelPosition, 2, 3, bgcolor=color.new(color.black, 20), border_width=1)
+panelRow(int rowIndex, string key, string value, color valueColor = color.white) =>
+    table.cell(panel, 0, rowIndex, key, text_color=color.white, text_size=panelTextSize)
+    table.cell(panel, 1, rowIndex, value, text_color=valueColor, text_size=panelTextSize)
+
 if showTb and barstate.islast
-    st = posOpen ? "보유 중(진입 " + str.tostring(entryPx, "#.##") + ", 지금 " + str.tostring((close / entryPx - 1) * 100, "+0.0;-0.0") + "%)" :
-         fired ? "오늘 신호 끝" : armed ? "대기: " + str.tostring(trig, "#.##") + " 종가 돌파 때" : "오늘 조건 아님"
-    note = timeframe.period != "1" ? "1분봉에서 쓰세요" :
-         syminfo.session == session.regular ? "연장 시간 차트 권장(종가 경매가·프리장·애프터)" : "차트에 실린 기간만 집계"
-    table.cell(tb, 0, 0, "설정", text_color=TC, bgcolor=color.new(color.gray, 20))
-    table.cell(tb, 1, 0, "첫 " + str.tostring(winMin) + "분 저점 +" + str.tostring(xPct) + "%" + (usePre ? "(프리장 포함)" : "") + " · " + fltSel, text_color=TC, bgcolor=color.new(color.gray, 20))
-    table.cell(tb, 0, 1, "청산", text_color=TC)
-    table.cell(tb, 1, 1, "목표 " + (tgtPct > 0 ? "+" + str.tostring(tgtPct) + "%" : "없음") + " · 손절 " + (stpPct > 0 ? "−" + str.tostring(stpPct) + "%" : "없음") + " · 끝 " + exitSel + " · " + watchSel, text_color=TC)
-    table.cell(tb, 0, 2, "필터 지금", text_color=TC)
-    table.cell(tb, 1, 2, not inReg ? "개장 뒤 판정" : fOk ? "통과" : "막힘", text_color=TC)
-    table.cell(tb, 0, 3, "상태", text_color=TC)
-    table.cell(tb, 1, 3, st, text_color=TC)
-    table.cell(tb, 0, 4, "집계 시작", text_color=TC)
-    table.cell(tb, 1, 4, na(firstKey) ? "-" : str.tostring(firstKey), text_color=TC)
-    table.cell(tb, 0, 5, "거래 수", text_color=TC)
-    table.cell(tb, 1, 5, str.tostring(trades), text_color=TC)
-    table.cell(tb, 0, 6, "이긴 비율", text_color=TC)
-    table.cell(tb, 1, 6, trades > 0 ? str.tostring(wins * 100.0 / trades, "0") + "%" : "-", text_color=TC)
-    table.cell(tb, 0, 7, "거래당 평균", text_color=TC)
-    table.cell(tb, 1, 7, trades > 0 ? str.tostring(sumR / trades * 100, "+0.00;-0.00") + "%" : "-", text_color=TC)
-    table.cell(tb, 0, 8, "누적(한 자리 복리)", text_color=TC)
-    table.cell(tb, 1, 8, str.tostring((eq - 1) * 100, "+0.0;-0.0") + "%", text_color=TC)
-    table.cell(tb, 0, 9, "최대 낙폭 / 마지막", text_color=TC)
-    table.cell(tb, 1, 9, str.tostring(mdd * 100, "0.0") + "% / " + (na(lastR) ? "-" : str.tostring(lastR * 100, "+0.0;-0.0") + "%"), text_color=TC)
-    table.cell(tb, 0, 10, "참고", text_color=TC)
-    table.cell(tb, 1, 10, note, text_color=TC)
+    string warning = timeframe.period != "1" ? "1분봉 필요" : not chart.is_standard ? "표준 봉 필요" : syminfo.ticker != "SOXS" ? "SOXS 차트 필요" : syminfo.session == session.regular ? "정규장만 표시" : ""
+    bool waiting = enterNext or armed
+    string state = posOpen ? "보유 중 " + str.tostring((close / entryPx - 1) * 100, "+0.0;-0.0") + "%" : waiting ? "대기" : fired ? "오늘 신호 끝" : "관망"
+    int closeAt = timestamp(TZ, year(time, TZ), monET, domET, isHalf ? 13 : 16, 0)
+    int afterAt = timestamp(TZ, year(time, TZ), monET, domET, 20, 0)
+    string deadline = switch exitSel
+        "애프터 끝(20:00 ET)" => str.format_time(afterAt, "MM/dd HH:mm", "Asia/Seoul") + " 애프터 끝"
+        "다음 날 시가" => "다음 정규장 시가"
+        "다음 날 종가" => sessIdx == entrySess ? "다음 정규장 종가" : str.format_time(closeAt, "MM/dd HH:mm", "Asia/Seoul") + " 종가"
+        => str.format_time(closeAt, "MM/dd HH:mm", "Asia/Seoul") + " 종가"
+    string holdingPlan = "진입 $" + str.tostring(entryPx, format.mintick) + (na(tgtNow) ? "" : " · 목표 $" + str.tostring(tgtNow, format.mintick)) + " · " + deadline
+    string nextAction = posOpen ? holdingPlan : enterNext ? "다음 1분봉 시가" : armed ? "$" + str.tostring(trig, format.mintick) + " 종가 돌파 대기" : "다음 개장"
+    string performance = "차트 구간 누적 " + str.tostring((eq - 1) * 100, "+0.0;-0.0") + "% · 낙폭 " + str.tostring(mdd * 100, "0.0") + "%"
+    panelRow(0, "안죽었다", performance)
+    panelRow(1, "지금", state + (warning == "" ? "" : " · " + warning), posOpen ? color.lime : waiting or warning != "" ? color.orange : color.white)
+    panelRow(2, "다음 (한국)", nextAction)
