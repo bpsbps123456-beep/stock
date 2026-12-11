@@ -1,0 +1,2025 @@
+{
+ "worker": "d2",
+ "scope": "research_index_snapshot.md의 ## 색인 본문 70~123줄(2026-12-11 동결), 총 54행",
+ "reviewed_count": 54,
+ "reviewed": [
+  {
+   "index_line": 70,
+   "date": "2026-10-10",
+   "topic": "버킷 분산 모멘텀",
+   "folder": "data/derived/analysis/rsi_breakout",
+   "orig_verdict": "기각",
+   "dismiss_class": "regime",
+   "rule": "TIME 미국 보유를 AI 세부 버킷으로 나눠 매주 120일 상위 5버킷당 1종목 동일 비중, 유지 N+5·버킷 2위, 상한 25%·섹터 60%.",
+   "sources": [
+    "data/derived/analysis/rsi_breakout/report.md",
+    "data/derived/analysis/rsi_breakout/results/bucket/main.json"
+   ],
+   "decision": "candidate",
+   "reason": "1/2~10/9 +246.04%, 6/1~10/9 +5.42%, 7/1~10/9 월별 복리 −5.46%, 10/1~10/9 −3.52%, MDD −30.99%. 반도체 급등 이틀에 의존하고 결정 요일에 따라 반전.",
+   "candidate_ids": [
+    "time-subsector-five"
+   ]
+  },
+  {
+   "index_line": 71,
+   "date": "2026-10-10",
+   "topic": "수익 우선·현금 전환 16개",
+   "folder": "data/derived/analysis/rsi_breakout",
+   "orig_verdict": "기각",
+   "dismiss_class": "regime",
+   "rule": "구 120일 TIME 상위 7주간 모델의 반도체 50% 슬리브를 월요일 결정 종가 SOXX SMA20 미만일 때만 다음 시가부터 현금화.",
+   "sources": [
+    "data/derived/analysis/rsi_breakout/report.md",
+    "data/derived/analysis/rsi_breakout/results/gate/main.json"
+   ],
+   "decision": "candidate",
+   "reason": "1/2~10/9 +214.14%, 7/1~10/9 월별 복리 +17.33%, 10/1~10/9 −1.05%, MDD −14.15%. 낙폭 감소는 7월 한 번, 요일에 민감.",
+   "candidate_ids": [
+    "soxx-sma20-semi-cash"
+   ]
+  },
+  {
+   "index_line": 72,
+   "date": "2026-10-13",
+   "topic": "상대강도 + 눌림",
+   "folder": "data/derived/analysis/rs_pullback",
+   "orig_verdict": "기각",
+   "dismiss_class": "sample_posthoc",
+   "rule": "일봉 상대강도+20일 고점 눌림의 단면과 데스크 신규 편입 대기 T1~T3를 검증. T2는 최근 4거래일 QQQ 대비 −3%p 이하면 다음 시가, 금요일 시가 대체.",
+   "sources": [
+    "data/derived/analysis/rs_pullback/report.md",
+    "data/derived/analysis/rs_pullback/results/cross_section.json"
+   ],
+   "decision": "candidate",
+   "reason": "T2 +185.3%, 6/1~10/9 +5.75%, 9~10월 +14.31%. 반기 신규 편입 2건, 7월 0건. 강도×눌림 판정은 36개 중 뒤 구간 26위.",
+   "candidate_ids": [
+    "rs4-pullback-weekly-entry"
+   ]
+  },
+  {
+   "index_line": 73,
+   "date": "2026-10-14",
+   "topic": "박스 하단 이탈 인버스 헤지",
+   "folder": "data/derived/analysis/box_breakdown",
+   "orig_verdict": "기각",
+   "dismiss_class": "stats",
+   "rule": "일봉 박스 하단 이탈 뒤 다음 시가 SOXS·SQQQ 또는 개별주 인버스 진입, 고정 보유·헤지 모형을 대조.",
+   "sources": [
+    "data/derived/analysis/box_breakdown/report.md",
+    "data/derived/analysis/box_breakdown/results/b7_hedge_exec_summary.csv"
+   ],
+   "decision": "excluded",
+   "reason": "ETF 실매매 15개 평균 손실. 개별주 인버스 검토도 6~10월 −4.65% 사례, 745칸 중 통과 1칸. 양수 실행 규칙 미확인.",
+   "candidate_ids": []
+  },
+  {
+   "index_line": 74,
+   "date": "2026-10-09~11-06",
+   "topic": "5일저가선 박스 매매 사전 등록 전방 검증",
+   "folder": "data/derived/analysis/box_trade",
+   "orig_verdict": "닫힘(불합격)",
+   "dismiss_class": "stats",
+   "rule": "이전 5개 정규장 저가의 최저값보다 3% 아래 지정가. 11 ET 전에 체결하면 +2% 지정가, 미체결 및 늦은 체결은 다음 날 한국 08시 첫 시가. 원연구 1시간 근사, 등록 3분, 전방 5분.",
+   "sources": [
+    "data/derived/analysis/box_trade/report.md",
+    "data/derived/analysis/box_trade/results/line5d_depth.txt",
+    "data/derived/analysis/box_trade/results/verify_intra_B_trades.csv"
+   ],
+   "decision": "candidate",
+   "reason": "7~10월 287행 평균 +1.04%, 종목 겹침을 합성한 곡선 +8.2%, MDD −17.7%. 10/9~11/6 별도 137종목 584행 평균 −1.02%, 날짜 군집 초과 t −0.41.",
+   "candidate_ids": [
+    "five-day-low-3pct"
+   ]
+  },
+  {
+   "index_line": 75,
+   "date": "2026-10-23~25",
+   "topic": "양봉 비율 단타 1~4차",
+   "folder": "data/derived/analysis/candle_ratio",
+   "orig_verdict": "기각, 전방 점검 보류",
+   "dismiss_class": "stats",
+   "rule": "MU 40분봉 최근 10봉 중 양봉 비율 0.5 경계로 보유·현금, 다음 체결. 진입과 청산은 반대 경계 상태 판정.",
+   "sources": [
+    "data/derived/analysis/candle_ratio/report.md",
+    "data/derived/analysis/candle_ratio/results/forward_2026-11-20.csv",
+    "data/derived/analysis/candle_ratio/results/forward_2026-11-20.csv"
+   ],
+   "decision": "candidate",
+   "reason": "원안 7/17~9/4 +28.4%, 9/8~10/22 −9.2%; 주문 시간·비용 적용 확인 −18.4%. 동결 전방 중간도 앞 두 기준 실패. 앞 구간 수익만으로 C에 둠.",
+   "candidate_ids": [
+    "mu-green-candle-ratio40"
+   ]
+  },
+  {
+   "index_line": 76,
+   "date": "2026-10-25~26",
+   "topic": "중단기(1주~1달) 추세 타기",
+   "folder": "data/derived/analysis/swing_trend",
+   "orig_verdict": "기각",
+   "dismiss_class": "regime",
+   "rule": "일봉 EMA20/50 등 추세 진입·청산과 3ATR 지그재그 확정 뒤 다음 시가 전환. C2 AND 판정으로 추세 지속·V자 상태 선택.",
+   "sources": [
+    "data/derived/analysis/swing_trend/report.md",
+    "data/derived/analysis/swing_trend/results/c2trade_summary.csv"
+   ],
+   "decision": "excluded",
+   "reason": "6~10월 같은 비중 대조 0/28 승. C2 CSV and_b 비용 0에서 주식 표본 +1.05% 중앙·중앙 진입 1회에 불과했고, 원보고서에는 0%로 남아 있다. 순수 뒤집기와 거의 같고 표지 누수 반박이 있어 제외.",
+   "candidate_ids": []
+  },
+  {
+   "index_line": 77,
+   "date": "2026-10-29~11-03",
+   "topic": "하따봉 1분봉 1~4차",
+   "folder": "data/derived/analysis/hatta_bar",
+   "orig_verdict": "기각, 지표·연구 폴더 삭제(2026-11-22 사용자 결정)",
+   "dismiss_class": "other",
+   "rule": "미국 유동주 1분봉 꼬리 반전과 거래량·다시간봉 구역, 1분 후 청산 등. 마지막 ①★는 종전 신호를 실측 호가로 검산.",
+   "sources": [
+    "git show 28361a87:data/derived/analysis/hatta_bar/report.md",
+    "git show 28361a87:data/derived/analysis/hatta_bar/results/z4_primary.json"
+   ],
+   "decision": "excluded",
+   "reason": "7~9월 466행 실측 호가 −0.09%. z4 Z1 2026 2,776행 비용 전 1분 +0.0649%, 모형 비용 후 −0.1009%. 사용자가 지표와 연구 삭제.",
+   "candidate_ids": []
+  },
+  {
+   "index_line": 78,
+   "date": "2026-10-29",
+   "topic": "SOXL·SOXS 장초 1분 RSI 70 반대 매수",
+   "folder": "data/derived/analysis/soxl_rsi_fade",
+   "orig_verdict": "기각",
+   "dismiss_class": "stats",
+   "rule": "SOXL/SOXS 정규장 1분 RSI14 70 상향 교차 때 반대 ETF, 신호 종료 1분 뒤 시가, +1% 지정가 또는 30분 시간 청산.",
+   "sources": [
+    "data/derived/analysis/soxl_rsi_fade/report.md",
+    "data/derived/analysis/soxl_rsi_fade/results/stats.json"
+   ],
+   "decision": "candidate",
+   "reason": "9/30~10/28 30행 평균 +0.233643% 편도 $0.01, 목표 20/30, 군집 95% 구간 −0.173~+0.631%, 같은 분 무작위 0.657.",
+   "candidate_ids": [
+    "soxl-soxs-rsi70-fade"
+   ]
+  },
+  {
+   "index_line": 79,
+   "date": "2026-10-30~11-05",
+   "topic": "SOXL·SOXS 장초 바꿔 사기 1~8차",
+   "folder": "data/derived/analysis/sox_open_switch",
+   "orig_verdict": "기각(8차 관찰 후보)",
+   "dismiss_class": "stats",
+   "rule": "SOXL 08:59 ET 1분봉 종가가 전일 RTH 종가 대비 +5% 이상이면 09:01 SOXS 매수, 09:59 전량 매도.",
+   "sources": [
+    "data/derived/analysis/sox_open_switch/report8.md",
+    "data/derived/analysis/sox_open_switch/results/premarket_quote_summary.json"
+   ],
+   "decision": "candidate",
+   "reason": "2026/11/3까지 50회 +44.44%·평균 +0.87%; 7/1 이후 21회 +24.88%·+1.16%; 10/1 이후 4회 +4.22%. 실측 호가. 뒤쪽 평균의 구간이 0 포함.",
+   "candidate_ids": [
+    "soxs-premarket-gap-fade"
+   ]
+  },
+  {
+   "index_line": 80,
+   "date": "2026-11-05~08",
+   "topic": "SOXL 마감 30분 전 RSI 매수",
+   "folder": "data/derived/analysis/soxl_close_rsi",
+   "orig_verdict": "관찰 후보·채택 안 함",
+   "dismiss_class": "sample_posthoc",
+   "rule": "SOXL 15:27~15:30 ET 3분 RSI14 ≤30, 15:31 매수·18:00 매도. 별도로 1분 상승 확인 조건 시험.",
+   "sources": [
+    "data/derived/analysis/soxl_close_rsi/report.md",
+    "data/derived/analysis/soxl_close_rsi/results/quotes_summary.json"
+   ],
+   "decision": "candidate",
+   "reason": "호가 2026 12건 평균 +1.01%, 하반기 3건 +0.73%. 상승 확인 전방 근거와 한국 수동 실행 시간 부족.",
+   "candidate_ids": [
+    "soxl-close-rsi30"
+   ]
+  },
+  {
+   "index_line": 81,
+   "date": "2026-11-05",
+   "topic": "집중도 개선 검토",
+   "folder": "data/derived/analysis/concentration_review_20261105",
+   "orig_verdict": "운영 반영 없음",
+   "dismiss_class": "sample_posthoc",
+   "rule": "구 데스크 주간 포트폴리오로 종목 15% 상한, 반도체 및 현금 배분 검토. 월요일 모델 보유를 다음 정규장 시가에 반영.",
+   "sources": [
+    "data/derived/analysis/concentration_review_20261105/report.md",
+    "data/derived/analysis/concentration_review_20261105/results.json"
+   ],
+   "decision": "candidate",
+   "reason": "15% 상한 2026 +124.31%, 6월~11/4 −24.06%, 10월 −17.14%, MDD −32.12%. 전체 양수는 기존 포트폴리오 몫이 크고 동결안은 재현할 양수 후반 없음.",
+   "candidate_ids": [
+    "time-weekly-name-cap15"
+   ]
+  },
+  {
+   "index_line": 82,
+   "date": "2026-11-08~11",
+   "topic": "이평선 아래 신규 편입 보류(1~200일, 4~16시간봉)",
+   "folder": "data/derived/analysis/ma_entry_filter_20261108",
+   "orig_verdict": "관찰(Pine만)",
+   "dismiss_class": "regime",
+   "rule": "직전 완성 일봉 SMA20 미만이면 기존 포지션은 두고 신규 편입만 보류, 다음 주 재심사. 일봉·4~16시간 확장 점검.",
+   "sources": [
+    "data/derived/analysis/ma_entry_filter_20261108/report.md",
+    "data/derived/analysis/ma_entry_filter_20261108/grid_1_200/summary.csv"
+   ],
+   "decision": "candidate",
+   "reason": "SMA20 1~5월 +221.83%, 6/1~11/4 −28.46%, 10/9 이후 −22.65%, MDD −33.54%. 기본 모델의 앞 구간 급등·뒤 구간 손실이 유지됨.",
+   "candidate_ids": [
+    "time-weekly-new-entry-sma20"
+   ]
+  },
+  {
+   "index_line": 83,
+   "date": "2026-11-09",
+   "topic": "이평선 아래 종목별 전량매도(800조합, 138종목 교차)",
+   "folder": "data/derived/analysis/ma_entry_filter_20261108/exit_1_200",
+   "orig_verdict": "운영 반영 없음",
+   "dismiss_class": "sample_posthoc",
+   "rule": "보유 종목이 확정 일봉 SMA/EMA 아래로 닫히면 다음 정규장 시가 전량 정리, 같은 조건에서 신규 편입 제한. 800조합과 외부 종목 교차.",
+   "sources": [
+    "data/derived/analysis/ma_entry_filter_20261108/exit_1_200/report.md",
+    "data/derived/analysis/ma_entry_filter_20261108/exit_1_200/summary.csv"
+   ],
+   "decision": "candidate",
+   "reason": "SMA126 계좌 2026 +139.36%, 뒤 −24.26%; 외부 108개 EMA6 +11.07%·뒤 −15.14%. 별도 교차에서도 최근 양수 경로 뒷받침 부족.",
+   "candidate_ids": [
+    "time-weekly-sma2-stock-exit"
+   ]
+  },
+  {
+   "index_line": 84,
+   "date": "2026-11-11",
+   "topic": "SOXL 종가 매수·−3% 손절·+2% 익절",
+   "folder": "data/derived/analysis/soxl_close_bracket_20261111",
+   "orig_verdict": "기각",
+   "dismiss_class": "regime",
+   "rule": "현금이면 SOXL 정규장 종가 매수, −3% 손절·+2% 익절, 장 첫 시가는 갭을 인정, 같은 분 두 경계에서 손절 우선.",
+   "sources": [
+    "data/derived/analysis/soxl_close_bracket_20261111/report.md",
+    "data/derived/analysis/soxl_close_bracket_20261111/results/summary.json"
+   ],
+   "decision": "candidate",
+   "reason": "정규장 비용 0% 전년초~11/10 +60.82%, 7/1 이후 연속 −34.59%; 편도 10bp 전체 +4.72%·뒤 −45.58%. 최근 손실과 새벽 주문 제약.",
+   "candidate_ids": [
+    "soxl-close-unfiltered-bracket"
+   ]
+  },
+  {
+   "index_line": 85,
+   "date": "2026-11-18",
+   "topic": "7월 이후 종가 매수 + 필터 하나",
+   "folder": "data/derived/analysis/soxl_close_bracket_20261111/filters_20261118",
+   "orig_verdict": "기각",
+   "dismiss_class": "sample_posthoc",
+   "rule": "SOXL 종가 브래킷에서 필터 하나만. BB-1은 SOXX 전일 60일 고점 대비 −20% 이하와 공개 SOXL 5일 매수 몫 1년 상위20%; RSI는 15:30~15:50 ET 1분 Wilder RSI14가 30 이하에서 전봉보다 상승. 종가 매수, −3% 손절·+2% 익절, 갭은 시가·동시 접촉은 손절.",
+   "sources": [
+    "data/derived/analysis/soxl_close_bracket_20261111/filters_20261118/report.md",
+    "data/derived/analysis/soxl_close_bracket_20261111/filters_20261118/results/metrics.csv"
+   ],
+   "decision": "candidate",
+   "reason": "BB-1 7/1~11/17 비용 0 +103.02%, 10bp +94.67%·21회, 상승 갭 +2% 상한 −18.05%(10bp). RSI 반등 6회 비용 0 +6.51%, 10bp +5.24%, 10월 −6.62%(10bp). 무필터·H1 선택 SOXX20은 뒤 마이너스.",
+   "candidate_ids": [
+    "soxl-close-bb1-bracket",
+    "soxl-close-rsi-turn-bracket"
+   ]
+  },
+  {
+   "index_line": 86,
+   "date": "2026-11-19~20",
+   "topic": "세 탭 방어·시즌",
+   "folder": "data/derived/analysis/desk_defense_check_20261119",
+   "orig_verdict": "연구 기록만",
+   "dismiss_class": "regime",
+   "rule": "구 TIME 기반 주간 모멘텀 7종목에 SOXX SMA10 이탈 최대 5일 현금 또는 모멘텀 IC 음전환 뒤 5일 최하위 7종목 전환, 시장 상태 회복 시 복귀.",
+   "sources": [
+    "data/derived/analysis/desk_defense_check_20261119/report.md",
+    "data/derived/analysis/desk_defense_check_20261119/out/recent_quarter.json"
+   ],
+   "decision": "candidate",
+   "reason": "SMA10 최대 5일 +260.1%·17회 대피, 9/1~11/17 +1.2%, 하루 지연 +105%; 성격 M2 +243.4%, 7~11월 약 +7%, 10~11월 −23.3%. 큰 사건 의존과 지연 민감.",
+   "candidate_ids": [
+    "soxx-sma10-five-day-cash",
+    "time-momentum-ic20-reversal"
+   ]
+  },
+  {
+   "index_line": 87,
+   "date": "2026-11-20",
+   "topic": "SOXL 1·3분봉 긴급탈출·바닥 지표",
+   "folder": "data/derived/analysis/soxl_escape_20261120",
+   "orig_verdict": "검증 실패(Pine 이름에 표시)",
+   "dismiss_class": "stats",
+   "rule": "SOXL 1·3분봉 EMA/SMA 아래 상태·교차로 이미 산 포지션 탈출, 별도로 개장 급락 후 바닥 후보의 시간청산. 초기 청산 진입은 시험용 고정 시점.",
+   "sources": [
+    "data/derived/analysis/soxl_escape_20261120/report.md",
+    "data/derived/analysis/soxl_escape_20261120/results/final_check.json"
+   ],
+   "decision": "excluded",
+   "reason": "초기 청산은 독립 진입 전략이 없고 1,017칸 중 확인 구간 같은 시각 무작위 초과 0. 장초 3분 RSI25 복귀 후 60분 실제 수익은 선정 +3.277%(2회), 확인 −9.163%(4회), 가검증 +0.448%(11회)로 부호에 일관성이 없다.",
+   "candidate_ids": []
+  },
+  {
+   "index_line": 88,
+   "date": "2026-11-20",
+   "topic": "SOXL 경고선·재매수선(Codex 공동)",
+   "folder": "data/derived/analysis/soxl_escape_20261120/lines",
+   "orig_verdict": "관찰용 지표",
+   "dismiss_class": "sample_posthoc",
+   "rule": "SOXL 일봉 EMA3·15 띠 위 마감 뒤 다음 시가 진입, 전일 하단선 닿으면 정규장 청산. 별도 연장 5분 EMA200 ±2% 양방향 상태 전환.",
+   "sources": [
+    "data/derived/analysis/soxl_escape_20261120/lines/report.md",
+    "data/derived/analysis/soxl_escape_20261120/lines/results/responsive.json"
+   ],
+   "decision": "candidate",
+   "reason": "일봉 +265.9%, 8/20~11/19 +20.17%, EQ MDD −40.88%, 77 전환은 Pine 패리티 수. 5분 깨어 있는 시간 선정 +199.5%, 10/15~11/19 −9.8%. 9종목 확인에서 두 선 모두 강등.",
+   "candidate_ids": [
+    "soxl-ema3-15-touch",
+    "soxl-ext5-ema200-band2"
+   ]
+  },
+  {
+   "index_line": 89,
+   "date": "2026-11-23",
+   "topic": "경고·대피·재매수 129종목 일반화(AI 115·ETF 12·레버리지 2)",
+   "folder": "data/derived/analysis/exit_broad_20261123",
+   "orig_verdict": "연구 기록(지표 기본값 유지)",
+   "dismiss_class": "regime",
+   "rule": "129종목 11개 일봉 규칙과 40분 EMA100 접촉 비교. 일봉 기본 EMA10·20 아래/위 마감에 다음 개장 대피/복귀.",
+   "sources": [
+    "data/derived/analysis/exit_broad_20261123/report.md",
+    "data/derived/analysis/exit_broad_20261123/results/broad.json",
+    "data/derived/analysis/exit_broad_20261123/results/broad_per_symbol.csv"
+   ],
+   "decision": "candidate",
+   "reason": "기본 SOXX 2026 +47.79%, MDD −18.56%, 8/20~11/20 −2.34%. SOXX 비운영 40분 EMA100 +63.13%, 뒤 3개월 +4.34%, 50 상태 전환. 129개 기본 중앙 최근 −7.9%.",
+   "candidate_ids": [
+    "soxx-rth40-ema100-touch"
+   ]
+  },
+  {
+   "index_line": 90,
+   "date": "2026-11-22",
+   "topic": "40분봉 대피·재매수 9종목 재검증과 경고 층",
+   "folder": "data/derived/analysis/exit40_20261122",
+   "orig_verdict": "관찰용 지표(기본값 느린 선으로 되돌림)",
+   "dismiss_class": "sample_posthoc",
+   "rule": "9종목 RTH 40분 EMA100. 직전 마지막 봉의 EMA를 당일 고정해 저가 접촉 시 손절, 직전 마지막 종가가 선 위면 다음 RTH 시가 재진입.",
+   "sources": [
+    "data/derived/analysis/exit40_20261122/report.md",
+    "data/derived/analysis/exit40_20261122/results/grid40.csv"
+   ],
+   "decision": "candidate",
+   "reason": "SOXL +296.8% 비용10bp, 한국 실행 8/20~11/20 +17.83%, 10/15~11/20 +0.41%. 9종목 중앙 최근 −3.7%, MU −21.0%. 대피 기능을 경고 표시에만 사용.",
+   "candidate_ids": [
+    "soxl-rth40-ema100-touch"
+   ]
+  },
+  {
+   "index_line": 91,
+   "date": "2026-11-22",
+   "topic": "경고·대피·재매수 지표에 SOXX 시간봉·일봉 시장 대피 추가",
+   "folder": "data/derived/analysis/mu_40m_market_exit_20261122",
+   "orig_verdict": "연구 기록",
+   "dismiss_class": "sample_posthoc",
+   "rule": "위 40분 SOXL 전략에 SOXX 완성 60분·일봉 EMA10·20 동시 약세 신규 차단, 동시 회복 시 해제, 기존 청산 유지.",
+   "sources": [
+    "data/derived/analysis/mu_40m_market_exit_20261122/report.md",
+    "data/derived/analysis/mu_40m_market_exit_20261122/indicator_scores.csv"
+   ],
+   "decision": "candidate",
+   "reason": "KST 모형 선정 +304.43%, 8/20~11/20 +19.01%, 10/15~11/20 +0.41%. 뒤 새 강제 청산은 0건, 9종목 중앙 0%.",
+   "candidate_ids": [
+    "soxl-40m-soxx-new-entry-gate"
+   ]
+  },
+  {
+   "index_line": 92,
+   "date": "2026-11-22",
+   "topic": "반도체 약세 청산과 회복 1·2·3일 대기, 19종목",
+   "folder": "data/derived/analysis/mu_40m_market_exit_20261122/reentry",
+   "orig_verdict": "연구 기록",
+   "dismiss_class": "regime",
+   "rule": "종목 일봉 EMA10·20 기본 진입·청산에 SOXX 60분 EMA10·20 약세 강제 청산/복귀 또는 회복 시 1~3일 대기. 직전 확정 상태를 다음 정규장 시가 반영.",
+   "sources": [
+    "data/derived/analysis/mu_40m_market_exit_20261122/reentry/report.md",
+    "data/derived/analysis/mu_40m_market_exit_20261122/reentry/scores.csv"
+   ],
+   "decision": "candidate",
+   "reason": "SOXX 시간봉 단독 청산 기존9 중앙 6/1~11/20 +7.9%, 8/20~11/20 +2.1%; 비교10 −5.8%·−3.5%. 짧은 평활·표본에 의존, 두 날짜 대기 일괄안 보류.",
+   "candidate_ids": [
+    "soxx-hourly-exit-ema-band"
+   ]
+  },
+  {
+   "index_line": 93,
+   "date": "2026-11-22",
+   "topic": "SOXX 킬스위치에 VIX·VVIX·VX 선물 결합, 19종목",
+   "folder": "data/derived/analysis/mu_40m_market_exit_20261122/vix",
+   "orig_verdict": "연구 기록·VVIX 관찰 후보",
+   "dismiss_class": "sample_posthoc",
+   "rule": "종목 일봉 EMA10·20과 SOXX 시간·일봉 동시 약세 신규 차단. VVIX 직전 63일 80백분위 이상 차단, 연속 2종가 아래로 풀림.",
+   "sources": [
+    "data/derived/analysis/mu_40m_market_exit_20261122/vix/report.md",
+    "data/derived/analysis/mu_40m_market_exit_20261122/vix/scores.csv"
+   ],
+   "decision": "candidate",
+   "reason": "MU 6/1~11/20 +16.23%, 기존9 중앙 −6.04%, 최근 3개월 0%. 78개 검토, 추가 거름 7회가 신호일 3개에 집중.",
+   "candidate_ids": [
+    "mu-vvix63-wait"
+   ]
+  },
+  {
+   "index_line": 94,
+   "date": "2026-11-23",
+   "topic": "SOXX·VVIX 손실 회피와 장중 경고",
+   "folder": "data/derived/analysis/mu_40m_market_exit_20261122/vix",
+   "orig_verdict": "관찰용 지표",
+   "dismiss_class": "other",
+   "rule": "88–93 계열의 SOXX+VVIX 종가 차단을 거래별 감사하고 장중 접촉은 주의 표시만.",
+   "sources": [
+    "data/derived/analysis/mu_40m_market_exit_20261122/vix/report.md",
+    "data/derived/analysis/mu_40m_market_exit_20261122/vix/intervals.csv"
+   ],
+   "decision": "excluded",
+   "reason": "거른 손실 5회 −5.37%, 놓친 이익 2회 +2.76%. 실행 가능한 별도 장중 전략의 수익표 미존재, 종가 변형은 93행.",
+   "candidate_ids": []
+  },
+  {
+   "index_line": 95,
+   "date": "2026-10-08~10",
+   "topic": "급락 후 담기: 하따·지지선 N개·자기 전 지정가·특정 시각·종가 매수",
+   "folder": "data/derived/analysis/premarket_shock",
+   "orig_verdict": "기각",
+   "dismiss_class": "sample_posthoc",
+   "rule": "급락주 5·3분봉 지지선, 고정 시각, 지정가 등. 09:35~09:45 ET 전일 대비 −7% 종목을 해당 종료 봉에 매수, +2% 목표 또는 다음 정규장 시가가 양수 후반 변형.",
+   "sources": [
+    "data/derived/analysis/premarket_shock/report.md",
+    "data/derived/analysis/premarket_shock/results/timeslot.csv"
+   ],
+   "decision": "candidate",
+   "reason": "고정시각 뒤 평균 +0.33~+0.55%, 두 급반등 날 제거 시 −0.2~−0.8%; 6개 지지선+3% 및 장종일 저점−1% 손절 평균 +0.44/+0.44/+0.31%(75~83행). 장초 체결 가능성 별도.",
+   "candidate_ids": [
+    "opening-shock-0940-tp2",
+    "opening-shock-six-supports"
+   ]
+  },
+  {
+   "index_line": 96,
+   "date": "2026-10-12",
+   "topic": "추세 등급의 시간 단위(일·주·월·분기)",
+   "folder": "data/derived/analysis/trend_grade",
+   "orig_verdict": "부분 채택",
+   "dismiss_class": "regime",
+   "rule": "공개 보유 종목 대상 일봉 E14의 C/SMA200, C/SMA50, C/252일 최고가, Clenow126 단면 백분위 평균을 10일 평활. 주말 S 편입, S·A는 유지, B 이하/등급 소실은 이탈. 상승 배열 종가>SMA50>SMA200 관문, 다음 주 첫 시가 동일 비중 조정.",
+   "sources": [
+    "data/derived/analysis/trend_grade/report.md",
+    "data/derived/analysis/trend_grade/cadence/results_cadence.json"
+   ],
+   "decision": "candidate",
+   "reason": "a1 주간 BUF 2026 +87.89%, 6/8~10/5 +4.56%, 연 MDD −33.65%. 주기별 우위는 구별되지 않았고 주간 등급·일정만 부분 채택.",
+   "candidate_ids": [
+    "time-trend-grade-weekly-buffer"
+   ]
+  },
+  {
+   "index_line": 97,
+   "date": "2026-10-12",
+   "topic": "KoAct 다른 펀드 3개 추가",
+   "folder": "data/derived/analysis/fund_expand",
+   "orig_verdict": "기각",
+   "dismiss_class": "sample_posthoc",
+   "rule": "TIME 미국 주식 우주에 KoAct 로봇·바이오·치매 3종 펀드 공개 보유를 더한다. 각 원천의 공개 주기는 다르며 매매는 매주 상승 배열 E14 점수 상위 6개를 동일 비중으로 다음 주 첫 정규장 시가에 교체.",
+   "sources": [
+    "data/derived/analysis/fund_expand/report.md",
+    "data/derived/analysis/fund_expand/results/compare.json"
+   ],
+   "decision": "candidate",
+   "reason": "U4 상위 6 대조 1~5월 +79.0%, 6~10월 +30.6%; 사후 대조이고 정렬 기준일의 착시를 정정. 기본 120일 상위7 후반 −7.9%.",
+   "candidate_ids": [
+    "four-funds-uptrend-top6"
+   ]
+  },
+  {
+   "index_line": 98,
+   "date": "2026-10-14",
+   "topic": "옵션 심리(콜 과열·먼 만기 풋)",
+   "folder": "data/derived/analysis/options_sentiment",
+   "orig_verdict": "기각",
+   "dismiss_class": "stats",
+   "rule": "만기·행사가별 콜·풋 거래와 과열 점수 9개로 QQQ 향후 낙폭 판정.",
+   "sources": [
+    "data/derived/analysis/options_sentiment/report.md",
+    "data/derived/analysis/options_sentiment/results/eval.json"
+   ],
+   "decision": "excluded",
+   "reason": "9개 모두 무작위와 구분 실패. 미리 정한 양수 매매 경로와 청산 규칙 없음.",
+   "candidate_ids": []
+  },
+  {
+   "index_line": 99,
+   "date": "2026-10-14",
+   "topic": "옵션 × 헤지펀드 종합",
+   "folder": "data/derived/analysis/hf_options",
+   "orig_verdict": "기각",
+   "dismiss_class": "stats",
+   "rule": "헤지펀드 노출과 개인 옵션 지표, SOXL 급등 사건을 일봉 QQQ 향후 성적으로 관찰.",
+   "sources": [
+    "data/derived/analysis/hf_options/report.md",
+    "data/derived/analysis/hf_options/results/events.json"
+   ],
+   "decision": "excluded",
+   "reason": "큰손 선행 쌍 0. 급등 뒤 월간 상대 하회 및 사례 2건은 매매 성과 아님. 정해진 양수 매매 규칙 없음.",
+   "candidate_ids": []
+  },
+  {
+   "index_line": 100,
+   "date": "2026-10-14",
+   "topic": "레버리지 홍수 경보",
+   "folder": "data/derived/analysis/leverage_flood",
+   "orig_verdict": "기각",
+   "dismiss_class": "stats",
+   "rule": "레버리지·인버스 ETF AUM·거래량·가격 조합으로 다음 구간 주가 상태를 경보.",
+   "sources": [
+    "data/derived/analysis/leverage_flood/report.md",
+    "data/derived/analysis/leverage_flood/results/stage2/summary.json"
+   ],
+   "decision": "excluded",
+   "reason": "422칸 중 4칸, 우연 기대 1.9칸 p≈0.17. 경보 적중률만 있고 고정 진입·청산의 양수 원래 수익 없음.",
+   "candidate_ids": []
+  },
+  {
+   "index_line": 101,
+   "date": "2026-10-15~26",
+   "topic": "개미 지수 가설 사전 등록·최종 판정",
+   "folder": "data/derived/analysis/ant_index/final/run2026_10_26",
+   "orig_verdict": "H03만 통과(취약)",
+   "dismiss_class": "other",
+   "rule": "게시판 글량 이상치 H03으로 다음 KOSPI 정규장 절대 변동 폭 추정.",
+   "sources": [
+    "data/derived/analysis/ant_index/final/run2026_10_26/FINAL.md",
+    "data/derived/analysis/ant_index/final/run2026_10_26/results/judgment.json"
+   ],
+   "decision": "excluded",
+   "reason": "절대변동 상관 약 0.469, 방향과 미국 거래 규칙 없음.",
+   "candidate_ids": []
+  },
+  {
+   "index_line": 102,
+   "date": "2026-10-26",
+   "topic": "SEIBRO 한국인 SOXL·3배 레버리지 쏠림",
+   "folder": "data/derived/analysis/seibro_flows",
+   "orig_verdict": "기각",
+   "dismiss_class": "regime",
+   "rule": "SEIBRO 공개 반영한 SOXL·3배 롱 순매수 지표 상위20%, 이후 5일 SOXX 및 고점 평가.",
+   "sources": [
+    "data/derived/analysis/seibro_flows/report.md",
+    "data/derived/analysis/seibro_flows/results/real/summary.json"
+   ],
+   "decision": "excluded",
+   "reason": "6~10월 추격형 12일 SOXX −3.5% 대 같은 상태 −2.2%. 메인 CSV raw 열은 대조 차이. 자연스러운 대비 거래의 양수 실현 손익 미검증.",
+   "candidate_ids": []
+  },
+  {
+   "index_line": 103,
+   "date": "2026-11-04",
+   "topic": "SEIBRO 한국인 매매와 SOXX 큰 바닥",
+   "folder": "data/derived/analysis/seibro_bottoms",
+   "orig_verdict": "기각",
+   "dismiss_class": "stats",
+   "rule": "SOXX 하락 상태에서 공개된 SOXL 최근 5일 매도 가격 메아리 확장 표준화 잔차 ≥0.5, SOXX 10세션 관측.",
+   "sources": [
+    "data/derived/analysis/seibro_bottoms/report.md",
+    "data/derived/analysis/seibro_bottoms/results/timing/rules.csv"
+   ],
+   "decision": "candidate",
+   "reason": "2026 14행 10일 평균 +5.056%, 78.57% 양수. 2개 사건 군집, 14행 중 10행은 9월 중순, p=0.11765.",
+   "candidate_ids": [
+    "seibro-soxl-sell-residual"
+   ]
+  },
+  {
+   "index_line": 104,
+   "date": "2026-11-05~21",
+   "topic": "SOXS 매수 급증 전 거래일 원장(다년 예외)",
+   "folder": "data/derived/analysis/seibro_bottoms",
+   "orig_verdict": "연구 기록",
+   "dismiss_class": "sample_posthoc",
+   "rule": "직전 250 공개 관측 대비 SOXS 1일 매수액 상위20%일 때 다음 미국 정규장 SOXX 시가 매수·10번째 세션 종가 청산.",
+   "sources": [
+    "data/derived/analysis/seibro_bottoms/report4.md",
+    "data/derived/analysis/seibro_bottoms/results/soxs_multiyear/daily.csv"
+   ],
+   "decision": "candidate",
+   "reason": "2026 35건 평균 +6.99%, 7~11월 9행 +2.32%, 사건 5개 −1.06%, 10월 이후 1건 −13.30%. 일별 시그널은 서로 겹침.",
+   "candidate_ids": [
+    "seibro-soxs-one-day-top20"
+   ]
+  },
+  {
+   "index_line": 105,
+   "date": "2026-11-08",
+   "topic": "SOXS 바닥 재검토",
+   "folder": "data/derived/analysis/seibro_bottoms/recheck_20261108",
+   "orig_verdict": "연구 기록",
+   "dismiss_class": "sample_posthoc",
+   "rule": "104행 SOXS 상위 20%에 SOXX 직전 60거래일 고점 대비 10% 이상 하락을 추가. 공개일 기반 다음 정규장 시가·10세션 종가.",
+   "sources": [
+    "data/derived/analysis/seibro_bottoms/recheck_20261108/report.md",
+    "data/derived/analysis/seibro_bottoms/recheck_20261108/results/canonical_H2_daily.csv"
+   ],
+   "decision": "candidate",
+   "reason": "2026년 7월 이후 8행 +4.27%, 승률 75%, 4개 사건 +2.0%. 동결 표의 11월 두 행은 미청산.",
+   "candidate_ids": [
+    "seibro-soxs-top20-dd10"
+   ]
+  },
+  {
+   "index_line": 106,
+   "date": "2026-11-11",
+   "topic": "바닥 근처: 수급·공포탐욕·이평선·뉴스 결합",
+   "folder": "data/derived/analysis/bottom_zone_20261111",
+   "orig_verdict": "기각",
+   "dismiss_class": "stats",
+   "rule": "일봉 SOXX 하락 상태에서 공개된 한국 수급과 공포탐욕·가격·뉴스. X2는 전체 Top50 순매수 최근 5일 합 음수, S1L은 SOXS 매수 몫 낮음.",
+   "sources": [
+    "data/derived/analysis/bottom_zone_20261111/report_A.md",
+    "data/derived/analysis/bottom_zone_20261111/results/summary_A.json",
+    "data/derived/analysis/bottom_zone_20261111/results/events_A.csv",
+    "data/derived/analysis/bottom_zone_20261111/results/primary_2026_A.csv"
+   ],
+   "decision": "candidate",
+   "reason": "X2 하반기 11일 평균 20세션 +4.1%, 사건으로 2026 5개 +3.1%; S1L H2 +1.2%, 2026 사건 10개 +5.6%. 7개 판정 Holm 불통과.",
+   "candidate_ids": [
+    "seibro-top50-net-sell-x2"
+   ]
+  },
+  {
+   "index_line": 107,
+   "date": "2026-11-12",
+   "topic": "바닥 벨트 2차 탐색",
+   "folder": "data/derived/analysis/bottom_zone_20261111/belt",
+   "orig_verdict": "§17 BB-1 등재",
+   "dismiss_class": "sample_posthoc",
+   "rule": "신호 직전 SOXX 60일 고점 대비 −20% 이하이고, 공개된 SEIBRO 한국인 매수 중 SOXL 최근 5일 몫이 직전 1년 상위20%면 SOXX 시가 진입·20세션 종가까지 평가.",
+   "sources": [
+    "data/derived/analysis/bottom_zone_20261111/belt/report_belt.md",
+    "data/derived/analysis/bottom_zone_20261111/belt/results/top_2026.csv"
+   ],
+   "decision": "candidate",
+   "reason": "2026 19/22는 바닥 벨트 적중. 독립 7/20·8/21 진입은 실제 +3.1%·+0.9%, 11/5 미완료. 19,649개 사후 검사 후 임시 등재, 12/8 제거.",
+   "candidate_ids": [
+    "soxx-bb1-first-signal-20d"
+   ]
+  },
+  {
+   "index_line": 108,
+   "date": "2026-10-25",
+   "topic": "최초 뉴스 가설 SOXX 사례 검증",
+   "folder": "data/derived/analysis/news_turning_points_20261025",
+   "orig_verdict": "연구 기록",
+   "dismiss_class": "sample_posthoc",
+   "rule": "헤지펀드 PB 노트의 매수 복귀·숏 청산 R 기사 뒤 다음 SOXX 정규장 시가→5번째 장 종가. D·T·S도 평가.",
+   "sources": [
+    "data/derived/analysis/news_turning_points_20261025/README.md",
+    "data/derived/analysis/news_turning_points_20261025/event_outcomes.csv"
+   ],
+   "decision": "candidate",
+   "reason": "2026 R 3건 평균 약 +0.23%, 2/3 양수; 예시 7/31 진입 +1.03%. 원표본 사후 사례와 공개 채점 제한.",
+   "candidate_ids": [
+    "soxx-pb-reentry-first"
+   ]
+  },
+  {
+   "index_line": 109,
+   "date": "2026-10-26",
+   "topic": "PB 자금 흐름 보도 전수 표본",
+   "folder": "data/derived/analysis/pb_flow_census_20261026",
+   "orig_verdict": "연구 기록",
+   "dismiss_class": "stats",
+   "rule": "공개 보도 PB 전수 원장 H2 R(실제 매수 복귀·숏 상환) 뒤 다음 SOXX 정규장 시가→10번째 세션 종가.",
+   "sources": [
+    "data/derived/analysis/pb_flow_census_20261026/README.md",
+    "data/derived/analysis/pb_flow_census_20261026/census.csv",
+    "data/derived/analysis/news_followup/results/n4h14_cells.csv"
+   ],
+   "decision": "candidate",
+   "reason": "SOXX 2026 R 전체 n=19 +3.00%, 첫 사례 13 +3.50%, GS 11 +6.27%. 원 주통계는 대조와 차이 불명확, 최근 독립 건수 제한.",
+   "candidate_ids": [
+    "soxx-pb-reentry-ten-day"
+   ]
+  },
+  {
+   "index_line": 110,
+   "date": "2026-10-26",
+   "topic": "다섯 가설의 때 한 달 보유",
+   "folder": "data/derived/analysis/news_followup",
+   "orig_verdict": "연구 기록",
+   "dismiss_class": "sample_posthoc",
+   "rule": "PB 노트 극단 매도 G3(비교기간 5년 이상), R G2, C3(30거래일 내 T 뒤 D) 공개 다음 SOXX 개장→20일 종가.",
+   "sources": [
+    "data/derived/analysis/news_followup/report.md",
+    "data/derived/analysis/news_followup/results/n5_cells.csv"
+   ],
+   "decision": "candidate",
+   "reason": "2026 G3 3/3 평균 +34.7%, G2 19건 +2.8%; C3 7~8월 5건 −1.6% 대 2~5월 7건 +21.9%. 장세·사건 집중.",
+   "candidate_ids": [
+    "soxx-pb-extreme-selling-d20"
+   ]
+  },
+  {
+   "index_line": 111,
+   "date": "2026-10-26~28",
+   "topic": "바닥 확인 신호",
+   "folder": "data/derived/analysis/bottom_confirm",
+   "orig_verdict": "바닥 감지기 정의로 채택(§13.6)",
+   "dismiss_class": "sample_posthoc",
+   "rule": "SOXX 일봉 하락 국면의 현재 저점 대비 +8% 회복 첫 신호, 다음 정규장 시가→20세션. 기존 +7% 감지기는 별도.",
+   "sources": [
+    "data/derived/analysis/bottom_confirm/report.md",
+    "data/derived/analysis/bottom_confirm/results/f1_SOXX_summary.csv"
+   ],
+   "decision": "candidate",
+   "reason": "F1 up8 2026H2 완료 3건 +1.486%, 승률 1/3, 대조 +6.687%. 운영 +7% 정의는 폐지됐으며 2026 7건 −2.41%, H2 −8.86%.",
+   "candidate_ids": [
+    "soxx-eight-percent-low-recovery"
+   ]
+  },
+  {
+   "index_line": 112,
+   "date": "2026-11-11",
+   "topic": "어떤 뉴스가 떠야 바닥인가",
+   "folder": "data/derived/analysis/bottom_zone_20261111",
+   "orig_verdict": "기각",
+   "dismiss_class": "sample_posthoc",
+   "rule": "공개 sell-side 하향(H-D) 시 SOXX 60일 고점 대비 −10% 이하 하락 상태에서 다음 정규장 시가→20세션 종가.",
+   "sources": [
+    "data/derived/analysis/bottom_zone_20261111/report_B.md",
+    "data/derived/analysis/bottom_zone_20261111/news/results/collection_summary_B1.json",
+    "data/derived/analysis/bottom_zone_20261111/news/v2/results/calls_with_prices.csv"
+   ],
+   "decision": "candidate",
+   "reason": "2026 H-D 5신호, 완료 20일 3건 평균 +17.1%; H2 완료 9/17 한 건. H-U는 20일 2건 −5.1%. 사후 분기이며 검열이 큼.",
+   "candidate_ids": [
+    "soxx-analyst-double-downgrade-dd10"
+   ]
+  },
+  {
+   "index_line": 113,
+   "date": "2026-11-19~",
+   "topic": "하락 국면 조건부 바닥 예상 범위",
+   "folder": "data/derived/analysis/news_bottom_outlook_20261119",
+   "orig_verdict": "사전 등록(결과 전)",
+   "dismiss_class": "other",
+   "rule": "SOXX 조건부 하락에서 10거래일 예상 최저 가격의 통계 구간을 발행.",
+   "sources": [
+    "data/derived/analysis/news_bottom_outlook_20261119/report.md",
+    "data/derived/analysis/news_bottom_outlook_20261119/soxx_close.csv"
+   ],
+   "decision": "excluded",
+   "reason": "하반기 예측 9회 중 하단 이탈 4. 목표는 저가 범위, 진입·청산이나 원래 손익 없음.",
+   "candidate_ids": []
+  },
+  {
+   "index_line": 114,
+   "date": "2026-11-20",
+   "topic": "실적 뒤 오른 종목의 특징(사용자 \"개미가 예측 못한 종목이 오른다\", Codex 공동)",
+   "folder": "data/derived/analysis/post_earnings_risers_20261120",
+   "orig_verdict": "가설 기각",
+   "dismiss_class": "sample_posthoc",
+   "rule": "실적 발표 이후 오른·덜 오른 주식을 나눠 발표 전후 개인 매수, 업종, 갭 등의 통계를 사후 비교.",
+   "sources": [
+    "data/derived/analysis/post_earnings_risers_20261120/report.md",
+    "data/derived/analysis/post_earnings_risers_20261120/results/prereg_verdict.csv"
+   ],
+   "decision": "excluded",
+   "reason": "오른 종목 한국인 매수 1.7배, 못 오른 종목 0.7배는 발표 뒤. 시작 시점 사용 가능한 매매 규칙과 손익 없음.",
+   "candidate_ids": []
+  },
+  {
+   "index_line": 115,
+   "date": "2026-11-20",
+   "topic": "실적 뒤 10번 중 7~8번 규칙",
+   "folder": "data/derived/analysis/post_earnings_risers_20261120",
+   "orig_verdict": "기각(피할 종목 후보만 잠금)",
+   "dismiss_class": "stats",
+   "rule": "발표일 거래량이 평소 2.2배 이하 등 L1~L3로 지정 창 동안 QQQ 하회 여부. 롱 후보와 과거 펀드 밖 검증.",
+   "sources": [
+    "data/derived/analysis/post_earnings_risers_20261120/report_rules.md",
+    "data/derived/analysis/post_earnings_risers_20261120/results/rules_summary.json"
+   ],
+   "decision": "excluded",
+   "reason": "펀드 안 QQQ 하회 7~8할이지만 밖에서는 기준 이하. 롱 양수 실행 규칙 검증 결과 없음, 회피 후보만 잠금.",
+   "candidate_ids": []
+  },
+  {
+   "index_line": 116,
+   "date": "2026-11-20",
+   "topic": "한국인이 덜 산 종목이 더 오르나(SEIBRO 결제 Top50)",
+   "folder": "data/derived/analysis/kr_buying_20261120",
+   "orig_verdict": "기각",
+   "dismiss_class": "stats",
+   "rule": "SEIBRO 미국 결제 Top50을 전체 미국 거래대금 대비 비율로 주간 순위, 낮음 대 높음·쏠림 0.3% 이상을 20/60일 비교.",
+   "sources": [
+    "data/derived/analysis/kr_buying_20261120/report.md",
+    "data/derived/analysis/kr_buying_20261120/results/adaptive.csv"
+   ],
+   "decision": "excluded",
+   "reason": "2026 고쏠림 후 60일 뒤짐에도 주 검정 t −0.4~−0.6. 2025 부호 반대. 독립 저쏠림 진입·청산 계좌 원래 수익 미검증.",
+   "candidate_ids": []
+  },
+  {
+   "index_line": 117,
+   "date": "2026-11-20",
+   "topic": "모멘텀 기간·점수·종목군 폭 5갈래",
+   "folder": "data/derived/analysis/momentum_variants_20261120",
+   "orig_verdict": "채택(§3, 2026-11-21)",
+   "dismiss_class": "other",
+   "rule": "TIME 중심 주간 상위7 점수, QQQ 잔차 60일 모멘텀 우승안을 다음 정규장 시가에 이행.",
+   "sources": [
+    "data/derived/analysis/momentum_variants_20261120/report.md",
+    "data/derived/analysis/momentum_variants_20261120/results/res60_desk.json"
+   ],
+   "decision": "excluded",
+   "reason": "연초~11월 +168.14% USD, 후반 −13.97%. §3 현행 채택으로 제외. 다른 변형의 최근 양수 근거 별도 확인되지 않음.",
+   "candidate_ids": []
+  },
+  {
+   "index_line": 118,
+   "date": "2026-11-20",
+   "topic": "FINVIZ 월초 바스켓·SOXX 100일선 전환",
+   "folder": "data/derived/analysis/desk_etf_validation_20261120",
+   "orig_verdict": "§3.1 기본값(사용자 선택)",
+   "dismiss_class": "other",
+   "rule": "SOXX 일봉 SMA100 아래 마감에 월초 FINVIZ 상대거래량 상위7 바스켓으로 다음 시가 전환, 회복 시 원 계좌. 원본·재무 강화·현금·추세 대안 비교.",
+   "sources": [
+    "data/derived/analysis/desk_etf_validation_20261120/report.md",
+    "data/derived/analysis/desk_etf_validation_20261120/performance.csv",
+    "data/derived/analysis/finviz_recipes_20261120/report.md",
+    "data/derived/analysis/finviz_trends_20261120/report.md"
+   ],
+   "decision": "excluded",
+   "reason": "끝난 대피 4회 FINVIZ −14.28%, 재무 강화 −12.99%, 현금 −19.85%. 실거래 강화식 §3.1 및 관찰 §3.2에 반영. 해제 미완료 10/13 한 구간 의존.",
+   "candidate_ids": []
+  },
+  {
+   "index_line": 119,
+   "date": "2026-11-21",
+   "topic": "FINVIZ 전환 재측정(60일 잔차 주간 규칙)",
+   "folder": "data/derived/analysis/desk_etf_validation_20261121",
+   "orig_verdict": "규칙 변경 없음",
+   "dismiss_class": "other",
+   "rule": "118행 시장선을 그대로 두고 바탕을 현행 60일 잔차로 바꿔 월초 재무 강화와 30·40·175 검증.",
+   "sources": [
+    "data/derived/analysis/desk_etf_validation_20261121/report.md",
+    "data/derived/analysis/desk_etf_validation_20261121/results/performance.csv"
+   ],
+   "decision": "excluded",
+   "reason": "1/2~11/19 원화 10bp +169.4%, 주간만 +135.0%. 끝난 4번 −6.5%, 열린 10/13 +22.6%. 운영·관찰 편입, 29·39·174는 120행.",
+   "candidate_ids": []
+  },
+  {
+   "index_line": 120,
+   "date": "2026-11-22",
+   "topic": "FINVIZ 30·40·175 주변 1일 간격(사용자 \"29·39·174로 하면?\")",
+   "folder": "data/derived/analysis/finviz_fine_ma_20261122",
+   "orig_verdict": "규칙 변경 없음",
+   "dismiss_class": "sample_posthoc",
+   "rule": "월초 미국 재무 화면에서 일봉 29>39, 가격>39·174 SMA, 부채/자본<1 필터·상대 거래량 상위 7, SOXX SMA100 아래면 다음 시가 전환, 회복 후 잔차 60일 본전략 복귀.",
+   "sources": [
+    "data/derived/analysis/finviz_fine_ma_20261122/report.md",
+    "data/derived/analysis/finviz_fine_ma_20261122/summary.json"
+   ],
+   "decision": "candidate",
+   "reason": "2026 +183.1%, 7/1 이후 −19.7%, 10/1~11/18 +9.5%, 7월 이후 MDD −27.0%. 2310개 미세 격자, 하루 지연 4분기 +5.4%, 현재 30·40·175는 별개.",
+   "candidate_ids": [
+    "finviz-ma29-39-174"
+   ]
+  },
+  {
+   "index_line": 121,
+   "date": "2026-10-05~",
+   "topic": "AI 분류별 사후 수익률(병목 여부 포함)",
+   "folder": "data/derived/analysis/ai_axes_returns",
+   "orig_verdict": "설명용",
+   "dismiss_class": "other",
+   "rule": "AI 분류 및 병목 분류를 고정 기간 수익으로 사후 비교. 어떤 날짜에 종목을 사서 언제 청산할지는 설정하지 않음.",
+   "sources": [
+    "data/derived/analysis/ai_axes_returns/report.md",
+    "data/derived/analysis/ai_axes_returns/results.csv",
+    "data/derived/analysis/ai_axes_returns/bottleneck_returns/report.md"
+   ],
+   "decision": "excluded",
+   "reason": "분류별 수익률 표는 사후 기술. 재현할 원래 신호 매매 없음.",
+   "candidate_ids": []
+  },
+  {
+   "index_line": 122,
+   "date": "2026-10-05~",
+   "topic": "섹터 대장(★·시총·주가 1위) 회복률",
+   "folder": "data/derived/analysis/recovery_factors/leader_resilience",
+   "orig_verdict": "차이 없음",
+   "dismiss_class": "sample_posthoc",
+   "rule": "섹터별 ★·시총·주가 대장과 동료의 하락 이후 회복을 이미 확인된 구간 기준 분석.",
+   "sources": [
+    "data/derived/analysis/recovery_factors/leader_resilience/report.md",
+    "data/derived/analysis/recovery_factors/leader_resilience/result.json"
+   ],
+   "decision": "excluded",
+   "reason": "대장 사례 33개 평균 약 +23% 대 다른 비교군 +30.7%. 사후 파동 통계이며 실시간 진입·청산 규칙 없음.",
+   "candidate_ids": []
+  },
+  {
+   "index_line": 123,
+   "date": "2026-09-23",
+   "topic": "전략 비교 보류 구간 ISIN 감사",
+   "folder": "data/derived/analysis/strategy_lab/audit_isin",
+   "orig_verdict": "정정 주석",
+   "dismiss_class": "other",
+   "rule": "H6e 기존 전략 데이터를 ISIN으로 다시 매핑하는 홀드아웃 감사. 2026 변경 관찰·원 기록 비교.",
+   "sources": [
+    "data/derived/analysis/strategy_lab/audit_isin/holdout_isin_audit.md",
+    "data/derived/analysis/strategy_lab/audit_isin/holdout_isin_audit.json"
+   ],
+   "decision": "excluded",
+   "reason": "감사 표에 +212.27% 과거 구간과 2026 17개 조정이 있으나 새로운 양수 매매 규칙을 만든 항목이 아님.",
+   "candidate_ids": []
+  }
+ ],
+ "candidates": [
+  {
+   "id": "time-subsector-five",
+   "date": "2026-10-10",
+   "folder": "data/derived/analysis/rsi_breakout",
+   "report": "data/derived/analysis/rsi_breakout/report.md",
+   "instrument": "TIME 미국 보유주 5개",
+   "timeframe": "일봉·주간",
+   "rule": "TIME 미국 보유를 AI 세부 버킷으로 나눠 매주 120일 상위 5버킷당 1종목 동일 비중, 유지 N+5·버킷 2위, 상한 25%·섹터 60%.",
+   "orig_verdict": "기각",
+   "dismiss_class": "regime",
+   "dismiss_reason": "1/2~10/9 +246.04%, 6/1~10/9 +5.42%, 7/1~10/9 월별 복리 −5.46%, 10/1~10/9 −3.52%, MDD −30.99%. 반도체 급등 이틀에 의존하고 결정 요일에 따라 반전.",
+   "raw_evidence": {
+    "window": "2026-01-02~10-09",
+    "trades": null,
+    "cum": 2.46042,
+    "mean": null,
+    "win": null,
+    "mdd": -0.309913,
+    "q4": -0.03517,
+    "source": "data/derived/analysis/rsi_breakout/results/bucket/main.json#detail.T-sub-N5-eq"
+   },
+   "data_available": "results/bucket 및 정규화 TIME 보유 원장, code/bucket_main.py",
+   "kst_executable": "다음 정규장 시가 22:30/23:30 KST. 주간 기준일 변경에 민감.",
+   "tradingview_feasible": false,
+   "priority": "C",
+   "priority_reason": "연간 수익은 뚜렷하지만 7~10/9 월별을 합치면 손실이며 좁은 7월 급등 사건 의존.",
+   "index_line": 70
+  },
+  {
+   "id": "soxx-sma20-semi-cash",
+   "date": "2026-10-10",
+   "folder": "data/derived/analysis/rsi_breakout",
+   "report": "data/derived/analysis/rsi_breakout/report.md",
+   "instrument": "TIME 미국 보유주 7개, SOXX(신호)",
+   "timeframe": "일봉·주간",
+   "rule": "구 120일 TIME 상위 7주간 모델의 반도체 50% 슬리브를 월요일 결정 종가 SOXX SMA20 미만일 때만 다음 시가부터 현금화.",
+   "orig_verdict": "기각",
+   "dismiss_class": "regime",
+   "dismiss_reason": "1/2~10/9 +214.14%, 7/1~10/9 월별 복리 +17.33%, 10/1~10/9 −1.05%, MDD −14.15%. 낙폭 감소는 7월 한 번, 요일에 민감.",
+   "raw_evidence": {
+    "window": "2026-01-02~10-09",
+    "trades": null,
+    "cum": 2.141404,
+    "mean": null,
+    "win": null,
+    "mdd": -0.14153135,
+    "q4": -0.01049203,
+    "source": "data/derived/analysis/rsi_breakout/results/gate/main.json#grid.live50·soxx_w"
+   },
+   "data_available": "공개 TIME 보유, SOXX 일봉, code/gate_main.py 및 results/gate",
+   "kst_executable": "다음 정규장 시가 22:30/23:30 KST.",
+   "tradingview_feasible": false,
+   "priority": "B",
+   "priority_reason": "7/1~10/9 +17.33%였으나 10/1~9 −1.05%, 기존 바스켓과 결정 요일에 의존.",
+   "index_line": 71
+  },
+  {
+   "id": "rs4-pullback-weekly-entry",
+   "date": "2026-10-13",
+   "folder": "data/derived/analysis/rs_pullback",
+   "report": "data/derived/analysis/rs_pullback/report.md",
+   "instrument": "TIME 기반 구 데스크 주간 7종목",
+   "timeframe": "일봉·주간",
+   "rule": "일봉 상대강도+20일 고점 눌림의 단면과 데스크 신규 편입 대기 T1~T3를 검증. T2는 최근 4거래일 QQQ 대비 −3%p 이하면 다음 시가, 금요일 시가 대체.",
+   "orig_verdict": "기각",
+   "dismiss_class": "sample_posthoc",
+   "dismiss_reason": "T2 +185.3%, 6/1~10/9 +5.75%, 9~10월 +14.31%. 반기 신규 편입 2건, 7월 0건. 강도×눌림 판정은 36개 중 뒤 구간 26위.",
+   "raw_evidence": {
+    "window": "2026-01-02~10-09",
+    "trades": null,
+    "cum": 1.853,
+    "mean": null,
+    "win": null,
+    "mdd": -0.203,
+    "q4": null,
+    "source": "data/derived/analysis/rs_pullback/results/entry_timing.md:11, results/verify_entry_timing.json#desk.T2"
+   },
+   "data_available": "TIME 보유·주식/QQQ 일봉, entry_timing 코드와 검증 JSON",
+   "kst_executable": "신호 다음 개장·금요일 대체 개장 모두 KST 주문 시간 내.",
+   "tradingview_feasible": false,
+   "priority": "C",
+   "priority_reason": "후반 실제 신규 변경 기회는 2건뿐. 포트폴리오 계좌 수익을 눌림 거래의 수익으로 간주할 수 없음.",
+   "index_line": 72
+  },
+  {
+   "id": "five-day-low-3pct",
+   "date": "2026-10-09~11-06",
+   "folder": "data/derived/analysis/box_trade",
+   "report": "data/derived/analysis/box_trade/report.md",
+   "instrument": "급락·변동성 미국 주식 연구 우주 38개, 전방 고정 137개",
+   "timeframe": "1시간 근사·3분 신호·5분 전방",
+   "rule": "이전 5개 정규장 저가의 최저값보다 3% 아래 지정가. 11 ET 전에 체결하면 +2% 지정가, 미체결 및 늦은 체결은 다음 날 한국 08시 첫 시가. 원연구 1시간 근사, 등록 3분, 전방 5분.",
+   "orig_verdict": "닫힘(불합격)",
+   "dismiss_class": "stats",
+   "dismiss_reason": "7~10월 287행 평균 +1.04%, 종목 겹침을 합성한 곡선 +8.2%, MDD −17.7%. 10/9~11/6 별도 137종목 584행 평균 −1.02%, 날짜 군집 초과 t −0.41.",
+   "raw_evidence": {
+    "window": "2026년 7월~10월 초 원연구; 10/9~11/6 전방 584행 평균 −1.02%",
+    "trades": 287,
+    "cum": 0.082,
+    "mean": 0.0104,
+    "win": null,
+    "mdd": -0.177,
+    "q4": null,
+    "source": "data/derived/analysis/box_trade/report.md:31-41,64, data/derived/analysis/box_trade/results/line5d_depth.txt, data/derived/analysis/box_trade/results/verify_intra_B_trades.csv"
+   },
+   "data_available": "결과 거래 원장·등록 명단 및 Alpaca SIP 분봉 재수집, 원 전방은 yfinance 5분봉",
+   "kst_executable": "매수 지정가 사전 입력 가능. 11 ET 분기와 KST 08시 청산 시 세션·시간과 실제 연동 주문 확인 필요.",
+   "tradingview_feasible": true,
+   "priority": "C",
+   "priority_reason": "7~10월 양수 곡선은 겹치는 종목의 합성이고 이후 실제 등록 구간에서 손실.",
+   "index_line": 74
+  },
+  {
+   "id": "mu-green-candle-ratio40",
+   "date": "2026-10-23~25",
+   "folder": "data/derived/analysis/candle_ratio",
+   "report": "data/derived/analysis/candle_ratio/report.md",
+   "instrument": "MU",
+   "timeframe": "연장 포함 40분",
+   "rule": "MU 40분봉 최근 10봉 중 양봉 비율 0.5 경계로 보유·현금, 다음 체결. 진입과 청산은 반대 경계 상태 판정.",
+   "orig_verdict": "기각, 전방 점검 보류",
+   "dismiss_class": "stats",
+   "dismiss_reason": "원안 7/17~9/4 +28.4%, 9/8~10/22 −9.2%; 주문 시간·비용 적용 확인 −18.4%. 동결 전방 중간도 앞 두 기준 실패. 앞 구간 수익만으로 C에 둠.",
+   "raw_evidence": {
+    "window": "2026-07-17~09-04 선정구간 비용 0%, 09-08~10-22 별도 확인 −9.2%",
+    "trades": null,
+    "cum": 0.284,
+    "mean": null,
+    "win": null,
+    "mdd": null,
+    "q4": null,
+    "source": "data/derived/analysis/candle_ratio/report.md:12-22, results/forward_2026-11-20.csv"
+   },
+   "data_available": "MU Alpaca SIP 1분봉으로 40분 집계, 저장된 FORWARD 및 code/forward_check.py",
+   "kst_executable": "원안 절반가량이 수면 중 체결. 08~24시 제한 버전은 후반 비용 0 −15.1%, 10bp −18.4%.",
+   "tradingview_feasible": true,
+   "priority": "C",
+   "priority_reason": "초기 이익과 달리 후반·동결 전방이 약함.",
+   "index_line": 75
+  },
+  {
+   "id": "soxl-soxs-rsi70-fade",
+   "date": "2026-10-29",
+   "folder": "data/derived/analysis/soxl_rsi_fade",
+   "report": "data/derived/analysis/soxl_rsi_fade/report.md",
+   "instrument": "SOXL·SOXS 반대 매수",
+   "timeframe": "정규장 1분",
+   "rule": "SOXL/SOXS 정규장 1분 RSI14 70 상향 교차 때 반대 ETF, 신호 종료 1분 뒤 시가, +1% 지정가 또는 30분 시간 청산.",
+   "orig_verdict": "기각",
+   "dismiss_class": "stats",
+   "dismiss_reason": "9/30~10/28 30행 평균 +0.233643% 편도 $0.01, 목표 20/30, 군집 95% 구간 −0.173~+0.631%, 같은 분 무작위 0.657.",
+   "raw_evidence": {
+    "window": "2026-10-02~10-28 실제 신호일, 편도 $0.01",
+    "trades": 30,
+    "cum": null,
+    "mean": 0.00233643,
+    "win": 0.7,
+    "mdd": null,
+    "q4": 0.00233643,
+    "source": "data/derived/analysis/soxl_rsi_fade/results/events_a.csv#pnl_pct, results/stats.json#criteria.c1_detail"
+   },
+   "data_available": "Alpaca SIP 1분봉 및 code/impl_a.py, 거래 원장 보존",
+   "kst_executable": "서머타임 22:32~24:00 KST 가능. 표준시에는 목표 미도달 뒤 30분 시장 청산이 자정 이후.",
+   "tradingview_feasible": true,
+   "priority": "B",
+   "priority_reason": "거래당 이익 확인, 겹치는 30행과 겨울 시간 청산 제약. q4는 거래당 평균.",
+   "index_line": 78
+  },
+  {
+   "id": "soxs-premarket-gap-fade",
+   "date": "2026-10-30~11-05",
+   "folder": "data/derived/analysis/sox_open_switch",
+   "report": "data/derived/analysis/sox_open_switch/report8.md",
+   "instrument": "SOXS, SOXL 신호",
+   "timeframe": "연장 포함 1분",
+   "rule": "SOXL 08:59 ET 1분봉 종가가 전일 RTH 종가 대비 +5% 이상이면 09:01 SOXS 매수, 09:59 전량 매도.",
+   "orig_verdict": "기각(8차 관찰 후보)",
+   "dismiss_class": "stats",
+   "dismiss_reason": "2026/11/3까지 50회 +44.44%·평균 +0.87%; 7/1 이후 21회 +24.88%·+1.16%; 10/1 이후 4회 +4.22%. 실측 호가. 뒤쪽 평균의 구간이 0 포함.",
+   "raw_evidence": {
+    "window": "2026-07-01~11-03 실측 호가 ask→bid",
+    "trades": 21,
+    "cum": 0.24883282,
+    "mean": 0.01158312,
+    "win": 0.61904762,
+    "mdd": -0.10541539,
+    "q4": 0.04221039,
+    "source": "data/derived/analysis/sox_open_switch/results/premarket_quote_trades.csv#strategy_id=g5_exit0959,quote_valid=True,quote_return_pct; report8.md:29-33"
+   },
+   "data_available": "기존 Alpaca SIP 1분봉·호가 원장, 해당 코드 또는 공용 Alpaca fetch 사용",
+   "kst_executable": "서머타임 22:01~22:59 KST, 표준시 23:01~23:59 KST. 매일 한 번 시간 주문, 전 구간 깨어 있는 시간.",
+   "tradingview_feasible": true,
+   "priority": "A",
+   "priority_reason": "실측 뒤 구간 21회와 양수 복리, 다만 10월 이후는 4회뿐. 원래 관측 전체 50회 +44.44%, MDD −12.27%.",
+   "index_line": 79
+  },
+  {
+   "id": "soxl-close-rsi30",
+   "date": "2026-11-05~08",
+   "folder": "data/derived/analysis/soxl_close_rsi",
+   "report": "data/derived/analysis/soxl_close_rsi/report.md",
+   "instrument": "SOXL",
+   "timeframe": "정규장 3분, 장후 청산",
+   "rule": "SOXL 15:27~15:30 ET 3분 RSI14 ≤30, 15:31 매수·18:00 매도. 별도로 1분 상승 확인 조건 시험.",
+   "orig_verdict": "관찰 후보·채택 안 함",
+   "dismiss_class": "sample_posthoc",
+   "dismiss_reason": "호가 2026 12건 평균 +1.01%, 하반기 3건 +0.73%. 상승 확인 전방 근거와 한국 수동 실행 시간 부족.",
+   "raw_evidence": {
+    "window": "2026년 보고서 동결 시점까지; 실제 후반 3건 평균 +0.73%",
+    "trades": 12,
+    "cum": null,
+    "mean": 0.0101,
+    "win": null,
+    "mdd": null,
+    "q4": null,
+    "source": "data/derived/analysis/soxl_close_rsi/results/quotes_summary.json 및 report.md의 호가 검증"
+   },
+   "data_available": "SOXL SIP 봉 및 Alpaca 실측 호가, 원 fetch 코드",
+   "kst_executable": "15:31 ET 매수와 18:00 ET 매도는 모두 KST 새벽. 시간 자동 주문 없이는 불가.",
+   "tradingview_feasible": true,
+   "priority": "C",
+   "priority_reason": "실측 평균 양수이나 적은 신호, 새벽 체결 두 번 필요.",
+   "index_line": 80
+  },
+  {
+   "id": "time-weekly-name-cap15",
+   "date": "2026-11-05",
+   "folder": "data/derived/analysis/concentration_review_20261105",
+   "report": "data/derived/analysis/concentration_review_20261105/report.md",
+   "instrument": "구 TIME 데스크 7종목",
+   "timeframe": "일봉·주간",
+   "rule": "구 데스크 주간 포트폴리오로 종목 15% 상한, 반도체 및 현금 배분 검토. 월요일 모델 보유를 다음 정규장 시가에 반영.",
+   "orig_verdict": "운영 반영 없음",
+   "dismiss_class": "sample_posthoc",
+   "dismiss_reason": "15% 상한 2026 +124.31%, 6월~11/4 −24.06%, 10월 −17.14%, MDD −32.12%. 전체 양수는 기존 포트폴리오 몫이 크고 동결안은 재현할 양수 후반 없음.",
+   "raw_evidence": {
+    "window": "2026-01-02~11-04 원화, 비용 0%",
+    "trades": null,
+    "cum": 1.2431,
+    "mean": null,
+    "win": null,
+    "mdd": -0.3212,
+    "q4": -0.1714,
+    "source": "data/derived/analysis/concentration_review_20261105/results.json#periods.2026_full.cap15, report.md:7-22"
+   },
+   "data_available": "동결 TIME 스냅샷과 수정 일봉, review.py 및 results.json",
+   "kst_executable": "주간 확인 뒤 다음 정규장 시가 22:30/23:30 KST, 복수 종목 조정 필요.",
+   "tradingview_feasible": false,
+   "priority": "C",
+   "priority_reason": "6월 이후 −24.06%. 15%는 회고 대안이고 종이 검증 대상 20%와 별개, q4는 보고서의 10월 진단.",
+   "index_line": 81
+  },
+  {
+   "id": "time-weekly-new-entry-sma20",
+   "date": "2026-11-08~11",
+   "folder": "data/derived/analysis/ma_entry_filter_20261108",
+   "report": "data/derived/analysis/ma_entry_filter_20261108/report.md",
+   "instrument": "구 TIME 데스크 7종목",
+   "timeframe": "일봉·주간",
+   "rule": "직전 완성 일봉 SMA20 미만이면 기존 포지션은 두고 신규 편입만 보류, 다음 주 재심사. 일봉·4~16시간 확장 점검.",
+   "orig_verdict": "관찰(Pine만)",
+   "dismiss_class": "regime",
+   "dismiss_reason": "SMA20 1~5월 +221.83%, 6/1~11/4 −28.46%, 10/9 이후 −22.65%, MDD −33.54%. 기본 모델의 앞 구간 급등·뒤 구간 손실이 유지됨.",
+   "raw_evidence": {
+    "window": "2026-01-02~11-04 원화",
+    "trades": null,
+    "cum": 1.302262,
+    "mean": null,
+    "win": null,
+    "mdd": -0.335395,
+    "q4": null,
+    "source": "data/derived/analysis/ma_entry_filter_20261108/grid_1_200/summary.csv:22#SMA20"
+   },
+   "data_available": "cross_stock_20261109/inputs 동결 자료 및 grid_review.py",
+   "kst_executable": "전일 완성 일봉을 확인해 다음 정규장 시가 신규 주문을 보류, 기존은 주간대로.",
+   "tradingview_feasible": false,
+   "priority": "C",
+   "priority_reason": "뒤 구간 −28.46%, 10/9 이후 −22.65%. 시험 앞 구간 수익과 9건 보류가 남아 있으나 기본 경로 의존.",
+   "index_line": 82
+  },
+  {
+   "id": "time-weekly-sma2-stock-exit",
+   "date": "2026-11-09",
+   "folder": "data/derived/analysis/ma_entry_filter_20261108/exit_1_200",
+   "report": "data/derived/analysis/ma_entry_filter_20261108/exit_1_200/report.md",
+   "instrument": "구 TIME 데스크 후보 7종목",
+   "timeframe": "일봉·주간",
+   "rule": "구 TIME 7종목 주간 모형에서 전일 종가가 SMA2 아래인 종목만 다음 정규장 시가 전량 매도한다. 신규 후보의 진입에도 동일 필터를 적용하고, 자리와 예산은 원주간 엔진대로 다시 결정한다.",
+   "orig_verdict": "운영 반영 없음",
+   "dismiss_class": "sample_posthoc",
+   "dismiss_reason": "SMA126 계좌 2026 +139.36%, 뒤 −24.26%; 외부 108개 EMA6 +11.07%·뒤 −15.14%. 별도 교차에서도 최근 양수 경로 뒷받침 부족.",
+   "raw_evidence": {
+    "window": "2026-01-02~11-04 원화",
+    "trades": null,
+    "cum": 0.2215,
+    "mean": null,
+    "win": null,
+    "mdd": null,
+    "q4": null,
+    "source": "data/derived/analysis/ma_entry_filter_20261108/exit_1_200/report.md:37 및 summary.csv#SMA2"
+   },
+   "data_available": "상위 연구 cross_stock_20261109/inputs 및 exit_review.py",
+   "kst_executable": "전일 완성 일봉이 SMA2 아래이면 해당 보유만 다음 정규장 시가 청산, 기존 바스켓 일정으로 재검토.",
+   "tradingview_feasible": false,
+   "priority": "C",
+   "priority_reason": "뒤 구간 −11.78%, 뒤 최대낙폭 −17.61% 및 161회 청산. 연구에서 뒤 구간을 보고 고른 값이라 최근 음수와 탐색 의존.",
+   "index_line": 83
+  },
+  {
+   "id": "soxl-close-unfiltered-bracket",
+   "date": "2026-11-11",
+   "folder": "data/derived/analysis/soxl_close_bracket_20261111",
+   "report": "data/derived/analysis/soxl_close_bracket_20261111/report.md",
+   "instrument": "SOXL",
+   "timeframe": "정규장 일봉 종가·1분 청산",
+   "rule": "현금이면 SOXL 정규장 종가 매수, −3% 손절·+2% 익절, 장 첫 시가는 갭을 인정, 같은 분 두 경계에서 손절 우선.",
+   "orig_verdict": "기각",
+   "dismiss_class": "regime",
+   "dismiss_reason": "정규장 비용 0% 전년초~11/10 +60.82%, 7/1 이후 연속 −34.59%; 편도 10bp 전체 +4.72%·뒤 −45.58%. 최근 손실과 새벽 주문 제약.",
+   "raw_evidence": {
+    "window": "2026-01-02~11-10 연속, 비용 0%",
+    "trades": 214,
+    "cum": 0.6082,
+    "mean": null,
+    "win": null,
+    "mdd": null,
+    "q4": null,
+    "source": "data/derived/analysis/soxl_close_bracket_20261111/results/summary.json#models, report.md:85-87"
+   },
+   "data_available": "기존 SOXL SIP 분할조정 1분·일봉 원장 또는 공용 fetch 재수집",
+   "kst_executable": "종가 매수 KST 05:00/06:00. 예약 MOC·체결 후 브래킷 연동 확인 필요.",
+   "tradingview_feasible": true,
+   "priority": "C",
+   "priority_reason": "절대수익은 연중 비용 0%에서 컸지만 7월 이후 −34.59%, 10bp 연 +4.72%로 급감.",
+   "index_line": 84
+  },
+  {
+   "id": "soxl-close-bb1-bracket",
+   "date": "2026-11-18",
+   "folder": "data/derived/analysis/soxl_close_bracket_20261111/filters_20261118",
+   "report": "data/derived/analysis/soxl_close_bracket_20261111/filters_20261118/report.md",
+   "instrument": "SOXL, SOXX·SEIBRO는 조건 입력",
+   "timeframe": "일봉 신호·1분 청산",
+   "rule": "공개된 SEIBRO SOXL 최근 5일 매수 몫이 1년 상위20%이고 SOXX 직전 종가가 60일 고점보다 20% 이상 낮은 BB-1 날에, 현금이면 SOXL 정규장 종가에 매수한다. 이후 정규장 −3% 손절·+2% 익절, 개장 갭은 시가, 같은 분 두 선을 맞으면 손절이다.",
+   "orig_verdict": "기각",
+   "dismiss_class": "sample_posthoc",
+   "dismiss_reason": "BB-1 7/1~11/17 비용 0 +103.02%, 10bp +94.67%·21회, 상승 갭 +2% 상한 −18.05%(10bp). RSI 반등 6회 비용 0 +6.51%, 10bp +5.24%, 10월 −6.62%(10bp). 무필터·H1 선택 SOXX20은 뒤 마이너스.",
+   "raw_evidence": {
+    "window": "2026-07-01~11-17, 정규장 갭 시가 체결 비용 0%",
+    "trades": 21,
+    "cum": 1.03023181,
+    "mean": null,
+    "win": 0.57142857,
+    "mdd": null,
+    "q4": null,
+    "source": "data/derived/analysis/soxl_close_bracket_20261111/filters_20261118/results/metrics.csv#bb1,h2,RTH,open,net0"
+   },
+   "data_available": "Alpaca SIP SOXL/SOXX 및 SEIBRO BB-1 동결 입력, 브래킷 원장",
+   "kst_executable": "종가 진입 KST 05:00/06:00. 신호는 미리 확인 가능하나 종가 예약과 매수 직후 브래킷 연동 미확인.",
+   "tradingview_feasible": false,
+   "priority": "C",
+   "priority_reason": "원래 수익 크지만 모두 사전 등록 이전, 상승 갭 체결 가정에 의존하고 새벽.",
+   "index_line": 85
+  },
+  {
+   "id": "soxl-close-rsi-turn-bracket",
+   "date": "2026-11-18",
+   "folder": "data/derived/analysis/soxl_close_bracket_20261111/filters_20261118",
+   "report": "data/derived/analysis/soxl_close_bracket_20261111/filters_20261118/report.md",
+   "instrument": "SOXL",
+   "timeframe": "1분 신호·정규장 종가",
+   "rule": "SOXL 15:30~15:50 ET의 완성 1분 Wilder RSI14가 30 이하에서 전봉보다 상승한 적이 있고 현금이면 당일 정규장 종가 매수한다. 이후 −3% 손절·+2% 익절, 개장 갭 시가, 같은 분 두 선을 맞으면 손절이다.",
+   "orig_verdict": "기각",
+   "dismiss_class": "sample_posthoc",
+   "dismiss_reason": "BB-1 7/1~11/17 비용 0 +103.02%, 10bp +94.67%·21회, 상승 갭 +2% 상한 −18.05%(10bp). RSI 반등 6회 비용 0 +6.51%, 10bp +5.24%, 10월 −6.62%(10bp). 무필터·H1 선택 SOXX20은 뒤 마이너스.",
+   "raw_evidence": {
+    "window": "2026-07-01~11-17, 비용 0%",
+    "trades": 6,
+    "cum": 0.06508929,
+    "mean": null,
+    "win": 0.5,
+    "mdd": null,
+    "q4": null,
+    "source": "data/derived/analysis/soxl_close_bracket_20261111/filters_20261118/results/metrics.csv:32#rsi_turn,h2,RTH,open,net0"
+   },
+   "data_available": "SIP SOXL 1분·일봉, 필터 및 브래킷 결과 원장",
+   "kst_executable": "15:30~15:50 ET RSI 신호 및 마감 주문은 KST 새벽. 정규장 조건 주문 필요.",
+   "tradingview_feasible": true,
+   "priority": "C",
+   "priority_reason": "월별 10월 −6.62%(10bp), 최고 거래 빼면 −9.63%(10bp). 15:45로 앞당겨도 손실.",
+   "index_line": 85
+  },
+  {
+   "id": "soxx-sma10-five-day-cash",
+   "date": "2026-11-19~20",
+   "folder": "data/derived/analysis/desk_defense_check_20261119",
+   "report": "data/derived/analysis/desk_defense_check_20261119/report.md",
+   "instrument": "TIME 미국 보유 7종목, SOXX 신호",
+   "timeframe": "일봉·주간",
+   "rule": "현행 전환 이전의 TIME 미국 보유 120일 주간 모멘텀 7종목 장부를 사용한다. SOXX 정규장 종가가 SMA10 아래로 첫 진입하면 다음 정규장 시가에 전부 현금으로 전환한다. SOXX 종가가 SMA10 위로 회복하거나 대피가 5거래일에 도달하면 다음 시가에 그날의 모형 바스켓에 복귀한다.",
+   "orig_verdict": "연구 기록만",
+   "dismiss_class": "regime",
+   "dismiss_reason": "SMA10 최대 5일 +260.1%·17회 대피, 9/1~11/17 +1.2%, 하루 지연 +105%; 성격 M2 +243.4%, 7~11월 약 +7%, 10~11월 −23.3%. 큰 사건 의존과 지연 민감.",
+   "raw_evidence": {
+    "window": "2026-01-02~11-17 USD",
+    "trades": null,
+    "cum": 2.600605,
+    "mean": null,
+    "win": null,
+    "mdd": -0.147106,
+    "q4": null,
+    "source": "data/derived/analysis/desk_defense_check_20261119/out/recent_quarter.json#fixed.reentry:E1_R1_wait5_orgate, data/derived/analysis/desk_defense_check_20261119/report.md:130"
+   },
+   "data_available": "desk 모델 TIME 보유 스냅샷, SOXX 일봉, 원 연구 code 및 out",
+   "kst_executable": "종가를 확인한 다음 개장 22:30/23:30 KST. 주문 17회 대피는 바스켓 상태 기준.",
+   "tradingview_feasible": false,
+   "priority": "B",
+   "priority_reason": "9/1~11/17 달러 +1.23%, 원화 −1.82%. 세 대피가 초과 수익 83%, 다음날 체결을 하루 늦추면 연 +105%.",
+   "index_line": 86
+  },
+  {
+   "id": "time-momentum-ic20-reversal",
+   "date": "2026-11-19~20",
+   "folder": "data/derived/analysis/desk_defense_check_20261119",
+   "report": "data/derived/analysis/desk_defense_check_20261119/report.md",
+   "instrument": "TIME 미국 공개 보유주, 7종목씩",
+   "timeframe": "일봉·주간",
+   "rule": "TIME 미국 보유의 주간 120일 모멘텀 7종목 MOM을 기본으로 한다. 매일 120일 순위와 이후 20일 수익의 단면 순위상관 중 이미 성과가 확인된 최근 20개 관측의 이동평균(최소 10개)을 구한다. 음수이면 최근 5일 수익 최하위 7종목 균등·연구 상한의 REV 바스켓을 다음 시가에 선택한다. 0 이상이거나 관측이 모자라면 MOM을 선택한다.",
+   "orig_verdict": "연구 기록만",
+   "dismiss_class": "regime",
+   "dismiss_reason": "SMA10 최대 5일 +260.1%·17회 대피, 9/1~11/17 +1.2%, 하루 지연 +105%; 성격 M2 +243.4%, 7~11월 약 +7%, 10~11월 −23.3%. 큰 사건 의존과 지연 민감.",
+   "raw_evidence": {
+    "window": "2026-01-02~11-17 USD",
+    "trades": null,
+    "cum": 2.433629,
+    "mean": null,
+    "win": null,
+    "mdd": -0.264534,
+    "q4": -0.233,
+    "source": "data/derived/analysis/desk_defense_check_20261119/report.md:293-319, out/recent_quarter.json#fixed.season:M2_h20_K20_REV"
+   },
+   "data_available": "TIME 공개 보유 스냅샷·일봉 및 season_regime_20261119 코드",
+   "kst_executable": "전일 확정 IC 뒤 다음 RTH 시가 22:30/23:30 KST, 여러 종목 동시에 주문.",
+   "tradingview_feasible": false,
+   "priority": "C",
+   "priority_reason": "7~11월 약 +7.3%를 냈지만 실제 상태 전환 3회, 최근 되돌림 한 시즌 의존, 10~11월 −23.3%.",
+   "index_line": 86
+  },
+  {
+   "id": "soxl-ema3-15-touch",
+   "date": "2026-11-20",
+   "folder": "data/derived/analysis/soxl_escape_20261120/lines",
+   "report": "data/derived/analysis/soxl_escape_20261120/lines/report.md",
+   "instrument": "SOXL",
+   "timeframe": "정규장 일봉·1분 손절",
+   "rule": "SOXL 정규장 일봉 종가가 EMA3·15의 위쪽 선보다 높으면 다음 정규장 시가 진입한다. 보유 중 전날 두 EMA의 낮은 쪽 확정값에 정규장 가격이 닿으면 손절한다. 갭이 경계를 건너면 첫 시가, 신규 체결과 청산 순서는 원 엔진과 동일하게 처리한다.",
+   "orig_verdict": "관찰용 지표",
+   "dismiss_class": "sample_posthoc",
+   "dismiss_reason": "일봉 +265.9%, 8/20~11/19 +20.17%, EQ MDD −40.88%, 77 전환은 Pine 패리티 수. 5분 깨어 있는 시간 선정 +199.5%, 10/15~11/19 −9.8%. 9종목 확인에서 두 선 모두 강등.",
+   "raw_evidence": {
+    "window": "2026-01-02~11-19, 원연구 편도 10bp",
+    "trades": null,
+    "cum": 2.659,
+    "mean": null,
+    "win": null,
+    "mdd": -0.4088,
+    "q4": null,
+    "source": "data/derived/analysis/soxl_escape_20261120/lines/results/responsive.json#ranking.0, data/derived/analysis/soxl_escape_20261120/lines/report.md:30-38, data/derived/analysis/exit_broad_20261123/results/broad_per_symbol.csv:1535"
+   },
+   "data_available": "기존 SIP 1분봉, code/fetch.py·responsive.py 및 responsive.json",
+   "kst_executable": "확정 종가 다음 진입은 22:30/23:30 KST. 전일 하단선을 개장 전에 손절, 장중 신규 수동 주문 가정 없음.",
+   "tradingview_feasible": true,
+   "priority": "A",
+   "priority_reason": "2026 +265.9%, 최근 8/20~11/19 +20.17%. 별도 광역 교차에서 36 상태 전환으로도 15왕복 이상 가능. 원 77개는 Pine 전환으로 거래 수가 아님.",
+   "index_line": 88
+  },
+  {
+   "id": "soxl-ext5-ema200-band2",
+   "date": "2026-11-20",
+   "folder": "data/derived/analysis/soxl_escape_20261120/lines",
+   "report": "data/derived/analysis/soxl_escape_20261120/lines/report.md",
+   "instrument": "SOXL",
+   "timeframe": "연장 포함 5분 신호·다음 1분",
+   "rule": "SOXL 연장 포함 5분봉 종가가 EMA200의 0.98배 미만이면 대피, 1.02배 초과면 재매수, 중간은 보유 상태를 유지한다. 다음 1분 시가에 체결하고 표에 쓴 KST 변형은 뉴욕 07시 이후 및 한국 08~24시에 체결할 수 있는 시간만 쓴다.",
+   "orig_verdict": "관찰용 지표",
+   "dismiss_class": "sample_posthoc",
+   "dismiss_reason": "일봉 +265.9%, 8/20~11/19 +20.17%, EQ MDD −40.88%, 77 전환은 Pine 패리티 수. 5분 깨어 있는 시간 선정 +199.5%, 10/15~11/19 −9.8%. 9종목 확인에서 두 선 모두 강등.",
+   "raw_evidence": {
+    "window": "2026-01-02~10-14, 자료 중 한국 시간 제한 성적; 10/15~11/19 −9.8%",
+    "trades": null,
+    "cum": 1.995,
+    "mean": null,
+    "win": null,
+    "mdd": -0.515,
+    "q4": null,
+    "source": "data/derived/analysis/soxl_escape_20261120/lines/results/fast_check.json#variants, data/derived/analysis/soxl_escape_20261120/lines/report.md:13-21"
+   },
+   "data_available": "SOXL Alpaca SIP 연장 1분봉 및 code/fetch.py로 재수집",
+   "kst_executable": "07:00 ET 이후·08~24 KST 체결 가능 시간에만 실행. 정규장으로 미룬 성적은 별도.",
+   "tradingview_feasible": true,
+   "priority": "B",
+   "priority_reason": "선정 구간은 큰 이익, 후반 절대손실. 제한 없는 168회 상태 전환을 제한 버전 거래 수로 옮기지 않음.",
+   "index_line": 88
+  },
+  {
+   "id": "soxx-rth40-ema100-touch",
+   "date": "2026-11-23",
+   "folder": "data/derived/analysis/exit_broad_20261123",
+   "report": "data/derived/analysis/exit_broad_20261123/report.md",
+   "instrument": "SOXX",
+   "timeframe": "정규장 40분·1분 손절",
+   "rule": "SOXX 정규장 40분봉 EMA100의 전날 마지막 완성값을 당일 고정한다. 전일 마지막 40분봉 종가가 EMA 위면 다음 정규장 시가 진입하고, 보유 중 당일 가격이 정적 하단선에 닿으면 손절한다. 갭 통과는 시가로 체결한다.",
+   "orig_verdict": "연구 기록(지표 기본값 유지)",
+   "dismiss_class": "regime",
+   "dismiss_reason": "기본 SOXX 2026 +47.79%, MDD −18.56%, 8/20~11/20 −2.34%. SOXX 비운영 40분 EMA100 +63.13%, 뒤 3개월 +4.34%, 50 상태 전환. 129개 기본 중앙 최근 −7.9%.",
+   "raw_evidence": {
+    "window": "2026-01-02~11-20, 편도 10bp",
+    "trades": null,
+    "cum": 0.63130625,
+    "mean": null,
+    "win": null,
+    "mdd": -0.15163309,
+    "q4": null,
+    "source": "data/derived/analysis/exit_broad_20261123/results/broad_per_symbol.csv:1393#Y26,Q,CONF"
+   },
+   "data_available": "SIP 분할 조정 1분봉, exit40 원진입 및 이 연구 광역 결과",
+   "kst_executable": "전일 확정 40분선으로 개장 전 손절을 걸고, 다음 RTH 시가 22:30/23:30 KST에 진입.",
+   "tradingview_feasible": true,
+   "priority": "A",
+   "priority_reason": "상태 전환 50회와 연중 +63.13%, 8/20 이후 +4.34%. 10/15~11/20 단독 확인은 −1.79%. 40분 경고만 남은 기본 지표와 다른 거래.",
+   "index_line": 89
+  },
+  {
+   "id": "soxl-rth40-ema100-touch",
+   "date": "2026-11-22",
+   "folder": "data/derived/analysis/exit40_20261122",
+   "report": "data/derived/analysis/exit40_20261122/report.md",
+   "instrument": "SOXL",
+   "timeframe": "정규장 40분·1분 손절",
+   "rule": "9종목 RTH 40분 EMA100. 직전 마지막 봉의 EMA를 당일 고정해 저가 접촉 시 손절, 직전 마지막 종가가 선 위면 다음 RTH 시가 재진입.",
+   "orig_verdict": "관찰용 지표(기본값 느린 선으로 되돌림)",
+   "dismiss_class": "sample_posthoc",
+   "dismiss_reason": "SOXL +296.8% 비용10bp, 한국 실행 8/20~11/20 +17.83%, 10/15~11/20 +0.41%. 9종목 중앙 최근 −3.7%, MU −21.0%. 대피 기능을 경고 표시에만 사용.",
+   "raw_evidence": {
+    "window": "2026-01-02~11-20, 원연구 편도 10bp",
+    "trades": null,
+    "cum": 2.9676,
+    "mean": null,
+    "win": null,
+    "mdd": -0.4462,
+    "q4": null,
+    "source": "data/derived/analysis/exit40_20261122/results/grid40.csv#sym=SOXL,i=113,Y26,Q,CONF, data/derived/analysis/mu_40m_market_exit_20261122/report.md"
+   },
+   "data_available": "SOXL Alpaca SIP 1분봉, exit40/code/grid40.py, 교차 연구 KST 모형",
+   "kst_executable": "다음 정규장 시가 22:30/23:30 KST. 손절선 전날 확정, 수면 중 미리 건 손절만 인정.",
+   "tradingview_feasible": true,
+   "priority": "A",
+   "priority_reason": "56 상태 전환, 8/20 이후 +17.83%와 10/15 이후 +0.41%. 9종목 중앙 손실을 이유로 트레이딩 신호에서 제외됨.",
+   "index_line": 90
+  },
+  {
+   "id": "soxl-40m-soxx-new-entry-gate",
+   "date": "2026-11-22",
+   "folder": "data/derived/analysis/mu_40m_market_exit_20261122",
+   "report": "data/derived/analysis/mu_40m_market_exit_20261122/report.md",
+   "instrument": "SOXL, SOXX 시장 상태",
+   "timeframe": "40분·60분·일봉",
+   "rule": "위 40분 SOXL 전략에 SOXX 완성 60분·일봉 EMA10·20 동시 약세 신규 차단, 동시 회복 시 해제, 기존 청산 유지.",
+   "orig_verdict": "연구 기록",
+   "dismiss_class": "sample_posthoc",
+   "dismiss_reason": "KST 모형 선정 +304.43%, 8/20~11/20 +19.01%, 10/15~11/20 +0.41%. 뒤 새 강제 청산은 0건, 9종목 중앙 0%.",
+   "raw_evidence": {
+    "window": "2026-01-02~10-14 KST 선정 구간, 비용 10bp",
+    "trades": null,
+    "cum": 3.0443,
+    "mean": null,
+    "win": null,
+    "mdd": null,
+    "q4": null,
+    "source": "data/derived/analysis/mu_40m_market_exit_20261122/indicator_scores.csv#SOXL rank1 신규 대기; report.md 원신호 표"
+   },
+   "data_available": "공용 SIP 및 원 40분 후보 113번, check_indicator.py 및 SOXX 봉",
+   "kst_executable": "KST 22:30/23:30 진입, 다음 정규장 가능 시각만 사용. 전날 확정 정적 손절.",
+   "tradingview_feasible": true,
+   "priority": "B",
+   "priority_reason": "후반 8/20~11/20 +19.01%, 10/15~11/20 +0.41%. 90행 원신호와 겹치며 추가 필터 효과는 작음.",
+   "index_line": 91
+  },
+  {
+   "id": "soxx-hourly-exit-ema-band",
+   "date": "2026-11-22",
+   "folder": "data/derived/analysis/mu_40m_market_exit_20261122/reentry",
+   "report": "data/derived/analysis/mu_40m_market_exit_20261122/reentry/report.md",
+   "instrument": "기존 SOXL·MU 등 9종목, SOXX 시장 상태",
+   "timeframe": "정규장 일봉·60분",
+   "rule": "종목 일봉 EMA10·20 기본 진입·청산에 SOXX 60분 EMA10·20 약세 강제 청산/복귀 또는 회복 시 1~3일 대기. 직전 확정 상태를 다음 정규장 시가 반영.",
+   "orig_verdict": "연구 기록",
+   "dismiss_class": "regime",
+   "dismiss_reason": "SOXX 시간봉 단독 청산 기존9 중앙 6/1~11/20 +7.9%, 8/20~11/20 +2.1%; 비교10 −5.8%·−3.5%. 짧은 평활·표본에 의존, 두 날짜 대기 일괄안 보류.",
+   "raw_evidence": {
+    "window": "2026-06-01~11-20 기존 9종목 순수익 중앙, 10bp",
+    "trades": null,
+    "cum": 0.079,
+    "mean": null,
+    "win": null,
+    "mdd": null,
+    "q4": null,
+    "source": "data/derived/analysis/mu_40m_market_exit_20261122/reentry/scores.csv 및 report.md의 시장 시간봉 강제 청산 표"
+   },
+   "data_available": "지표 원신호, 9종목 SIP 및 SOXX 10분봉을 60분·일봉으로 집계",
+   "kst_executable": "직전 정규장 마감에 판단, 다음 한국 22:30/23:30 시가. 종목별 실행 가능.",
+   "tradingview_feasible": true,
+   "priority": "B",
+   "priority_reason": "최근 3개월 +2.1%의 종목 중앙값. 비교 10종목 같은 창 −3.5%, 한 자리 백테스트 필요.",
+   "index_line": 92
+  },
+  {
+   "id": "mu-vvix63-wait",
+   "date": "2026-11-22",
+   "folder": "data/derived/analysis/mu_40m_market_exit_20261122/vix",
+   "report": "data/derived/analysis/mu_40m_market_exit_20261122/vix/report.md",
+   "instrument": "MU, SOXX 및 CBOE VVIX 신호",
+   "timeframe": "정규장 일봉·60분",
+   "rule": "종목 일봉 EMA10·20과 SOXX 시간·일봉 동시 약세 신규 차단. VVIX 직전 63일 80백분위 이상 차단, 연속 2종가 아래로 풀림.",
+   "orig_verdict": "연구 기록·VVIX 관찰 후보",
+   "dismiss_class": "sample_posthoc",
+   "dismiss_reason": "MU 6/1~11/20 +16.23%, 기존9 중앙 −6.04%, 최근 3개월 0%. 78개 검토, 추가 거름 7회가 신호일 3개에 집중.",
+   "raw_evidence": {
+    "window": "2026-06-01~11-20, 10bp",
+    "trades": null,
+    "cum": 0.1623,
+    "mean": null,
+    "win": null,
+    "mdd": null,
+    "q4": null,
+    "source": "data/derived/analysis/mu_40m_market_exit_20261122/vix/scores.csv#MU 및 report.md VVIX 고정 선택"
+   },
+   "data_available": "CBOE 일봉 VVIX, SOXX/MU Alpaca SIP, 원 고정 입력과 scores.csv",
+   "kst_executable": "신호는 전일에 확정하고 22:30/23:30 KST 정규 시가 진입.",
+   "tradingview_feasible": true,
+   "priority": "C",
+   "priority_reason": "엄격한 뒤 구간 19종목 다수 변화 없음. 별도 차단은 총 세 신호일, 최근 3개월 그룹 중앙 0%.",
+   "index_line": 93
+  },
+  {
+   "id": "opening-shock-0940-tp2",
+   "date": "2026-10-08~10",
+   "folder": "data/derived/analysis/premarket_shock",
+   "report": "data/derived/analysis/premarket_shock/report.md",
+   "instrument": "미국 전일 대비 −7% 급락 연구 우주",
+   "timeframe": "정규장 5분, 확인 1분",
+   "rule": "미국 급락 연구에서 09:40 ET 종료 5분봉 종가가 전일 종가 대비 −7% 이하인 종목을 그 봉 종가에 한 번 매수한다. +2% 지정가로 팔고 미체결이면 다음 정규장 시가에 청산한다. 같은 날 복수 종목 신호는 원본 행 별도이며 다음 단계 한 자리 회계에서 걸러야 한다.",
+   "orig_verdict": "기각",
+   "dismiss_class": "sample_posthoc",
+   "dismiss_reason": "고정시각 뒤 평균 +0.33~+0.55%, 두 급반등 날 제거 시 −0.2~−0.8%; 6개 지지선+3% 및 장종일 저점−1% 손절 평균 +0.44/+0.44/+0.31%(75~83행). 장초 체결 가능성 별도.",
+   "raw_evidence": {
+    "window": "2026년 뒤 창(9~10월), 09:40 ET 5분봉",
+    "trades": 180,
+    "cum": null,
+    "mean": 0.00546046,
+    "win": null,
+    "mdd": null,
+    "q4": null,
+    "source": "data/derived/analysis/premarket_shock/results/timeslot.csv#win=뒤,bar=5,t=580,+2%, data/derived/analysis/premarket_shock/report.md:299-326"
+   },
+   "data_available": "연구 우주와 SIP 1·5분봉, results/timeslot.csv",
+   "kst_executable": "신호 22:40/23:40 KST. +2% 지정가 유지, 미체결은 다음 깨어 있는 시가 대응. 신호 봉 종가 체결 지연 점검.",
+   "tradingview_feasible": true,
+   "priority": "B",
+   "priority_reason": "앞 133행 +0.1797%, 뒤 180행 +0.5460%. 여러 종목 같은 날에 집중하고 급반등 이틀 제외 시 손실.",
+   "index_line": 95
+  },
+  {
+   "id": "opening-shock-six-supports",
+   "date": "2026-10-08~10",
+   "folder": "data/derived/analysis/premarket_shock",
+   "report": "data/derived/analysis/premarket_shock/report.md",
+   "instrument": "미국 급락주 연구 우주",
+   "timeframe": "정규장 5분, 교차 3분",
+   "rule": "정규장 5분봉에서 좌우 15분 피벗을 확인하고 0.5% 폭으로 합친다. 당일 피벗은 오른쪽 15분이 지나야 반영한다. 확인된 선이 그 봉까지의 당일 최고가 이하고 종가보다 0.2% 넘게 위일 때 붕괴로 세어, 09:45 이상 11:00 ET 미만 전일 대비 −7% 이하이며 처음 6개가 무너진 봉 종가에 매수한다. +3% 지정가와 진입까지의 당일 저가 −1% 손절을 정규장 내내 적용하며 나머지는 원연구처럼 다음 정규장 시가에 청산한다.",
+   "orig_verdict": "기각",
+   "dismiss_class": "sample_posthoc",
+   "dismiss_reason": "고정시각 뒤 평균 +0.33~+0.55%, 두 급반등 날 제거 시 −0.2~−0.8%; 6개 지지선+3% 및 장종일 저점−1% 손절 평균 +0.44/+0.44/+0.31%(75~83행). 장초 체결 가능성 별도.",
+   "raw_evidence": {
+    "window": "2026년 앞5/뒤5/뒤3; 뒤 5분 평균",
+    "trades": 83,
+    "cum": null,
+    "mean": 0.0044,
+    "win": 0.42,
+    "mdd": null,
+    "q4": null,
+    "source": "data/derived/analysis/premarket_shock/results/supports.txt:440-443"
+   },
+   "data_available": "SIP 1·3·5분, code/supports.py와 원 연구 우주",
+   "kst_executable": "11 ET 전 주문은 여름까지만 전부 해당, 겨울은 10 ET 이전만. 미리 걸고 유지하는 손절 지원 확인 필요.",
+   "tradingview_feasible": true,
+   "priority": "B",
+   "priority_reason": "뒤 두 봉 창 +0.44/+0.31%, 75~83행. 장시간 손절과 매도 미끄러짐, 120칸 선택 의존.",
+   "index_line": 95
+  },
+  {
+   "id": "time-trend-grade-weekly-buffer",
+   "date": "2026-10-12",
+   "folder": "data/derived/analysis/trend_grade",
+   "report": "data/derived/analysis/trend_grade/report.md",
+   "instrument": "TIME 등 당시 펀드 공개 미국 보유",
+   "timeframe": "일봉 점수·주간 리밸런싱",
+   "rule": "공개 보유 종목 대상 일봉 E14의 C/SMA200, C/SMA50, C/252일 최고가, Clenow126 단면 백분위 평균을 10일 평활. 주말 S 편입, S·A는 유지, B 이하/등급 소실은 이탈. 상승 배열 종가>SMA50>SMA200 관문, 다음 주 첫 시가 동일 비중 조정.",
+   "orig_verdict": "부분 채택",
+   "dismiss_class": "regime",
+   "dismiss_reason": "a1 주간 BUF 2026 +87.89%, 6/8~10/5 +4.56%, 연 MDD −33.65%. 주기별 우위는 구별되지 않았고 주간 등급·일정만 부분 채택.",
+   "raw_evidence": {
+    "window": "동결된 2026 완주 주간 구간, 비용 0%",
+    "trades": null,
+    "cum": 0.8789,
+    "mean": null,
+    "win": null,
+    "mdd": -0.3365,
+    "q4": null,
+    "source": "data/derived/analysis/trend_grade/cadence/results_cadence.json#rows.name=a1|W|BUF,windows.y2026,back"
+   },
+   "data_available": "원 패널과 공개 보유 PDF·code_cadence.py",
+   "kst_executable": "지난 주말 확정 점수를 다음 미국 정규장 시가에 반영. 복수 종목 동시 거래.",
+   "tradingview_feasible": false,
+   "priority": "B",
+   "priority_reason": "6/8~10/5 17주 +4.56%. 주기별 우위는 불명확했고 거래 모델은 운영 채택되지 않음.",
+   "index_line": 96
+  },
+  {
+   "id": "four-funds-uptrend-top6",
+   "date": "2026-10-12",
+   "folder": "data/derived/analysis/fund_expand",
+   "report": "data/derived/analysis/fund_expand/report.md",
+   "instrument": "TIME 및 KoAct 로봇·바이오·치매의 미국 주식",
+   "timeframe": "일봉·주간/월간",
+   "rule": "TIME 미국 주식과 KoAct 로봇·바이오·치매 펀드의 당시 공개 보유를 합친다. 직전 종가>SMA50>SMA200인 종목 가운데 E14 점수(C/SMA200, C/SMA50, C/252일 최고가, Clenow126의 단면 백분위 평균을 10일 평활) 상위 6종목을 매주 첫 정규장 시가에 동일 비중으로 보유한다. 다음 주에 새 선정 목록으로 재조정한다.",
+   "orig_verdict": "기각",
+   "dismiss_class": "sample_posthoc",
+   "dismiss_reason": "U4 상위 6 대조 1~5월 +79.0%, 6~10월 +30.6%; 사후 대조이고 정렬 기준일의 착시를 정정. 기본 120일 상위7 후반 −7.9%.",
+   "raw_evidence": {
+    "window": "2026-01~10월, U4 검증에 쓴 혼합 갱신",
+    "trades": null,
+    "cum": 1.414,
+    "mean": null,
+    "win": null,
+    "mdd": -0.224,
+    "q4": null,
+    "source": "data/derived/analysis/fund_expand/results/control.json#U4.y2026.top6,U4.back.top6; report.md:71-83"
+   },
+   "data_available": "소스별 주간 TIME·월말 공개 펀드 PDF, 원 보유 캐시와 code/control.py",
+   "kst_executable": "공개 확인 이후 다음 미국 시가. 외부 펀드 명단 수집 필요.",
+   "tradingview_feasible": false,
+   "priority": "B",
+   "priority_reason": "6~10월 +30.6%로 크지만 여러 보유 주기와 사후 대조. Q4 단독 원래 수익 미확인.",
+   "index_line": 97
+  },
+  {
+   "id": "seibro-soxl-sell-residual",
+   "date": "2026-11-04",
+   "folder": "data/derived/analysis/seibro_bottoms",
+   "report": "data/derived/analysis/seibro_bottoms/report.md",
+   "instrument": "SOXX, SEIBRO SOXL 매도액",
+   "timeframe": "일봉",
+   "rule": "SOXX 하락 상태에서 공개된 SOXL 최근 5일 매도 가격 메아리 확장 표준화 잔차 ≥0.5, SOXX 10세션 관측.",
+   "orig_verdict": "기각",
+   "dismiss_class": "stats",
+   "dismiss_reason": "2026 14행 10일 평균 +5.056%, 78.57% 양수. 2개 사건 군집, 14행 중 10행은 9월 중순, p=0.11765.",
+   "raw_evidence": {
+    "window": "2026-01-02~10-30, 10세션 결과",
+    "trades": 14,
+    "cum": null,
+    "mean": 0.05056,
+    "win": 0.78571,
+    "mdd": null,
+    "q4": null,
+    "source": "data/derived/analysis/seibro_bottoms/results/timing/rules.csv:6 및 results/verify_timing.md"
+   },
+   "data_available": "SEIBRO 결제·판매 기록과 SOXX 일봉, 원 시간 지연 재현",
+   "kst_executable": "공개 시각부터 가능. 원보고서의 시점 정의를 복원하고 다음 개장 체결 재판정 필요.",
+   "tradingview_feasible": false,
+   "priority": "C",
+   "priority_reason": "14일 중 10일이 9월 국면이고 두 사건뿐. 가격 메아리 모형을 바꾸면 근거 약화.",
+   "index_line": 103
+  },
+  {
+   "id": "seibro-soxs-one-day-top20",
+   "date": "2026-11-05~21",
+   "folder": "data/derived/analysis/seibro_bottoms",
+   "report": "data/derived/analysis/seibro_bottoms/report4.md",
+   "instrument": "SOXX, SEIBRO SOXS 매수액",
+   "timeframe": "일봉",
+   "rule": "SEIBRO SOXS 당일 총매수 USD를 같은 원거래일을 포함한 최근 250 미국 세션 분포의 80백분위와 비교한다. 상위 20%가 공개되고 난 뒤 다음 미국 정규장 SOXX 시가에 매수하고 진입 포함 10번째 세션 종가에 청산한다. 같은 공개일은 최신 미국 원거래일을 우선한다.",
+   "orig_verdict": "연구 기록",
+   "dismiss_class": "sample_posthoc",
+   "dismiss_reason": "2026 35건 평균 +6.99%, 7~11월 9행 +2.32%, 사건 5개 −1.06%, 10월 이후 1건 −13.30%. 일별 시그널은 서로 겹침.",
+   "raw_evidence": {
+    "window": "2026-07-01~11월 동결, 10세션 완료 일별",
+    "trades": 9,
+    "cum": null,
+    "mean": 0.0232,
+    "win": 0.667,
+    "mdd": null,
+    "q4": -0.133,
+    "source": "data/derived/analysis/seibro_bottoms/report4.md 하반기 표 및 results/soxs_multiyear/daily.csv"
+   },
+   "data_available": "SEIBRO 동결 daily.csv 및 SOXX 일봉, 공개 시점 프록시 보존",
+   "kst_executable": "다음 정규장 진입 가능. 10번째 세션 종가 자정 후, 예약 또는 다음 시가 변형 추가 시험 필요.",
+   "tradingview_feasible": false,
+   "priority": "C",
+   "priority_reason": "2026 전체 35행 +6.99%, 후반 독립 사건 5개 평균 −1.06%, 4분기 1회. q4는 1거래 평균.",
+   "index_line": 104
+  },
+  {
+   "id": "seibro-soxs-top20-dd10",
+   "date": "2026-11-08",
+   "folder": "data/derived/analysis/seibro_bottoms/recheck_20261108",
+   "report": "data/derived/analysis/seibro_bottoms/recheck_20261108/report.md",
+   "instrument": "SOXX, SEIBRO SOXS 매수액",
+   "timeframe": "일봉",
+   "rule": "SEIBRO SOXS 당일 총매수 USD를 같은 원거래일을 포함한 최근 250 미국 세션 분포의 80백분위와 비교한다. 상위 20%가 공개되고 난 뒤 다음 미국 정규장 SOXX 시가에 매수하고 진입 포함 10번째 세션 종가에 청산한다. 같은 공개일은 최신 미국 원거래일을 우선한다. 추가로 진입 직전 SOXX 종가가 최근 60세션 최고 종가보다 10% 이상 낮아야 하고, 매수 순위에 최소 유효 120개를 요구한다.",
+   "orig_verdict": "연구 기록",
+   "dismiss_class": "sample_posthoc",
+   "dismiss_reason": "2026년 7월 이후 8행 +4.27%, 승률 75%, 4개 사건 +2.0%. 동결 표의 11월 두 행은 미청산.",
+   "raw_evidence": {
+    "window": "2026-07-01~동결, 10세션 완료 일별",
+    "trades": 8,
+    "cum": null,
+    "mean": 0.0427,
+    "win": 0.75,
+    "mdd": null,
+    "q4": null,
+    "source": "data/derived/analysis/seibro_bottoms/recheck_20261108/results/canonical_H2_daily.csv 및 report.md 결제·거래 원장"
+   },
+   "data_available": "상위 폴더 results/soxs_multiyear/daily.csv로 복원, 원 SEIBRO 공개 캘린더",
+   "kst_executable": "개장은 22:30/23:30 KST. 10번째 종가 청산 자정 이후, 예약 주문 여부 확인.",
+   "tradingview_feasible": false,
+   "priority": "C",
+   "priority_reason": "독립 사건 4개 +2.0%, 늦게 발생한 두 사건 미청산, 필터를 사후 선택.",
+   "index_line": 105
+  },
+  {
+   "id": "seibro-top50-net-sell-x2",
+   "date": "2026-11-11",
+   "folder": "data/derived/analysis/bottom_zone_20261111",
+   "report": "data/derived/analysis/bottom_zone_20261111/report_A.md",
+   "instrument": "SOXX·SEIBRO 미국 Top50",
+   "timeframe": "일봉",
+   "rule": "일봉 SOXX 하락 상태에서 공개된 한국 수급과 공포탐욕·가격·뉴스. X2는 전체 Top50 순매수 최근 5일 합 음수, S1L은 SOXS 매수 몫 낮음.",
+   "orig_verdict": "기각",
+   "dismiss_class": "stats",
+   "dismiss_reason": "X2 하반기 11일 평균 20세션 +4.1%, 사건으로 2026 5개 +3.1%; S1L H2 +1.2%, 2026 사건 10개 +5.6%. 7개 판정 Holm 불통과.",
+   "raw_evidence": {
+    "window": "2026H2, 일별 20세션 관측",
+    "trades": 11,
+    "cum": null,
+    "mean": 0.041,
+    "win": null,
+    "mdd": null,
+    "q4": null,
+    "source": "data/derived/analysis/bottom_zone_20261111/report_A.md:56-57,102-113, data/derived/analysis/bottom_zone_20261111/results/events_A.csv#X2,R20"
+   },
+   "data_available": "results/events_A.csv와 요약, SEIBRO 공개·SOXX 원 일봉",
+   "kst_executable": "시가 진입 가능, 20번째 종가가 새벽이어서 사전 종가 주문 또는 다음 시가 검증 필요.",
+   "tradingview_feasible": false,
+   "priority": "C",
+   "priority_reason": "겹친 일별 행. 2026 사건 5개로 축소하면 +3.1%이며 가격 짝과 바닥 적중 같음.",
+   "index_line": 106
+  },
+  {
+   "id": "soxx-bb1-first-signal-20d",
+   "date": "2026-11-12",
+   "folder": "data/derived/analysis/bottom_zone_20261111/belt",
+   "report": "data/derived/analysis/bottom_zone_20261111/belt/report_belt.md",
+   "instrument": "SOXX, SEIBRO SOXL 매수 몫",
+   "timeframe": "일봉",
+   "rule": "신호 직전 SOXX 60일 고점 대비 −20% 이하이고, 공개된 SEIBRO 한국인 매수 중 SOXL 최근 5일 몫이 직전 1년 상위20%면 SOXX 시가 진입·20세션 종가까지 평가.",
+   "orig_verdict": "§17 BB-1 등재",
+   "dismiss_class": "sample_posthoc",
+   "dismiss_reason": "2026 19/22는 바닥 벨트 적중. 독립 7/20·8/21 진입은 실제 +3.1%·+0.9%, 11/5 미완료. 19,649개 사후 검사 후 임시 등재, 12/8 제거.",
+   "raw_evidence": {
+    "window": "2026H2의 BB-1 첫 신호 완료 2개, 11월 1개 진행 중",
+    "trades": 2,
+    "cum": null,
+    "mean": 0.02,
+    "win": 1,
+    "mdd": null,
+    "q4": null,
+    "source": "data/derived/analysis/bottom_zone_20261111/belt/report_belt.md:46-54 및 results/top_2026.csv"
+   },
+   "data_available": "SEIBRO 5일 매수 몫과 SOXX 일봉 동결 자료, belt/code",
+   "kst_executable": "공개 값 확인 뒤 SOXX 정규장 시가에 매수. 20번째 종가 새벽에 예약 주문 지원 확인.",
+   "tradingview_feasible": false,
+   "priority": "C",
+   "priority_reason": "첫 사건 2개 +3.1%·+0.9%; 반복 일수 22일을 거래 수로 세지 않음. 지표는 철회됐으며 85행 SOXL 브래킷과는 다른 대상·청산.",
+   "index_line": 107
+  },
+  {
+   "id": "soxx-pb-reentry-first",
+   "date": "2026-10-25",
+   "folder": "data/derived/analysis/news_turning_points_20261025",
+   "report": "data/derived/analysis/news_turning_points_20261025/README.md",
+   "instrument": "SOXX",
+   "timeframe": "일봉",
+   "rule": "헤지펀드 PB 노트의 매수 복귀·숏 청산 R 기사 뒤 다음 SOXX 정규장 시가→5번째 장 종가. D·T·S도 평가.",
+   "orig_verdict": "연구 기록",
+   "dismiss_class": "sample_posthoc",
+   "dismiss_reason": "2026 R 3건 평균 약 +0.23%, 2/3 양수; 예시 7/31 진입 +1.03%. 원표본 사후 사례와 공개 채점 제한.",
+   "raw_evidence": {
+    "window": "2026년 동결된 R 3개 완료",
+    "trades": 3,
+    "cum": null,
+    "mean": 0.0022627,
+    "win": 0.66666667,
+    "mdd": null,
+    "q4": null,
+    "source": "data/derived/analysis/news_turning_points_20261025/event_outcomes.csv#year=2026,family=R,keep=True,SOXX_r5"
+   },
+   "data_available": "event_outcomes.csv, 공개 원문·시각과 SOXX 조정 일봉",
+   "kst_executable": "다음 개장 22:30/23:30 가능, 5일 종가 청산 자정 후. 예약 또는 다음 시가 검증 필요.",
+   "tradingview_feasible": false,
+   "priority": "C",
+   "priority_reason": "하반기 완료 1개 +1.03%뿐이고 2026 평균 +0.23%.",
+   "index_line": 108
+  },
+  {
+   "id": "soxx-pb-reentry-ten-day",
+   "date": "2026-10-26",
+   "folder": "data/derived/analysis/pb_flow_census_20261026",
+   "report": "data/derived/analysis/pb_flow_census_20261026/README.md",
+   "instrument": "SOXX",
+   "timeframe": "일봉",
+   "rule": "공개 보도 PB 전수 원장 H2 R(실제 매수 복귀·숏 상환) 뒤 다음 SOXX 정규장 시가→10번째 세션 종가.",
+   "orig_verdict": "연구 기록",
+   "dismiss_class": "stats",
+   "dismiss_reason": "SOXX 2026 R 전체 n=19 +3.00%, 첫 사례 13 +3.50%, GS 11 +6.27%. 원 주통계는 대조와 차이 불명확, 최근 독립 건수 제한.",
+   "raw_evidence": {
+    "window": "2026년 완료 R 전체, 10세션",
+    "trades": 19,
+    "cum": null,
+    "mean": 0.03001032,
+    "win": 0.68421053,
+    "mdd": null,
+    "q4": null,
+    "source": "data/derived/analysis/news_followup/results/n4h14_cells.csv:1158#H2,10,all,SOXX,A,2026"
+   },
+   "data_available": "PB 기사 census.csv 및 news_followup 동결 분류 원장, SOXX 일봉",
+   "kst_executable": "다음 개장 진입 가능하나 10일 종가 새벽. 예약 또는 다음 시가 검증 필요.",
+   "tradingview_feasible": false,
+   "priority": "B",
+   "priority_reason": "19행이 8개 날짜 군집. 2026 GS 하위 11개 +6.27%지만 규칙 탐색 후유증과 적은 독립 횟수.",
+   "index_line": 109
+  },
+  {
+   "id": "soxx-pb-extreme-selling-d20",
+   "date": "2026-10-26",
+   "folder": "data/derived/analysis/news_followup",
+   "report": "data/derived/analysis/news_followup/report.md",
+   "instrument": "SOXX",
+   "timeframe": "일봉",
+   "rule": "PB 노트 극단 매도 G3(비교기간 5년 이상), R G2, C3(30거래일 내 T 뒤 D) 공개 다음 SOXX 개장→20일 종가.",
+   "orig_verdict": "연구 기록",
+   "dismiss_class": "sample_posthoc",
+   "dismiss_reason": "2026 G3 3/3 평균 +34.7%, G2 19건 +2.8%; C3 7~8월 5건 −1.6% 대 2~5월 7건 +21.9%. 장세·사건 집중.",
+   "raw_evidence": {
+    "window": "2026년 동결 G3, 20세션",
+    "trades": 3,
+    "cum": null,
+    "mean": 0.347,
+    "win": 1,
+    "mdd": null,
+    "q4": null,
+    "source": "data/derived/analysis/news_followup/results/n5_cells.csv#G3 및 report.md:82-87"
+   },
+   "data_available": "PB 기사 원문·공개시각 동결 데이터, SOXX 조정 일봉 및 n5 코드",
+   "kst_executable": "개장 진입 가능. 20번째 종가 새벽, 21일째 개장 대안은 원연구에서 별도 기록.",
+   "tradingview_feasible": false,
+   "priority": "C",
+   "priority_reason": "2026 3건과 봄 반등에 집중. Q4 성적 미확인.",
+   "index_line": 110
+  },
+  {
+   "id": "soxx-eight-percent-low-recovery",
+   "date": "2026-10-26~28",
+   "folder": "data/derived/analysis/bottom_confirm",
+   "report": "data/derived/analysis/bottom_confirm/report.md",
+   "instrument": "SOXX",
+   "timeframe": "일봉",
+   "rule": "SOXX 일봉 하락 국면의 현재 저점 대비 +8% 회복 첫 신호, 다음 정규장 시가→20세션. 기존 +7% 감지기는 별도.",
+   "orig_verdict": "바닥 감지기 정의로 채택(§13.6)",
+   "dismiss_class": "sample_posthoc",
+   "dismiss_reason": "F1 up8 2026H2 완료 3건 +1.486%, 승률 1/3, 대조 +6.687%. 운영 +7% 정의는 폐지됐으며 2026 7건 −2.41%, H2 −8.86%.",
+   "raw_evidence": {
+    "window": "2026H2, 20세션 완료",
+    "trades": 3,
+    "cum": null,
+    "mean": 0.01486399,
+    "win": 0.33333333,
+    "mdd": null,
+    "q4": null,
+    "source": "data/derived/analysis/bottom_confirm/results/f1_SOXX_summary.csv:17#up8,2026H2,r20"
+   },
+   "data_available": "SOXX 일봉, results/f1_SOXX_summary.csv 및 bc_lib 재현",
+   "kst_executable": "진입 22:30/23:30 KST, 20세션 청산은 원 모형 체결 확인 및 예약 검증 필요.",
+   "tradingview_feasible": true,
+   "priority": "C",
+   "priority_reason": "하반기 1승 2패. 가격 짝 평균 +6.69%이고 과거 운영하던 +7% 감지와 별개.",
+   "index_line": 111
+  },
+  {
+   "id": "soxx-analyst-double-downgrade-dd10",
+   "date": "2026-11-11",
+   "folder": "data/derived/analysis/bottom_zone_20261111",
+   "report": "data/derived/analysis/bottom_zone_20261111/report_B.md",
+   "instrument": "SOXX, 반도체 sell-side 보도",
+   "timeframe": "일봉",
+   "rule": "SOXX 60일 고점 대비 −10% 이하인 하락 상태에서 서로 다른 2기관 이상이 5세션 이내 하향 또는 목표가 하향을 냈을 때 최초 인지 다음 정규장 시가에 매수한다. 다음 4세션 중복 금지, 공개 시각이 확인된 09:30 ET 이전 보도만 같은 날 시가 허용, 진입 포함 20번째 세션 종가 청산.",
+   "orig_verdict": "기각",
+   "dismiss_class": "sample_posthoc",
+   "dismiss_reason": "2026 H-D 5신호, 완료 20일 3건 평균 +17.1%; H2 완료 9/17 한 건. H-U는 20일 2건 −5.1%. 사후 분기이며 검열이 큼.",
+   "raw_evidence": {
+    "window": "2026년 완료 H-D 20세션",
+    "trades": 3,
+    "cum": null,
+    "mean": 0.171,
+    "win": null,
+    "mdd": null,
+    "q4": null,
+    "source": "data/derived/analysis/bottom_zone_20261111/report_B.md:66-81 및 news/v2/results/calls_with_prices.csv"
+   },
+   "data_available": "보도 동결 원장, SOXX 일봉 및 공개 지연 코드",
+   "kst_executable": "다음 정규장 시가 진입 가능, 20일 종가는 새벽에 예약 지원 확인 필요.",
+   "tradingview_feasible": false,
+   "priority": "C",
+   "priority_reason": "하향 원신호 5개 중 3개 완료. 최근 분기 진입들은 20일 미완료. 시간 창과 기관 표본이 작음.",
+   "index_line": 112
+  },
+  {
+   "id": "finviz-ma29-39-174",
+   "date": "2026-11-22",
+   "folder": "data/derived/analysis/finviz_fine_ma_20261122",
+   "report": "data/derived/analysis/finviz_fine_ma_20261122/report.md",
+   "instrument": "60일 잔차 전략과 FINVIZ 미국 상위 7 바스켓, SOXX 신호",
+   "timeframe": "일봉·월간",
+   "rule": "§3.2의 재무·유동성 스크리너에서 이동평균만 29·39·174일로 바꾼다. 미국 보통주에서 종가>SMA39 및 SMA174, SMA29>SMA39, 부채/자본<1 및 나머지 §3.2 조건을 만족한 종목을 월말 상대거래량 순으로 최대 7개 선정한다. SOXX 종가가 SMA100 아래로 내려가면 다음 정규장 시가에 바스켓, 선을 회복하면 같은 시점에 60일 잔차 주간 포트폴리오에 복귀한다.",
+   "orig_verdict": "규칙 변경 없음",
+   "dismiss_class": "sample_posthoc",
+   "dismiss_reason": "2026 +183.1%, 7/1 이후 −19.7%, 10/1~11/18 +9.5%, 7월 이후 MDD −27.0%. 2310개 미세 격자, 하루 지연 4분기 +5.4%, 현재 30·40·175는 별개.",
+   "raw_evidence": {
+    "window": "2026-01-02~11-18, 원화 편도 10bp",
+    "trades": null,
+    "cum": 1.831,
+    "mean": null,
+    "win": null,
+    "mdd": null,
+    "q4": 0.095,
+    "source": "data/derived/analysis/finviz_fine_ma_20261122/summary.json 및 report.md:13"
+   },
+   "data_available": "finviz_trends_20261120 정규화 재무·가격 입력, SOXX·잔차 원장",
+   "kst_executable": "월말 확정 재무·종가, 다음 RTH 22:30/23:30 KST에 바스켓 변경.",
+   "tradingview_feasible": false,
+   "priority": "C",
+   "priority_reason": "7월 이후 −19.7%, 10월 이후 +9.5%가 열린 대피에 집중. 2310개 사후 격자와 하루 지연 시 효과 약화.",
+   "index_line": 120
+  }
+ ],
+ "notes": [
+  "원래 수익은 보고서·원장에 보존된 투자 경로 또는 거래 수익에서 대조군 수익을 빼지 않은 값이다. 각 수치는 소수 비율(0.01=+1%)이다. 기존 비용 전 값이 확인되면 사용했고 다른 경우 창에 비용이나 실측 호가를 표시했다.",
+  "q4는 10월 이후 확보된 창의 원래 수익이다. 거래별 평균이나 10월 진단을 넣은 경우 해당 후보에 명기했다. 8월부터의 석 달과 10월 중순부터의 검증은 최근 구간 설명에 별도로 썼다. 종목별 기간 수익의 중앙값과 겹치는 사건의 평균을 단일 계좌 복리와 구분했다.",
+  "trades는 실제 완료 수 또는 원 연구의 사건 행 수이며, 포트폴리오 전환 수만 확인한 경우에는 null이다. 여러 종목·기간이 겹친 집계는 2단계에서 한 자리로 다시 계산해야 한다. 동일한 40분 EMA100 규칙의 SOXL과 SOXX 결과는 서로 다른 거래 대상이며 합산하면 독립 검증 횟수가 아니다.",
+  "장중 정적 손절을 사전에 걸 수 있는 후보와 시간 시장 청산을 새로 내야 하는 후보를 구별했다. Pine에서 신호 구현이 가능한 경우에도 증권사 자동 체결을 검증한 것은 아니다."
+ ]
+}
