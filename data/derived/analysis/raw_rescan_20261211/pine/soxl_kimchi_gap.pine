@@ -8,7 +8,7 @@
 // 연구는 09:44에 양쪽 봉을 요구했다. 지표는 진입 때 이 미래 조건을 사용하지 않는다.
 // SOXS 청산 봉이 빠지면 이후 첫 실제 봉 시가에 청산한 것으로 본다(연구 범위 밖).
 // 실시간 교차 종목 봉은 공급 지연·정정에 따라 재로딩 후 과거 봉과 다를 수 있다.
-indicator("SOXL 김칫국 마셨다", shorttitle="김칫국", overlay=true, max_labels_count=500)
+indicator("프리장에 속지마 SOXS 가자", shorttitle="속지마", overlay=true, max_labels_count=500)
 
 const string ET = "America/New_York"
 const string KST = "Asia/Seoul"
@@ -178,7 +178,7 @@ if enabled and barstate.isconfirmed
         else
             preview := true
             dayState := "갭 통과 · 진입 봉 확인 대기"
-            alert("SOXL 김칫국 " + f_pct(fixedGap, "+0.0;-0.0") + "(" + f_price(judgeClose) + ") → SOXS 한국 " + f_korean_time(buyAt) + " 매수 · " + f_korean_time(sellAt) + " 매도 예정", alert.freq_once_per_bar_close)
+            alert("프리장에 속지마: SOXL 갭 " + f_pct(fixedGap, "+0.0;-0.0") + "(" + f_price(judgeClose) + ") → SOXS 한국 " + f_korean_time(buyAt) + " 매수 · " + f_korean_time(sellAt) + " 매도 예정", alert.freq_once_per_bar_close)
 
     // 08:59 SOXS 봉이 없었어도 SOXL 판정 봉은 09:00에 읽을 수 있다.
     // 09:00 SOXS 봉이 없으면 당일 다음 봉에서 건너뜀만 표시한다.
@@ -209,7 +209,7 @@ plot(bought ? entryPx : na, "알림 매수가", display=display.none)
 plot(sold ? exitPx : na, "알림 매도가", display=display.none)
 plot(sold ? f_hhmm(actualExit) : na, "알림 한국 매도 HHMM", display=display.none)
 plot(sold ? tradeReturn * 100 : na, "알림 청산 수익률", display=display.none)
-alertcondition(preview, "신호(예고)", 'SOXL 김칫국 ${{plot("예고 SOXL 가격")}} · 갭 {{plot("예고 갭 퍼센트")}}% · SOXS 한국 {{plot("알림 한국 매수 HHMM")}} 매수 / {{plot("알림 한국 예정 매도 HHMM")}} 매도 예정(HHMM)')
+alertcondition(preview, "신호(예고)", '프리장에 속지마: SOXL ${{plot("예고 SOXL 가격")}} · 갭 {{plot("예고 갭 퍼센트")}}% · SOXS 한국 {{plot("알림 한국 매수 HHMM")}} 매수 / {{plot("알림 한국 예정 매도 HHMM")}} 매도 예정(HHMM)')
 alertcondition(bought, "매수", 'SOXS 매수 ${{plot("알림 매수가")}} · 한국 {{plot("알림 한국 매수 HHMM")}}(HHMM)')
 alertcondition(sold, "매도", 'SOXS 매도 ${{plot("알림 매도가")}} · 한국 {{plot("알림 한국 매도 HHMM")}}(HHMM) · 수익 {{plot("알림 청산 수익률")}}%')
 
