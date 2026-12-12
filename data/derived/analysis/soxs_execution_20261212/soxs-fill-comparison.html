@@ -1,0 +1,131 @@
+<section id="soxs-fill-comparison" data-viz-composition lang="ko">
+  <div class="viz-controls">
+    <label class="form-label">검증 기간
+      <select class="form-select" data-window disabled>
+        <option value="q4">4분기 · 12월 11일까지</option>
+        <option value="recent">11월 20일 16시부터</option>
+        <option value="nov">11월 1일부터</option>
+        <option value="q3">7~9월</option>
+        <option value="h2">하반기 전체</option>
+      </select>
+    </label>
+    <label class="form-label">기본과 비교할 체결 조건
+      <select class="form-select" data-mode disabled>
+        <option value="regular">정규장에만 목표·손절 작동</option>
+        <option value="notice_quote">알림 1분 뒤 매수·매도 호가</option>
+        <option value="manual">한국 23시 55분까지 직접 정리</option>
+        <option value="lag5">5분 뒤 진입</option>
+      </select>
+    </label>
+  </div>
+  <div data-viz-container></div>
+  <div class="text-small text-muted" data-caption aria-live="polite"></div>
+<script type="application/json" data-viz-chart data-key="q4-regular">
+{"id":"soxs-window-results","title":"SOXS 지표별 모의 누적 수익률","description":"2026년 10/1~12/11 미국 동부 · 신규 진입 · 미청산 평가 포함 · 비용 0%","height":344,"spec":{"type":"horizontalBar","x":"return","y":"rule","series":"scenario","xDomain":[-0.3,1.4],"sortOrder":"original","showValues":true,"valueFormat":{"style":"percent","maximumFractionDigits":1},"tooltipFields":[{"field":"n","label":"진입 건수"},{"field":"open","label":"미청산 건수"},{"field":"dd","label":"최대낙폭"}]},"columns":["rule","scenario","return","n","open","dd"],"rows":[["쉬었다 간다","1분 지연·예약 가능",1.37195233793,64,1,"-18.88%"],["쉬었다 간다","정규장만 보호",-0.253996701727,35,1,"-44.17%"],["R1","1분 지연·예약 가능",1.36926106354,79,1,"-23.28%"],["R1","정규장만 보호",-0.0813564770905,40,1,"-58.41%"],["속지마","1분 지연·예약 가능",0.357777601557,19,0,"-18.12%"],["속지마","정규장만 보호",0.357777601557,19,0,"-18.12%"],["오늘도 간다","1분 지연·예약 가능",0.625917126398,28,0,"-27.24%"],["오늘도 간다","정규장만 보호",0.625917126398,28,0,"-27.24%"],["안죽었다","1분 지연·예약 가능",0.171659381002,8,0,"-5.14%"],["안죽었다","정규장만 보호",0.171659381002,8,0,"-5.14%"]]}
+</script>
+<script type="application/json" data-viz-chart data-key="q4-notice_quote">
+{"id":"soxs-window-results","title":"SOXS 지표별 모의 누적 수익률","description":"2026년 10/1~12/11 미국 동부 · 신규 진입 · 미청산 평가 포함 · 비용 0%","height":344,"spec":{"type":"horizontalBar","x":"return","y":"rule","series":"scenario","xDomain":[-0.3,1.4],"sortOrder":"original","showValues":true,"valueFormat":{"style":"percent","maximumFractionDigits":1},"tooltipFields":[{"field":"n","label":"진입 건수"},{"field":"open","label":"미청산 건수"},{"field":"dd","label":"최대낙폭"}]},"columns":["rule","scenario","return","n","open","dd"],"rows":[["쉬었다 간다","1분 지연·예약 가능",1.37195233793,64,1,"-18.88%"],["쉬었다 간다","알림 후 양쪽 호가",1.00508729823,69,1,"-25.04%"],["R1","1분 지연·예약 가능",1.36926106354,79,1,"-23.28%"],["R1","알림 후 양쪽 호가",1.10019924607,79,1,"-41.30%"],["속지마","1분 지연·예약 가능",0.357777601557,19,0,"-18.12%"],["속지마","알림 후 양쪽 호가",0.304016806919,19,0,"-18.27%"],["오늘도 간다","1분 지연·예약 가능",0.625917126398,28,0,"-27.24%"],["오늘도 간다","알림 후 양쪽 호가",0.135721299877,28,0,"-32.35%"],["안죽었다","1분 지연·예약 가능",0.171659381002,8,0,"-5.14%"],["안죽었다","알림 후 양쪽 호가",0.233067370934,8,0,"-11.07%"]]}
+</script>
+<script type="application/json" data-viz-chart data-key="q4-manual">
+{"id":"soxs-window-results","title":"SOXS 지표별 모의 누적 수익률","description":"2026년 10/1~12/11 미국 동부 · 신규 진입 · 미청산 평가 포함 · 비용 0%","height":344,"spec":{"type":"horizontalBar","x":"return","y":"rule","series":"scenario","xDomain":[-0.3,1.4],"sortOrder":"original","showValues":true,"valueFormat":{"style":"percent","maximumFractionDigits":1},"tooltipFields":[{"field":"n","label":"진입 건수"},{"field":"open","label":"미청산 건수"},{"field":"dd","label":"최대낙폭"}]},"columns":["rule","scenario","return","n","open","dd"],"rows":[["쉬었다 간다","1분 지연·예약 가능",1.37195233793,64,1,"-18.88%"],["쉬었다 간다","23시 55분 정리",0.374644789893,64,0,"-16.29%"],["R1","1분 지연·예약 가능",1.36926106354,79,1,"-23.28%"],["R1","23시 55분 정리",1.32289988051,74,0,"-21.83%"],["속지마","1분 지연·예약 가능",0.357777601557,19,0,"-18.12%"],["속지마","23시 55분 정리",0.357777601557,19,0,"-18.12%"],["오늘도 간다","1분 지연·예약 가능",0.625917126398,28,0,"-27.24%"],["오늘도 간다","23시 55분 정리",-0.124591609325,28,0,"-25.21%"],["안죽었다","1분 지연·예약 가능",0.171659381002,8,0,"-5.14%"],["안죽었다","23시 55분 정리",0.0286908029841,7,0,"-6.01%"]]}
+</script>
+<script type="application/json" data-viz-chart data-key="q4-lag5">
+{"id":"soxs-window-results","title":"SOXS 지표별 모의 누적 수익률","description":"2026년 10/1~12/11 미국 동부 · 신규 진입 · 미청산 평가 포함 · 비용 0%","height":344,"spec":{"type":"horizontalBar","x":"return","y":"rule","series":"scenario","xDomain":[-0.3,1.4],"sortOrder":"original","showValues":true,"valueFormat":{"style":"percent","maximumFractionDigits":1},"tooltipFields":[{"field":"n","label":"진입 건수"},{"field":"open","label":"미청산 건수"},{"field":"dd","label":"최대낙폭"}]},"columns":["rule","scenario","return","n","open","dd"],"rows":[["쉬었다 간다","1분 지연·예약 가능",1.37195233793,64,1,"-18.88%"],["쉬었다 간다","5분 지연",1.20344403939,60,1,"-18.67%"],["R1","1분 지연·예약 가능",1.36926106354,79,1,"-23.28%"],["R1","5분 지연",1.23726653475,78,1,"-26.62%"],["속지마","1분 지연·예약 가능",0.357777601557,19,0,"-18.12%"],["속지마","5분 지연",0.377093154393,19,0,"-15.85%"],["오늘도 간다","1분 지연·예약 가능",0.625917126398,28,0,"-27.24%"],["오늘도 간다","5분 지연",0.334446740728,28,0,"-26.63%"],["안죽었다","1분 지연·예약 가능",0.171659381002,8,0,"-5.14%"],["안죽었다","5분 지연",0.0666233246649,3,0,"-4.12%"]]}
+</script>
+<script type="application/json" data-viz-chart data-key="recent-regular">
+{"id":"soxs-window-results","title":"SOXS 지표별 모의 누적 수익률","description":"2026년 11/20 16시~12/11 미국 동부 · 신규 진입 · 미청산 평가 포함 · 비용 0%","height":344,"spec":{"type":"horizontalBar","x":"return","y":"rule","series":"scenario","xDomain":[-0.3,0.4],"sortOrder":"original","showValues":true,"valueFormat":{"style":"percent","maximumFractionDigits":1},"tooltipFields":[{"field":"n","label":"진입 건수"},{"field":"open","label":"미청산 건수"},{"field":"dd","label":"최대낙폭"}]},"columns":["rule","scenario","return","n","open","dd"],"rows":[["쉬었다 간다","1분 지연·예약 가능",0.0994497348182,21,1,"-18.88%"],["쉬었다 간다","정규장만 보호",-0.0823497292632,10,1,"-24.48%"],["R1","1분 지연·예약 가능",0.209627083914,28,1,"-18.85%"],["R1","정규장만 보호",-0.259714584288,13,1,"-43.83%"],["속지마","1분 지연·예약 가능",0.129168235073,5,0,"-13.96%"],["속지마","정규장만 보호",0.129168235073,5,0,"-13.96%"],["오늘도 간다","1분 지연·예약 가능",-0.147212933296,5,0,"-27.20%"],["오늘도 간다","정규장만 보호",-0.147212933296,5,0,"-27.20%"],["안죽었다","1분 지연·예약 가능",0.0404,2,0,"-3.05%"],["안죽었다","정규장만 보호",0.0404,2,0,"-3.05%"]]}
+</script>
+<script type="application/json" data-viz-chart data-key="recent-notice_quote">
+{"id":"soxs-window-results","title":"SOXS 지표별 모의 누적 수익률","description":"2026년 11/20 16시~12/11 미국 동부 · 신규 진입 · 미청산 평가 포함 · 비용 0%","height":344,"spec":{"type":"horizontalBar","x":"return","y":"rule","series":"scenario","xDomain":[-0.3,0.4],"sortOrder":"original","showValues":true,"valueFormat":{"style":"percent","maximumFractionDigits":1},"tooltipFields":[{"field":"n","label":"진입 건수"},{"field":"open","label":"미청산 건수"},{"field":"dd","label":"최대낙폭"}]},"columns":["rule","scenario","return","n","open","dd"],"rows":[["쉬었다 간다","1분 지연·예약 가능",0.0994497348182,21,1,"-18.88%"],["쉬었다 간다","알림 후 양쪽 호가",0.0814480097973,24,1,"-25.04%"],["R1","1분 지연·예약 가능",0.209627083914,28,1,"-18.85%"],["R1","알림 후 양쪽 호가",0.136592355403,27,1,"-30.20%"],["속지마","1분 지연·예약 가능",0.129168235073,5,0,"-13.96%"],["속지마","알림 후 양쪽 호가",0.126006969277,5,0,"-14.21%"],["오늘도 간다","1분 지연·예약 가능",-0.147212933296,5,0,"-27.20%"],["오늘도 간다","알림 후 양쪽 호가",-0.208495132051,5,0,"-32.35%"],["안죽었다","1분 지연·예약 가능",0.0404,2,0,"-3.05%"],["안죽었다","알림 후 양쪽 호가",0.0881021753386,2,0,"-7.45%"]]}
+</script>
+<script type="application/json" data-viz-chart data-key="recent-manual">
+{"id":"soxs-window-results","title":"SOXS 지표별 모의 누적 수익률","description":"2026년 11/20 16시~12/11 미국 동부 · 신규 진입 · 미청산 평가 포함 · 비용 0%","height":344,"spec":{"type":"horizontalBar","x":"return","y":"rule","series":"scenario","xDomain":[-0.3,0.4],"sortOrder":"original","showValues":true,"valueFormat":{"style":"percent","maximumFractionDigits":1},"tooltipFields":[{"field":"n","label":"진입 건수"},{"field":"open","label":"미청산 건수"},{"field":"dd","label":"최대낙폭"}]},"columns":["rule","scenario","return","n","open","dd"],"rows":[["쉬었다 간다","1분 지연·예약 가능",0.0994497348182,21,1,"-18.88%"],["쉬었다 간다","23시 55분 정리",0.0936880446098,22,0,"-16.29%"],["R1","1분 지연·예약 가능",0.209627083914,28,1,"-18.85%"],["R1","23시 55분 정리",0.358564335425,25,0,"-17.06%"],["속지마","1분 지연·예약 가능",0.129168235073,5,0,"-13.96%"],["속지마","23시 55분 정리",0.129168235073,5,0,"-13.96%"],["오늘도 간다","1분 지연·예약 가능",-0.147212933296,5,0,"-27.20%"],["오늘도 간다","23시 55분 정리",0.0433776882657,5,0,"-9.90%"],["안죽었다","1분 지연·예약 가능",0.0404,2,0,"-3.05%"],["안죽었다","23시 55분 정리",0.0563257871247,2,0,"-3.05%"]]}
+</script>
+<script type="application/json" data-viz-chart data-key="recent-lag5">
+{"id":"soxs-window-results","title":"SOXS 지표별 모의 누적 수익률","description":"2026년 11/20 16시~12/11 미국 동부 · 신규 진입 · 미청산 평가 포함 · 비용 0%","height":344,"spec":{"type":"horizontalBar","x":"return","y":"rule","series":"scenario","xDomain":[-0.3,0.4],"sortOrder":"original","showValues":true,"valueFormat":{"style":"percent","maximumFractionDigits":1},"tooltipFields":[{"field":"n","label":"진입 건수"},{"field":"open","label":"미청산 건수"},{"field":"dd","label":"최대낙폭"}]},"columns":["rule","scenario","return","n","open","dd"],"rows":[["쉬었다 간다","1분 지연·예약 가능",0.0994497348182,21,1,"-18.88%"],["쉬었다 간다","5분 지연",0.0599095832694,19,1,"-18.67%"],["R1","1분 지연·예약 가능",0.209627083914,28,1,"-18.85%"],["R1","5분 지연",0.328014706539,26,1,"-19.09%"],["속지마","1분 지연·예약 가능",0.129168235073,5,0,"-13.96%"],["속지마","5분 지연",0.163127759019,5,0,"-13.50%"],["오늘도 간다","1분 지연·예약 가능",-0.147212933296,5,0,"-27.20%"],["오늘도 간다","5분 지연",-0.191409164989,5,0,"-26.00%"],["안죽었다","1분 지연·예약 가능",0.0404,2,0,"-3.05%"],["안죽었다","5분 지연",0.02,1,0,"-1.50%"]]}
+</script>
+<script type="application/json" data-viz-chart data-key="nov-regular">
+{"id":"soxs-window-results","title":"SOXS 지표별 모의 누적 수익률","description":"2026년 11/1~12/11 미국 동부 · 신규 진입 · 미청산 평가 포함 · 비용 0%","height":344,"spec":{"type":"horizontalBar","x":"return","y":"rule","series":"scenario","xDomain":[-0.4,1],"sortOrder":"original","showValues":true,"valueFormat":{"style":"percent","maximumFractionDigits":1},"tooltipFields":[{"field":"n","label":"진입 건수"},{"field":"open","label":"미청산 건수"},{"field":"dd","label":"최대낙폭"}]},"columns":["rule","scenario","return","n","open","dd"],"rows":[["쉬었다 간다","1분 지연·예약 가능",0.91416860179,49,1,"-18.88%"],["쉬었다 간다","정규장만 보호",-0.241958970296,22,1,"-39.19%"],["R1","1분 지연·예약 가능",0.794732373513,61,1,"-23.28%"],["R1","정규장만 보호",-0.319615836016,27,1,"-58.41%"],["속지마","1분 지연·예약 가능",0.26613309952,13,0,"-18.12%"],["속지마","정규장만 보호",0.26613309952,13,0,"-18.12%"],["오늘도 간다","1분 지연·예약 가능",0.562379209308,16,0,"-27.24%"],["오늘도 간다","정규장만 보호",0.562379209308,16,0,"-27.24%"],["안죽었다","1분 지연·예약 가능",0.148685667649,7,0,"-5.14%"],["안죽었다","정규장만 보호",0.148685667649,7,0,"-5.14%"]]}
+</script>
+<script type="application/json" data-viz-chart data-key="nov-notice_quote">
+{"id":"soxs-window-results","title":"SOXS 지표별 모의 누적 수익률","description":"2026년 11/1~12/11 미국 동부 · 신규 진입 · 미청산 평가 포함 · 비용 0%","height":344,"spec":{"type":"horizontalBar","x":"return","y":"rule","series":"scenario","xDomain":[-0.4,1],"sortOrder":"original","showValues":true,"valueFormat":{"style":"percent","maximumFractionDigits":1},"tooltipFields":[{"field":"n","label":"진입 건수"},{"field":"open","label":"미청산 건수"},{"field":"dd","label":"최대낙폭"}]},"columns":["rule","scenario","return","n","open","dd"],"rows":[["쉬었다 간다","1분 지연·예약 가능",0.91416860179,49,1,"-18.88%"],["쉬었다 간다","알림 후 양쪽 호가",0.564956779152,54,1,"-25.04%"],["R1","1분 지연·예약 가능",0.794732373513,61,1,"-23.28%"],["R1","알림 후 양쪽 호가",0.525423091916,60,1,"-41.30%"],["속지마","1분 지연·예약 가능",0.26613309952,13,0,"-18.12%"],["속지마","알림 후 양쪽 호가",0.226076915443,13,0,"-18.27%"],["오늘도 간다","1분 지연·예약 가능",0.562379209308,16,0,"-27.24%"],["오늘도 간다","알림 후 양쪽 호가",0.120560926509,16,0,"-32.35%"],["안죽었다","1분 지연·예약 가능",0.148685667649,7,0,"-5.14%"],["안죽었다","알림 후 양쪽 호가",0.194169346614,7,0,"-11.07%"]]}
+</script>
+<script type="application/json" data-viz-chart data-key="nov-manual">
+{"id":"soxs-window-results","title":"SOXS 지표별 모의 누적 수익률","description":"2026년 11/1~12/11 미국 동부 · 신규 진입 · 미청산 평가 포함 · 비용 0%","height":344,"spec":{"type":"horizontalBar","x":"return","y":"rule","series":"scenario","xDomain":[-0.4,1],"sortOrder":"original","showValues":true,"valueFormat":{"style":"percent","maximumFractionDigits":1},"tooltipFields":[{"field":"n","label":"진입 건수"},{"field":"open","label":"미청산 건수"},{"field":"dd","label":"최대낙폭"}]},"columns":["rule","scenario","return","n","open","dd"],"rows":[["쉬었다 간다","1분 지연·예약 가능",0.91416860179,49,1,"-18.88%"],["쉬었다 간다","23시 55분 정리",0.376645733572,50,0,"-16.29%"],["R1","1분 지연·예약 가능",0.794732373513,61,1,"-23.28%"],["R1","23시 55분 정리",0.878756906226,56,0,"-21.83%"],["속지마","1분 지연·예약 가능",0.26613309952,13,0,"-18.12%"],["속지마","23시 55분 정리",0.26613309952,13,0,"-18.12%"],["오늘도 간다","1분 지연·예약 가능",0.562379209308,16,0,"-27.24%"],["오늘도 간다","23시 55분 정리",-0.0192041823073,16,0,"-20.01%"],["안죽었다","1분 지연·예약 가능",0.148685667649,7,0,"-5.14%"],["안죽었다","23시 55분 정리",0.0286908029841,7,0,"-6.01%"]]}
+</script>
+<script type="application/json" data-viz-chart data-key="nov-lag5">
+{"id":"soxs-window-results","title":"SOXS 지표별 모의 누적 수익률","description":"2026년 11/1~12/11 미국 동부 · 신규 진입 · 미청산 평가 포함 · 비용 0%","height":344,"spec":{"type":"horizontalBar","x":"return","y":"rule","series":"scenario","xDomain":[-0.4,1],"sortOrder":"original","showValues":true,"valueFormat":{"style":"percent","maximumFractionDigits":1},"tooltipFields":[{"field":"n","label":"진입 건수"},{"field":"open","label":"미청산 건수"},{"field":"dd","label":"최대낙폭"}]},"columns":["rule","scenario","return","n","open","dd"],"rows":[["쉬었다 간다","1분 지연·예약 가능",0.91416860179,49,1,"-18.88%"],["쉬었다 간다","5분 지연",0.809145334145,46,1,"-18.67%"],["R1","1분 지연·예약 가능",0.794732373513,61,1,"-23.28%"],["R1","5분 지연",0.783229122174,59,1,"-26.62%"],["속지마","1분 지연·예약 가능",0.26613309952,13,0,"-18.12%"],["속지마","5분 지연",0.273833396057,13,0,"-15.85%"],["오늘도 간다","1분 지연·예약 가능",0.562379209308,16,0,"-27.24%"],["오늘도 간다","5분 지연",0.335037741649,16,0,"-26.63%"],["안죽었다","1분 지연·예약 가능",0.148685667649,7,0,"-5.14%"],["안죽었다","5분 지연",0.0666233246649,3,0,"-4.12%"]]}
+</script>
+<script type="application/json" data-viz-chart data-key="q3-regular">
+{"id":"soxs-window-results","title":"SOXS 지표별 모의 누적 수익률","description":"2026년 7/1~9/30 미국 동부 · 신규 진입 · 미청산 평가 포함 · 비용 0%","height":344,"spec":{"type":"horizontalBar","x":"return","y":"rule","series":"scenario","xDomain":[-0.3,1.8],"sortOrder":"original","showValues":true,"valueFormat":{"style":"percent","maximumFractionDigits":1},"tooltipFields":[{"field":"n","label":"진입 건수"},{"field":"open","label":"미청산 건수"},{"field":"dd","label":"최대낙폭"}]},"columns":["rule","scenario","return","n","open","dd"],"rows":[["쉬었다 간다","1분 지연·예약 가능",1.77654576683,54,0,"-11.44%"],["쉬었다 간다","정규장만 보호",0.693452488487,43,0,"-38.63%"],["R1","1분 지연·예약 가능",0.205087354023,60,0,"-31.20%"],["R1","정규장만 보호",-0.269525810575,41,0,"-44.61%"],["속지마","1분 지연·예약 가능",0.298658672225,26,0,"-12.93%"],["속지마","정규장만 보호",0.298658672225,26,0,"-12.93%"],["오늘도 간다","1분 지연·예약 가능",0.429707739484,31,0,"-19.04%"],["오늘도 간다","정규장만 보호",0.429707739484,31,0,"-19.04%"],["안죽었다","1분 지연·예약 가능",0.323414224635,21,0,"-18.65%"],["안죽었다","정규장만 보호",0.323414224635,21,0,"-18.65%"]]}
+</script>
+<script type="application/json" data-viz-chart data-key="q3-notice_quote">
+{"id":"soxs-window-results","title":"SOXS 지표별 모의 누적 수익률","description":"2026년 7/1~9/30 미국 동부 · 신규 진입 · 미청산 평가 포함 · 비용 0%","height":344,"spec":{"type":"horizontalBar","x":"return","y":"rule","series":"scenario","xDomain":[-0.3,1.8],"sortOrder":"original","showValues":true,"valueFormat":{"style":"percent","maximumFractionDigits":1},"tooltipFields":[{"field":"n","label":"진입 건수"},{"field":"open","label":"미청산 건수"},{"field":"dd","label":"최대낙폭"}]},"columns":["rule","scenario","return","n","open","dd"],"rows":[["쉬었다 간다","1분 지연·예약 가능",1.77654576683,54,0,"-11.44%"],["쉬었다 간다","알림 후 양쪽 호가",1.54522872429,54,0,"-11.44%"],["R1","1분 지연·예약 가능",0.205087354023,60,0,"-31.20%"],["R1","알림 후 양쪽 호가",0.264521078,61,0,"-22.84%"],["속지마","1분 지연·예약 가능",0.298658672225,26,0,"-12.93%"],["속지마","알림 후 양쪽 호가",0.183403547459,26,0,"-13.83%"],["오늘도 간다","1분 지연·예약 가능",0.429707739484,31,0,"-19.04%"],["오늘도 간다","알림 후 양쪽 호가",0.281778512441,31,0,"-31.43%"],["안죽었다","1분 지연·예약 가능",0.323414224635,21,0,"-18.65%"],["안죽었다","알림 후 양쪽 호가",0.244451491241,21,0,"-14.85%"]]}
+</script>
+<script type="application/json" data-viz-chart data-key="q3-manual">
+{"id":"soxs-window-results","title":"SOXS 지표별 모의 누적 수익률","description":"2026년 7/1~9/30 미국 동부 · 신규 진입 · 미청산 평가 포함 · 비용 0%","height":344,"spec":{"type":"horizontalBar","x":"return","y":"rule","series":"scenario","xDomain":[-0.3,1.8],"sortOrder":"original","showValues":true,"valueFormat":{"style":"percent","maximumFractionDigits":1},"tooltipFields":[{"field":"n","label":"진입 건수"},{"field":"open","label":"미청산 건수"},{"field":"dd","label":"최대낙폭"}]},"columns":["rule","scenario","return","n","open","dd"],"rows":[["쉬었다 간다","1분 지연·예약 가능",1.77654576683,54,0,"-11.44%"],["쉬었다 간다","23시 55분 정리",1.20656718138,54,0,"-11.44%"],["R1","1분 지연·예약 가능",0.205087354023,60,0,"-31.20%"],["R1","23시 55분 정리",0.0603714466926,60,0,"-26.90%"],["속지마","1분 지연·예약 가능",0.298658672225,26,0,"-12.93%"],["속지마","23시 55분 정리",0.298658672225,26,0,"-12.93%"],["오늘도 간다","1분 지연·예약 가능",0.429707739484,31,0,"-19.04%"],["오늘도 간다","23시 55분 정리",0.479038444421,31,0,"-15.80%"],["안죽었다","1분 지연·예약 가능",0.323414224635,21,0,"-18.65%"],["안죽었다","23시 55분 정리",0.156361817282,21,0,"-8.11%"]]}
+</script>
+<script type="application/json" data-viz-chart data-key="q3-lag5">
+{"id":"soxs-window-results","title":"SOXS 지표별 모의 누적 수익률","description":"2026년 7/1~9/30 미국 동부 · 신규 진입 · 미청산 평가 포함 · 비용 0%","height":344,"spec":{"type":"horizontalBar","x":"return","y":"rule","series":"scenario","xDomain":[-0.3,1.8],"sortOrder":"original","showValues":true,"valueFormat":{"style":"percent","maximumFractionDigits":1},"tooltipFields":[{"field":"n","label":"진입 건수"},{"field":"open","label":"미청산 건수"},{"field":"dd","label":"최대낙폭"}]},"columns":["rule","scenario","return","n","open","dd"],"rows":[["쉬었다 간다","1분 지연·예약 가능",1.77654576683,54,0,"-11.44%"],["쉬었다 간다","5분 지연",1.19415013057,48,0,"-12.34%"],["R1","1분 지연·예약 가능",0.205087354023,60,0,"-31.20%"],["R1","5분 지연",0.136071366318,58,0,"-32.36%"],["속지마","1분 지연·예약 가능",0.298658672225,26,0,"-12.93%"],["속지마","5분 지연",0.318157730101,26,0,"-12.13%"],["오늘도 간다","1분 지연·예약 가능",0.429707739484,31,0,"-19.04%"],["오늘도 간다","5분 지연",0.471395452521,31,0,"-17.10%"],["안죽었다","1분 지연·예약 가능",0.323414224635,21,0,"-18.65%"],["안죽었다","5분 지연",0.187530886757,15,0,"-15.43%"]]}
+</script>
+<script type="application/json" data-viz-chart data-key="h2-regular">
+{"id":"soxs-window-results","title":"SOXS 지표별 모의 누적 수익률","description":"2026년 7/1~12/11 미국 동부 · 신규 진입 · 미청산 평가 포함 · 비용 0%","height":344,"spec":{"type":"horizontalBar","x":"return","y":"rule","series":"scenario","xDomain":[-0.4,5.6],"sortOrder":"original","showValues":true,"valueFormat":{"style":"percent","maximumFractionDigits":1},"tooltipFields":[{"field":"n","label":"진입 건수"},{"field":"open","label":"미청산 건수"},{"field":"dd","label":"최대낙폭"}]},"columns":["rule","scenario","return","n","open","dd"],"rows":[["쉬었다 간다","1분 지연·예약 가능",5.58583422301,118,1,"-18.88%"],["쉬었다 간다","정규장만 보호",0.263321141881,78,1,"-44.17%"],["R1","1분 지연·예약 가능",1.85516654605,139,1,"-31.20%"],["R1","정규장만 보호",-0.328954617232,81,1,"-58.41%"],["속지마","1분 지연·예약 가능",0.763289657214,45,0,"-18.12%"],["속지마","정규장만 보호",0.763289657214,45,0,"-18.12%"],["오늘도 간다","1분 지연·예약 가능",1.32458629937,59,0,"-27.24%"],["오늘도 간다","정규장만 보호",1.32458629937,59,0,"-27.24%"],["안죽었다","1분 지연·예약 가능",0.550590691246,29,0,"-18.65%"],["안죽었다","정규장만 보호",0.550590691246,29,0,"-18.65%"]]}
+</script>
+<script type="application/json" data-viz-chart data-key="h2-notice_quote">
+{"id":"soxs-window-results","title":"SOXS 지표별 모의 누적 수익률","description":"2026년 7/1~12/11 미국 동부 · 신규 진입 · 미청산 평가 포함 · 비용 0%","height":344,"spec":{"type":"horizontalBar","x":"return","y":"rule","series":"scenario","xDomain":[-0.4,5.6],"sortOrder":"original","showValues":true,"valueFormat":{"style":"percent","maximumFractionDigits":1},"tooltipFields":[{"field":"n","label":"진입 건수"},{"field":"open","label":"미청산 건수"},{"field":"dd","label":"최대낙폭"}]},"columns":["rule","scenario","return","n","open","dd"],"rows":[["쉬었다 간다","1분 지연·예약 가능",5.58583422301,118,1,"-18.88%"],["쉬었다 간다","알림 후 양쪽 호가",4.10340578616,123,1,"-25.04%"],["R1","1분 지연·예약 가능",1.85516654605,139,1,"-31.20%"],["R1","알림 후 양쪽 호가",1.65574621465,140,1,"-41.30%"],["속지마","1분 지연·예약 가능",0.763289657214,45,0,"-18.12%"],["속지마","알림 후 양쪽 호가",0.543178115254,45,0,"-18.27%"],["오늘도 간다","1분 지연·예약 가능",1.32458629937,59,0,"-27.24%"],["오늘도 간다","알림 후 양쪽 호가",0.455743158304,59,0,"-32.35%"],["안죽었다","1분 지연·예약 가능",0.550590691246,29,0,"-18.65%"],["안죽었다","알림 후 양쪽 호가",0.534492528559,29,0,"-14.85%"]]}
+</script>
+<script type="application/json" data-viz-chart data-key="h2-manual">
+{"id":"soxs-window-results","title":"SOXS 지표별 모의 누적 수익률","description":"2026년 7/1~12/11 미국 동부 · 신규 진입 · 미청산 평가 포함 · 비용 0%","height":344,"spec":{"type":"horizontalBar","x":"return","y":"rule","series":"scenario","xDomain":[-0.4,5.6],"sortOrder":"original","showValues":true,"valueFormat":{"style":"percent","maximumFractionDigits":1},"tooltipFields":[{"field":"n","label":"진입 건수"},{"field":"open","label":"미청산 건수"},{"field":"dd","label":"최대낙폭"}]},"columns":["rule","scenario","return","n","open","dd"],"rows":[["쉬었다 간다","1분 지연·예약 가능",5.58583422301,118,1,"-18.88%"],["쉬었다 간다","23시 55분 정리",2.03324607944,118,0,"-16.29%"],["R1","1분 지연·예약 가능",1.85516654605,139,1,"-31.20%"],["R1","23시 55분 정리",1.46313670682,134,0,"-26.90%"],["속지마","1분 지연·예약 가능",0.763289657214,45,0,"-18.12%"],["속지마","23시 55분 정리",0.763289657214,45,0,"-18.12%"],["오늘도 간다","1분 지연·예약 가능",1.32458629937,59,0,"-27.24%"],["오늘도 간다","23시 55분 정리",0.294762664378,59,0,"-28.13%"],["안죽었다","1분 지연·예약 가능",0.550590691246,29,0,"-18.65%"],["안죽었다","23시 55분 정리",0.18953876636,28,0,"-8.11%"]]}
+</script>
+<script type="application/json" data-viz-chart data-key="h2-lag5">
+{"id":"soxs-window-results","title":"SOXS 지표별 모의 누적 수익률","description":"2026년 7/1~12/11 미국 동부 · 신규 진입 · 미청산 평가 포함 · 비용 0%","height":344,"spec":{"type":"horizontalBar","x":"return","y":"rule","series":"scenario","xDomain":[-0.4,5.6],"sortOrder":"original","showValues":true,"valueFormat":{"style":"percent","maximumFractionDigits":1},"tooltipFields":[{"field":"n","label":"진입 건수"},{"field":"open","label":"미청산 건수"},{"field":"dd","label":"최대낙폭"}]},"columns":["rule","scenario","return","n","open","dd"],"rows":[["쉬었다 간다","1분 지연·예약 가능",5.58583422301,118,1,"-18.88%"],["쉬었다 간다","5분 지연",3.83468702673,108,1,"-18.67%"],["R1","1분 지연·예약 가능",1.85516654605,139,1,"-31.20%"],["R1","5분 지연",1.54169444895,136,1,"-32.36%"],["속지마","1분 지연·예약 가능",0.763289657214,45,0,"-18.12%"],["속지마","5분 지연",0.815225986532,45,0,"-15.85%"],["오늘도 간다","1분 지연·예약 가능",1.32458629937,59,0,"-27.24%"],["오늘도 간다","5분 지연",0.963498865939,59,0,"-26.63%"],["안죽었다","1분 지연·예약 가능",0.550590691246,29,0,"-18.65%"],["안죽었다","5분 지연",0.266648142575,18,0,"-15.43%"]]}
+</script>
+</section>
+<script type="module">
+import { mountChart } from "https://persistent.oaistatic.com/plugins/visualize/charts/1.10.3/element.js";
+const root = document.getElementById("soxs-fill-comparison");
+const period = root.querySelector("[data-window]");
+const mode = root.querySelector("[data-mode]");
+const caption = root.querySelector("[data-caption]");
+const configs = new Map(Array.from(root.querySelectorAll("[data-viz-chart]"), node => [node.dataset.key, JSON.parse(node.textContent)]));
+const notes = {
+  regular: "장외 목표·손절만 제한 · 기한 종가 청산 가능 가정",
+  notice_quote: "예약 없이 한국 주문창에서 대응 · 12월 10일 장 재개 첫 매수호가 포함",
+  manual: "한국 23시 55분에 시장이 닫히는 날 제외",
+  lag5: "모의 청산이 끝났거나 한국 주문 시간을 넘긴 신호 제외"
+};
+let chart;
+function render() {
+  const selection = configs.get(period.value + "-" + mode.value);
+  if (!chart) chart = mountChart(root.querySelector("[data-viz-container]"), selection);
+  else chart.config = selection;
+  caption.textContent = (mode.value === "notice_quote" && period.value === "q3") ? "예약 없이 한국 주문창에서 대응 · 매도호가 진입과 매수호가 청산" : notes[mode.value];
+}
+function restore(snapshot) {
+  const saved = snapshot?.modelContent;
+  const valid = saved?.version === 1 && configs.has(saved.window + "-" + saved.mode);
+  period.value = valid ? saved.window : "q4";
+  mode.value = valid ? saved.mode : "regular";
+  render();
+}
+function choose() {
+  render();
+  if (window.openai?.setWidgetState) window.openai.setWidgetState({modelContent:{version:1,window:period.value,mode:mode.value},privateContent:null}).catch(() => {});
+}
+restore(window.openai?.widgetState);
+function receive(event) {
+  if (event.detail?.globals && "widgetState" in event.detail.globals) restore(event.detail.globals.widgetState);
+}
+window.addEventListener("openai:set_globals", receive);
+for (const field of [period, mode]) {
+  field.addEventListener("change", choose);
+  field.disabled = false;
+}
+const disconnected = new MutationObserver(() => {
+  if (root.isConnected) return;
+  disconnected.disconnect();
+  window.removeEventListener("openai:set_globals", receive);
+  for (const field of [period, mode]) field.removeEventListener("change", choose);
+});
+disconnected.observe(document.documentElement, { childList:true, subtree:true });
+</script>
