@@ -142,7 +142,7 @@ def minute_frame(corrected):
     return frame
 
 
-def replay(frame, holidays, deadline_count=2, cost=0.0):
+def replay(frame, holidays, deadline_count=2, cost=0.0, stop=0.0):
     two, three = Bucket(), Bucket()
     red_run = 0
     ready_at = 0
@@ -156,7 +156,7 @@ def replay(frame, holidays, deadline_count=2, cost=0.0):
     for time, o, h, low, c, can_enter in frame[columns].itertuples(index=False, name=None):
         t = time + MINUTE
         exit_px = exit_at = None
-        target_hit = False
+        target_hit = stop_hit = False
 
         # 1. Deadline settlement. Use the first bar after a gap to find the previous close.
         if entry_px is not None and time >= deadline_at:
@@ -178,13 +178,16 @@ def replay(frame, holidays, deadline_count=2, cost=0.0):
             elif previous_time is not None and previous_time >= pending_at:
                 pending_at = None
 
-        # 3. Target and ledger settlement.
-        if entry_px is not None and time < deadline_at and h - target_px * TOUCH >= 0:
-            exit_px, exit_at, target_hit = target_px, t, True
+        # 3. When both levels trade in one bar, the stop has priority.
+        if entry_px is not None and time < deadline_at:
+            if stop and low <= entry_px * (1 - stop):
+                exit_px, exit_at, stop_hit = min(o, entry_px * (1 - stop)), t, True
+            elif h - target_px * TOUCH >= 0:
+                exit_px, exit_at, target_hit = target_px, t, True
         if exit_px is not None:
             r = exit_px * (1 - cost) / (entry_px * (1 + cost)) - 1.0
-            trades.append(Trade(entry_time, exit_at, entry_px, r, int(target_hit)))
-            ready_at = exit_at + (0 if target_hit else 1)
+            trades.append(Trade(entry_time, exit_at, entry_px, r, 2 if stop_hit else int(target_hit)))
+            ready_at = exit_at + (0 if target_hit or stop_hit else 1)
             entry_px = None
 
         # 4. Signal from the same current and completed bucket state as Pine.
@@ -235,7 +238,7 @@ def trade_json(trade):
     return {
         "entry_et": local(trade.entry_ns, ET).isoformat(), "entry_kst": local(trade.entry_ns, KST).isoformat(),
         "exit_et": local(trade.exit_ns, ET).isoformat(), "exit_kst": local(trade.exit_ns, KST).isoformat(),
-        "entry_price": trade.entry_px, "return": trade.ret, "exit_reason": "목표" if trade.kind else "기한",
+        "entry_price": trade.entry_px, "return": trade.ret, "exit_reason": ("기한", "목표", "손절")[trade.kind],
     }
 
 
@@ -328,6 +331,12 @@ def check_replay(holidays):
     assert gap == [Trade(base + 17 * MINUTE, deadline, 115, 111 / 115 - 1, 0)]
     assert events["auction_previous_close"] == 1
 
+    both = [(base + 17 * MINUTE, 115, 119, 100, 115, True)]
+    gap_down = [tail[0], (base + 18 * MINUTE, 102, 105, 99, 104, True)]
+    for bars, price in ((both, 115 * .95), (gap_down, 102)):
+        result, _ = replay(pd.DataFrame(green + red + bars, columns=columns), holidays, stop=.05)
+        assert result == [Trade(base + 17 * MINUTE, bars[-1][0] + MINUTE, 115, price / 115 - 1, 2)]
+
     last_eligible = base + 21 * MINUTE
     for start, should_enter in ((last_eligible, True), (last_eligible + MINUTE, False)):
         target_on_entry = [(start, 115, 119, 115, 116, True)]
@@ -384,7 +393,7 @@ def main():
         "synthetic_checks": ["빈 분 묶음·30분 경계", "반일장 경매 봉 및 직전 종가 대체", "5분 미만 체결·진입 봉 목표"],
         "known_differences": [
             "TV 봉 자체의 OHLC·거래 유무·장 연장 범위는 연구 자료와 다를 수 있다.",
-            "한국 진입 시간 경계를 5분 내에 넘을 가능성이 있으면 예고를 실제 진입 봉 마감까지 보류한다.",
+            "예고는 신호 시각이 한국 진입 시간 안일 때만 보낸다. 다음 실제 봉의 시각이 범위 밖이면 진입하지 않는다.",
             "경매 봉이 없는 경우 직전 종가로 표시하되 다음 봉이 확정돼야 경매 청산을 장부에 올린다.",
             "과거 데이터가 이르면 집계 시작에서 빈 자리로 시작하고, 입력일보다 차트가 늦으면 첫 봉부터 계산한다.",
         ],

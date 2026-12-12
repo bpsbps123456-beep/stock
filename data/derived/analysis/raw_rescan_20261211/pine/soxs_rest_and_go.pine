@@ -1,7 +1,8 @@
 //@version=6
 // 컨셉: SOXS 3분봉 상승 흐름에서 1분봉 음봉 두 개로 잠깐 쉴 때의 진입·청산을 표시한다.
 // 규칙: 둘째 음봉 확정 시 2분 5봉 +0.5%·3분 양봉 5개 확인 → 첫 1분봉 시가(5분 미만, KST 08~24시).
-// 목표 +2%(고가가 목표의 1.0002배 이상), 손절 없음. 미도달 시 진입 뒤 두 번째 정규장 종가.
+// 기본 목표 +2%(고가가 목표의 1.0002배 이상), 손절 없음. 미도달 시 진입 뒤 두 번째 정규장 종가.
+// 선택 손절은 진입 봉부터 감시한다. 손절·목표 동시 도달은 손절 우선, 하락 갭은 시가로 계산한다.
 // 근거: data/derived/analysis/raw_rescan_20261211/report.md §1·§7 및 verify/three_rules.py의 B50.
 // 연구: 2026-07-01~12-10 비용 0%, 122번, 누적 +787.77%, 청산 최대 낙폭 −8.12%.
 // 차트: SOXS 표준 1분봉, 23시간 세션. 날짜 판정은 뉴욕, 표·알림은 한국 시간.
@@ -22,6 +23,10 @@ const string C0 = "그날 정규장 종가"
 greenNeed = input.int(5, "3분 연속 양봉 수", minval=1, group="신호", tooltip=OUTSIDE, display=display.none)
 risePct = input.float(0.5, "2분 5봉 상승 (%)", minval=0, step=0.1, group="신호", tooltip=OUTSIDE, display=display.none)
 targetPct = input.float(2.0, "목표 (%)", minval=0.01, step=0.1, group="청산", tooltip=OUTSIDE, display=display.none)
+stopPct = input.float(0.0, "모의 손절 (%, 0은 끔)", minval=0, maxval=99, step=0.5, group="청산",
+     tooltip="야간을 포함한 모든 표시 봉에서 진입 봉부터 검사합니다. 실제 스탑 주문의 장외 체결은 보장되지 않습니다.", display=display.none)
+warnPct = input.float(0.0, "평가손실 경고 (%, 0은 끔)", minval=0, maxval=99, step=0.5, group="보기",
+     tooltip="확정 1분 종가에서 손실 기준에 닿으면 보유 중 한 번 알립니다. 모의 청산에는 영향을 주지 않습니다.", display=display.none)
 deadlineMode = input.string(C1, "기한", options=[C1, C0], group="청산",
      tooltip="진입 봉 시작보다 뒤에 오는 정규장 종가 중 두 번째(C1) 또는 첫 번째(C0)입니다. " + OUTSIDE, display=display.none)
 startHour = input.int(8, "진입 시작 (KST 시)", minval=0, maxval=23, group="진입", tooltip=OUTSIDE, display=display.none)
@@ -126,7 +131,7 @@ netReturn(float fromPx, float toPx) =>
     toPx * (1 - cost) / (fromPx * (1 + cost)) - 1.0
 
 signalText(int ts, float px) =>
-    "SOXS 신호 " + kst(ts) + " · 기준 " + price(px) + " · 다음 1분봉 시가 매수, 목표가 = 진입가 × (1 + " + str.tostring(targetPct) + "/100)"
+    "SOXS 후보 " + kst(ts) + " · 기준 " + price(px) + " · 다음 1분봉 시가 대기(5분 미만, 진입 시간 안에서만)"
 
 appendMessage(string previous, string message) =>
     previous == "" ? message : previous + "\n" + message
@@ -144,11 +149,13 @@ var int redRun = 0
 var float rise5 = na
 var int greenRun = na
 var int pendingAt = na
-var float pendingPrice = na
 var float pendingLow = na
-var bool pendingNotified = false
 var float entryPx = na
 var float targetPx = na
+var float stopPx = na
+var bool warned = false
+var float markedPeak = 1.0
+var float markedMdd = 0.0
 var int deadlineAt = na
 var int readyAt = 0
 var int trades = 0
@@ -172,6 +179,8 @@ float exitPx = na
 int exitAt = na
 int exitLabelAt = na
 bool targetHit = false
+bool stopHit = false
+bool lossEvent = false
 string messages = ""
 
 if validChart and barstate.isconfirmed
@@ -191,12 +200,10 @@ if validChart and barstate.isconfirmed
     if not na(pendingAt)
         int nextDeadline = time < pendingAt + FILL_MS and allowed(time) ? deadlineFor(time, deadlineCount) : na
         if not na(nextDeadline)
-            if not pendingNotified
-                signalEvent := true
-                alertSignalPx := pendingPrice
-                messages := signalText(pendingAt, pendingPrice)
             entryPx := open
             targetPx := open * (1.0 + targetPct / 100)
+            stopPx := stopPct > 0 ? open * (1.0 - stopPct / 100) : na
+            warned := false
             deadlineAt := nextDeadline
             buyEvent := true
             alertBuyPx := entryPx
@@ -204,22 +211,24 @@ if validChart and barstate.isconfirmed
             if showMarks
                 label.new(time, entryPx, "매수 " + price(entryPx), xloc=xloc.bar_time, style=label.style_label_up,
                      color=color.new(color.blue, 10), textcolor=color.white, size=size.small)
-            messages := appendMessage(messages, "SOXS 매수 " + kst(time) + " · " + price(entryPx) + " · 목표 " + price(targetPx) +
-                 " (+" + str.tostring(targetPct) + "% 지정가 매도) · 기한 " + kst(deadlineAt) + " 종가")
+            messages := appendMessage(messages, "SOXS 모의 진입 " + kst(time) + " 시가 " + price(entryPx) + " · 목표 " + price(targetPx) +
+                 (na(stopPx) ? " · 손절 없음" : " · 손절 " + price(stopPx)) + " · 기한 " + kst(deadlineAt) + " 종가")
         else if showMarks
             label.new(pendingAt - MINUTE_MS, pendingLow, "", xloc=xloc.bar_time, style=label.style_xcross, color=color.gray, size=size.tiny)
         pendingAt := na
 
     // 3. 목표는 진입 봉부터 확인한다. 목표와 기한은 가격·시각 기록 방식이 다르다.
-    if not na(entryPx) and time < deadlineAt and math.sign(high - targetPx * TOUCH) >= 0
-        exitPx := targetPx
-        exitAt := t
-        exitLabelAt := time
-        targetHit := true
+    if not na(entryPx) and time < deadlineAt
+        stopHit := not na(stopPx) and low <= stopPx
+        targetHit := not stopHit and math.sign(high - targetPx * TOUCH) >= 0
+        if stopHit or targetHit
+            exitPx := stopHit ? math.min(open, stopPx) : targetPx
+            exitAt := t
+            exitLabelAt := time
     if not na(exitPx)
         float r = netReturn(entryPx, exitPx)
-        string reason = targetHit ? "목표" : "기한"
-        readyAt := exitAt + (targetHit ? 0 : 1)
+        string reason = stopHit ? "손절" : targetHit ? "목표" : "기한"
+        readyAt := exitAt + (targetHit or stopHit ? 0 : 1)
         trades += 1
         wins += r > 0 ? 1 : 0
         sumR += r
@@ -233,6 +242,15 @@ if validChart and barstate.isconfirmed
                  style=label.style_label_down, color=color.new(r > 0 ? color.teal : color.red, 10), textcolor=color.white, size=size.small)
         messages := appendMessage(messages, "SOXS 매도 " + kst(exitAt) + " · " + reason + " " + price(exitPx) + " · 수익 " + percent(r))
         entryPx := na
+
+    float markedReturn = na(entryPx) ? 0.0 : netReturn(entryPx, close)
+    float markedValue = equity * (1 + markedReturn)
+    markedPeak := math.max(markedPeak, markedValue)
+    markedMdd := math.min(markedMdd, markedValue / markedPeak - 1.0)
+    if not na(entryPx) and not warned and warnPct > 0 and markedReturn <= -warnPct / 100
+        lossEvent := true
+        warned := true
+        messages := appendMessage(messages, "쉬었다 간다 평가손실 " + percent(markedReturn) + " · " + kst(t) + " · 보유 중")
 
     // 4. 확정 묶음으로 신호 판정. 봉 구간이 벌어지면 연속 수를 끊는다.
     two.feed(time, 2 * MINUTE_MS, open, high, low, close)
@@ -251,11 +269,9 @@ if validChart and barstate.isconfirmed
             skipped := true
         else
             pendingAt := t
-            pendingPrice := close
             pendingLow := low
-            // 주문 시간 경계를 걸치면 실제 다음 봉을 확인한 뒤에만 알려 준다.
-            pendingNotified := startAllowed and latestAllowed
-            if pendingNotified
+            // 진입 후에 이미 지난 예고를 소급해 보내지 않는다.
+            if startAllowed
                 signalEvent := true
                 alertSignalPx := close
                 messages := appendMessage(messages, signalText(t, close))
@@ -264,7 +280,8 @@ if validChart and barstate.isconfirmed
     if messages != ""
         alert(messages, alert.freq_once_per_bar_close)
 
-alertcondition(signalEvent, "신호 (예고)", "SOXS 다음 1분봉 시가 매수 · 목표가 = 진입가 × (1 + 목표% / 100) · 기준 {{plot(\"예고 기준가\")}}")
+alertcondition(lossEvent, "평가손실 경고", "SOXS 쉬었다 간다 평가손실 기준 도달 · 미청산")
+alertcondition(signalEvent, "신호 (예고)", "SOXS 다음 1분봉 시가 대기 · 진입 시간 내 5분 미만 · 기준 {{plot(\"예고 기준가\")}}")
 alertcondition(buyEvent, "매수", "SOXS 매수 {{plot(\"매수 체결가\")}} · 목표 {{plot(\"매도 목표가\")}} · {{time}} UTC")
 alertcondition(sellEvent, "매도", "SOXS 매도 {{plot(\"매도 체결가\")}} · {{time}} UTC")
 plot(alertSignalPx, "예고 기준가", display=display.none)
@@ -273,6 +290,12 @@ plot(alertTargetPx, "매도 목표가", display=display.none)
 plot(exitPx, "매도 체결가", display=display.none)
 
 bool holding = not na(entryPx)
+float currentReturn = holding ? netReturn(entryPx, close) : 0.0
+float currentEquity = equity * (1 + currentReturn)
+plot((currentEquity - 1) * 100, "평가 포함 누적 %", display=display.data_window)
+plot(markedMdd * 100, "1분 종가 평가 최대 낙폭 %", display=display.data_window)
+plot(mdd * 100, "청산 최대 낙폭 %", display=display.data_window)
+plot(showLevels and holding ? stopPx : na, "모의 손절가", color=color.red, style=plot.style_steplinebr)
 plot(showLevels and holding ? entryPx : na, "진입가", color=color.blue, style=plot.style_steplinebr)
 plot(showLevels and holding ? targetPx : na, "목표가", color=color.aqua, style=plot.style_steplinebr)
 plotshape(showMarks and skipped, "건너뜀", shape.xcross, location.belowbar, color.gray, size=size.tiny)
@@ -304,11 +327,11 @@ if showTable and barstate.islast
     string greenInfo = na(greenRun) ? "—" : str.tostring(greenRun) + "/" + str.tostring(greenNeed)
     string conditions = "1분 음봉 " + redInfo + " · 2분 5봉 " + riseInfo + " · 3분 양봉 " + greenInfo
     string warning = not isOne ? "1분봉 필요" : not chart.is_standard ? "표준 봉 필요" : syminfo.ticker != "SOXS" ? "SOXS 차트 필요" : not validHours ? "진입 시간 확인" : year(time, ET) < 2025 or year(time, ET) > 2027 ? "기한 달력 범위 밖" : not seenExtended and syminfo.session == session.regular ? "정규장만 표시" : not seenNight ? "야간 봉 미확인" : ""
-    string state = holding ? "보유 중 " + percent(netReturn(entryPx, close), "0.0") : not na(pendingAt) ? "매수 대기" : "대기"
-    string holdingPlan = "진입 " + price(entryPx) + " · 목표 " + price(targetPx) + " · " + str.format_time(deadlineAt, "MM/dd HH:mm", KST) + " 종가"
+    string state = holding ? "보유 " + percent(currentReturn, "0.0") + " · 평가 누적 " + percent(currentEquity - 1, "0.0") : not na(pendingAt) ? "시가 대기" : "대기"
+    string holdingPlan = "진입 " + price(entryPx) + " · 목표 " + price(targetPx) + (na(stopPx) ? " · 손절 없음" : " · 손절 " + price(stopPx)) + " · " + str.format_time(deadlineAt, "MM/dd HH:mm", KST) + " 종가"
     string nextAction = not validChart or not validHours ? "—" : holding ? holdingPlan : not na(pendingAt) ? "다음 1분봉 시가" : str.tostring(startHour, "00") + ":00~" + str.tostring(endHour, "00") + ":00 진입"
-    string performance = "차트 구간 누적 " + percent(equity - 1.0, "0.0") + " · 낙폭 " + str.tostring(mdd * 100, "0.0") + "%"
+    string performance = "청산 누적 " + percent(equity - 1.0, "0.0") + " · 평가 최대낙폭 " + percent(markedMdd, "0.0")
     panelRow(0, "쉬었다 간다", performance)
-    panelRow(1, "지금", state + (warning == "" ? "" : " · " + warning), holding ? color.lime : color.orange)
+    panelRow(1, "지금", state + (warning == "" ? "" : " · " + warning), holding ? (currentReturn < 0 ? color.red : color.lime) : color.orange)
     panelRow(2, "다음 (한국)", nextAction)
     panelRow(3, "신호", conditions)

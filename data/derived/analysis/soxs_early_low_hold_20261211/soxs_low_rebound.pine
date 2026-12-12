@@ -9,12 +9,16 @@
 // '야간까지'는 차트에 야간 봉이 있어야 뜻이 있다(SIP 야간 봉은 2026-12-06 밤부터). 없으면 '프리·애프터까지'와 같다.
 // 큰 시점 필터는 트레이딩뷰 정규장 일봉(공식 시가·종가)을 쓴다. 연구(1분봉 09:30 시가·종가 경매)와 문턱 바로 옆에서 판정이 갈릴 수 있다.
 // '최근 3일' = 4 정규장일 전 종가 → 전일 종가(일간 수익 3개).
+// 2026-12-12: 한국 진입 시간 제한은 기본 꺼짐. 켜면 확정 시각과 실제 다음 봉 시각 모두 KST 08:00 이상, 24:00 미만이어야 한다.
+// 시간 밖에서 나온 첫 신호도 그날 기회를 소진한다. 청산은 시간 제한의 영향을 받지 않는다.
 indicator("SOXS 안죽었다", shorttitle="SOXS 안죽었다", overlay=true, max_labels_count=500)
 
 // ───── 입력 ─────
 xPct     = input.float(7.0, "저점 대비 상승 X(%)", minval=0.5, step=0.5, group="신호", display=display.data_window)
 winMin   = input.int(120, "저점 창: 정규장 시작 후 몇 분 안의 저점", minval=1, maxval=390, group="신호", display=display.data_window)
 usePre   = input.bool(false, "프리장(04:00~) 저가도 저점에 넣기", group="신호")
+kstOnly  = input.bool(false, "한국 08:00~24:00에만 진입", group="신호", display=display.none,
+     tooltip="자정은 제외합니다. 시간 밖 첫 신호는 그날 건너뛰며 기존 보유분 청산은 계속합니다. 제한을 끄면 시간 밖 신호는 주황색입니다.")
 fltSel   = input.string("없음", "큰 시점 필터", options=["없음", "5일선 위", "5일선 아래", "20일선 위", "20일선 아래", "전일 상승", "전일 하락", "최근 3일 상승", "최근 3일 하락", "갭 상승", "갭 하락", "급락 뒤(시가 −3%)", "급락 아님"], group="신호", display=display.data_window)
 exitSel  = input.string("다음 날 종가", "끝(목표·손절에 안 걸리면)", options=["그날 종가", "애프터 끝(20:00 ET)", "다음 날 시가", "다음 날 종가"], group="청산", display=display.data_window)
 tgtPct   = input.float(2.0, "목표 수익(%) — 0이면 없음", minval=0, step=0.5, group="청산", display=display.data_window)
@@ -27,6 +31,11 @@ tablePosition = input.string("오른쪽 가운데", "표 위치", options=["왼�
 tableTextSize = input.string("작게", "표 글자 크기", options=["아주 작게", "작게", "보통"], group="보기", display=display.none)
 
 TZ = "America/New_York"
+KST = "Asia/Seoul"
+chartOK = timeframe.period == "1" and chart.is_standard and syminfo.ticker == "SOXS"
+// 24:00은 다음 날 00:00이다. ET 서머타임 전환은 한국 시각으로 변환해 처리한다.
+canSignal = hour(time_close, KST) >= 8
+canEnter = hour(time, KST) >= 8
 
 // ───── 일봉(정규장) 값: 어제까지 확정된 값만 ─────
 dTkr = ticker.new(syminfo.prefix, syminfo.ticker, session.regular)
@@ -143,7 +152,9 @@ else if inReg and not na(runLow) and low < runLow
     lowMin := minsOpen
 
 // ───── 3) 직전 봉 신호 → 이번 봉 시가 진입 ─────
-if enterNext and inReg and not newDay
+// 빈 분봉으로 시가가 자정을 넘길 수 있어 실제 진입할 봉에서도 재확인한다.
+expired = enterNext and (not inReg or newDay or (kstOnly and not canEnter))
+if enterNext and not expired
     posOpen   := true
     entryPx   := open
     entrySess := sessIdx
@@ -158,7 +169,8 @@ enterNext := false
 tgtNow = tgtPct > 0 and posOpen ? entryPx * (1 + tgtPct / 100) : na
 stpNow = stpPct > 0 and posOpen ? entryPx * (1 - stpPct / 100) : na
 float hitPx = na
-if posOpen and watched
+// 같은 봉에서 뒤늦게 손절까지 닿을 수 있어 목표 청산을 봉 중간에 장부에 올리지 않는다.
+if posOpen and watched and barstate.isconfirmed
     if not na(stpNow) and low <= stpNow
         hitPx := math.min(open, stpNow)
     else if not na(tgtNow) and high >= tgtNow
@@ -195,34 +207,30 @@ fOk = switch fltSel
     "급락 아님"      => runLow > dayOpen * 0.97
     => true
 trig    = runLow * (1 + xPct / 100)
-armed   = inReg and not isHalf and not fired and not na(runLow) and lowMin <= winMin - 1
-sigRaw  = armed and close >= trig and minsOpen <= 388
-sigNow  = sigRaw and fOk
-skipped = false
+preReady = not usePre or (preKey == dkey and not na(preLow))
+armed   = chartOK and preReady and inReg and not isHalf and not fired and not na(runLow) and lowMin <= winMin - 1 and minsOpen <= 388
+sigRaw  = armed and close >= trig and barstate.isconfirmed
+sigConf = sigRaw and fOk and not posOpen and (not kstOnly or canSignal)
+skipConf = sigRaw and not sigConf
 if sigRaw
     fired := true
-    if not fOk
-        skipped := true
-    else if posOpen
-        skipped := true
-    else
+    if sigConf
         enterNext := true
-        alert("SOXS 첫 " + str.tostring(winMin) + "분 저점 " + str.tostring(runLow, "#.##") + " 대비 +" +
+        alert((canSignal ? "" : "[한국 주문 시간 밖] ") + "SOXS 첫 " + str.tostring(winMin) + "분 저점 " + str.tostring(runLow, "#.##") + " 대비 +" +
               str.tostring(xPct) + "% 종가 확정(" + str.tostring(close, "#.##") + ") — 다음 봉 시가 진입 규칙, 목표 +" +
               str.tostring(tgtPct) + "%, 손절 −" + str.tostring(stpPct) + "%, 끝: " + exitSel,
               alert.freq_once_per_bar_close)
 
-sigConf  = sigNow and not skipped and barstate.isconfirmed     // 봉이 닫힌 뒤에만(실시간 깜빡임 방지)
-skipConf = sigRaw and skipped and barstate.isconfirmed
 alertcondition(sigConf, "저점+X% 신호", "SOXS 저점 대비 X% 반등 신호(종가 확정) — 다음 봉 시가 진입 규칙")
+alertcondition((f_book or not na(hitPx)) and barstate.isconfirmed, "청산 확정", "SOXS 안죽었다 청산 확정. 차트의 매도 표시를 확인하세요.")
 
 // ───── 그림 ─────
 plot(showLv and armed ? runLow : na, "오늘 저점(첫 N분 안)", color=color.new(color.orange, 0), style=plot.style_steplinebr, linewidth=1)
 plot(showLv and armed ? trig : na, "방아쇠 = 저점 × (1 + X)", color=color.new(color.lime, 0), style=plot.style_steplinebr, linewidth=2)
 plot(showLv and posOpen ? tgtNow : na, "목표가", color=color.new(color.aqua, 0), style=plot.style_steplinebr, linewidth=1)
 plot(showLv and posOpen ? stpNow : na, "손절가", color=color.new(color.red, 0), style=plot.style_steplinebr, linewidth=1)
-plotshape(sigConf, "신호", shape.triangleup, location.belowbar, color.new(color.lime, 0), size=size.small)
-plotshape(skipConf, "건너뜀(보유 중·필터)", shape.xcross, location.belowbar, color.new(color.gray, 0), size=size.tiny)
+plotshape(sigConf, "신호(주황은 한국 시간 밖)", shape.triangleup, location.belowbar, canSignal ? color.lime : color.orange, size=size.small)
+plotshape(skipConf or expired, "건너뜀(보유 중·필터·시간·만료)", shape.xcross, location.belowbar, color.new(color.gray, 0), size=size.tiny)
 bgcolor(posOpen ? color.new(color.blue, 92) : na, title="보유 중")
 
 // ───── 요약 표 ─────
@@ -246,9 +254,14 @@ panelRow(int rowIndex, string key, string value, color valueColor = color.white)
     table.cell(panel, 1, rowIndex, value, text_color=valueColor, text_size=panelTextSize)
 
 if showTb and barstate.islast
-    string warning = timeframe.period != "1" ? "1분봉 필요" : not chart.is_standard ? "표준 봉 필요" : syminfo.ticker != "SOXS" ? "SOXS 차트 필요" : syminfo.session == session.regular ? "정규장만 표시" : ""
-    bool waiting = enterNext or armed
-    string state = posOpen ? "보유 중 " + str.tostring((close / entryPx - 1) * 100, "+0.0;-0.0") + "%" : waiting ? "대기" : fired ? "오늘 신호 끝" : "관망"
+    string warning = timeframe.period != "1" ? "1분봉 필요" : not chart.is_standard ? "표준 봉 필요" : syminfo.ticker != "SOXS" ? "SOXS 차트 필요" : inReg and not preReady ? "프리장 자료 없음" : syminfo.session == session.regular ? "정규장만 표시" : ""
+    bool blocked = kstOnly and not canSignal
+    bool waiting = enterNext or (armed and fOk and not blocked)
+    float openRet = posOpen ? close / entryPx - 1 : 0.0
+    string positionText = "보유 " + str.tostring(openRet * 100, "+0.0;-0.0") + "% · 평가 누적 " + str.tostring((eq * (1 + openRet) - 1) * 100, "+0.0;-0.0") + "%"
+    string state = posOpen ? positionText : expired ? "진입 만료" : enterNext ? "신호 확정" : armed and blocked ? "진입 시간 밖" : armed and not fOk ? "필터 미충족" : waiting ? "대기" : fired ? "오늘 신호 끝" : "관망"
+    if not posOpen and waiting and not canSignal
+        state += " · 한국 시간 밖"
     int closeAt = timestamp(TZ, year(time, TZ), monET, domET, isHalf ? 13 : 16, 0)
     int afterAt = timestamp(TZ, year(time, TZ), monET, domET, 20, 0)
     string deadline = switch exitSel
@@ -256,9 +269,9 @@ if showTb and barstate.islast
         "다음 날 시가" => "다음 정규장 시가"
         "다음 날 종가" => sessIdx == entrySess ? "다음 정규장 종가" : str.format_time(closeAt, "MM/dd HH:mm", "Asia/Seoul") + " 종가"
         => str.format_time(closeAt, "MM/dd HH:mm", "Asia/Seoul") + " 종가"
-    string holdingPlan = "진입 $" + str.tostring(entryPx, format.mintick) + (na(tgtNow) ? "" : " · 목표 $" + str.tostring(tgtNow, format.mintick)) + " · " + deadline
-    string nextAction = posOpen ? holdingPlan : enterNext ? "다음 1분봉 시가" : armed ? "$" + str.tostring(trig, format.mintick) + " 종가 돌파 대기" : "다음 개장"
-    string performance = "차트 구간 누적 " + str.tostring((eq - 1) * 100, "+0.0;-0.0") + "% · 낙폭 " + str.tostring(mdd * 100, "0.0") + "%"
+    string holdingPlan = "진입 $" + str.tostring(entryPx, format.mintick) + (na(tgtNow) ? "" : " · 목표 $" + str.tostring(tgtNow, format.mintick)) + (na(stpNow) ? "" : " · 손절 $" + str.tostring(stpNow, format.mintick)) + " · " + deadline
+    string nextAction = not chartOK ? "신호 중지" : posOpen ? holdingPlan : enterNext ? "다음 1분봉 시가" : waiting ? "$" + str.tostring(trig, format.mintick) + " 종가 돌파 대기" : armed and not blocked ? "필터 통과 대기" : "다음 개장"
+    string performance = not chartOK or trades == 0 ? "집계 없음" : (kstOnly ? "한국 08~24시 진입" : "차트 구간") + " 청산 누적 " + str.tostring((eq - 1) * 100, "+0.0;-0.0") + "% · 낙폭 " + str.tostring(mdd * 100, "0.0") + "%"
     panelRow(0, "안죽었다", performance)
-    panelRow(1, "지금", state + (warning == "" ? "" : " · " + warning), posOpen ? color.lime : waiting or warning != "" ? color.orange : color.white)
+    panelRow(1, "지금", state + (warning == "" ? "" : " · " + warning), posOpen ? (openRet < 0 ? color.red : color.lime) : waiting or warning != "" ? color.orange : color.white)
     panelRow(2, "다음 (한국)", nextAction)

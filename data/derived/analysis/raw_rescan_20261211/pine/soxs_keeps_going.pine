@@ -6,6 +6,7 @@
 // SOXS 표준 캔들 1~60분(연장·23시간 권장) 또는 1일. 2~60분은 내부 1분봉을 쓴다.
 // 연구 차이: 정규장 차트·경매 봉 결측은 마지막 정규장 1분 종가, 일봉은 공식 시가·종가.
 // 봉이 확정된 뒤 알린다. 표와 성적은 차트와 내부 1분 자료에 실린 기간만 집계한다.
+// 개장 전 재확인은 09:25~09:30 ET 미만에 닫히는 연장 분봉이 있어야 한다. 시가 알림은 사후 기록이다.
 indicator("SOXS 오늘도 간다", shorttitle="오늘도 간다", overlay=true, max_labels_count=500)
 
 const string ET = "America/New_York"
@@ -20,6 +21,7 @@ int startAt = input.time(timestamp("01 Jul 2026 00:00 -0400"), "집계 시작", 
 bool showLabels = input.bool(true, "매수·매도·건너뜀 라벨 보기", display=display.none)
 bool showPosition = input.bool(true, "보유 선·배경 보기", display=display.none)
 bool showTable = input.bool(true, "성적표 보기", display=display.none)
+bool remindOpen = input.bool(true, "개장 직전 조건 재확인", tooltip="뉴욕 09:25 이후 개장 전에 닫히는 첫 분봉에서 전일 공식 일봉으로 한 번 더 확인합니다. 예고가 취소된 경우도 알립니다.", display=display.none)
 tablePosition = input.string("위 가운데", "표 위치", options=["왼쪽 위", "위 가운데", "오른쪽 위", "왼쪽 가운데", "가운데", "오른쪽 가운데", "왼쪽 아래", "아래 가운데", "오른쪽 아래"], group="보기", display=display.none)
 tableTextSize = input.string("작게", "표 글자 크기", options=["아주 작게", "작게", "보통"], group="보기", display=display.none)
 
@@ -104,7 +106,7 @@ f_when(int t) =>
     str.format_time(t, "MM/dd HH:mm", KST)
 
 f_plan(int t) =>
-    f_when(t) + " 시가 매수 → " + f_when(f_at(t, 16, 0)) + " 종가 매도(LOC 미리 걸기)"
+    f_when(t) + " 시가 → " + f_when(f_at(t, 16, 0)) + " 종가(한국 주문 시간 밖)"
 
 bool intraday = timeframe.isminutes and timeframe.multiplier <= 60
 bool daily = timeframe.isdaily and timeframe.multiplier == 1
@@ -136,6 +138,8 @@ var float entryPrice = na
 var int planOpen = na
 var float planPrev = na
 var float planAverage = na
+var int checkedOpen = na
+var int missedOpen = na
 var int trades = 0
 var int wins = 0
 var float sumReturn = 0.0
@@ -147,9 +151,12 @@ var int lastExit = na
 var bool lastExitApprox = false
 
 bool previewEvent = false
+bool recheckEvent = false
+bool cancelledEvent = false
 bool entryEvent = false
 bool exitEvent = false
 string previewMessage = ""
+string recheckMessage = ""
 string entryMessage = ""
 string exitMessage = ""
 int count = daily ? 2 : useLower ? array.size(minuteTimes) : 1
@@ -181,10 +188,11 @@ if supported and barstate.isconfirmed and count > 0
                 lastExit := marketEnd
                 lastExitApprox := not auction
                 exitEvent := true
-                exitMessage := NAME + " | " + f_when(marketEnd) + " 종가 매도 " + f_price(exitPrice) + " " + f_pct(r)
+                string basis = auction ? "종가" : "종가 근사"
+                exitMessage := NAME + " | " + f_when(marketEnd) + " " + basis + " 청산 기록 " + f_price(exitPrice) + " " + f_pct(r)
                 if showLabels
                     int labelAt = daily ? time : (auction or lastOnlyRegular) ? t : lastRegularAt
-                    label.new(labelAt, exitPrice, "매도 " + f_price(exitPrice) + "\n종가 " + f_pct(r), xloc=xloc.bar_time, style=label.style_label_down, color=r > 0 ? color.teal : color.red, textcolor=color.white)
+                    label.new(labelAt, exitPrice, "매도 " + f_price(exitPrice) + "\n" + basis + " " + f_pct(r), xloc=xloc.bar_time, style=label.style_label_down, color=r > 0 ? color.teal : color.red, textcolor=color.white)
                 entryPrice := na
         // 공식 종가가 도착했으면 경매 체결 봉이 닫히기 전에도 예고할 수 있다.
         bool officialReady = not daily and not na(marketEnd) and not na(officialEnd) and officialEnd == marketEnd and tEnd >= marketEnd
@@ -195,7 +203,7 @@ if supported and barstate.isconfirmed and count > 0
                 planOpen := nextOpen
                 planPrev := officialReady ? endClose : halfEnded ? marketPrev : exitPrice
                 planAverage := officialReady ? endAverage : halfEnded ? marketAverage : length == 1 ? exitPrice : (marketTail * (length - 1) + exitPrice) / length
-                if not na(planOpen) and not f_half(planOpen) and f_signal(planPrev, planAverage)
+                if not na(planOpen) and planOpen >= startAt and time_close < planOpen and not f_half(planOpen) and f_signal(planPrev, planAverage)
                     previewEvent := true
                     previewMessage := NAME + " | 다음 정규장 매수일 — " + f_plan(planOpen) + " (전일 종가 " + f_price(planPrev) + ", 평균 " + f_price(planAverage) + ")"
         if settled
@@ -217,20 +225,36 @@ if supported and barstate.isconfirmed and count > 0
                     if t == openedAt and na(entryPrice) and not na(pOpen)
                         entryPrice := pOpen
                         entryEvent := true
-                        entryMessage := NAME + " | " + f_when(openedAt) + " 시가 매수 " + f_price(entryPrice)
+                        entryMessage := NAME + " | " + f_when(openedAt) + " 시가 진입 기록 " + f_price(entryPrice) + " · " + f_when(endedAt) + " 종가 기준(한국 주문 시간 밖)"
                         if showLabels
                             label.new(daily ? time : t, entryPrice, "매수 " + f_price(entryPrice), xloc=xloc.bar_time, style=label.style_label_up, color=color.blue, textcolor=color.white)
-                    else if showLabels and not na(pOpen)
-                        label.new(daily ? time : t, pOpen, "×", xloc=xloc.bar_time, style=label.style_none, textcolor=color.gray, tooltip="건너뜀 · 시가 봉 없음 또는 보유 중")
+                    else
+                        missedOpen := openedAt
+                        if showLabels and not na(pOpen)
+                            label.new(daily ? time : t, pOpen, "×", xloc=xloc.bar_time, style=label.style_none, textcolor=color.gray, tooltip="건너뜀 · 시가 봉 없음 또는 보유 중")
             lastRegularAt := t
             lastRegularClose := pClose
 
-if previewEvent or entryEvent or exitEvent
+// 바깥 봉의 확정 시각으로 제한한다. 내부 09:25 분봉이 개장 뒤 도착하면 재확인 알림을 보내지 않는다.
+if supported and intraday and remindOpen and barstate.isconfirmed and dayOpen >= startAt and time_close >= dayOpen - 300000 and time_close < dayOpen and (na(checkedOpen) or checkedOpen != dayOpen) and not f_closed(dayOpen) and not f_half(dayOpen)
+    [priorOpen, avgOpen, _, endOpen] = f_snapshot(dayOpen)
+    if not na(endOpen) and f_nextOpen(endOpen) == dayOpen and not na(priorOpen) and not na(avgOpen)
+        checkedOpen := dayOpen
+        recheckEvent := f_signal(priorOpen, avgOpen)
+        cancelledEvent := not recheckEvent and planOpen == dayOpen and f_signal(planPrev, planAverage)
+        if recheckEvent or cancelledEvent
+            recheckMessage := NAME + (recheckEvent ? " | 개장 전 조건 충족 · " + f_plan(dayOpen) : " | 예고 취소 · " + f_when(dayOpen) + " 조건 미달") + " · 전일 " + f_price(priorOpen) + " / 평균 " + f_price(avgOpen)
+
+if previewEvent or entryEvent or exitEvent or recheckEvent or cancelledEvent
     string message = entryMessage + (entryEvent and exitEvent ? "\n" : "") + exitMessage + ((entryEvent or exitEvent) and previewEvent ? "\n" : "") + previewMessage
+    if recheckEvent or cancelledEvent
+        message := (message == "" ? "" : message + "\n") + recheckMessage
     alert(message, alert.freq_once_per_bar_close)
+alertcondition(recheckEvent, "개장 전 조건 충족", "SOXS 오늘도 간다 | 개장 전 공식 일봉 조건 충족 · 시가 미확정")
+alertcondition(cancelledEvent, "개장 전 예고 취소", "SOXS 오늘도 간다 | 공식 일봉 조건 미달 · 이전 예고 취소")
 alertcondition(previewEvent, "신호(예고)", "SOXS 오늘도 간다 | 다음 정규장 매수일 · 한국 시각과 가격은 지표 표 참조")
-alertcondition(entryEvent, "매수", "SOXS 오늘도 간다 | 정규장 시가 매수 · 한국 시각과 가격은 지표 표·라벨 참조")
-alertcondition(exitEvent, "매도", "SOXS 오늘도 간다 | 정규장 종가 매도 · 한국 시각과 가격은 지표 표·라벨 참조")
+alertcondition(entryEvent, "매수", "SOXS 오늘도 간다 | 정규장 시가 진입 기록 · 봉 마감 후 확인")
+alertcondition(exitEvent, "매도", "SOXS 오늘도 간다 | 종가 청산 기록 · 근사 여부는 라벨 참조")
 
 plot(showPosition ? entryPrice : na, "보유 중 진입가", color=color.blue, style=plot.style_steplinebr, linewidth=2)
 bgcolor(showPosition and not na(entryPrice) ? color.new(color.blue, 92) : na, title="보유 중")
@@ -266,19 +290,24 @@ if showTable and barstate.islast
     bool ready = not na(displayPrev) and not na(displayAverage)
     bool buyDay = ready and f_signal(displayPrev, displayAverage)
     bool pending = not na(entryPrice)
+    bool missed = missedOpen == target
     bool half = f_half(target)
     string warning = not supported ? "SOXS 표준 봉 필요" : regularOnly ? "정규장만 표시" : useLower and count == 0 ? "내부 1분봉 없음" : ""
-    string state = not supported ? "설정 확인" : pending ? "보유 중 " + f_pct(close * (1 - cost) / (entryPrice * (1 + cost)) - 1) : half ? "반일장 · 쉬는 날" : not ready ? "전일 값 대기" : buyDay ? "오늘 매수일" : "쉬는 날"
+    float openRet = pending ? close * (1 - cost) / (entryPrice * (1 + cost)) - 1 : 0.0
+    string positionText = "보유 " + f_pct(openRet) + " · 평가 누적 " + f_pct(equity * (1 + openRet) - 1)
+    string state = not supported ? "설정 확인" : pending ? positionText : missed ? "시가 진입 건너뜀" : target < startAt ? "집계 시작 전" : half ? "반일장 · 쉬는 날" : not ready ? "전일 값 대기" : buyDay ? "오늘 매수일" : "쉬는 날"
     string action = "—"
     if supported
         if pending
-            action := "진입 " + f_price(entryPrice) + " · " + f_when(marketEnd) + " 종가 매도"
+            action := "진입 " + f_price(entryPrice) + " · " + f_when(marketEnd) + " 종가(주문 시간 밖)"
+        else if missed or target < startAt
+            action := "—"
         else if not half and not ready
             action := "일봉 확정 대기"
         else if not half and buyDay
-            action := f_when(target) + " 매수 · " + f_when(f_at(target, 16, 0)) + " 매도"
-    string performance = "차트 구간 누적 " + f_pct(equity - 1) + " · 낙폭 " + str.tostring(drawdown * 100, "0.0") + "%"
+            action := f_plan(target)
+    string performance = "청산 누적 " + f_pct(equity - 1) + " · 청산 낙폭 " + str.tostring(drawdown * 100, "0.0") + "%"
     panelRow(0, "오늘도 간다", performance)
-    panelRow(1, "지금", state + (warning == "" ? "" : " · " + warning), pending ? color.lime : not ready or warning != "" ? color.orange : color.white)
+    panelRow(1, "지금", state + (warning == "" ? "" : " · " + warning), pending ? (openRet < 0 ? color.red : color.lime) : not ready or warning != "" ? color.orange : color.white)
     panelRow(2, "다음 (한국)", action)
     panelRow(3, "전일 종가 vs " + str.tostring(length) + "일 평균", f_pct(ready ? displayPrev / displayAverage - 1 : na))

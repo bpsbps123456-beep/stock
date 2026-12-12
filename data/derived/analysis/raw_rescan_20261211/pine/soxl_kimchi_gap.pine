@@ -8,6 +8,7 @@
 // 연구는 09:44에 양쪽 봉을 요구했다. 지표는 진입 때 이 미래 조건을 사용하지 않는다.
 // SOXS 청산 봉이 빠지면 이후 첫 실제 봉 시가에 청산한 것으로 본다(연구 범위 밖).
 // 실시간 교차 종목 봉은 공급 지연·정정에 따라 재로딩 후 과거 봉과 다를 수 있다.
+// 확정 판정 갭을 실시간 갭과 구별한다. 청산 1분 전 예고는 직전 봉이 있어야 한다.
 indicator("프리장에 속지마 SOXS 가자", shorttitle="속지마", overlay=true, max_labels_count=500)
 
 const string ET = "America/New_York"
@@ -24,6 +25,7 @@ countFrom = input.time(timestamp("01 Jul 2026 00:00 -0400"), "집계 시작", gr
 showLines = input.bool(true, "보유 중 진입가·배경 보기", group="보기", display=display.none)
 showLabels = input.bool(true, "신호·가격 라벨 보기", group="보기", display=display.none)
 showTable = input.bool(true, "성적표 보기", group="보기", display=display.none)
+remindExit = input.bool(true, "청산 1분 전 예고", group="청산", tooltip="청산 봉 직전 봉이 확정된 때에만 보냅니다. 진입 직후 1분 만에 청산하는 설정은 진입 알림으로 대신합니다.", display=display.none)
 tablePosition = input.string("아래 가운데", "표 위치", options=["왼쪽 위", "위 가운데", "오른쪽 위", "왼쪽 가운데", "가운데", "오른쪽 가운데", "왼쪽 아래", "아래 가운데", "오른쪽 아래"], group="보기", display=display.none)
 tableTextSize = input.string("작게", "표 글자 크기", options=["아주 작게", "작게", "보통"], group="보기", display=display.none)
 
@@ -124,6 +126,7 @@ var int lastExit = na
 var string lastReason = ""
 
 bool preview = false
+bool exitPreview = false
 bool bought = false
 bool sold = false
 bool skipped = false
@@ -147,6 +150,10 @@ float fixedGap = baseOk and judgeDate == dayKey ? judgeClose / baseClose - 1 : n
 bool qualified = not na(fixedGap) and fixedGap > 0 and fixedGap >= gapPct / 100 - 1e-12
 
 if enabled and barstate.isconfirmed
+    // 진입 때 정한 시각을 사용한다. 청산 봉 거래 유무는 미리 알 수 없다.
+    if remindExit and not na(entryPx) and time_close == plannedExitBar
+        exitPreview := true
+        alert("프리장에 속지마 | 청산 1분 전 · 한국 " + f_korean_time(plannedExitBar + MINUTE_MS) + " 종가 기준 · 진입 " + f_price(entryPx) + " · 현재 " + f_price(close), alert.freq_once_per_bar_close)
     // 청산 먼저. 대체 체결 알림도 해당 1분봉이 닫힐 때 보내되 체결 시각은 그 봉 시작이다.
     if not na(entryPx) and time >= plannedExitBar
         bool scheduledFill = time == plannedExitBar
@@ -168,9 +175,11 @@ if enabled and barstate.isconfirmed
             entryPx := na
             plannedExitBar := na
             sold := true
+            if handledDate == dayKey
+                dayState := "청산 완료 " + f_pct(tradeReturn, "+0.00;-0.00")
             if showLabels
                 label.new(bar_index, exitPx, "매도 " + f_price(exitPx) + "\n" + f_clock(actualExit) + " " + lastReason + " " + f_pct(tradeReturn, "+0.0;-0.0"), style=label.style_label_down, color=tradeReturn > 0 ? color.teal : color.red, textcolor=color.white, size=size.small)
-            alert("SOXS 매도 " + f_price(exitPx) + " · 한국 " + f_korean_time(actualExit) + " · " + lastReason + " · " + f_pct(tradeReturn, "+0.00;-0.00"), alert.freq_once_per_bar_close)
+            alert("프리장에 속지마 | SOXS 청산 기록 " + f_price(exitPx) + " · 한국 " + f_korean_time(actualExit) + " · " + lastReason + " · " + f_pct(tradeReturn, "+0.00;-0.00"), alert.freq_once_per_bar_close)
 
     if hm == decisionMin and time >= effectiveStart and qualified and sourceTime == time
         if not na(entryPx)
@@ -198,22 +207,26 @@ if enabled and barstate.isconfirmed
                     dayState := "오늘 진입 완료"
                     if showLabels
                         label.new(bar_index, entryPx, "매수 " + f_price(entryPx), style=label.style_label_up, color=color.blue, textcolor=color.white, size=size.small)
-                    alert("SOXS 매수 " + f_price(entryPx) + " · 한국 " + f_korean_time(buyAt) + " · 청산 예정 " + f_korean_time(sellAt), alert.freq_once_per_bar_close)
+                    alert("프리장에 속지마 | SOXS 진입 기록 " + f_price(entryPx) + " · 한국 " + f_korean_time(buyAt) + " · 청산 예정 " + f_korean_time(sellAt), alert.freq_once_per_bar_close)
             else
                 dayState := not baseOk ? "전 거래일 기준가 없음" : na(fixedGap) ? "판정 분봉 없음" : qualified ? "집계 시작 전" : "갭 문턱 미달"
+    // 판정 마감 직후부터 진입 봉 마감까지도 확정 결과를 보여 준다.
+    else if hm == decisionMin and not preview and not skipped
+        dayState := not baseOk ? "전 거래일 기준가 없음" : na(fixedGap) or sourceTime != time ? "판정 분봉 대기" : qualified ? "집계 시작 전" : "갭 문턱 미달"
 
 // alertcondition은 고정 문구만 지원한다. 숨은 plot으로 체결가·한국 HHMM을 전달한다.
 plot(preview ? judgeClose : na, "예고 SOXL 가격", display=display.none)
 plot(preview ? fixedGap * 100 : na, "예고 갭 퍼센트", display=display.none)
 plot(preview or bought ? f_hhmm(buyAt) : na, "알림 한국 매수 HHMM", display=display.none)
-plot(preview or bought ? f_hhmm(sellAt) : na, "알림 한국 예정 매도 HHMM", display=display.none)
+plot(exitPreview ? f_hhmm(plannedExitBar + MINUTE_MS) : preview or bought ? f_hhmm(sellAt) : na, "알림 한국 예정 매도 HHMM", display=display.none)
 plot(bought ? entryPx : na, "알림 매수가", display=display.none)
 plot(sold ? exitPx : na, "알림 매도가", display=display.none)
 plot(sold ? f_hhmm(actualExit) : na, "알림 한국 매도 HHMM", display=display.none)
 plot(sold ? tradeReturn * 100 : na, "알림 청산 수익률", display=display.none)
 alertcondition(preview, "신호(예고)", '프리장에 속지마: SOXL ${{plot("예고 SOXL 가격")}} · 갭 {{plot("예고 갭 퍼센트")}}% · SOXS 한국 {{plot("알림 한국 매수 HHMM")}} 매수 / {{plot("알림 한국 예정 매도 HHMM")}} 매도 예정(HHMM)')
-alertcondition(bought, "매수", 'SOXS 매수 ${{plot("알림 매수가")}} · 한국 {{plot("알림 한국 매수 HHMM")}}(HHMM)')
-alertcondition(sold, "매도", 'SOXS 매도 ${{plot("알림 매도가")}} · 한국 {{plot("알림 한국 매도 HHMM")}}(HHMM) · 수익 {{plot("알림 청산 수익률")}}%')
+alertcondition(bought, "매수", '프리장에 속지마 | SOXS 진입 기록 ${{plot("알림 매수가")}} · 한국 {{plot("알림 한국 매수 HHMM")}}(HHMM)')
+alertcondition(exitPreview, "청산 1분 전", '프리장에 속지마 | 한국 {{plot("알림 한국 예정 매도 HHMM")}}(HHMM) 청산 예정')
+alertcondition(sold, "매도", '프리장에 속지마 | SOXS 청산 기록 ${{plot("알림 매도가")}} · 한국 {{plot("알림 한국 매도 HHMM")}}(HHMM) · 수익 {{plot("알림 청산 수익률")}}%')
 
 plot(showLines ? entryPx : na, "진입가", color=color.blue, style=plot.style_steplinebr, linewidth=2)
 bgcolor(showLines and not na(entryPx) ? color.new(color.blue, 92) : na, title="보유 중")
@@ -246,18 +259,21 @@ if showTable and barstate.islast
     bool holding = not na(entryPx)
     bool waitingEntry = na(handledDate) or handledDate != dayKey
     bool waitingDecision = hm < decisionMin or (hm == decisionMin and not barstate.isconfirmed)
-    bool waitingBuy = waitingEntry and qualified and (na(blockedDate) or blockedDate != dayKey)
+    bool waitingBuy = not waitingDecision and waitingEntry and qualified and (na(blockedDate) or blockedDate != dayKey) and decisionAt >= effectiveStart and hm <= entryMin
     string warning = not isOneMinute ? "1분봉 필요" : not isSoxs ? "SOXS 차트 필요" : not chart.is_standard ? "표준 봉 필요" : not hasExtended ? "정규장만 표시" : not validInputs ? "입력 시각 확인" : ""
     float fee = feePct / 100
-    string state = holding ? "보유 중 " + f_pct(close * (1 - fee) / (entryPx * (1 + fee)) - 1, "+0.0;-0.0") : waitingBuy ? "매수 대기" : dayState
+    float openRet = holding ? close * (1 - fee) / (entryPx * (1 + fee)) - 1 : 0.0
+    string positionText = "보유 " + f_pct(openRet, "+0.0;-0.0") + " · 평가 누적 " + f_pct(equity * (1 + openRet) - 1, "+0.0;-0.0")
+    string state = not enabled ? "설정 확인" : holding ? positionText : waitingDecision ? "판정 대기" : waitingBuy ? "매수 대기" : dayState
     string exitPlan = time < plannedExitBar + MINUTE_MS ? f_korean_time(plannedExitBar + MINUTE_MS) + " 매도" : "다음 봉 시가 매도"
     string nextTask = not enabled ? "—" : holding ? "진입 " + f_price(entryPx) + " · " + exitPlan : waitingDecision ? f_korean_time(decisionAt) + " 갭 판정" : waitingBuy ? f_clock(buyAt) + " 매수 · " + f_clock(sellAt) + " 매도" : "다음 거래일 프리장"
-    string gapNow = (na(liveGap) ? "—" : f_pct(liveGap, "+0.0;-0.0")) + " (문턱 +" + str.tostring(gapPct) + "%)"
-    string performance = "차트 구간 누적 " + f_pct(equity - 1, "+0.0;-0.0") + " · 낙폭 " + f_pct(mdd, "0.0")
+    float displayGap = waitingDecision ? liveGap : fixedGap
+    string gapNow = (na(displayGap) ? "—" : f_pct(displayGap, "+0.00;-0.00")) + " (문턱 +" + str.tostring(gapPct) + "%)"
+    string performance = "청산 누적 " + f_pct(equity - 1, "+0.0;-0.0") + " · 청산 낙폭 " + f_pct(mdd, "0.0")
     panelRow(0, "속지마", performance)
-    panelRow(1, "지금", state + (warning == "" ? "" : " · " + warning), holding ? color.lime : waitingDecision or waitingBuy or warning != "" ? color.orange : color.white)
+    panelRow(1, "지금", state + (warning == "" ? "" : " · " + warning), holding ? (openRet < 0 ? color.red : color.lime) : waitingDecision or waitingBuy or warning != "" ? color.orange : color.white)
     panelRow(2, "다음 (한국)", nextTask)
-    if enabled and premarket
-        panelRow(3, "SOXL 지금 갭", gapNow)
+    if enabled and (premarket or holding or sold)
+        panelRow(3, waitingDecision ? "SOXL 지금 갭" : "SOXL 판정 갭", gapNow)
     else
         table.clear(panel, 0, 3, 1, 3)
