@@ -38,26 +38,37 @@ def arithmetic(x, lag):
     return x/x.shift(lag)-1
 
 
-class Signals:
+class Liquid:
+    """Common dated liquidity screen, also usable without the other eleven models."""
     def __init__(self, p):
         self.p = p
-        c = self.price = pd.DataFrame(p.cl[:, :p.n])
+        self.price = pd.DataFrame(p.cl[:, :p.n])
+        self.ret = arithmetic(self.price, 1)
+        self.volume = pd.DataFrame(p.vol[:, :p.n])
+        self.med20 = pd.DataFrame(p.dollars[:, :p.n]).rolling(20).median().to_numpy()
+        self.risk = self.ret.rolling(20).std().to_numpy()
+        self.rv = self.relative(63)
+        self.valid = ((p.raw[:, :p.n] >= 10) & (self.med20 >= 50_000_000) & (self.risk >= .006)
+                      & self.ret.rolling(60).count().eq(60).to_numpy() & np.isfinite(self.rv))
+        self.valid[:p.july-1] = False
+
+    def relative(self, n):
+        return (self.volume/self.volume.shift(1).rolling(n).mean()).to_numpy()
+
+    def volume_scores(self, pool="large", n=63):
+        ok = self.valid & (self.p.large if pool == "large" else True)
+        return row_rank(self.rv if n == 63 else self.relative(n), ok)
+
+
+class Signals(Liquid):
+    def __init__(self, p):
+        super().__init__(p)
+        c, v, r = self.price, self.volume, self.ret
         o = pd.DataFrame(p.op[:, :p.n])
-        v = pd.DataFrame(p.vol[:, :p.n])
-        dollars = pd.DataFrame(p.dollars[:, :p.n])
-        r = self.ret = arithmetic(c, 1)
         intraday = c/o-1
         soxx = arithmetic(pd.Series(p.cl[:, p.id["SOXX"]]), 1)
         qqq = arithmetic(pd.Series(p.cl[:, p.id["QQQ"]]), 1)
         down = (soxx.lt(0) | qqq.lt(0)).astype(float)
-        self.med20 = dollars.rolling(20).median().to_numpy()
-        self.risk = r.rolling(20).std().to_numpy()
-        self.valid = ((p.raw[:, :p.n] >= 10) & (self.med20 >= 50_000_000) & (self.risk >= .006)
-                      & r.rolling(60).count().eq(60).to_numpy())
-        self.valid[:p.july-1] = False
-        self.rv = (v/v.shift(1).rolling(63).mean()).to_numpy()
-        # Require observable 63-day reference volume for the common comparison set.
-        self.valid &= np.isfinite(self.rv)
         self.moves = {h: arithmetic(c, h).to_numpy() for h in (3, 5, 20, 60)}
         # RMS negative log-independent simple returns, including zeros on up days.
         self.down = {h: np.sqrt(r.clip(upper=0).pow(2).rolling(h).mean()).to_numpy()
@@ -150,7 +161,7 @@ def rank_order(scores):
     return np.argsort(-np.round(scores, 11), axis=1, kind="stable")
 
 
-def pick(p, order, scores, cap, held=(), retain=0, exclude=()):
+def pick(p, order, scores, cap, held=(), retain=0, exclude=(), max_swap=7):
     """Retain by unconstrained rank before filling the vacancies by constrained rank."""
     selected, sectors, issuers = [], Counter(), set()
     def add(j):
@@ -164,6 +175,11 @@ def pick(p, order, scores, cap, held=(), retain=0, exclude=()):
         for j in order[:retain]:
             if j in held:
                 add(j)
+        if len(selected) < 7-max_swap:
+            for j in sorted(held, key=lambda j: (not np.isfinite(scores[j]), -scores[j], j)):
+                if len(selected) >= 7-max_swap:
+                    break
+                add(j)
     for j in order:
         if len(selected) == 7 or not np.isfinite(scores[j]):
             break
@@ -174,7 +190,7 @@ def pick(p, order, scores, cap, held=(), retain=0, exclude=()):
 
 
 def make_plan(p, scores, cap=2, interval="daily", phase=0, switched=False, *,
-              start=None, retain=35, exclude=(), reset=(), order=None):
+              start=None, retain=35, exclude=(), reset=(), order=None, max_swap=7):
     """Monthly/weekly phases are deliberately evaluated together. Entry is always fresh."""
     start = p.july if start is None else start
     if order is None:
@@ -191,7 +207,7 @@ def make_plan(p, scores, cap=2, interval="daily", phase=0, switched=False, *,
         if not new and not scheduled:
             continue
         previous = () if new or interval != "daily" else held
-        names = pick(p, order[i-1], scores[i-1], cap, previous, retain, exclude)
+        names = pick(p, order[i-1], scores[i-1], cap, previous, retain, exclude, max_swap)
         if new or names != held or interval != "daily":
             orders[i] = {j: 1/7 for j in names}
         held = names
