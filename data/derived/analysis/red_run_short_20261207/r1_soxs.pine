@@ -13,18 +13,26 @@
 //     둘 다 아니면 매수 뒤 두 번째 미국 정규장 종가(= 다음 날 종가, 반일장 13:00). 종가 = 그 시각 시작 5분봉 시가.
 //  7) 미국 04:00 첫 5분봉은 야간 체결이 늦게 보고돼 시가 = 직전 5분봉 종가, 고가·저가 = 시가·종가로 고친다(엔진과 같다).
 //     직전 봉이 8시간 넘게 앞(야간 봉 없는 연장 차트)이면 04:00 봉을 그 종가 한 점으로 본다(밤사이 갭을 손절가에 맞춰 채우지 않게).
-// 차트: SOXS 표준 봉 40분~1시간(5분~1일 가능, 2026 전체를 보려면 이력 8,400봉 이상). 23시간(야간 포함) 세션이어야 연구 R1과 같다.
-//  '연장 거래 시간'(04~20시, 야간 봉 없음) 차트는 R1 변형이다(2026 112건 +312%, R1과 같은 거래 58건). 2026-12-10부터 표·알림에 따로 표시하지 않는다(사용자 요청).
-// 표시(2026-12-10 정리, 경고·대피 지표와 같은 화면 문법): SOXS 차트에서만 그리고 알린다(다른 종목 차트에서는 조용히 있다). 차트 왼쪽 위 이름 줄에는 입력값을 띄우지 않는다(이름만 "R1 SOXS").
+// 차트는 SOXS 표준 1분봉(다른 지표와 함께) 또는 5분~1일(긴 이력은 40분봉). 연구는 야간 포함 23시간 세션이다.
+// 1분 차트에서도 매수·청산은 5분, 음봉은 40분 기준이다. 연장 시간(04~20시)만 쓰면 야간 자료가 빠진다.
+// SOXS 차트에서만 진입·청산을 표시한다. 1분 이력이 짧으면 선행 판단은 자료 부족으로 남긴다.
 //  상태 표는 기본 오른쪽 위(설정에서 위치·글자 크기·끄기) — 성적·지금·(보유 중이면) 매수가·손절·목표·기한·신호 조건. 초록 = 보유, 빨강 = 손절, 청록 = 목표.
 // 알림(2026-12-12): 음봉 조건만 성립하면 후보, SOXS 시가가 확인되면 모의 진입이다. 같은 계산에서 진입까지 확인하면 후보 알림을 생략한다.
-//  손절·목표 알림은 5분봉 마감 뒤에 나온다. 2026-03-05 SOXS 역분할 전 트레이딩뷰 가격은 달러 단위로 반올림돼 1~3월 표시 성적이 연구와 조금 다를 수 있다.
+//  손절·목표 알림은 5분봉 마감 뒤에 나온다. 차트의 장외 가격 도달은 체결 확인과 구분한다.
 // 휴장·반일장 목록은 2024~2027 NYSE(exchange_calendars XNYS). 2028년부터는 주말만 거른다.
-indicator("R1 연속 음봉 숏 — SOXS 매수·매도", shorttitle = "R1 SOXS", overlay = true, max_labels_count = 500)
+// v2 · 선행 보유는 네 지표의 기본값을 1분 자료로 계산한다. 다른 지표의 설정이나 계정 보유는 읽지 않는다.
+indicator("R1 SOXS v2 · 선행 보유", shorttitle = "R1 SOXS v2", overlay = true, max_labels_count = 500)
 
 // ---------------------------------------------------------------- 입력
+const string OBSERVE = "표시만"
+const string ANY_PEER = "선행 보유만"
+const string LOCAL_PEER = "한국 시간 내 선행만"
+peerMode = input.string(OBSERVE, "선행 보유", options = [OBSERVE, ANY_PEER, LOCAL_PEER], group = "비교", display = display.none,
+     tooltip = "쉬었다 간다·안죽었다·오늘도 간다·속지마 기본값 중 먼저 진입해 아직 보유 중인 지표를 찾습니다. 한국 시간 내는 그 진입이 한국 08~24시인 경우입니다. 자료 부족만으로는 통과하지 않습니다.")
+rthOnly = input.bool(false, "목표·손절은 정규장만", group = "비교", display = display.none, tooltip = "켜도 기한 종가는 유지합니다. 기본은 장외 포함입니다.")
+showSkipped = input.bool(true, "선행 조건으로 제외한 자리 표시", group = "비교", display = display.none)
 grpR = "규칙(연구 R1 값이 기본)"
-startT  = input.time(timestamp("2026-01-02T01:00:00+00:00"), "매매·성적 시작 시각", group = grpR, tooltip = "기본 = 2026-01-01 20:00 미국 동부(연구 2026 구간 시작). 이 시각 전 신호는 매수하지 않는다.", display = display.none)
+startT  = input.time(timestamp("01 Jul 2026 00:00 -0400"), "매매·성적 시작 시각", group = grpR, tooltip = "미국 동부 2026년 7월 1일부터 빈 자리로 시작합니다. 이전 가격은 준비에만 씁니다.", display = display.none)
 sigSym  = input.string("AMEX:SOXL", "신호 종목(연속 음봉을 세는 종목)", group = grpR, display = display.none)
 kRun    = input.int(2, "몇 번째 연속 음봉에서 매수", minval = 2, maxval = 8, group = grpR, display = display.none)
 useReg  = input.bool(true, "대전제: 기준 종목 일봉 종가 < EMA", group = grpR, display = display.none)
@@ -75,39 +83,357 @@ deadlineOf(int tEntry, int n) =>
     closeOf(d)
 
 // ---------------------------------------------------------------- 자료
-// 대전제: 오늘·어제 일봉을 모두 받고, 신호 시각에 이미 끝난(종가 시각 ≤ 신호 시각) 쪽만 쓴다 → 미래 정보 없음
-// 기준 종목은 정규장·분할만 반영으로 고정한다(23시간 세션 차트에서 일봉 시각이 전날 저녁으로 찍히거나 배당 조정을 이어받지 않게). 날짜는 time_tradingday(UTC 0시)로 읽는다
+// 정규장 일봉의 실제 마감 시각을 쓴다. 확정 전에는 이전 종가·EMA만 허용한다.
+// 차트가 정규장 밖에 있어 일봉이 비면 마지막으로 확정한 값을 유지한다.
 regTk = ticker.modify(regSym, session.regular, adjustment.splits)
-[d0t, d0c, d0e, d1t, d1c, d1e] = request.security(regTk, "D", [time_tradingday, close, ta.ema(close, regLen), time_tradingday[1], close[1], ta.ema(close, regLen)[1]], lookahead = barmerge.lookahead_on)
-closeOfTd(int td) =>
-    int y = year(td, "UTC")
-    int m = month(td, "UTC")
-    int d = dayofmonth(td, "UTC")
-    timestamp(ET, y, m, d, array.includes(HALF, y * 10000 + m * 100 + d) ? 13 : 16, 0)
+[d0t, d0c, d0e] = request.security(regTk, "1D", [time_close[0], close, ta.ema(close, regLen)], gaps=barmerge.gaps_off, lookahead=barmerge.lookahead_off)
+[d1t, d1c, d1e] = request.security(regTk, "1D", [time_close[1], close[1], ta.ema(close, regLen)[1]], gaps=barmerge.gaps_off, lookahead=barmerge.lookahead_on)
+var int savedRegAt = na
+var float savedClose = na
+var float savedEma = na
 dailyAt(int ts) =>
-    float c = na
-    float e = na
-    if not na(d0t) and ts >= closeOfTd(d0t)
-        c := d0c
-        e := d0e
-    else if not na(d1t) and ts >= closeOfTd(d1t)
+    int newest = nz(savedRegAt, 0)
+    float c = savedClose
+    float e = savedEma
+    if not na(d1t) and d1t <= ts and d1t >= newest
+        newest := d1t
         c := d1c
         e := d1e
+    if not na(d0t) and d0t <= ts and d0t >= newest
+        c := d0c
+        e := d0e
     [c, e]
 premiseAt(int ts) =>
     [c, e] = dailyAt(ts)
     not na(e) and c < e
 
 sigTk = ticker.inherit(syminfo.tickerid, sigSym)
-[lT, lTc, lO, lC] = request.security_lower_tf(sigTk, "5", [time, time_close, open, close], ignore_invalid_timeframe = true)
-[sT, sTc, sO, sH, sL, sC] = request.security_lower_tf(syminfo.tickerid, "5", [time, time_close, open, high, low, close], ignore_invalid_timeframe = true)
-if not chart.is_standard or timeframe.in_seconds() < 300 or timeframe.in_seconds() > 86400
-    runtime.error("R1 SOXS 지표는 표준 봉(캔들), 5분~1일 차트에서만 씁니다.")
+// 1분 차트에서도 SOXL 40분 규칙과 SOXS 5분 체결 단위는 그대로다.
+// 확정된 5분봉만 한 번씩 소비한다. 마감에 SOXS 1분봉이 비면 다음 봉에서 직전 확정값을 복구한다.
+bool onMinute = timeframe.isminutes and timeframe.multiplier == 1
+var int prevLT = na
+var int prevST = na
+
+closedFive(string symbol, int consumed) =>
+    [t0, end0, o0, h0, l0, c0] = request.security(symbol, "5", [time[0], time_close[0], open, high, low, close], gaps=barmerge.gaps_off, lookahead=barmerge.lookahead_off)
+    [t1, end1, o1, h1, l1, c1] = request.security(symbol, "5", [time[1], time_close[1], open[1], high[1], low[1], close[1]], gaps=barmerge.gaps_off, lookahead=barmerge.lookahead_on)
+    int cut = barstate.isconfirmed ? time_close : time
+    bool use0 = not na(end0) and end0 <= cut and (na(end1) or end0 >= end1)
+    int beginAt = use0 ? t0 : t1
+    int untilT = use0 ? end0 : end1
+    bool valid = not na(beginAt) and untilT <= cut and (na(consumed) or beginAt > consumed)
+    [valid, beginAt, untilT, use0 ? o0 : o1, use0 ? h0 : h1, use0 ? l0 : l1, use0 ? c0 : c1]
+
+[haveL, lt, le, lo, _, _, lc] = closedFive(sigTk, prevLT)
+[lT, lTc, lO, lC] = if onMinute
+    if haveL
+        [array.from(lt), array.from(le), array.from(lo), array.from(lc)]
+    else
+        [array.new<int>(), array.new<int>(), array.new<float>(), array.new<float>()]
+else
+    request.security_lower_tf(sigTk, "5", [time, time_close, open, close], ignore_invalid_timeframe=true)
+
+[haveS, st, se, so, sh, sl, sc] = closedFive(syminfo.tickerid, prevST)
+[sT, sTc, sO, sH, sL, sC] = if onMinute
+    array<int> times = array.new<int>()
+    array<int> ends = array.new<int>()
+    array<float> opens = array.new<float>()
+    array<float> highs = array.new<float>()
+    array<float> lows = array.new<float>()
+    array<float> closes = array.new<float>()
+    if haveS
+        array.push(times, st)
+        array.push(ends, se)
+        array.push(opens, so)
+        array.push(highs, sh)
+        array.push(lows, sl)
+        array.push(closes, sc)
+    // 새 5분 구간의 첫 시가는 그 순간에 알 수 있다. 형성 중 봉의 고저와 종가는 읽지 않는다.
+    int grid = time - etMin(time) % 5 * MIN
+    if (na(time[1]) or time[1] < grid) and (not haveS or st < grid)
+        array.push(times, grid)
+        array.push(ends, grid + 5 * MIN)
+        array.push(opens, open)
+        array.push(highs, open)
+        array.push(lows, open)
+        array.push(closes, open)
+    [times, ends, opens, highs, lows, closes]
+else
+    request.security_lower_tf(syminfo.tickerid, "5", [time, time_close, open, high, low, close], ignore_invalid_timeframe=true)
 
 finalize(float o, float c, int runIn, int tEnd) =>
     int r = c < o ? runIn + 1 : 0
     bool ok = r == kRun and (not useReg or premiseAt(tEnd)) and (not kstOnly or isKst(tEnd))
     [r, ok]
+
+// ── v2 · 다른 스크립트나 계좌를 연결하지 않고 네 지표의 기본값을 다시 계산한다.
+// 기준은 R1의 모의 시가 직전이다. 시각이 같은 신규 진입·이미 끝난 거래는 세지 않는다.
+const int MINUTE_MS = 60000
+const int GAP_MS = 30 * MINUTE_MS
+const int FILL_MS = 5 * MINUTE_MS
+const float TOUCH = 1.0002
+const string KST = "Asia/Seoul"
+
+// 쉬었다 간다와 공유하는 묶음 계산. verify에서 두 본문의 일치를 확인한다.
+// epoch 분으로 묶고, 마지막 1분이 비었어도 묶음의 예정 마감 시각을 쓴다.
+type Bucket
+    int start = na
+    float firstOpen = na
+    float maxHigh = na
+    float minLow = na
+    float lastClose = na
+    int lastStart = na
+    int lastEnd = na
+    int greenRun = 0
+    float rise5 = na
+    array<float> closes = na
+
+method finish(Bucket b, int width) =>
+    if na(b.lastStart) or b.start - b.lastStart > GAP_MS
+        b.greenRun := 0
+        array.clear(b.closes)
+    b.greenRun := math.sign(b.lastClose - b.firstOpen) > 0 ? b.greenRun + 1 : 0
+    b.rise5 := array.size(b.closes) == 5 ? b.lastClose / array.shift(b.closes) - 1.0 : na
+    array.push(b.closes, b.lastClose)
+    b.lastStart := b.start
+    b.lastEnd := b.start + width
+    b.start := na
+
+method feed(Bucket b, int ts, int width, float o, float h, float l, float c) =>
+    int nextStart = math.floor(ts / width) * width
+    if not na(b.start) and b.start != nextStart
+        b.finish(width)
+    if na(b.start)
+        b.start := nextStart
+        b.firstOpen := o
+        b.maxHigh := h
+        b.minLow := l
+    else
+        b.maxHigh := math.max(b.maxHigh, h)
+        b.minLow := math.min(b.minLow, l)
+    b.lastClose := c
+    if ts + MINUTE_MS >= nextStart + width
+        b.finish(width)
+
+method fresh(Bucket b, int ts) =>
+    not na(b.lastEnd) and b.lastEnd <= ts and ts - b.lastEnd <= GAP_MS
+
+// 속지마의 거래일·공백 처리와 동일. SOXL의 닫힌 08:59와 09:00 두 봉이 필요하다.
+f_key(int t) =>
+    year(t, ET) * 10000 + month(t, ET) * 100 + dayofmonth(t, ET)
+
+f_min(int t) =>
+    hour(t, ET) * 60 + minute(t, ET)
+
+f_is_half(int t) =>
+    int m = month(t, ET)
+    int d = dayofmonth(t, ET)
+    (m == 11 and dayofweek(t, ET) == dayofweek.friday and d >= 23 and d <= 29) or (m == 12 and d == 24) or (m == 7 and d == 3)
+// SOXL 문맥에서만 갱신한다. 호스트 차트에 그 분의 봉이 없어도 SOXL 날짜·판정 종가는 남는다.
+// 04:00~19:59 관측 거래일이 넘어가면 종가 슬롯을 비운다. 마지막 정규장 분이 비면 이전 값으로 채우지 않는다.
+f_source(int judgeMin, int buyMin) =>
+    int key = f_key(time)
+    int hm = f_min(time)
+    var int activeDate = na
+    var float finalClose = na
+    var int baseDate = na
+    var float baseClose = na
+    var int judgeDate = na
+    var float judgeClose = na
+    var int entryBarDate = na
+    var float latestClose = na
+    if hm >= 240 and hm < 1200
+        if na(activeDate) or activeDate != key
+            baseDate := activeDate
+            baseClose := finalClose
+            activeDate := key
+            finalClose := na
+            judgeDate := na
+            judgeClose := na
+            entryBarDate := na
+            latestClose := na
+        if volume > 0 and close > 0
+            latestClose := close
+            if hm == (f_is_half(time) ? 779 : 959)
+                finalClose := close
+            if hm == judgeMin
+                judgeDate := key
+                judgeClose := close
+            if hm == buyMin
+                entryBarDate := key
+    [time[0], activeDate, baseDate, baseClose, judgeDate, judgeClose, entryBarDate, latestClose]
+
+gapForPeer() =>
+    [ts, today, prior, base, judgeDay, judge, seen, _] = f_source(539, 540)
+    float relative = judgeDay == today and seen == today and base > 0 ? judge / base - 1 : na
+    [ts, prior, relative]
+
+fullDays(simple int offset) =>
+    var array<float> filled = array.new<float>()
+    if not f_is_half(time) and not na(close)
+        array.push(filled, close)
+        if array.size(filled) > 5
+            array.shift(filled)
+    float tail = array.size(filled) == 5 ? array.last(filled) : na
+    float avg = array.size(filled) == 5 ? array.avg(filled) : na
+    [tail[offset], avg[offset], time_close[offset]]
+
+peerDayTk = ticker.new(syminfo.prefix, syminfo.ticker, session.regular, adjustment.splits)
+[dayLast, dayAvg, dayEnd] = request.security(peerDayTk, "1D", fullDays(0), gaps=barmerge.gaps_off, lookahead=barmerge.lookahead_off)
+[dayPrior, dayPriorAvg, dayPriorEnd] = request.security(peerDayTk, "1D", fullDays(1), gaps=barmerge.gaps_off, lookahead=barmerge.lookahead_on)
+var int savedDayAt = na
+var float savedDayClose = na
+var float savedDayMean = na
+[mT, mTc, mO, mH, mL, mC, mV] = if onMinute
+    [array.from(time[0]), array.from(time_close[0]), array.from(open), array.from(high), array.from(low), array.from(close), array.from(volume)]
+else
+    request.security_lower_tf(syminfo.tickerid, "1", [time, time_close, open, high, low, close, volume], ignore_invalid_timeframe=true)
+gapTk = ticker.modify("AMEX:SOXL", session.extended)
+[gt, gp, gr] = request.security(gapTk, "1", gapForPeer(), gaps=barmerge.gaps_off, lookahead=barmerge.lookahead_off)
+[gT, gPrior, gRet] = if onMinute
+    [array.from(gt), array.from(gp), array.from(gr)]
+else
+    request.security_lower_tf(gapTk, "1", gapForPeer(), ignore_invalid_timeframe=true)
+if not chart.is_standard or (not onMinute and timeframe.in_seconds() < 300) or timeframe.in_seconds() > 86400
+    runtime.error("R1 SOXS는 표준 1분봉 또는 5분~1일 차트에 올려 주세요.")
+
+type Peers
+    int first = na
+    int last = na
+    int warm = na
+    int key = na
+    int ending = na
+    bool full = false
+    int prevDate = na
+    int date = na
+    int gapAt = na
+    bool gapKnown = false
+    int dayAt = na
+    bool dayKnown = false
+    int reds = 0
+    int waitB = na
+    int bAt = na
+    float bPx = na
+    int bEnd = na
+    int bFree = 0
+    float bottom = na
+    int bottomAt = na
+    bool fired = false
+    bool waitLow = false
+    int lowAt = na
+    float lowPx = na
+    int lowEnd = na
+    int checkAuction = na
+    float prevClose = na
+
+method step(Peers p, Bucket two, Bucket three, int idx) =>
+    int ts = array.get(mT, idx)
+    int endAt = array.get(mTc, idx)
+    float o = array.get(mO, idx)
+    float h = array.get(mH, idx)
+    float l = array.get(mL, idx)
+    float c = array.get(mC, idx)
+    int hm = etMin(ts)
+    int key = ymdOf(ts)
+    if na(p.first)
+        p.first := ts
+        // 1분 이력이 중간에서 시작하면 이전 자리의 기한까지 단독 판정을 보류한다.
+        p.warm := ts <= startT ? startT : deadlineOf(ts, 1)
+    if na(p.key) or p.key != key
+        p.key := key
+        p.ending := closeOf(ts)
+        p.full := not array.includes(HALF, key) and isTrade(ts)
+        p.dayAt := na
+        p.dayKnown := false
+        p.gapAt := na
+        p.gapKnown := false
+        p.waitLow := false
+        p.fired := false
+        p.bottom := na
+    if hm >= 240 and hm < 1200 and (na(p.date) or p.date != key)
+        p.prevDate := p.date
+        p.date := key
+
+    // 속지마 · SOXL과 SOXS 09:00의 종가 확정 뒤에만 모의 보유로 친다.
+    if hm == 540 and ts >= startT
+        int q = array.size(gT) > 0 ? array.binary_search(gT, ts) : -1
+        if q >= 0 and array.get(mV, idx) > 0 and c > 0
+            float gap = array.get(gRet, q)
+            p.gapKnown := not na(gap) and (na(p.prevDate) or array.get(gPrior, q) == p.prevDate)
+            if p.gapKnown and gap >= 0.03 - 1e-12
+                p.gapAt := endAt
+    // 오늘도 간다 · 시가 직전까지 마친 완전 정규장 다섯 개만 쓴다.
+    if hm == 570 and p.full and ts >= startT
+        bool previous = not na(dayPriorEnd) and dayPriorEnd < ts and dayPriorEnd >= nz(savedDayAt, 0)
+        int cutoff = previous ? dayPriorEnd : savedDayAt
+        float prior = previous ? dayPrior : savedDayClose
+        float mean = previous ? dayPriorAvg : savedDayMean
+        if not na(dayEnd) and dayEnd < ts and dayEnd >= nz(cutoff, 0)
+            prior := dayLast
+            mean := dayAvg
+            cutoff := dayEnd
+        p.dayKnown := not na(cutoff) and cutoff < ts and not na(prior) and not na(mean)
+        if p.dayKnown and prior > mean
+            p.dayAt := ts
+
+    // 안죽었다 · 첫 120분에 생긴 저점만 유효하다. 신호는 이후에도 가능하다.
+    if not na(p.lowAt) and ts >= p.checkAuction
+        float auction = ts == p.checkAuction ? o : p.prevClose
+        if ts >= p.lowEnd or auction >= p.lowPx * 1.02 or auction <= p.lowPx * 0.90
+            p.lowAt := na
+        p.checkAuction := p.lowEnd
+    if hm >= 570 and ts < p.ending
+        if na(p.bottom) or l < p.bottom
+            p.bottom := l
+            p.bottomAt := hm
+        if p.waitLow
+            p.lowAt := ts
+            p.lowPx := o
+            p.lowEnd := closeOf(nextTradeNoon(noonOf(ts)))
+            p.checkAuction := p.ending
+            p.waitLow := false
+        if not na(p.lowAt) and (l <= p.lowPx * 0.90 or h >= p.lowPx * 1.02)
+            p.lowAt := na
+        if p.full and not p.fired and p.bottomAt < 690 and hm <= 958 and c >= p.bottom * 1.07
+            p.fired := true
+            p.waitLow := na(p.lowAt) and endAt >= startT
+    else
+        p.waitLow := false
+
+    // 쉬었다 간다 · 필터·손절 없이 장외 포함 +2%, 두 번째 종가 기한.
+    if not na(p.bAt) and ts >= p.bEnd
+        p.bAt := na
+        p.bFree := p.bEnd + 1
+    if not na(p.waitB)
+        if ts < p.waitB + FILL_MS and isKst(ts)
+            p.bAt := ts
+            p.bPx := o
+            p.bEnd := deadlineOf(ts, 1)
+        p.waitB := na
+    if not na(p.bAt) and math.sign(h - p.bPx * 1.02 * TOUCH) >= 0
+        p.bAt := na
+        p.bFree := endAt
+    two.feed(ts, 2 * MINUTE_MS, o, h, l, c)
+    three.feed(ts, 3 * MINUTE_MS, o, h, l, c)
+    int prevRed = na(p.last) or endAt - p.last > GAP_MS ? 0 : p.reds
+    p.reds := math.sign(c - o) < 0 ? prevRed + 1 : 0
+    if p.reds == 2 and na(p.bAt) and endAt >= p.bFree and endAt >= startT and (isKst(endAt) or isKst(endAt + 4 * MIN))
+        if two.fresh(endAt) and three.fresh(endAt) and not na(two.rise5) and math.sign(two.rise5 - 0.005) >= 0 and three.greenRun >= 5
+            p.waitB := endAt
+    p.prevClose := c
+    p.last := endAt
+
+var Peers peers = Peers.new()
+var Bucket bTwo = Bucket.new(closes=array.new<float>())
+var Bucket bThree = Bucket.new(closes=array.new<float>())
+// 한 차트 봉 안에서도 R1 시가까지만 순서대로 읽는다. 실시간 재계산은 직전 확정 상태부터 다시 시작한다.
+advancePeers(int idx, int untilT) =>
+    int index = idx
+    int n = array.size(mT)
+    while index < n and array.get(mTc, index) <= untilT
+        peers.step(bTwo, bThree, index)
+        index += 1
+    index
 
 // ---------------------------------------------------------------- 상태
 var int   bStart = na      // 열린 40분 칸 시작
@@ -115,7 +441,6 @@ var float bO = na
 var float bC = na
 var int   run = 0          // 마지막으로 닫힌 칸까지 연속 음봉 수
 var int   pendSig = na     // 매수 대기 신호 시각
-var bool  pendBump = false // 04:00 봉이라 다음 SOXS 봉에서 매수
 var bool  inPos = false
 var float ePx = na         // 매수가(비용 포함)
 var float eRaw = na        // 매수 봉 시가
@@ -124,8 +449,6 @@ var int   dlT = na         // 기한 종가 시각
 var int   freeAt = 0       // 다음 매수 가능 시각: 손절·목표는 그 5분봉 끝, 기한 종가는 종가 시각(연구 순차 규칙)
 var float prevLC = na
 var float prevSC = na
-var int   prevLT = na
-var int   prevST = na
 var int   nTr = 0
 var int   nWin = 0
 var float eq = 1.0
@@ -138,6 +461,15 @@ var float lastEntryPx = na
 var int   lastExitT = na
 var float lastExitPx = na
 var float lastRet = na
+var int lastCheck = na
+var int lastPeerCount = na
+var int lastLocalCount = na
+var int lastFirstPeer = na
+var int peerSkipped = 0
+var int touchCount = 0
+var int outsideCount = 0
+var string lastPeerText = "아직 없음"
+var string lastTouch = "아직 없음"
 // 실시간 알림 중복 방지: 실시간 봉은 틱마다 확정 상태에서 다시 계산되므로 같은 사건은 한 번만 알린다
 varip int alertedSig = 0
 varip int alertedIn = 0
@@ -150,10 +482,52 @@ P40 = 40 * MIN
 P5 = 5 * MIN
 kstStr(int t) => str.format_time(t, "MM/dd HH:mm", "Asia/Seoul")
 fmtPx(float p) => str.tostring(p, "#.##")
-tag() => "R1"
+tag() => "R1 v2"
 shortSym(string s) => str.contains(s, ":") ? array.get(str.split(s, ":"), 1) : s
 stopText(float px) => slPct > 0 ? fmtPx(px * (1 - slPct / 100)) : "끔"
 targetText(float px) => tpPct > 0 ? fmtPx(px * (1 + tpPct / 100)) : "끔"
+peerName(string name, int stamp, bool verbose) =>
+    name + (verbose ? " " + kstStr(stamp) : "") + (isKst(stamp) ? (verbose ? " 안" : "") : " 밖")
+
+joinPeer(string current, string extra) =>
+    current == "" ? extra : current + " · " + extra
+
+peerSnapshot(int stamp) =>
+    int hm = etMin(stamp)
+    bool same = peers.key == ymdOf(stamp)
+    bool inGap = hm > 541 and hm < 585
+    bool inDay = hm > 570 and stamp < closeOf(stamp) and not array.includes(HALF, ymdOf(stamp))
+    bool loaded = not na(peers.last) and stamp >= peers.last and stamp - peers.last <= 5 * MIN and stamp >= peers.warm
+    bool complete = loaded and (not inGap or (same and peers.gapKnown)) and (not inDay or (same and peers.dayKnown))
+    array<int> starts = array.from(peers.bAt, peers.lowAt, peers.dayAt, peers.gapAt)
+    array<int> untils = array.from(peers.bEnd, peers.lowEnd, same and inDay ? peers.ending : 0, same and inGap ? stamp + MIN : 0)
+    array<string> names = array.from("쉬었다", "안죽었다", "오늘도", "속지마")
+    int num = 0
+    int localN = 0
+    int firstHeld = na
+    string brief = ""
+    string detail = ""
+    if loaded
+        for k = 0 to 3
+            int entered = array.get(starts, k)
+            if not na(entered) and entered < stamp and stamp < array.get(untils, k)
+                num += 1
+                localN += isKst(entered) ? 1 : 0
+                firstHeld := na(firstHeld) ? entered : math.min(firstHeld, entered)
+                string name = array.get(names, k)
+                brief := joinPeer(brief, peerName(name, entered, false))
+                detail := joinPeer(detail, peerName(name, entered, true))
+    string none = complete ? "단독" : "자료 부족"
+    brief := num == 0 ? none : brief + (complete ? "" : " · 일부 미확인")
+    detail := num == 0 ? none : detail + (complete ? "" : " · 일부 미확인")
+    [num, localN, firstHeld, complete, brief, detail]
+
+sessionAt(int t) =>
+    int hm = etMin(t)
+    hm < 240 or hm >= 1200 ? "야간" : hm < 570 ? "프리" : t < closeOf(t) ? "정규" : "애프터"
+
+windowAt(int t) => isKst(t) ? "한국 시간 안" : "한국 시간 밖"
+
 sigMsg(int t) => tag() + " 후보 " + kstStr(t) + " (한국) · " + shortSym(sigSym) + " 40분 " + str.tostring(kRun) + "번째 연속 음봉 마감" + (useReg ? " · " + shortSym(regSym) + " 종가<EMA" + str.tostring(regLen) : "") + " · SOXS 시가 확인 전(미진입, 미국 04:00 봉 제외, 15분 이내)"
 // 알림을 켜기 전 사건과 뒤늦게 들어온 과거 봉은 다시 알리지 않는다. 하위 봉이 닫힌 뒤 도착할 수 있어 5분봉 2개까지 허용한다.
 canAlert(int evT) => okSym and barstate.isrealtime and not na(rtStart) and evT >= rtStart and evT <= timenow and timenow - evT <= 2 * P5
@@ -170,6 +544,7 @@ int dataNow = math.max(nL > 0 ? array.last(lT) : 0, nS > 0 ? array.last(sT) : 0)
 bool fresh = timenow - dataNow <= 10 * MIN
 if na(firstIntra) and nS > 0
     firstIntra := array.get(sT, 0)
+int nextPeer = 0
 int i = 0
 int j = 0
 while i < nL or j < nS
@@ -178,7 +553,7 @@ while i < nL or j < nS
     bool useL = not na(tl) and (na(ts) or tl <= ts)
     int tau = useL ? tl : ts
     int tc = useL ? array.get(lTc, i) : array.get(sTc, j)
-    bool done = barstate.ishistory or tc <= dataNow or (fresh and tc <= timenow)
+    bool done = onMinute ? tc <= (barstate.isconfirmed ? time_close : time) : barstate.isconfirmed or tc <= dataNow or (fresh and tc <= timenow)
     // (1) 시간이 열린 40분 칸의 끝을 지났으면 그 칸을 닫는다(빈 5분봉이 있어도 신호 시각 = 칸 끝)
     if not na(bStart) and tau >= bStart + P40
         int tEnd = bStart + P40
@@ -187,7 +562,6 @@ while i < nL or j < nS
         bStart := na
         if ok1
             pendSig := tEnd
-            pendBump := false
             lastSigT := tEnd
     if useL
         if not done
@@ -214,7 +588,6 @@ while i < nL or j < nS
             bStart := na
             if ok2
                 pendSig := tEnd
-                pendBump := false
                 lastSigT := tEnd
     else
         float o = array.get(sO, j)
@@ -239,12 +612,12 @@ while i < nL or j < nS
             lastRet := r
             inPos := false
             freeAt := dlT
-            outLabel(dlT, px, r, "기한 종가")
+            outLabel(dlT, px, r, "기한 종가 · " + windowAt(dlT))
             if canAlert(dlT) and dlT > alertedOut
                 alertedOut := dlT
-                alert(tag() + " 매도(기한 종가) SOXS " + fmtPx(px) + " → " + str.tostring(r * 100, "#.##") + "%", alert.freq_all)
+                alert(tag() + " 모의 청산(기한 종가) SOXS " + fmtPx(px) + " → " + str.tostring(r * 100, "#.##") + "% · " + kstStr(dlT) + " · " + windowAt(dlT), alert.freq_all)
         // (3) 손절·목표: 매수 다음 5분봉부터, 한 봉에 둘 다면 손절 먼저
-        if done and inPos and tau > eT
+        if done and inPos and tau > eT and (not rthOnly or sessionAt(tau) == "정규")
             float stopPx = ePx * (1 - slPct / 100)
             float tgtPx = ePx * (1 + tpPct / 100)
             string why = ""
@@ -262,35 +635,54 @@ while i < nL or j < nS
                 eq *= 1 + r
                 peak := math.max(peak, eq)
                 mdd := math.min(mdd, eq / peak - 1)
-                lastExitT := tau
+                // 도달한 5분봉의 시작과 모의 청산이 확정되는 마감을 구분한다.
+                lastExitT := tc
                 lastExitPx := px
                 lastRet := r
                 inPos := false
                 freeAt := tau + P5
-                outLabel(tau, px, r, why)
+                string venue = sessionAt(tau)
+                touchCount += 1
+                outsideCount += venue == "정규" ? 0 : 1
+                lastTouch := kstStr(tc) + " · " + why + " · " + venue + " · " + windowAt(tc)
+                outLabel(onMinute ? tc - MIN : tau, px, r, why + " · " + venue + "\n" + kstStr(tc) + " 확정")
                 if canAlert(tc) and tc > alertedOut
                     alertedOut := tc
-                    alert(tag() + " 매도(" + why + ") SOXS " + fmtPx(px) + " → " + str.tostring(r * 100, "#.##") + "%", alert.freq_all)
+                    alert(tag() + " 모의 청산 SOXS " + fmtPx(px) + " → " + str.tostring(r * 100, "#.##") + "% · 봉 확정 " + lastTouch + (venue == "정규" ? "" : " · 장외 체결 미확인"), alert.freq_all)
         // (4) 매수: 신호 뒤 첫 SOXS 5분봉(04:00 봉이면 다음 봉) 시가, 15분 안, 한국 08~24시, 포지션 없고 직전 청산 봉이 끝난 뒤. 시가만 쓰므로 형성 중 봉도 된다
         if not na(pendSig) and tau >= pendSig
-            if etMin(tau) == 240 and not pendBump
-                pendBump := true
-            else
+            if etMin(tau) != 240
                 if tau - pendSig <= 15 * MIN and (not kstOnly or isKst(tau)) and not inPos and tau >= freeAt and tau >= startT
-                    inPos := true
-                    eRaw := o
-                    ePx := o * (1 + hs)
-                    eT := tau
-                    dlT := deadlineOf(tau, capN)
-                    lastEntryT := tau
-                    lastEntryPx := o
-                    if okSym
-                        label.new(tau, o, "매수 " + fmtPx(o), xloc = xloc.bar_time, style = label.style_label_up, color = color.new(color.green, 0), textcolor = color.white, size = size.small, tooltip = "신호 " + kstStr(pendSig) + " → 모의 진입 " + kstStr(tau) + " (한국)\n손절 " + stopText(ePx) + " · 목표 " + targetText(ePx) + "\n기한 " + kstStr(dlT) + " (미국 정규장 종가)")
-                    if canAlert(tau) and tau > alertedIn
-                        alertedIn := tau
-                        alert(tag() + " 모의 진입 SOXS " + fmtPx(o) + " (" + kstStr(tau) + " 한국 5분봉 시가) · 손절 " + stopText(ePx) + " · 목표 " + targetText(ePx) + " · 기한 " + kstStr(dlT) + "(한국) 미국 정규장 종가", alert.freq_all)
+                    nextPeer := advancePeers(nextPeer, tau)
+                    [nPeer, nLocal, firstPeer, known, shortInfo, fullInfo] = peerSnapshot(tau)
+                    bool take = peerMode == OBSERVE or (peerMode == ANY_PEER ? nPeer > 0 : nLocal > 0)
+                    lastCheck := tau
+                    lastPeerCount := known or nPeer > 0 ? nPeer : na
+                    lastLocalCount := known or nLocal > 0 ? nLocal : na
+                    lastFirstPeer := firstPeer
+                    lastPeerText := (take ? "진입 · " : "제외 · ") + shortInfo
+                    string context = "선행 " + fullInfo + " (한국 08~24시 기준)"
+                    if not take
+                        peerSkipped += 1
+                        if okSym and showSkipped
+                            label.new(tau, o, "", xloc = xloc.bar_time, style = label.style_xcross, color = color.gray, size = size.tiny,
+                                 tooltip = kstStr(tau) + " 제외 · " + peerMode + "\n" + context)
+                    else
+                        inPos := true
+                        eRaw := o
+                        ePx := o * (1 + hs)
+                        eT := tau
+                        dlT := deadlineOf(tau, capN)
+                        lastEntryT := tau
+                        lastEntryPx := o
+                        if okSym
+                            label.new(tau, o, "모의 진입 " + fmtPx(o) + "\n" + shortInfo, xloc = xloc.bar_time, style = label.style_label_up,
+                                 color = nLocal > 0 ? color.teal : nPeer > 0 ? color.orange : known ? color.blue : color.gray, textcolor = color.white, size = size.small,
+                                 tooltip = "후보 " + kstStr(pendSig) + " → 진입 " + kstStr(tau) + " (한국)\n" + context + "\n손절 " + stopText(ePx) + " · 목표 " + targetText(ePx) + "\n기한 " + kstStr(dlT) + " 미국 정규장 종가")
+                        if canAlert(tau) and tau > alertedIn
+                            alertedIn := tau
+                            alert(tag() + " 모의 진입 SOXS " + fmtPx(o) + " (" + kstStr(tau) + " 한국 5분봉 시가) · " + context + " · 손절 " + stopText(ePx) + " · 목표 " + targetText(ePx) + " · 기한 " + kstStr(dlT) + " 한국 · " + (rthOnly ? "정규장만 감시" : "장외 포함 감시"), alert.freq_all)
                 pendSig := na
-                pendBump := false
         if not done
             break
         prevSC := c
@@ -299,10 +691,23 @@ while i < nL or j < nS
 
 // 같은 시각의 SOXS 봉까지 처리한 뒤 후보만 남았을 때 알린다. 표시용 시계는 원장에 영향을 주지 않는다.
 int asOf = barstate.isrealtime ? timenow : time_close
+// 마지막 5분봉 뒤의 1분 상태는 다음 차트 봉에 넘긴다. 미확정 분봉은 넘기지 않는다.
+int confirmedThrough = barstate.isconfirmed ? time_close : fresh ? math.min(timenow, time_close) : dataNow
+nextPeer := advancePeers(nextPeer, confirmedThrough)
+// 한 차트 봉 안에서 끝난 일봉이 앞쪽 판단에 섞이지 않도록 모든 하위 봉 처리 뒤에 이월한다.
+if barstate.isconfirmed
+    if not na(d0t) and d0t <= time_close and d0t >= nz(savedRegAt, 0)
+        savedRegAt := d0t
+        savedClose := d0c
+        savedEma := d0e
+    if not na(dayEnd) and dayEnd <= time_close and dayEnd >= nz(savedDayAt, 0)
+        savedDayAt := dayEnd
+        savedDayClose := dayLast
+        savedDayMean := dayAvg
 bool waiting = not inPos and not na(pendSig) and pendSig >= startT and pendSig >= freeAt and asOf >= pendSig and asOf <= pendSig + 15 * MIN and (not kstOnly or isKst(asOf))
-if waiting and canAlert(pendSig) and pendSig > alertedSig
+if peerMode == OBSERVE and waiting and canAlert(pendSig) and pendSig > alertedSig
     alertedSig := pendSig
-    alert(sigMsg(pendSig), alert.freq_all)
+    alert(sigMsg(pendSig) + " · 선행 여부는 모의 시가에 확정", alert.freq_all)
 
 // ---------------------------------------------------------------- 그리기
 bgcolor(okSym and inPos ? color.new(color.green, 92) : na, title = "보유 중")
@@ -322,6 +727,12 @@ plot(lastSigT / 1000.0, "마지막 신호 시각(초)", display = display.data_w
 float openRet = inPos ? close * (1 - hs) / ePx - 1 : 0.0
 float marked = eq * (1 + openRet)
 plot((marked - 1) * 100, "평가 포함 누적 %", display = display.data_window)
+plot(lastPeerCount, "최근 판단 선행 수", display = display.data_window)
+plot(lastLocalCount, "한국 시간 안 진입 선행 수", display = display.data_window)
+plot(lastFirstPeer / 1000.0, "가장 이른 선행 진입(초)", display = display.data_window)
+plot(lastCheck / 1000.0, "선행 판단 시각(초)", display = display.data_window)
+plot(outsideCount, "장외 목표·손절 건수", display = display.data_window)
+plot(peerSkipped, "선행 조건 제외 건수", display = display.data_window)
 
 // 상태 표(기본 오른쪽 위, 경고·대피 지표와 같은 모양·같은 위치 선택지). 보유 중일 때만 매수가·손절·목표·기한 줄을 보인다
 string tbPos = switch tbPosIn
@@ -331,14 +742,14 @@ string tbPos = switch tbPosIn
     "왼쪽 아래"   => position.bottom_left
     => position.top_right
 string tbSz = tbSzIn == "아주 작게" ? size.tiny : size.small
-var table tb = table.new(tbPos, 2, 6, bgcolor = color.new(color.black, 20), border_width = 1)
+var table tb = table.new(tbPos, 2, 10, bgcolor = color.new(color.black, 20), border_width = 1)
 if showTb and okSym and barstate.islast
-    table.clear(tb, 0, 0, 1, 5)
+    table.clear(tb, 0, 0, 1, 9)
     [pc, pe] = dailyAt(asOf)
     bool regOn = not na(pe) and pc < pe
     int  fromT = na(firstIntra) ? startT : math.max(startT, firstIntra)
     int  row = 0
-    table.cell(tb, 0, row, "R1 SOXS", text_color = color.white, text_size = tbSz)
+    table.cell(tb, 0, row, "R1 SOXS v2", text_color = color.white, text_size = tbSz)
     table.cell(tb, 1, row, str.format_time(fromT, "yyyy-MM-dd", "Asia/Seoul") + " 이후 " + str.tostring(nTr) + "건 · 승률 " + (nTr > 0 ? str.tostring(100.0 * nWin / nTr, "#") + "%" : "-"), text_color = color.white, text_size = tbSz)
     row += 1
     table.cell(tb, 0, row, "확정 누적", text_color = color.white, text_size = tbSz)
@@ -356,3 +767,16 @@ if showTb and okSym and barstate.islast
         row += 1
     table.cell(tb, 0, row, "신호 조건", text_color = color.white, text_size = tbSz)
     table.cell(tb, 1, row, shortSym(sigSym) + " 40분 연속 음봉 " + str.tostring(run) + "/" + str.tostring(kRun) + (useReg ? " · " + shortSym(regSym) + " < EMA" + str.tostring(regLen) + (na(pe) or na(pc) ? " 자료 없음" : regOn ? " 켜짐" : " 꺼짐") : ""), text_color = not useReg or regOn ? color.lime : color.orange, text_size = tbSz)
+    row += 1
+    [curN, curLocal, _, curKnown, curPeers, curDetails] = peerSnapshot(asOf)
+    table.cell(tb, 0, row, "현재 선행 · 기본값", text_color = color.white, text_size = tbSz)
+    table.cell(tb, 1, row, curPeers, text_color = curLocal > 0 ? color.aqua : curN > 0 ? color.orange : curKnown ? color.white : color.silver, text_size = tbSz, tooltip = curDetails)
+    row += 1
+    table.cell(tb, 0, row, peerMode + (peerMode == OBSERVE ? "" : " · 제외 " + str.tostring(peerSkipped)), text_color = color.white, text_size = tbSz)
+    table.cell(tb, 1, row, (na(lastCheck) ? "" : kstStr(lastCheck) + " ") + lastPeerText, text_color = color.white, text_size = tbSz)
+    row += 1
+    table.cell(tb, 0, row, rthOnly ? "정규장만" : "장외 포함", text_color = color.white, text_size = tbSz)
+    table.cell(tb, 1, row, "목표·손절 " + str.tostring(touchCount) + "건 중 장외 " + str.tostring(outsideCount) + "건", text_color = color.white, text_size = tbSz)
+    row += 1
+    table.cell(tb, 0, row, "최근 도달 (한국)", text_color = color.white, text_size = tbSz)
+    table.cell(tb, 1, row, lastTouch, text_color = color.white, text_size = tbSz)

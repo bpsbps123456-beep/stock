@@ -7,7 +7,8 @@
 // 연구 차이: 정규장 차트·경매 봉 결측은 마지막 정규장 1분 종가, 일봉은 공식 시가·종가.
 // 봉이 확정된 뒤 알린다. 표와 성적은 차트와 내부 1분 자료에 실린 기간만 집계한다.
 // 개장 전 재확인은 09:25~09:30 ET 미만에 닫히는 연장 분봉이 있어야 한다. 시가 알림은 사후 기록이다.
-indicator("SOXS 오늘도 간다", shorttitle="오늘도 간다", overlay=true, max_labels_count=500)
+// v2 · 같은 종가 청산 거래의 다음 한국 주문창 첫 1분봉 시가도 비교한다. 표준 원장에 섞지 않는다.
+indicator("SOXS 오늘도 간다 v2 · 종가와 다음 주문창", shorttitle="오늘도 간다 v2", overlay=true, max_labels_count=500)
 
 const string ET = "America/New_York"
 const string KST = "Asia/Seoul"
@@ -18,6 +19,10 @@ int length = input.int(5, "평균 일수", minval=1, maxval=250, tooltip=RESEARC
 float threshold = input.float(0.0, "문턱 %", step=0.1, tooltip=RESEARCH, display=display.none) / 100
 float cost = input.float(0.0, "편도 비용 %", minval=0, maxval=99, step=0.01, tooltip=RESEARCH, display=display.none) / 100
 int startAt = input.time(timestamp("01 Jul 2026 00:00 -0400"), "집계 시작", tooltip=RESEARCH, display=display.none)
+bool compareWindow = input.bool(true, "종가와 다음 한국 시간 시가 비교", group="비교", display=display.none,
+     tooltip="연장·23시간 분봉 전용입니다. 같은 시가 진입 후 정규장 종가와 다음 한국 08~24시 첫 거래 분봉 시가를 나란히 계산합니다. 둘 다 확인한 거래만 셉니다.")
+bool notifyWindow = input.bool(false, "비교용 시가 기록 알림", group="비교", display=display.none, tooltip="기본 종가 청산 신호와 별개입니다. 비교용 시가가 있는 봉이 마감된 뒤 보냅니다.")
+bool remindKst = input.bool(false, "한국 23:55 보유 알림", group="비교", display=display.none, tooltip="한국 23:55에 끝나는 차트 봉에서만 알립니다. 종가 청산 시각은 유지합니다.")
 bool showLabels = input.bool(true, "매수·매도·건너뜀 라벨 보기", display=display.none)
 bool showPosition = input.bool(true, "보유 선·배경 보기", display=display.none)
 bool showTable = input.bool(true, "성적표 보기", display=display.none)
@@ -100,7 +105,7 @@ f_price(float px) =>
     na(px) ? "—" : "$" + str.tostring(px, format.mintick)
 
 f_pct(float r) =>
-    na(r) ? "—" : str.tostring(r * 100, "+0.00;-0.00") + "%"
+    na(r) ? "—" : (r > 0 ? "+" : "") + str.tostring(r * 100, "0.00") + "%"
 
 f_when(int t) =>
     str.format_time(t, "MM/dd HH:mm", KST)
@@ -116,10 +121,10 @@ bool useLower = supported and intraday and timeframe.multiplier > 1
 string regularTicker = ticker.new(syminfo.prefix, syminfo.ticker, session.regular, adjustment.splits)
 [prevClose, prevAverage, prevTail, prevEnd, _, _] = request.security(regularTicker, "1D", f_daily(1), lookahead=barmerge.lookahead_on)
 [endClose, endAverage, endTail, officialEnd, _, _] = request.security(regularTicker, "1D", f_daily(0), lookahead=barmerge.lookahead_off)
-[minuteTimes, minuteEnds, minuteOpens, minuteCloses] = if useLower
-    request.security_lower_tf(syminfo.tickerid, "1", [time, time_close, open, close])
+[minuteTimes, minuteEnds, minuteOpens, minuteCloses, minuteVolumes] = if useLower
+    request.security_lower_tf(syminfo.tickerid, "1", [time, time_close, open, close, volume])
 else
-    [array.new<int>(), array.new<int>(), array.new<float>(), array.new<float>()]
+    [array.new<int>(), array.new<int>(), array.new<float>(), array.new<float>(), array.new<float>()]
 
 // 최신 확정 일봉을 고른다. 오늘 미확정 일봉을 진입 신호에 쓰지 않는다.
 f_snapshot(int target) =>
@@ -149,6 +154,20 @@ var float drawdown = 0.0
 var float lastReturn = na
 var int lastExit = na
 var bool lastExitApprox = false
+bool canCompare = supported and compareWindow and intraday and not regularOnly
+var float compareEntry = na
+var float compareReturn = na
+var int compareAfter = na
+var int paired = 0
+var int missedPair = 0
+var float sameCloseEq = 1.0
+var float nextWindowEq = 1.0
+var int lastWindowAt = na
+var float lastWindowR = na
+var bool seenNight = false
+bool windowEvent = false
+bool kstEvent = false
+string windowMessage = ""
 
 bool previewEvent = false
 bool recheckEvent = false
@@ -170,6 +189,9 @@ if supported and barstate.isconfirmed and count > 0
         int tEnd = daily ? t : useLower ? array.get(minuteEnds, i) : time_close
         float pOpen = daily ? (i == 0 ? open : close) : useLower ? array.get(minuteOpens, i) : open
         float pClose = useLower ? array.get(minuteCloses, i) : close
+        float pVolume = useLower ? array.get(minuteVolumes, i) : volume
+        if canCompare and (hour(t, ET) >= 20 or hour(t, ET) < 4)
+            seenNight := true
         bool ending = not na(marketEnd) and t >= marketEnd
         bool lastOnlyRegular = regularOnly and not na(marketEnd) and t < marketEnd and tEnd == marketEnd
         bool settled = ending or lastOnlyRegular
@@ -189,11 +211,28 @@ if supported and barstate.isconfirmed and count > 0
                 lastExitApprox := not auction
                 exitEvent := true
                 string basis = auction ? "종가" : "종가 근사"
-                exitMessage := NAME + " | " + f_when(marketEnd) + " " + basis + " 청산 기록 " + f_price(exitPrice) + " " + f_pct(r)
+                exitMessage := NAME + " | " + f_when(marketEnd) + " " + basis + " 모의 청산 " + f_price(exitPrice) + " " + f_pct(r) + " · 한국 시간 밖"
+                if canCompare
+                    if not na(compareEntry)
+                        missedPair += 1
+                    compareEntry := entryPrice
+                    compareReturn := r
+                    compareAfter := marketEnd + 60000
                 if showLabels
                     int labelAt = daily ? time : (auction or lastOnlyRegular) ? t : lastRegularAt
-                    label.new(labelAt, exitPrice, "매도 " + f_price(exitPrice) + "\n" + basis + " " + f_pct(r), xloc=xloc.bar_time, style=label.style_label_down, color=r > 0 ? color.teal : color.red, textcolor=color.white)
+                    label.new(labelAt, exitPrice, "모의 청산 " + f_price(exitPrice) + "\n" + basis + " " + f_pct(r) + " · 시간 밖", xloc=xloc.bar_time, style=label.style_label_down, color=r > 0 ? color.teal : color.red, textcolor=color.white, size=size.small, tooltip=f_when(marketEnd) + " 한국 · 종가 주문 가능 여부 확인 필요")
                 entryPrice := na
+        // 경매가 빠져 다음 시각에 종가를 확정한 경우에도 그 시각의 시가부터 차례로 본다.
+        if canCompare and not na(compareEntry) and t >= compareAfter and hour(t, KST) >= 8 and pOpen > 0 and pVolume > 0
+            lastWindowAt := t
+            lastWindowR := pOpen * (1 - cost) / (compareEntry * (1 + cost)) - 1
+            sameCloseEq *= 1 + compareReturn
+            nextWindowEq *= 1 + lastWindowR
+            paired += 1
+            windowEvent := true
+            windowMessage := NAME + " | 청산 후 참고값 · 한국 " + f_when(t) + " 시가 " + f_price(pOpen) + " · 같은 진입에서 종가 " + f_pct(compareReturn) + " / 다음 창 " + f_pct(lastWindowR)
+            compareEntry := na
+            compareAfter := na
         // 공식 종가가 도착했으면 경매 체결 봉이 닫히기 전에도 예고할 수 있다.
         bool officialReady = not daily and not na(marketEnd) and not na(officialEnd) and officialEnd == marketEnd and tEnd >= marketEnd
         if settled or officialReady
@@ -245,11 +284,22 @@ if supported and intraday and remindOpen and barstate.isconfirmed and dayOpen >=
         if recheckEvent or cancelledEvent
             recheckMessage := NAME + (recheckEvent ? " | 개장 전 조건 충족 · " + f_plan(dayOpen) : " | 예고 취소 · " + f_when(dayOpen) + " 조건 미달") + " · 전일 " + f_price(priorOpen) + " / 평균 " + f_price(avgOpen)
 
-if previewEvent or entryEvent or exitEvent or recheckEvent or cancelledEvent
+kstEvent := supported and intraday and remindKst and barstate.isconfirmed and not na(entryPrice) and hour(time_close, KST) == 23 and minute(time_close, KST) == 55
+if previewEvent or entryEvent or exitEvent or recheckEvent or cancelledEvent or kstEvent or (windowEvent and notifyWindow)
     string message = entryMessage + (entryEvent and exitEvent ? "\n" : "") + exitMessage + ((entryEvent or exitEvent) and previewEvent ? "\n" : "") + previewMessage
     if recheckEvent or cancelledEvent
         message := (message == "" ? "" : message + "\n") + recheckMessage
+    if kstEvent
+        message := (message == "" ? "" : message + "\n") + NAME + " | 한국 23:55 모의 보유 중 · 기한 " + f_when(marketEnd) + " 한국 시간 밖"
+    if windowEvent and notifyWindow
+        message := (message == "" ? "" : message + "\n") + windowMessage
     alert(message, alert.freq_once_per_bar_close)
+alertcondition(kstEvent, "한국 23:55 보유 확인", "SOXS 오늘도 간다 | 모의 보유 중 · 기한은 한국 시간 밖")
+alertcondition(windowEvent, "비교용 시가 기록", "SOXS 오늘도 간다 | 종가 청산 후 다음 한국 시간 첫 분봉 시가 확인")
+plot(paired, "종가와 다음 창 비교 수", display=display.data_window)
+plot(missedPair, "다음 창 미확인 수", display=display.data_window)
+plot(paired > 0 ? (sameCloseEq - 1) * 100 : na, "비교 거래 종가 누적 %", display=display.data_window)
+plot(paired > 0 ? (nextWindowEq - 1) * 100 : na, "비교 거래 다음 창 시가 누적 %", display=display.data_window)
 alertcondition(recheckEvent, "개장 전 조건 충족", "SOXS 오늘도 간다 | 개장 전 공식 일봉 조건 충족 · 시가 미확정")
 alertcondition(cancelledEvent, "개장 전 예고 취소", "SOXS 오늘도 간다 | 공식 일봉 조건 미달 · 이전 예고 취소")
 alertcondition(previewEvent, "신호(예고)", "SOXS 오늘도 간다 | 다음 정규장 매수일 · 한국 시각과 가격은 지표 표 참조")
@@ -274,7 +324,7 @@ string panelTextSize = switch tableTextSize
     "아주 작게" => size.tiny
     "보통" => size.normal
     => size.small
-var table panel = table.new(panelPosition, 2, 4, bgcolor=color.new(color.black, 20), border_width=1)
+var table panel = table.new(panelPosition, 2, 6, bgcolor=color.new(color.black, 20), border_width=1)
 panelRow(int rowIndex, string key, string value, color valueColor = color.white) =>
     table.cell(panel, 0, rowIndex, key, text_color=color.white, text_size=panelTextSize)
     table.cell(panel, 1, rowIndex, value, text_color=valueColor, text_size=panelTextSize)
@@ -307,7 +357,12 @@ if showTable and barstate.islast
         else if not half and buyDay
             action := f_plan(target)
     string performance = "청산 누적 " + f_pct(equity - 1) + " · 청산 낙폭 " + str.tostring(drawdown * 100, "0.0") + "%"
-    panelRow(0, "오늘도 간다", performance)
+    panelRow(0, "오늘도 간다 v2", str.tostring(trades) + "건 · " + performance)
     panelRow(1, "지금", state + (warning == "" ? "" : " · " + warning), pending ? (openRet < 0 ? color.red : color.lime) : not ready or warning != "" ? color.orange : color.white)
     panelRow(2, "다음 (한국)", action)
     panelRow(3, "전일 종가 vs " + str.tostring(length) + "일 평균", f_pct(ready ? displayPrev / displayAverage - 1 : na))
+    if compareWindow
+        string pairedPnl = not canCompare ? "SOXS 연장·23시간 분봉 필요" : paired == 0 ? "비교 대기" : "종가 " + f_pct(sameCloseEq - 1) + " / 다음 창 " + f_pct(nextWindowEq - 1)
+        string lastPair = not na(compareEntry) ? "다음 한국 시간 첫 분봉 대기" : na(lastWindowAt) ? "아직 없음" : f_when(lastWindowAt) + " 시가 기준 " + f_pct(lastWindowR)
+        panelRow(4, "같은 " + str.tostring(paired) + "건 누적", pairedPnl, canCompare ? color.aqua : color.orange)
+        panelRow(5, "비교용 시가 (한국)", canCompare ? lastPair + (seenNight ? "" : " · 야간 미확인") : "—", color.silver)
