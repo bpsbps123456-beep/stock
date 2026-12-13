@@ -7,6 +7,7 @@ from scipy.stats import rankdata
 
 import history as h
 import largecap as c
+from engine import run as ledger
 from verify import close
 
 
@@ -29,11 +30,19 @@ def cohorts(s):
             opened = np.isfinite(p.op[i, : p.n])
             eligible = opened & valid
             usd = np.zeros(p.n)
-            usd[eligible] = p.maturity[end, : p.n][eligible] / p.op[i, : p.n][eligible] - 1
+            # maturity uses opening prices while a listing is active. Only a
+            # terminated name is valued there. Live cohorts exit at the close.
+            value = p.cl[end, : p.n].copy()
+            retired = eligible & ~np.isfinite(value)
+            value[retired] = p.maturity[end, : p.n][retired]
+            usd[eligible] = value[eligible] / p.op[i, : p.n][eligible] - 1
             krw = (1 + usd) * p.fx[end] / p.fx[i - 1] - 1
             assert np.isfinite(krw[valid]).all()
             for label, idx in ranks.items():
                 returns = krw[idx]
+                if label in {"rv", "confirm", "balance"}:
+                    path = ledger(p, {i: {j: 0.2 for j in idx[:5]}})
+                    close(np.prod(1 + path.krw[i : end + 1]) - 1, returns[:5].mean())
                 base = returns.mean()
                 sector = p.sector[idx]
                 avg = np.bincount(sector, weights=returns) / np.bincount(sector)
