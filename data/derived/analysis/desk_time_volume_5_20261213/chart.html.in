@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TIME 상대강도와 대형주 상대거래량 · 5종목 비교</title>
+<style>
+:root{--ink:#142d3e;--soft:#506578;--blue:#2453b8;--green:#00715d;--rule:#d4e0e8}
+*{box-sizing:border-box}body{margin:0;background:#f2f6f8;color:var(--ink);font:15px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all}
+main{max-width:1020px;margin:auto;padding:30px 22px}header,footer,.controls,.read{display:flex;align-items:center;flex-wrap:wrap;gap:10px 18px}
+header,footer,.read{justify-content:space-between;color:var(--soft);font-size:13px}
+h1{letter-spacing:-.05em;font-size:clamp(23px,4vw,34px);margin:8px 0}
+p{margin:3px 0 16px;color:var(--soft)}section{background:#fff;border:1px solid var(--rule);border-radius:16px;margin:18px 0;padding:22px}
+label,summary{font-weight:650}select,button{font:inherit;color:var(--ink);background:white;min-height:39px;border:1px solid #adbfcc;border-radius:8px;padding:6px 10px;cursor:pointer}
+select{margin-left:6px}button:hover{background:#e0edf5}.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.stat{border-top:3px solid;padding-top:8px;min-width:0}.a{color:var(--blue)}.b{color:var(--green)}
+strong{display:block;font-size:clamp(21px,4vw,35px);line-height:1.35;letter-spacing:-.04em}small{color:var(--soft);display:block;font-size:13px}
+svg{display:block;width:100%;height:300px;margin-top:10px;touch-action:pan-y}
+.read{border-top:1px solid var(--rule);padding:12px 0;font-weight:650;font-size:15px}
+input{width:100%;accent-color:var(--ink);cursor:ew-resize;margin:0}
+summary{cursor:pointer}a{color:var(--blue);text-decoration-thickness:1px;text-underline-offset:3px}table{border-collapse:collapse;width:100%}th,td{text-align:right;padding:6px;border-bottom:1px solid var(--rule)}th:first-child,td:first-child{text-align:left}
+@media(max-width:600px){main{padding:16px 12px}body{font-size:14px}section{padding:14px 10px}.grid{gap:6px;grid-template-columns:1fr 1fr}.stat:last-child{grid-column:span 2;display:flex;align-items:baseline;gap:10px;border-top:1px solid var(--rule);padding-top:4px}.stat:last-child strong{font-size:20px}
+.controls{display:grid;grid-template-columns:1fr auto;gap:8px}.controls label{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between}.controls select{width:78%}svg{height:236px}.read{font-size:13px;gap:5px}header,footer{gap:4px 12px}small{font-size:12px}th,td{padding:5px 2px}}
+</style>
+<main>
+<header><b>GBRC &nbsp; / &nbsp; 5종목 비교</b><span>2026년 12월 11일 미국 종가 기준</span></header>
+<h1>TIME 상대강도와 대형주 상대거래량</h1>
+<p>SOXX 전환 없이 두 모델을 따로 운용한 원화 모의 수익률입니다. 수수료는 0%로 두었습니다.</p>
+<div class="controls">
+<label>시작일<select id="start"></select></label>
+<label>체결<select id="clock"><option value="0">정규장 시가</option><option value="avg">호가 세 시각 평균</option><option value="1">개장 5분 후 호가</option><option value="2">개장 15분 후 호가</option><option value="3">개장 25분 후 호가</option></select></label>
+<button id="reset">11월 2일 시가로 초기화</button>
+</div>
+<section>
+<div class="grid" aria-live="polite">
+<div class="stat a">TIME 상대강도 5개<strong id="a"></strong><small id="ma"></small></div>
+<div class="stat b">상대거래량 5개<strong id="b"></strong><small id="mb"></small></div>
+<div class="stat">거래량 − TIME<strong id="gap"></strong><small id="period"></small></div>
+</div>
+<svg role="img" id="plot" aria-label="시작일 대비 누적 수익률 추이"></svg>
+<div class="read"><span id="day"></span><span class="a" id="ra"></span><span class="b" id="rb"></span></div>
+<input id="cursor" aria-label="확인할 날짜" type="range" value="0" min="0" max="29">
+<small>날짜 막대 또는 그래프 위에서 일별 누적 수익을 확인하세요.</small>
+</section>
+<p id="desc"></p>
+<details><summary>일별 누적 수익률 보기</summary><table><thead><tr><th>미국 거래일</th><th>TIME</th><th>거래량</th><th>격차</th></tr></thead><tbody id="days"></tbody></table></details>
+<section><b>선발 규칙</b><p>TIME은 최근 60거래일 중 QQQ 하락일의 초과수익을 합산하고, 기존 보유분은 10위까지 우선 유지합니다. 대형주 거래량은 전일 거래량을 직전 63일 평균과 비교하고 25위까지 우선 유지합니다. 변동성이 클수록 비중을 낮추며 조정 때 한 종목은 최대 25%입니다.</p>
+<b>해석할 때</b><p style="margin-bottom:0">실제 체결 기록은 없습니다. 11월 2일 거래량 모델은 KVUE가 거래되지 않아 해당 자리를 달러로 보유했습니다. 두 규칙은 과거 성과를 확인한 뒤 선택했습니다. 시작일별 수익에는 겹치는 날짜가 있습니다.</p></section>
+<footer><span>입력 해시 __DIGEST__</span><a href="report.md">검증 보고서</a><a href="summary.csv">수익률 원자료</a><a href="ledger.csv">11월 2일 시작 일별 기록</a></footer>
+</main>
+<script>
+"use strict";
+const data=__PATHS__;
+const el=id=>document.getElementById(id),start=el("start"),clock=el("clock"),cursor=el("cursor"),plot=el("plot");
+const short=d=>d.slice(5).replace("-","/"),pct=(x,s="%")=>(x<-.00005?"−":x>.00005?"+":"")+(100*Math.abs(x)).toFixed(2)+s;
+const avg=a=>a.reduce((s,x)=>s+x,0)/a.length;
+for (const d of Object.keys(data).filter(d=>d!=="carry")) start.add(new Option(short(d)+" 신규 진입",d));
+start.add(new Option("11/02부터 · 기존 보유","nov"));start.add(new Option("4분기 · 기존 보유","q4"));
+let dates,blues,greens,xx,yy,steps,w;
+function curve(rows) {
+ const ids=clock.value==="avg"?[1,2,3]:[Number(clock.value)];
+ const series=ids.map(k=>{let total=1,high=1,dd=0;
+ const a=[0,...rows.map(r=>{total*=1+r[k];high=Math.max(high,total);dd=Math.min(dd,total/high-1);return total-1})];return {a,dd}});
+ return {line:series[0].a.map((_,i)=>avg(series.map(z=>z.a[i]))),dd:avg(series.map(z=>z.dd))};
+}
+function show(i){
+ cursor.value=i;
+ el("day").textContent=i===0?"기준값":short(dates[i-1])+" 종가";
+ el("ra").textContent="TIME "+pct(blues[i]);el("rb").textContent="거래량 "+pct(greens[i]);
+ el("focus").innerHTML='<line x1="'+xx(i)+'" x2="'+xx(i)+'" y1="12" y2="'+(plot.clientHeight-27)+'" stroke="#89a1b6" stroke-dasharray="4 3"/>'+
+ [blues,greens].map((a,j)=>'<circle r="4" cx="'+xx(i)+'" cy="'+yy(a[i])+'" fill="'+(j?"#00715d":"#2453b8")+'" stroke="white" stroke-width="1.4"/>').join("");
+}
+function draw(){
+ w=plot.clientWidth;const h=plot.clientHeight;
+ const high=Math.max(0,...blues,...greens)*100,low=Math.min(0,...blues,...greens)*100;
+ const tick=[.25,.5,1,2,4,5,10,20].find(t=>(high-low)/t<=6)||20;
+ const top=Math.max(tick,Math.ceil(high/tick)*tick),bottom=Math.min(-tick,Math.floor(low/tick)*tick);
+ xx=i=>49+(w-73)*i/steps;yy=v=>14+(h-42)*(top-100*v)/(top-bottom);
+ let contents="";
+ for(let z=bottom;z<=top;z+=tick){
+  const y=yy(z/100);
+  contents+='<path d="M49 '+y+'H'+(w-24)+'" stroke="'+(z?"#e2e9ee":"#829ba9")+'"/><text x="42" y="'+(y+4)+'" text-anchor="end">'+z+'%</text>';
+ }
+ const nt=Math.max(1,Math.min(steps,Math.floor((w-73)/74)));
+ for(let j=0;j<=nt;j++){
+  const i=Math.round(j*steps/nt);
+  contents+='<text x="'+xx(i)+'" y="'+(h-6)+'" text-anchor="middle">'+(i===0?"시작":short(dates[i-1]))+'</text>';
+ }
+ [blues,greens].forEach((a,j)=>{
+  contents+='<polyline fill="none" stroke-width="2.8" stroke-linejoin="round" stroke="'+(j?"#00715d":"#2453b8")+'" points="'+a.map((v,i)=>xx(i)+","+yy(v)).join(" ")+'"/>';
+ });
+ plot.innerHTML='<g font-size="12" fill="#506578">'+contents+'</g><g id="focus"></g>';
+ show(Number(cursor.value));
+}
+function render(){
+ const carry=["q4","nov"].includes(start.value);
+ const [all,a,b]=data[carry?"carry":start.value],from=start.value==="nov"?all.indexOf("2026-11-02"):0;
+ dates=all.slice(from); steps=dates.length;
+ const t=curve(a.slice(from)),v=curve(b.slice(from));
+ blues=t.line;greens=v.line;
+ el("a").textContent=pct(blues[steps]);el("b").textContent=pct(greens[steps]);
+ el("gap").textContent=pct(greens[steps]-blues[steps],"%p");
+ el("period").textContent=steps+"거래일";
+ el("ma").textContent="최대낙폭 "+pct(t.dd);el("mb").textContent="최대낙폭 "+pct(v.dd);
+ el("days").innerHTML=dates.map((day,k)=>'<tr><td>'+short(day)+'</td><td>'+pct(blues[k+1])+'</td><td>'+pct(greens[k+1])+'</td><td>'+pct(greens[k+1]-blues[k+1],"%p")+'</td></tr>').join("");
+ el("desc").textContent=(carry?"기존 보유분을 유지하고 직전 종가부터 계산합니다. ":"선택한 날 달러 현금으로 새로 시작합니다. 환율은 직전 거래일 대비 변화를 포함합니다. ")+(clock.value==="avg"?"개장 5·15·25분 후 세 계좌의 누적 수익률과 최대낙폭을 각각 평균했습니다.":clock.value==="0"?"전일 마감까지의 정보로 정한 종목을 다음 정규장 시가로 매매합니다.":"선택한 시각부터 240초 이내 첫 유효 호가로 매수·매도를 구분했습니다.");
+ cursor.max=steps;cursor.value=steps;draw();
+}
+start.onchange=clock.onchange=render;
+el("reset").onclick=()=>{start.value="2026-11-02";clock.value="0";render()};
+cursor.oninput=()=>show(Number(cursor.value));
+plot.onpointermove=plot.onpointerdown=e=>show(Math.max(0,Math.min(steps,Math.round((e.clientX-plot.getBoundingClientRect().left-49)/(w-73)*steps))));
+window.onresize=draw;render();
+</script>
+</html>
