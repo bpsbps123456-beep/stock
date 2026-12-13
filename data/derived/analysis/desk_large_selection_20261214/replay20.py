@@ -25,10 +25,15 @@ def job(folder, task):
         import grid20 as g
 
         g.search(c.Research(h.market(with_quotes=task == "quote")), task)
+    elif task == "windows":
+        import starts20
+
+        starts20.run()
     elif task == "truncated":
         import cutoff20
 
-        cutoff20.fit()
+        for month in cutoff20.RECEIPT:
+            cutoff20.fit(month=month)
     elif task == "render":
         import render20
 
@@ -81,6 +86,7 @@ def build(folder, workers):
 
         primary = submit("open")
         pricing = submit("quote")
+        windows = submit("windows")
         lag = submit("lag")
         ranks = submit("ranks")
         early = submit("truncated")
@@ -95,7 +101,7 @@ def build(folder, workers):
         lag.result()
         render = submit("render")
         effects = submit("effects")
-        for work in (bias, ranks, peer, boot, stress, render, effects, early):
+        for work in (bias, ranks, peer, boot, stress, render, effects, early, windows):
             work.result()
         submit("audit").result()
 

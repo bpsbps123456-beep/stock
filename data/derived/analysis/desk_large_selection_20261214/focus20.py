@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+from collections import Counter
+import numpy as np
 import pandas as pd
 
 import grid20 as g
 import history as h
 import largecap as c
 import blend
+from evidence import exposures
 from verify import close
 
 SWITCH = {
@@ -148,6 +151,7 @@ def holdings(p, path, start):
 def record(s, picks, x, duo):
     p = s.p
     rows, curves, parts, log = [], [], [], []
+    burden = []
     for group, name, start, plan in roster(s, picks, x, duo):
         left = start or p.july
         tag = dict(group=group, name=name)
@@ -171,6 +175,30 @@ def record(s, picks, x, duo):
                 )
                 if mode == "lag" or key not in {"Q4", "Nov+", "Dec", "new11", "new12", "from11"}:
                     continue
+                if mode == "open":
+                    path = paths[0]
+                    trading = path.trades[lo:hi]
+                    origin = Counter()
+                    for (_, _, leg), v in exposures(s, path, lo, hi).items():
+                        origin[leg] += v
+                    close(sum(origin.values()), m["ret"])
+                    burden.append(
+                        dict(
+                            **tag,
+                            period=key,
+                            ret=m["ret"],
+                            overnight=origin["gap"],
+                            intraday=origin["day"],
+                            fx=origin["currency"],
+                            mean_trades=trading.mean(),
+                            max_trades=trading.max(),
+                            active=int((trading > 0).sum()),
+                            ten_or_more=int((trading >= 10).sum()),
+                            busiest=p.days[lo + np.argmax(trading)] if trading.max() else "",
+                            high_turn=float(path.turn[lo:hi].max()),
+                            days=hi - lo,
+                        )
+                    )
                 for symbol, val in h.T.pair.attribution(p, paths, lo, hi):
                     parts.append(
                         dict(**tag, method=mode, period=key, symbol=symbol, contribution=val)
@@ -191,6 +219,7 @@ def record(s, picks, x, duo):
     h.save("curves", curves)
     h.save("contribution", parts)
     h.save("positions", log)
+    h.save("workload", burden)
     return z
 
 

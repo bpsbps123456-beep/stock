@@ -16,6 +16,7 @@ import grid20 as g
 import focus20 as f
 import tape
 import cutoff20
+import starts20
 from verify import close
 
 
@@ -300,6 +301,7 @@ def run():
     checks["compound_metrics"] = nav_checks(p)
     checks["selections"] = picks_check()
     checks["control_and_replay"] = follow_check(p)
+    checks["all_starts"] = starts20.verify(p)
     for n in (20, 21):
         result = json.loads((h.TARGET / f"bias{n}.json").read_bytes())
         assert result["this"]["days"] == 115 and 0 <= result["this"]["pbo"] <= 1

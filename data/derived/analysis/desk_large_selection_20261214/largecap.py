@@ -11,9 +11,9 @@ from scores import Liquid, industry, row_rank
 from selection import cap_budget
 
 SIGNALS = {
-    "rv": "하루 거래량",
-    "pulse": "3일 거래량",
-    "pair": "하루·3일 거래량",
+    "rv": "하루 상대거래량",
+    "pulse": "3일 상대거래량",
+    "pair": "하루·3일 상대거래량",
     "sector": "업종 대비 거래량",
     "regular": "정규장 거래량",
     "prints": "체결 건수",

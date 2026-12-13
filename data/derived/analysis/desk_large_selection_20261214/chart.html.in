@@ -110,7 +110,7 @@ footer{color:var(--muted);font-size:12px;padding:0 8px}
 <label>보유 종목 수<select id="size"></select></label>
 <label>대조 조건<select id="control"><option value="main">기본 조건</option><option value="fixed">순위 고정</option><option value="two">업종 두 자리</option></select></label>
 </div>
-<div class="slab" id="ruleNote"></div>
+<div class="slab"><div id="signalNote"></div><div id="ruleNote"></div></div>
 <div class="flex" id="focusHead"><div><span class="sectiontag" id="dates"></span><h2 id="label"></h2></div><span id="tag" class="pill"></span></div>
 <div id="stats" class="stats" aria-live="polite"></div>
 <div class="plotrow">
@@ -169,6 +169,44 @@ const $=k=>document.getElementById(k);
 const data=JSON.parse($('data').textContent);
 const ids=data.specs.concat(Object.keys(data.bench)), where=new Map(ids.map((k,i)=>[k,i]));
 const signals=Object.keys(data.signals), qualified=new Set(data.pass), cache=new Map();
+const formulas=[
+'전일 거래량을 그 전 63일 평균으로 나눕니다.',
+'최근 3일의 하루 평균 거래량을 그 직전 60일 평균과 비교합니다.',
+'하루와 3일 상대거래량의 순위를 결합합니다.',
+'하루 상대거래량의 로그값에서 업종 중앙값을 뺍니다.',
+'정규장 30분당 거래량을 이전 20일 평균과 비교합니다.',
+'정규장 30분당 체결 건수를 이전 20일 평균과 비교합니다.',
+'정규장 30분당 거래대금을 이전 20일 평균과 비교합니다.',
+'개장 후 첫 한 시간 거래량을 앞선 20일 같은 구간과 비교합니다.',
+'첫 한 시간과 마지막 한 시간을 제외한 30분당 거래량을 앞선 20일과 비교합니다.',
+'마감 전 한 시간 거래량을 앞선 20일 같은 구간과 비교합니다.',
+'첫 한 시간, 중간, 마지막 한 시간의 상대거래량 중 가장 작은 값으로 정렬합니다.',
+'하루 상대거래량, 정규장 체결 건수 증가, 마지막 한 시간의 거래량 증가 순위를 결합합니다.',
+'정규장 거래량과 체결 건수, 마감 전 한 시간의 체결 건수를 각각 직전 20일 평균과 비교해 순위를 결합합니다.',
+'하루 상대거래량과 20일 대비 건당 거래대금 증가 순위를 결합합니다.',
+'하루 및 정규장 상대거래량에, 직전 5일의 정규장 상대거래량 최댓값 대비 증가율을 더해 순위를 결합합니다.',
+'하루와 3일 상대거래량, 정규장 체결 건수의 20일 대비 증가 순위를 결합합니다.',
+'하루 상대거래량을 두 배로 반영하고 거래량이 몰릴 때의 상승과 장중 평균가보다 강한 마감을 우대합니다.',
+'하루 상대거래량을 두 배로 반영하고 거래량이 몰릴 때의 하락과 장중 평균가보다 약한 마감을 우대합니다.',
+'하루 상대거래량을 두 배로 반영하고 첫 한 시간 약세와 막판 한 시간 강세를 우대합니다.',
+'하루 상대거래량을 두 배로 반영하고 전일 대비 변동과 장중 등락의 합이 작은 종목을 우대합니다.',
+'하루 상대거래량을 두 배로 반영하고 20일 고점과 당일 고점에 가까운 종목을 우대합니다.',
+'업종 대비 20일 상승이 크고 최근 3일 수익률이 낮은 종목을 우대합니다.',
+'20일간 장중 누적 상승이 크고 전일 종가 대비 시초가 하락 위험이 작은 종목을 우대합니다.',
+'정규장 체결 건수 증가와 업종 대비 마지막 한 시간의 상승 순위를 결합합니다.',
+'최근 60일 중 QQQ가 하락한 날에 기록한 QQQ 대비 초과수익을 합칩니다.',
+'최근 60일 중 SPY가 하락한 날의 개별 종목 손실률 제곱합이 작을수록 우대합니다.',
+'60일간 SOXX와의 일별 수익률 상관계수가 낮은 순서로 고릅니다.',
+'최근 20일 로그 수익의 합을 같은 기간 로그 수익 절댓값의 합으로 나눕니다.',
+'최근 3일 하락률을 20일 변동성으로 나눕니다.',
+'앞 40일의 SPY 민감도로 설명되지 않는 직전 20일 수익을 앞 40일 잔차 변동성으로 나눕니다.',
+'매일 40일 고점에서 얼마나 멀어졌는지 최근 20일간 제곱해 합칩니다. 작은 값을 우대합니다.',
+'20일간 업종 중앙 수익률이 높고 업종 안에서도 강한 종목을 우대합니다.',
+'최근 5일간 업종 중앙 수익률은 낮아도 업종 안에서 강한 종목을 우대합니다.',
+'20일간 전일 종가에서 다음 시가까지의 로그 수익을 합칩니다.',
+'20일간 정규장 마지막 한 시간의 로그 수익을 합칩니다.',
+'QQQ 하락일 상대강도, SPY 하락일 손실 억제, 시장 영향을 제거한 추세의 백분위를 더합니다.'
+];
 const pick=(gen,role)=>data.picks[gen][role];
 const option=(v,label)=>'<option value="'+v+'">'+label+'</option>';
 const selected=k=>$(k).selectedOptions[0].text;
@@ -261,6 +299,7 @@ function update(){
  const key=make(), ref=$('ref').value, mode=$('mode').value,period=$('period').value;
  const z=data.periods[period], days=data.date[z.group].slice(z.start,z.stop);
  const a=item(key),b=item(ref), edge=a.ret-b.ret;
+ $('signalNote').textContent=formulas[signals.indexOf($('signal').value)];
  $('ruleNote').textContent=condition();
  $('label').textContent=label(key);
  $('dates').textContent=days[0].replaceAll('-','.')+' ~ '+days.at(-1).slice(5).replace('-','.')+'　·　'+days.length+'거래일　·　'+selected('mode');
