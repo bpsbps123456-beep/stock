@@ -306,4 +306,6 @@ if __name__ == "__main__":
     else:
         with tempfile.TemporaryDirectory(prefix="gbrc_bids23_") as tmp:
             replay(e, Path(tmp))
-            src.reg.compare(Path(tmp), ["bid_fills.csv", "bid_replay.csv"])
+            for filename in ("bid_fills.csv", "bid_replay.csv"):
+                assert (src.HERE / filename).read_bytes() == (Path(tmp) / filename).read_bytes()
+            print("Verified identical files", 2)
