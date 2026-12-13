@@ -1,0 +1,92 @@
+{
+  "inputs": "38470bb0bcfe",
+  "events": 162,
+  "eligible": 127,
+  "stale": 7,
+  "not_down": 28,
+  "prior_csv_rows": {
+    "soxx": 162,
+    "ledger": 4217,
+    "grid": 1968,
+    "forward": 12,
+    "daily": 115,
+    "stops": 164,
+    "training": 205,
+    "forward_ledger": 774,
+    "omit_week": 78
+  },
+  "standard_closed": 4217,
+  "all_chart_closed": 20248,
+  "bias": {
+    "standard": {
+      "summary": "PBO 36%(표본 밖 백분위 중앙 72%, 조합 70) · 유효 시행 8/41 · DSR 0.98 · 같은 창 탐색 5세대",
+      "chosen": "chart_8",
+      "definition": "Q3 stop, chart track. Diagnostic is based on daily Sharpe, not MDD.",
+      "cscv": {
+        "pbo": 0.35714285714285715,
+        "median_oos_percentile": 0.725,
+        "splits": 70,
+        "configs": 41,
+        "blocks": 8,
+        "metric": "sharpe"
+      },
+      "sessions": 115
+    },
+    "standard_six": {
+      "summary": "PBO 7%(표본 밖 백분위 중앙 66%, 조합 70) · 유효 시행 18/246 · DSR 0.78 · 같은 창 탐색 5세대",
+      "chosen": "chart_8",
+      "definition": "Q3 stop, chart track. Diagnostic is based on daily Sharpe, not MDD.",
+      "cscv": {
+        "pbo": 0.07142857142857142,
+        "median_oos_percentile": 0.6571428571428571,
+        "splits": 70,
+        "configs": 246,
+        "blocks": 8,
+        "metric": "sharpe"
+      },
+      "sessions": 115
+    },
+    "fine": {
+      "summary": "PBO 44%(표본 밖 백분위 중앙 72%, 조합 70) · 유효 시행 9/197 · DSR 0.95 · 같은 창 탐색 5세대",
+      "chosen": "chart_7.8",
+      "definition": "Q3 stop, chart track. Diagnostic is based on daily Sharpe, not MDD.",
+      "cscv": {
+        "pbo": 0.44285714285714284,
+        "median_oos_percentile": 0.7193877551020409,
+        "splits": 70,
+        "configs": 197,
+        "blocks": 8,
+        "metric": "sharpe"
+      },
+      "sessions": 115
+    },
+    "all": {
+      "summary": "PBO 33%(표본 밖 백분위 중앙 56%, 조합 70) · 유효 시행 19/402 · DSR 0.83 · 같은 창 탐색 5세대",
+      "chosen": "chart_8",
+      "definition": "Q3 stop, chart track. Diagnostic is based on daily Sharpe, not MDD.",
+      "cscv": {
+        "pbo": 0.32857142857142857,
+        "median_oos_percentile": 0.5635910224438903,
+        "splits": 70,
+        "configs": 402,
+        "blocks": 8,
+        "metric": "sharpe"
+      },
+      "sessions": 115
+    },
+    "stress": {
+      "summary": "PBO 33%(표본 밖 백분위 중앙 56%, 조합 70) · 유효 시행 19/407 · DSR 0.85 · 같은 창 탐색 6세대",
+      "chosen": "chart_8.1",
+      "definition": "Post-hoc Q4 stop, chart track. Based on daily Sharpe, not MDD.",
+      "cscv": {
+        "pbo": 0.32857142857142857,
+        "median_oos_percentile": 0.5640394088669951,
+        "splits": 70,
+        "configs": 407,
+        "blocks": 8,
+        "metric": "sharpe"
+      },
+      "sessions": 115
+    }
+  }
+}
