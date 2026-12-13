@@ -1,4 +1,4 @@
-"""Post-hoc sensitivity of the preidentified eight-stock defense strategy."""
+"""Post-hoc diagnostics of the three strategies with a return edge across all clocks."""
 
 import argparse
 import tempfile
@@ -8,6 +8,10 @@ import regime22 as reg
 from regime22 import ANCHOR, BASE, HERE, NAMES, c, close, g, h, np, read
 from review22 import save
 import uncertainty20
+import focus20
+import defense_stress as days
+
+CONTEST = tuple(c.Spec.parse(n) for n in [ANCHOR, "pair.D.04.two", "pair.D.05.main"])
 
 
 def exclusions(s):
@@ -46,40 +50,44 @@ def omit(s, root):
             cache[key] = values
         return cache[key]
 
-    a, b = c.Spec.parse(ANCHOR), c.A
-    for x in (a, b):
+    b = c.A
+    for x in (*CONTEST, b):
         for (mode, period), pair in test(x, frozenset()).items():
             close(pair, raw[mode].loc[(x.name, period), ["ret", "dd"]].to_numpy(float))
     out = []
     for kind, label, exclude in exclusions(s):
-        ta, tb = test(a, exclude), test(b, exclude)
-        for (mode, period), (ret, dd) in ta.items():
-            reference, rdd = tb[mode, period]
-            out.append(
-                dict(
-                    test=kind,
-                    removed=label,
-                    mode=mode,
-                    period=period,
-                    ret=ret,
-                    dd=dd,
-                    ref=reference,
-                    ref_dd=rdd,
-                    edge=ret - reference,
-                    dd_edge=dd - rdd,
-                    ahead=ret > reference + 1e-10,
-                    both=ret > reference + 1e-10 and dd >= rdd - 1e-10,
+        tb = test(b, exclude)
+        for a in CONTEST:
+            ta = test(a, exclude)
+            for (mode, period), (ret, dd) in ta.items():
+                reference, rdd = tb[mode, period]
+                out.append(
+                    dict(
+                        name=a.name,
+                        test=kind,
+                        removed=label,
+                        mode=mode,
+                        period=period,
+                        ret=ret,
+                        dd=dd,
+                        ref=reference,
+                        ref_dd=rdd,
+                        edge=ret - reference,
+                        dd_edge=dd - rdd,
+                        ahead=ret > reference + 1e-10,
+                        both=ret > reference + 1e-10 and dd >= rdd - 1e-10,
+                    )
                 )
-            )
     z = save(root, "leave_out", out)
-    assert not z.duplicated(["test", "removed", "period", "mode"]).any()
+    assert not z.duplicated(["name", "test", "removed", "period", "mode"]).any()
     summary = []
-    for (kind, mode, period), rows in z.groupby(["test", "mode", "period"]):
+    for (name, kind, mode, period), rows in z.groupby(["name", "test", "mode", "period"]):
         assert len(rows) == (500 if kind == "firm" else 11)
-        ref = raw[mode].at[(ANCHOR, period), "ret"] - raw[mode].at[(BASE, period), "ret"]
+        ref = raw[mode].at[(name, period), "ret"] - raw[mode].at[(BASE, period), "ret"]
         idx = rows.edge.idxmin()
         summary.append(
             dict(
+                name=name,
                 test=kind,
                 mode=mode,
                 period=period,
@@ -104,15 +112,73 @@ def blocks(p, root):
     for period in ("H2", "Q4", "Nov+"):
         lo, hi = p.windows[period]
         frame = daily.iloc[lo - p.july : hi - p.july]
-        data.extend(uncertainty20.paired(frame, period, [ANCHOR, "sector.A.07.main", c.B.name]))
+        data.extend(
+            uncertainty20.paired(
+                frame, period, [*[a.name for a in CONTEST], "sector.A.07.main", c.B.name]
+            )
+        )
     z = save(root, "resample", data)
-    assert len(z) == 27 and z.trials.eq(12000).all()
+    assert len(z) == 45 and z.trials.eq(12000).all()
     print("paired resamples", len(z), flush=True)
+
+
+def dates(s, root):
+    """Omit common calendar dates on observed holdings, separate from fresh starts."""
+    p = s.p
+    book = []
+    out = []
+    table = {m: read(m).set_index(["name", "period"]) for m in reg.MODES}
+    targets = {a.name: s.plan(a, switch=True) for a in (c.A, *CONTEST)}
+    # Report all names that beat the baseline on both periods under all three
+    # price conventions, independent of drawdown. No refitting or new grid.
+    expected = set(NAMES)
+    for mode, records in table.items():
+        for period in ("Q4", "Nov+"):
+            t = records.xs(period, level="period")
+            expected &= set(t[t.ret > t.at[BASE, "ret"] + 1e-10].index)
+    assert expected == set(targets) - {BASE}
+    for m in reg.MODES:
+        streams = {k: g.rp.results(s, v, m, audit=True) for k, v in targets.items()}
+        if m == "open":
+            for k, paths in streams.items():
+                book.extend(dict(name=k, **row) for row in focus20.holdings(p, paths[0], p.july))
+        for period in ("Q4", "Nov+", "Dec"):
+            lo, hi = p.windows[period]
+            y = {k: np.array([u.krw[lo:hi] for u in paths]) for k, paths in streams.items()}
+            for test, idx in days.cases(hi - lo):
+                ret = {k: days.omit(v, idx) for k, v in y.items()}
+                if test == "all":
+                    for k, v in ret.items():
+                        close(v[0], table[m].at[(k, period), "ret"])
+                for k in targets:
+                    if k == BASE:
+                        continue
+                    diff = ret[k] - ret[BASE]
+                    worst = int(diff.argmin())
+                    out.append(
+                        dict(
+                            name=k,
+                            period=period,
+                            mode=m,
+                            omit=test,
+                            trials=len(diff),
+                            ahead=int((diff > 1e-10).sum()),
+                            low=diff[worst],
+                            median=np.median(diff),
+                            worst_dates=" ".join(p.days[lo + idx[worst]]),
+                            first=diff[0],
+                            first_dates=" ".join(p.days[lo + idx[0]]),
+                        )
+                    )
+    save(root, "omitted_dates", out)
+    save(root, "book", book)
+    print("day removal", len(out), flush=True)
 
 
 def run(root):
     print("locked", reg.lock(), flush=True)
     s = c.Research(h.market())
+    dates(s, root)
     blocks(s.p, root)
     omit(s, root)
 

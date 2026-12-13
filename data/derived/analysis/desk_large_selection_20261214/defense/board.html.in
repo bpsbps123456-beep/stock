@@ -158,7 +158,7 @@ const visible=(n,mode=$('mode').value)=>{
  const v=data.grid[mode][$('period').value][keys.get(n)];
  return Object.fromEntries(v.map((value,i)=>[data.fields[i],value/data.scales[i]]));
 };
-const initial=[data.anchor,data.base,'rv.B.05.main','sector.A.05.main','sector.A.07.main','sector.A.08.main','rv.A.08.main','rv.A.08.fixed','fade.A.04.main','pair.D.05.main','desk','def_cash'];
+const initial=[data.anchor,data.base,'pair.D.04.two','pair.D.05.main','rv.B.05.main','sector.A.05.main','sector.A.07.main','sector.A.08.main','rv.A.08.main','rv.A.08.fixed','fade.A.04.main','pair.D.05.main','desk','def_cash'];
 $('period').innerHTML=['Nov+','Dec','Q4','Nov','Oct','Q3','H2'].map(k=>add(k,data.labels[k][0])).join('');
 $('ref').innerHTML=refs.map(n=>add(n,label(n))).join('');
 $('pick').innerHTML=[...new Set([...initial,...choices])].map(n=>add(n,label(n))).join('');
@@ -170,7 +170,7 @@ function explain(n){
  if(n==='desk')return '기존 TIME 공격과 월초 방어를 그대로 적용했습니다. 11월과 12월 명단은 월초에 소급한 모의 결과입니다.';
  if(n==='def_cash')return '기존 TIME 공격은 유지하고 방어 구간에 달러로 보유합니다. 환율에 따라 원화 평가액이 달라집니다.';
  const [s,r,v,k]=n.split('.'),size=+v, u=k==='fixed'?5:size,cap=k==='two'?2:Math.ceil(size/4);
- const explainSignal=s==='sector'?'전일 상대거래량을 해당 업종의 평소 대비 거래량과 비교해 우선순위를 매깁니다. ':s==='rv'?'전일 거래량을 앞선 63일의 평균 거래량으로 나눠 순위를 매깁니다. ':'';
+ const explainSignal=s==='pair'?'전일과 3일 상대거래량의 순위를 각각 구해 7을 더한 뒤 역수의 합으로 정렬합니다. ':s==='sector'?'전일 상대거래량을 해당 업종의 평소 대비 거래량과 비교해 우선순위를 매깁니다. ':s==='rv'?'전일 거래량을 앞선 63일의 평균 거래량으로 나눠 순위를 매깁니다. ':'';
  const rule=r==='D'?'매일 '+(5*u)+'위 안의 보유 종목을 남깁니다. ':Math.ceil(size*(r==='B'?4:3)/5)+'개 이상이 '+(r==='B'?7:5)*u+'위 밖이면 '+(r==='B'?3:5)*u+'위 안의 종목만 남깁니다. ';
  return explainSignal+rule+'업종당 최대 '+cap+'개, '+(r==='B'||size===4?'균등 배분':'20일 변동성에 반비례해 배분')+'합니다. 적격 탈락은 즉시 반영합니다.';
 }

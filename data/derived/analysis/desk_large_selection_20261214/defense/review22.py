@@ -274,7 +274,10 @@ def run(root):
     gate = scored(z, prior)
     save(root, "screen", gate.reset_index())
     winners = gate[gate.both].index.to_list()
-    names = list(dict.fromkeys(prior + winners))
+    # Include the union for entry-date and DSR diagnostics. The primary gate
+    # above and the decision log below still report the intersection.
+    audited = gate[gate.open | gate["quote"]].index.to_list()
+    names = list(dict.fromkeys(prior + audited))
     assert len(prior) == 33 and set(names) <= set(NAMES)
     print(
         "pass", gate[["open", "quote", "lag", "both", "three"]].sum().to_dict(), winners, flush=True
@@ -297,6 +300,7 @@ def run(root):
             verified_stats=checks,
             attack_days_equal=clean,
             prior=prior,
+            diagnostics=names,
             open_and_quote=winners,
         ),
         structured=True,
