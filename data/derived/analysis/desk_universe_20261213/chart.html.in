@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>펀드 밖으로 선발 범위를 넓히면 · GBRC</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f5f6f2;--ink:#192d36;--mid:#526670;--line:#dae2e2;--blue:#405489;--teal:#00665e;--lite:#ebf6f1;--red:#993a20}
+body{margin:0;background:var(--bg);font:15px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);word-break:keep-all}
+main{max-width:1064px;margin:auto;padding:26px}
+h1,h2,p{margin:0}h1{font-size:clamp(26px,3.4vw,38px);letter-spacing:-.052em;line-height:1.3;margin:8px 0}h2{font-size:19px;letter-spacing:-.03em}
+header div,.row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px}
+header div{color:var(--teal);font-size:13px;font-weight:700;letter-spacing:.035em}
+header span,small,p,label,footer{color:var(--mid)}p,small{font-size:14px}header p{font-size:15px}
+section{margin:18px 0;padding:22px 24px;border:1px solid var(--line);background:#fff;border-radius:14px}
+.controls,.scores{display:grid;gap:12px}.controls{grid-template-columns:1.75fr 1fr 1.1fr 1fr 0.8fr}
+label{min-width:0;font-weight:650;font-size:13px}
+select,button{font:inherit;color:var(--ink);background:#fff;cursor:pointer}
+select{display:block;width:100%;min-height:40px;border:1px solid #b7c8cb;border-radius:8px;padding:6px;margin-top:4px;font-size:14px}
+select:hover,button:hover{background:var(--lite)}:focus-visible{outline:3px solid #efa728;outline-offset:2px}
+#how{margin-top:14px;padding:11px 13px;background:#f2f6f6;border-radius:7px}
+.scores{grid-template-columns:repeat(3,1fr);margin:18px 0 16px}
+.scores div{display:flex;flex-direction:column;gap:2px;padding-left:20px;border-left:1px solid var(--line)}.scores div:first-child{border:none;padding-left:0}
+.scores b{font-size:clamp(25px,3vw,34px);line-height:1.35;letter-spacing:-.03em}
+.scores span{font-weight:680}.old{color:var(--blue)}.new{color:var(--teal)}.neg{color:var(--red)}
+#plot{display:block;width:100%;height:252px;touch-action:pan-y}
+.linehead{border-top:1px solid var(--line);padding-top:14px}.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;font-weight:650}
+.legend span:before{display:inline-block;content:"";width:19px;border-top:3px solid currentColor;margin:0 6px 3px 0}.legend .old:before{border-top-style:dashed}
+.range{display:flex;gap:16px;align-items:center;margin:3px 0 11px}input{flex:1;min-width:54px;accent-color:var(--teal)}
+output{font-size:13px;font-weight:650}.note{font-size:13px}.table{overflow-x:auto;margin:12px 0}
+table{font-size:14px;border-collapse:collapse;width:100%;white-space:nowrap;text-align:right}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line)}th{font-size:13px;color:var(--mid)}td:first-child,th:first-child{text-align:left}
+tr.on{color:var(--teal);font-weight:720;background:var(--lite)}
+button{border:none;padding:4px 0;background:none;font-weight:680;text-decoration:underline;text-underline-offset:4px;text-decoration-style:dotted;color:inherit}
+footer{font-size:13px;line-height:1.7;padding-bottom:12px}
+@media(max-width:845px){main{padding:17px}section{padding:17px}.controls{grid-template-columns:repeat(4,1fr)}.controls label:first-child{grid-column:span 4}.scores div{padding-left:11px}.scores span{font-size:14px}.scores small{font-size:12px}.scores{gap:7px}}
+@media(max-width:600px){main{padding:13px 10px}section{padding:14px 12px;margin:13px 0}.controls{grid-template-columns:repeat(2,1fr);gap:8px}.controls label:first-child{grid-column:span 2}.scores{grid-template-columns:repeat(2,minmax(0,1fr));margin:14px 0}.scores div:last-child{padding:8px 11px;background:var(--lite);border:0;border-radius:7px;grid-column:span 2;display:grid;grid-template-columns:1fr auto;align-items:center}.scores div:last-child small{grid-column:span 2}#plot{height:215px}.range{display:block}.range input{width:100%;margin:4px 0}header div,header p,p,select{font-size:13px}header div{font-size:12px}.scores b{font-size:23px}th,td{padding:8px;font-size:13px}h2{font-size:17px}.legend{gap:9px}th:first-child,td:first-child{position:sticky;left:0;background:white}tr.on td:first-child{background:var(--lite)}}
+@media print{main{padding:0}body{background:white}section{break-inside:avoid}.range input{display:none}#plot{height:200px}}
+</style></head>
+<body><main>
+<header><div>GBRC　/　종목 선정 연구 19<span>2026년 12월 11일 미국 종가 기준</span></div>
+<h1>펀드 밖으로 선발 범위를 넓히면</h1>
+<p>같은 규칙으로 5개씩 뽑고 후보군만 바꿨습니다. 각 시작일에 새로 편입한 원화 모의 계좌입니다.</p></header>
+<section>
+<div class="controls">
+<label>비교할 후보군<select id="pair">
+<option value="fund">두 펀드 보유주 → 대형주 추가</option>
+<option value="inside">대형주 중 펀드 보유 → 전체 503개</option>
+<option value="buy20">20일 순매수 → 보유주와 대형주</option>
+<option value="buy5">5일 순매수 → 보유주와 대형주</option>
+<option value="TIME">TIME만 → 양 펀드와 대형주</option>
+<option value="KoAct">KoAct만 → 양 펀드와 대형주</option>
+<option value="outside">비보유 대형주 → 전체 503개</option>
+</select></label>
+<label>선발·교체 규칙<select id="rule"></select></label>
+<label>신규 편입일<select id="period"><option value="new11">11/02 · 29일</option><option value="new12">12/01 · 9일</option></select></label>
+<label>체결 가정<select id="method"><option value="open">정규장 시가</option><option value="quote">세 호가 평균</option><option value="lag">하루 지연</option></select></label>
+<label>추가 편도 비용<select id="cost"><option value="0">0%</option><option value=".001">0.10%</option><option value=".0025">0.25%</option></select></label>
+</div>
+<p id="how"></p>
+<div class="scores" id="scores" aria-live="polite"></div>
+<div class="row linehead"><h2>첫날부터 누적한 수익률</h2><div class="legend"><span class="old" id="old"></span><span class="new" id="new"></span></div></div>
+<svg role="img" aria-label="두 계좌의 일별 누적 수익률" id="plot"></svg>
+<div class="range"><input id="slider" type="range" aria-label="누적 수익률 확인일" min="1"><output for="slider" id="readout"></output></div>
+<p class="note" id="explain"></p>
+</section>
+<section>
+<div class="row"><h2>같은 조건에서 규칙별 비교</h2><small>규칙 이름을 누르면 위 그래프가 바뀝니다.</small></div>
+<div class="table"><table><thead><tr><th>5개 선정 규칙</th><th>제한 수익</th><th>확대 수익</th><th>확대 효과</th><th>제한 최대낙폭</th><th>확대 최대낙폭</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p id="scope"></p></section>
+<footer>보유 기준은 미국 거래일보다 기준일이 앞서고 개장 전에 확보한 양 펀드의 최근 공통 구성 내역입니다. 순매수는 해당 기간 신규 편입 또는 분할과 공통 수량 변화를 보정한 순증 5% 이상입니다. 운용사의 주문 체결 내역과는 차이가 있습니다. 소수점 매매와 달러 잔액을 허용했습니다. 같은 2026년 하반기를 반복 분석한 연구이며 실전 적용은 보류했습니다. <span id="digest"></span></footer>
+</main>
+<script>
+"use strict";
+const db=__ACCOUNTS__;
+const $=id=>document.getElementById(id);
+const labels={A:'거래량 A',B:'거래량 B',base:'거래량 25위',reset:'거래량 상위 5개',down:'하락일 상대강도'};
+const definitions={
+ A:'5개 중 3개 이상이 25위를 벗어나면 25위 이내만 남깁니다. 변동성이 낮을수록 많이 배분하고 한 종목을 25%로 제한합니다.',
+ B:'5개 중 4개 이상이 35위를 벗어나면 15위 이내만 남깁니다. 명단을 바꿀 때 20%씩 배분합니다.',
+ base:'매일 25위 안에 있는 종목을 우선 남깁니다. 변동성이 낮을수록 많이 배분하고 한 종목을 25%로 제한합니다.',
+ reset:'매일 상위 5개를 뽑고 명단을 바꿀 때 20%씩 배분합니다.',
+ down:'60거래일 중 QQQ가 하락한 날의 초과수익을 합산합니다. 10위 이내를 우선 남기고 명단을 바꿀 때 20%씩 배분합니다.'
+};
+const names={fund:'두 펀드 보유주',plus:'보유주 + 대형주',inside:'보유 대형주',large:'대형주 전체',outside:'비보유 대형주',TIME:'TIME 보유주',KoAct:'KoAct 보유주',buy20:'20일 순매수',buy5:'5일 순매수'};
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const pct=(n,pt=false)=> (n>=.00005?'+':n<=-.00005?'−':'')+(Math.abs(n)*100).toFixed(2)+(pt?'%p':'%');
+let state;
+function calc(cap,pool,rule){
+ const paths=db.paths[[cap,pool,rule,$('period').value,$('method').value].join('|')];
+ const runs=paths.map(series=>{
+   let value=1,peak=1,dd=0,trades=0,nav=[0];
+   for(const [r,t,c] of series){
+     value*=(1+r)*(1-Number($('cost').value)*t);
+     peak=Math.max(peak,value);dd=Math.min(dd,value/peak-1);trades+=c;nav.push(value-1);
+   }
+   return {nav,dd,trades};
+ });
+ const nav=runs[0].nav.map((_,i)=>mean(runs.map(x=>x.nav[i])));
+ return {nav,ret:nav.at(-1),dd:mean(runs.map(x=>x.dd)),trades:mean(runs.map(x=>x.trades))};
+}
+function refresh(){
+ const a=$('pair').value,sector=['inside','outside'].includes(a);
+ const cap=sector?'sector':'plain',b=sector?'large':'plus';
+ const period=$('period').value,dates=db.dates[period],counts=db.counts[period];
+ const choices=sector?['A','B','base']:Object.keys(labels);
+ const previous=$('rule').value||'A';
+ $('rule').replaceChildren(...choices.map(r=>new Option(labels[r],r)));
+ const r=choices.includes(previous)?previous:'A';$('rule').value=r;
+ const data=choices.map(key=>[key,calc(cap,a,key),calc(cap,b,key)]);
+ const [,left,right]=data.find(x=>x[0]===r);
+ const gain=right.ret-left.ret;
+ const label=key=>'<span>'+names[key]+'</span>';
+ const card=(key,stats,cls)=>'<div>'+label(key)+'<b class="'+cls+'">'+pct(stats.ret)+'</b><small>최대낙폭 '+pct(stats.dd)+'<br>매매 '+Number(stats.trades.toFixed(1))+'건</small></div>';
+ $('scores').innerHTML=card(a,left,'old')+card(b,right,'new')+
+  '<div><span>확대 효과</span><b class="'+(gain>=0?'new':'neg')+'">'+pct(gain,true)+'</b><small>하루 평균 적격 기업<br>'+counts[a].toFixed(1)+'개 → '+counts[b].toFixed(1)+'개</small></div>';
+ $('old').textContent=names[a];$('new').textContent=names[b];
+ $('how').textContent=definitions[r]+(r==='down'?'':' 순위는 전일 거래량을 그 앞 63거래일 평균으로 나눠 정합니다.');
+ $('rows').innerHTML=data.map(([key,x,y])=>'<tr class="'+(key===r?'on':'')+'"><td><button type="button" data-id="'+key+'" aria-pressed="'+(key===r)+'">'+labels[key]+'</button></td><td>'+pct(x.ret)+'</td><td>'+pct(y.ret)+'</td><td>'+pct(y.ret-x.ret,true)+'</td><td>'+pct(x.dd)+'</td><td>'+pct(y.dd)+'</td></tr>').join('');
+ const desc={
+ open:'전날 마감 뒤 정한 목표를 다음 정규장 시가로 계산합니다.',
+ quote:'개장 5·15·25분 뒤 매수는 매도호가, 매도는 매수호가로 계산합니다. 세 계좌의 누적 수익과 최대낙폭을 각각 평균했습니다.',
+ lag:'시가 매매를 한 거래일씩 미뤘습니다. 처음 하루는 달러로 남고 마지막 신호는 기간 안에 집행하지 못합니다.'
+ };
+ $('explain').textContent=desc[$('method').value]+' 매매 건수는 첫 진입과 보유량 조절을 포함한 종목별 매수·매도 합계입니다.';
+ $('scope').textContent=(sector?'양쪽 모두 6월 말 대형주 503개 안에서 업종당 최대 2개, 기업당 1개로 제한했습니다.':'양쪽 모두 업종 제한을 풀고 기업당 1개로 제한했습니다. 확대한 쪽은 두 펀드의 미국 보유주에 6월 말 대형주 503개를 합친 뒤 공통 조건을 적용했습니다.')+' 적격에서 빠지면 우선 교체합니다. 명단이 그대로면 수량을 유지합니다. 격차는 반올림 전 수치로 계산합니다.';
+ $('slider').max=dates.length;$('slider').value=dates.length;
+ state={left,right,dates};draw();
+}
+function draw(){
+ if(!state)return;
+ const {left,right,dates}=state,svg=$('plot'),w=svg.clientWidth,h=svg.clientHeight;
+ const values=left.nav.concat(right.nav).map(x=>x*100),low=Math.min(...values),high=Math.max(...values);
+ const tick=[.5,1,2,2.5,5,10,15,20,25,50].find(x=>(high-low)/x<=5)||100;
+ const min=Math.floor(low/tick)*tick,max=Math.ceil(high/tick)*tick;
+ const n=dates.length,L=46,R=w-23,T=20,B=h-28;
+ const x=i=>L+(R-L)*i/n,y=value=>B-(B-T)*(value-min)/(max-min||1);
+ const i=Number($('slider').value),text=(x1,y1,str,anchor='middle')=>'<text x="'+x1+'" y="'+y1+'" fill="#516370" font-size="12" text-anchor="'+anchor+'">'+str+'</text>';
+ let result='';
+ for(let v=min;v<=max;v+=tick){
+   result+='<path d="M'+L+' '+y(v)+'H'+R+'" stroke="'+(v===0?'#889ba4':'#e0e7e7')+'"/>'+text(L-7,y(v)+4,v+'%','end');
+ }
+ const divs=w<480?3:6;
+ for(let k=0;k<=divs;k++){
+   let j=Math.round((n-1)*k/divs)+1; result+=text(x(j),B+21,dates[j-1]);
+ }
+ result+='<path stroke="#8e9895" stroke-dasharray="3 4" d="M'+x(i)+' '+T+'V'+B+'"/>';
+ for(const [path,color,dash] of [[left,'#405489','6 4'],[right,'#00665e','none']]){
+   result+='<polyline fill="none" stroke="'+color+'" stroke-width="2.6" stroke-linejoin="round" stroke-dasharray="'+dash+'" points="'+path.nav.map((v,k)=>x(k)+','+y(100*v)).join(' ')+'"/>';
+   result+='<circle r="4.3" cx="'+x(i)+'" cy="'+y(100*path.nav[i])+'" stroke="#fff" stroke-width="1.5" fill="'+color+'"/>';
+ }
+ svg.innerHTML=result;
+ $('readout').innerHTML=dates[i-1]+'　<span class="old">'+pct(left.nav[i])+'</span> → <span class="new">'+pct(right.nav[i])+'</span>　격차 '+pct(right.nav[i]-left.nav[i],true);
+ svg.onpointermove=e=>{if(e.pointerType==='mouse'||e.buttons){$('slider').value=Math.round((e.clientX-svg.getBoundingClientRect().left-L)/(R-L)*n);draw();}};
+}
+for(const id of ['pair','rule','period','method','cost'])$(id).addEventListener('change',refresh);
+$('slider').addEventListener('input',draw);
+$('rows').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b){$('rule').value=b.dataset.id;refresh();$('rule').focus({preventScroll:true});$('pair').scrollIntoView({block:'center'});}});
+$('digest').textContent='입력 '+db.digest;
+window.addEventListener('resize',draw);refresh();
+</script>
+</body></html>
