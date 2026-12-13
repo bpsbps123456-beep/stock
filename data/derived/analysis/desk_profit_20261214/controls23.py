@@ -54,8 +54,11 @@ def collect():
         print(seal())
         return
     e = Environment()
-    p = e.p
-    wanted = missing(e)
+    pull_windows(e.p, missing(e), "control_windows")
+    print("additional sessions", seal(True))
+
+
+def pull_windows(p, wanted, label):
     api = src.Get()
     cal = src.h.config.market_calendar()
 
@@ -88,16 +91,19 @@ def collect():
 
     with ThreadPoolExecutor(max_workers=2) as pool:
         rows = [a for part in pool.map(job, sorted(wanted)) for a in part]
-    src.save(src.HERE, "control_windows", rows)
-    print("additional", len(rows) // 6, "sessions", seal(True))
+    src.save(src.HERE, label, rows)
+    print("additional", len(rows) // 6, "sessions", flush=True)
 
 
 def attach(e):
     print("controls", seal(), flush=True)
+    attach_windows(e, missing(e), "control_windows")
+
+
+def attach_windows(e, wanted, label):
     p = e.p
-    wanted = missing(e)
     keys = {(i, j, m) for i, v in wanted.items() for j in v for m in src.TIMES}
-    for row in src.read("control_windows").itertuples():
+    for row in src.read(label).itertuples():
         i, j, m = p.days.get_loc(row.day), p.id[row.symbol], row.minute
         keys.remove((i, j, m))
         e.first[i, j] = row.first
