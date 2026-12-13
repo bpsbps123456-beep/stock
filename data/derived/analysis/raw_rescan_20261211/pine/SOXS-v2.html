@@ -87,7 +87,7 @@ footer{margin-top:22px;font-size:13px;color:var(--sub)}
       <button data-key="r1" data-file="r1_soxs.pine" aria-pressed="true"><b>01</b><span>R1 SOXS<small>먼저 진입한 지표</small></span></button>
       <button data-key="b50" data-file="soxs_rest_and_go.pine" aria-pressed="false"><b>02</b><span>쉬었다 간다<small>SOXX 60분 등락</small></span></button>
       <button data-key="day" data-file="soxs_keeps_going.pine" aria-pressed="false"><b>03</b><span>오늘도 간다<small>종가와 다음 시가</small></span></button>
-      <button data-key="gap" data-file="soxl_kimchi_gap.pine" aria-pressed="false"><b>04</b><span>프리장에 속지마<small>예고와 모의 기록</small></span></button>
+      <button data-key="gap" data-file="soxl_kimchi_gap.pine" aria-pressed="false"><b>04</b><span>프리장에 속지마<small>진입·청산 예고</small></span></button>
       <button data-key="low" data-file="soxs_low_rebound.pine" aria-pressed="false"><b>05</b><span>안죽었다<small>한국 시간 안팎</small></span></button>
     </nav>
     <article aria-labelledby="heading">
@@ -109,7 +109,7 @@ footer{margin-top:22px;font-size:13px;color:var(--sub)}
     <div><h3><em>2</em>새 지표로 저장</h3>Pine 편집기에서 새 지표를 열고 기본 문구 전체를 지운 뒤 붙여 넣으세요. v2라는 새 이름으로 저장하고 차트에 추가하세요.</div>
     <div><h3><em>3</em>알림 확인</h3>알림을 쓰려면 v2에서 <b>모든 alert() 함수 호출</b>을 선택해 새로 만드세요. 구버전 알림과 중복되지 않게 확인하세요.</div>
   </section>
-  <footer>2026.12.12 · 기본 집계는 미국 동부 2026년 7월 1일 이후 차트에 실린 자료 기준입니다. 한국 시간 안은 08:00 이상 24:00 미만입니다. 표시한 진입과 청산은 모의 기록이며 주문을 보내지 않습니다.</footer>
+  <footer>2026.12.14 · 기본 집계는 미국 동부 2026년 7월 1일 이후 차트에 실린 자료 기준입니다. 한국 시간 안은 08:00 이상 24:00 미만입니다. 진입·청산은 차트 가격으로 계산합니다. 증권사 계좌를 읽거나 주문을 보내지 않습니다.</footer>
 </main>
 <!-- 아래 원문은 verify/check_v2.py --sync 를 실행하면 각 .pine 정본으로 갱신된다. -->
 <script type="text/plain" id="source-b50">//@version=6
@@ -142,10 +142,10 @@ rthOnly = input.bool(false, "목표·손절은 정규장만", group="비교", di
 greenNeed = input.int(5, "3분 연속 양봉 수", minval=1, group="신호", tooltip=OUTSIDE, display=display.none)
 risePct = input.float(0.5, "2분 5봉 상승 (%)", minval=0, step=0.1, group="신호", tooltip=OUTSIDE, display=display.none)
 targetPct = input.float(2.0, "목표 (%)", minval=0.01, step=0.1, group="청산", tooltip=OUTSIDE, display=display.none)
-stopPct = input.float(0.0, "모의 손절 (%, 0은 끔)", minval=0, maxval=99, step=0.5, group="청산",
-     tooltip="진입 봉부터 선택한 시간대에 검사합니다. 실제 스탑 주문의 장외 체결은 보장되지 않습니다.", display=display.none)
+stopPct = input.float(0.0, "손절 (%, 0은 끔)", minval=0, maxval=99, step=0.5, group="청산",
+     tooltip="진입가 대비 하락률을 양수로 입력합니다. 진입 봉부터 저가가 손절선에 닿으면 청산을 기록합니다. 주문을 보내지 않으며 실제 체결가는 달라질 수 있습니다.", display=display.none)
 warnPct = input.float(0.0, "평가손실 경고 (%, 0은 끔)", minval=0, maxval=99, step=0.5, group="보기",
-     tooltip="확정 1분 종가에서 손실 기준에 닿으면 보유 중 한 번 알립니다. 모의 청산에는 영향을 주지 않습니다.", display=display.none)
+     tooltip="확정 1분 종가에서 손실 기준에 닿으면 보유 중 한 번 알립니다. 청산에는 영향을 주지 않습니다.", display=display.none)
 deadlineMode = input.string(C1, "기한", options=[C1, C0], group="청산",
      tooltip="진입 봉 시작보다 뒤에 오는 정규장 종가 중 두 번째(C1) 또는 첫 번째(C0)입니다. " + OUTSIDE, display=display.none)
 startHour = input.int(8, "진입 시작 (KST 시)", minval=0, maxval=23, group="진입", tooltip=OUTSIDE, display=display.none)
@@ -403,10 +403,10 @@ if validChart and barstate.isconfirmed
             alertBuyPx := entryPx
             alertTargetPx := targetPx
             if showMarks
-                label.new(time, entryPx, "모의 진입 " + price(entryPx) + "\nSOXX " + sxText(r60), xloc=xloc.bar_time, style=label.style_label_up,
+                label.new(time, entryPx, "진입 " + price(entryPx) + "\nSOXX " + sxText(r60), xloc=xloc.bar_time, style=label.style_label_up,
                      color=na(r60) ? color.gray : down ? color.teal : color.blue, textcolor=color.white, size=size.small,
                      tooltip=kst(time) + " 시가 · " + kst(t) + " 기록\n" + sxDetail(r60, from60, to60))
-            messages := appendMessage(messages, "쉬었다 간다 | 모의 진입 " + kst(time) + " 시가 " + price(entryPx) + " · 봉 확정 " + kst(t) +
+            messages := appendMessage(messages, "쉬었다 간다 | 진입 " + kst(time) + " 시가 " + price(entryPx) + " · 봉 확정 " + kst(t) +
                  " · " + sxDetail(r60, from60, to60) + " · 목표 " + price(targetPx) + (na(stopPx) ? " · 손절 없음" : " · 손절 " + price(stopPx)) +
                  " · 기한 " + kst(deadlineAt) + " 종가 · " + (rthOnly ? "정규장만 감시" : "장외 포함 감시"))
         else
@@ -443,10 +443,10 @@ if validChart and barstate.isconfirmed
         lastTrade := kst(exitAt) + " · " + reason + " " + percent(r)
         sellEvent := true
         if showMarks
-            label.new(exitLabelAt, exitPx, "매도 " + price(exitPx) + "\n" + reason + " " + percent(r, "0.0"), xloc=xloc.bar_time,
+            label.new(exitLabelAt, exitPx, "청산 " + price(exitPx) + "\n" + reason + " " + percent(r, "0.0"), xloc=xloc.bar_time,
                  style=label.style_label_down, color=color.new(r > 0 ? color.teal : color.red, 10), textcolor=color.white, size=size.small,
                  tooltip=kst(exitAt) + " · " + windowNote + (externalTouch ? "\n장외 가격 도달 · 실제 체결 미확인" : ""))
-        messages := appendMessage(messages, "쉬었다 간다 | 모의 청산 " + kst(exitAt) + " · " + reason + " " + price(exitPx) + " · " + windowNote + " · " + percent(r) + (externalTouch ? " · 장외 체결 미확인" : ""))
+        messages := appendMessage(messages, "쉬었다 간다 | 청산 " + kst(exitAt) + " · " + reason + " " + price(exitPx) + " · " + windowNote + " · " + percent(r) + (externalTouch ? " · 장외 체결 미확인" : ""))
         entryPx := na
 
     float markedReturn = na(entryPx) ? 0.0 : netReturn(entryPx, close)
@@ -508,7 +508,7 @@ plot(lastSxOld / 1000.0, "SOXX 기준 종가 시각(초)", display=display.data_
 plot(lastSxEnd / 1000.0, "SOXX 비교 종가 시각(초)", display=display.data_window)
 plot(nOutside, "장외 목표·손절 건수", display=display.data_window)
 plot(skipped60, "SOXX 조건 제외 건수", display=display.data_window)
-plot(showLevels and holding ? stopPx : na, "모의 손절가", color=color.red, style=plot.style_steplinebr)
+plot(showLevels and holding ? stopPx : na, "손절가", color=color.red, style=plot.style_steplinebr)
 plot(showLevels and holding ? entryPx : na, "진입가", color=color.blue, style=plot.style_steplinebr)
 plot(showLevels and holding ? targetPx : na, "목표가", color=color.aqua, style=plot.style_steplinebr)
 plotshape(showMarks and skipped, "건너뜀", shape.xcross, location.belowbar, color.gray, size=size.tiny)
@@ -551,7 +551,7 @@ if showTable and barstate.islast
     string picked = na(lastSxAt) ? "아직 없음" : lastSxKind + " " + str.format_time(lastSxAt, "MM/dd HH:mm", KST) + " · " + sxText(lastSxRet)
     panelRow(4, downOnly ? "60분 하락만 · 제외 " + str.tostring(skipped60) : "SOXX 60분 · 표시만", picked, na(lastSxRet) ? color.silver : lastSxRet < 0 ? color.aqua : color.orange)
     panelRow(5, rthOnly ? "정규장만" : "장외 포함", "목표·손절 " + str.tostring(nTouches) + "건 중 장외 " + str.tostring(nOutside) + "건")
-    panelRow(6, "최근 모의 청산", lastTrade)
+    panelRow(6, "최근 청산", lastTrade)
 </script>
 <script type="text/plain" id="source-r1">//@version=6
 // R1 연속 음봉 숏 — SOXS 매수·매도 표시 (2026-12-09, 사용자 요청 "트레이딩뷰에 매수매도 넣어서 만들어봐요")
@@ -572,7 +572,7 @@ if showTable and barstate.islast
 // 1분 차트에서도 매수·청산은 5분, 음봉은 40분 기준이다. 연장 시간(04~20시)만 쓰면 야간 자료가 빠진다.
 // SOXS 차트에서만 진입·청산을 표시한다. 1분 이력이 짧으면 선행 판단은 자료 부족으로 남긴다.
 //  상태 표는 기본 오른쪽 위(설정에서 위치·글자 크기·끄기) — 성적·지금·(보유 중이면) 매수가·손절·목표·기한·신호 조건. 초록 = 보유, 빨강 = 손절, 청록 = 목표.
-// 알림(2026-12-12): 음봉 조건만 성립하면 후보, SOXS 시가가 확인되면 모의 진입이다. 같은 계산에서 진입까지 확인하면 후보 알림을 생략한다.
+// 알림(2026-12-12): 음봉 조건만 성립하면 후보, SOXS 시가가 확인되면 진입이다. 같은 계산에서 진입까지 확인하면 후보 알림을 생략한다.
 //  손절·목표 알림은 5분봉 마감 뒤에 나온다. 차트의 장외 가격 도달은 체결 확인과 구분한다.
 // 휴장·반일장 목록은 2024~2027 NYSE(exchange_calendars XNYS). 2028년부터는 주말만 거른다.
 // v2 · 선행 보유는 네 지표의 기본값을 1분 자료로 계산한다. 다른 지표의 설정이나 계정 보유는 읽지 않는다.
@@ -722,7 +722,7 @@ finalize(float o, float c, int runIn, int tEnd) =>
     [r, ok]
 
 // ── v2 · 다른 스크립트나 계좌를 연결하지 않고 네 지표의 기본값을 다시 계산한다.
-// 기준은 R1의 모의 시가 직전이다. 시각이 같은 신규 진입·이미 끝난 거래는 세지 않는다.
+// 기준은 R1의 시가 직전이다. 시각이 같은 신규 진입·이미 끝난 거래는 세지 않는다.
 const int MINUTE_MS = 60000
 const int GAP_MS = 30 * MINUTE_MS
 const int FILL_MS = 5 * MINUTE_MS
@@ -909,7 +909,7 @@ method step(Peers p, Bucket two, Bucket three, int idx) =>
         p.prevDate := p.date
         p.date := key
 
-    // 속지마 · SOXL과 SOXS 09:00의 종가 확정 뒤에만 모의 보유로 친다.
+    // 속지마 · SOXL과 SOXS 09:00의 종가 확정 뒤에만 보유로 친다.
     if hm == 540 and ts >= startT
         int q = array.size(gT) > 0 ? array.binary_search(gT, ts) : -1
         if q >= 0 and array.get(mV, idx) > 0 and c > 0
@@ -1088,7 +1088,7 @@ sigMsg(int t) => tag() + " 후보 " + kstStr(t) + " (한국) · " + shortSym(sig
 canAlert(int evT) => okSym and barstate.isrealtime and not na(rtStart) and evT >= rtStart and evT <= timenow and timenow - evT <= 2 * P5
 outLabel(int t, float px, float r, string why) =>
     if okSym
-        label.new(t, px, "매도 " + (r >= 0 ? "+" : "") + str.tostring(r * 100, "#.#") + "%\n" + why, xloc = xloc.bar_time, style = label.style_label_down, color = r >= 0 ? color.new(color.teal, 0) : color.new(color.red, 0), textcolor = color.white, size = size.small)
+        label.new(t, px, "청산 " + (r >= 0 ? "+" : "") + str.tostring(r * 100, "#.#") + "%\n" + why, xloc = xloc.bar_time, style = label.style_label_down, color = r >= 0 ? color.new(color.teal, 0) : color.new(color.red, 0), textcolor = color.white, size = size.small)
 
 if barstate.isrealtime and na(rtStart)
     rtStart := timenow
@@ -1170,7 +1170,7 @@ while i < nL or j < nS
             outLabel(dlT, px, r, "기한 종가 · " + windowAt(dlT))
             if canAlert(dlT) and dlT > alertedOut
                 alertedOut := dlT
-                alert(tag() + " 모의 청산(기한 종가) SOXS " + fmtPx(px) + " → " + str.tostring(r * 100, "#.##") + "% · " + kstStr(dlT) + " · " + windowAt(dlT), alert.freq_all)
+                alert(tag() + " 청산(기한 종가) SOXS " + fmtPx(px) + " → " + str.tostring(r * 100, "#.##") + "% · " + kstStr(dlT) + " · " + windowAt(dlT), alert.freq_all)
         // (3) 손절·목표: 매수 다음 5분봉부터, 한 봉에 둘 다면 손절 먼저
         if done and inPos and tau > eT and (not rthOnly or sessionAt(tau) == "정규")
             float stopPx = ePx * (1 - slPct / 100)
@@ -1190,7 +1190,7 @@ while i < nL or j < nS
                 eq *= 1 + r
                 peak := math.max(peak, eq)
                 mdd := math.min(mdd, eq / peak - 1)
-                // 도달한 5분봉의 시작과 모의 청산이 확정되는 마감을 구분한다.
+                // 도달한 5분봉의 시작과 청산이 확정되는 마감을 구분한다.
                 lastExitT := tc
                 lastExitPx := px
                 lastRet := r
@@ -1203,7 +1203,7 @@ while i < nL or j < nS
                 outLabel(onMinute ? tc - MIN : tau, px, r, why + " · " + venue + "\n" + kstStr(tc) + " 확정")
                 if canAlert(tc) and tc > alertedOut
                     alertedOut := tc
-                    alert(tag() + " 모의 청산 SOXS " + fmtPx(px) + " → " + str.tostring(r * 100, "#.##") + "% · 봉 확정 " + lastTouch + (venue == "정규" ? "" : " · 장외 체결 미확인"), alert.freq_all)
+                    alert(tag() + " 청산 SOXS " + fmtPx(px) + " → " + str.tostring(r * 100, "#.##") + "% · 봉 확정 " + lastTouch + (venue == "정규" ? "" : " · 장외 체결 미확인"), alert.freq_all)
         // (4) 매수: 신호 뒤 첫 SOXS 5분봉(04:00 봉이면 다음 봉) 시가, 15분 안, 한국 08~24시, 포지션 없고 직전 청산 봉이 끝난 뒤. 시가만 쓰므로 형성 중 봉도 된다
         if not na(pendSig) and tau >= pendSig
             if etMin(tau) != 240
@@ -1231,12 +1231,12 @@ while i < nL or j < nS
                         lastEntryT := tau
                         lastEntryPx := o
                         if okSym
-                            label.new(tau, o, "모의 진입 " + fmtPx(o) + "\n" + shortInfo, xloc = xloc.bar_time, style = label.style_label_up,
+                            label.new(tau, o, "진입 " + fmtPx(o) + "\n" + shortInfo, xloc = xloc.bar_time, style = label.style_label_up,
                                  color = nLocal > 0 ? color.teal : nPeer > 0 ? color.orange : known ? color.blue : color.gray, textcolor = color.white, size = size.small,
                                  tooltip = "후보 " + kstStr(pendSig) + " → 진입 " + kstStr(tau) + " (한국)\n" + context + "\n손절 " + stopText(ePx) + " · 목표 " + targetText(ePx) + "\n기한 " + kstStr(dlT) + " 미국 정규장 종가")
                         if canAlert(tau) and tau > alertedIn
                             alertedIn := tau
-                            alert(tag() + " 모의 진입 SOXS " + fmtPx(o) + " (" + kstStr(tau) + " 한국 5분봉 시가) · " + context + " · 손절 " + stopText(ePx) + " · 목표 " + targetText(ePx) + " · 기한 " + kstStr(dlT) + " 한국 · " + (rthOnly ? "정규장만 감시" : "장외 포함 감시"), alert.freq_all)
+                            alert(tag() + " 진입 SOXS " + fmtPx(o) + " (" + kstStr(tau) + " 한국 5분봉 시가) · " + context + " · 손절 " + stopText(ePx) + " · 목표 " + targetText(ePx) + " · 기한 " + kstStr(dlT) + " 한국 · " + (rthOnly ? "정규장만 감시" : "장외 포함 감시"), alert.freq_all)
                 pendSig := na
         if not done
             break
@@ -1262,7 +1262,7 @@ if barstate.isconfirmed
 bool waiting = not inPos and not na(pendSig) and pendSig >= startT and pendSig >= freeAt and asOf >= pendSig and asOf <= pendSig + 15 * MIN and (not kstOnly or isKst(asOf))
 if peerMode == OBSERVE and waiting and canAlert(pendSig) and pendSig > alertedSig
     alertedSig := pendSig
-    alert(sigMsg(pendSig) + " · 선행 여부는 모의 시가에 확정", alert.freq_all)
+    alert(sigMsg(pendSig) + " · 선행 여부는 시가에 확정", alert.freq_all)
 
 // ---------------------------------------------------------------- 그리기
 bgcolor(okSym and inPos ? color.new(color.green, 92) : na, title = "보유 중")
@@ -1549,7 +1549,7 @@ if supported and barstate.isconfirmed and count > 0
                 lastExitApprox := not auction
                 exitEvent := true
                 string basis = auction ? "종가" : "종가 근사"
-                exitMessage := NAME + " | " + f_when(marketEnd) + " " + basis + " 모의 청산 " + f_price(exitPrice) + " " + f_pct(r) + " · 한국 시간 밖"
+                exitMessage := NAME + " | " + f_when(marketEnd) + " " + basis + " 청산 " + f_price(exitPrice) + " " + f_pct(r) + " · 한국 시간 밖"
                 if canCompare
                     if not na(compareEntry)
                         missedPair += 1
@@ -1558,7 +1558,7 @@ if supported and barstate.isconfirmed and count > 0
                     compareAfter := marketEnd + 60000
                 if showLabels
                     int labelAt = daily ? time : (auction or lastOnlyRegular) ? t : lastRegularAt
-                    label.new(labelAt, exitPrice, "모의 청산 " + f_price(exitPrice) + "\n" + basis + " " + f_pct(r) + " · 시간 밖", xloc=xloc.bar_time, style=label.style_label_down, color=r > 0 ? color.teal : color.red, textcolor=color.white, size=size.small, tooltip=f_when(marketEnd) + " 한국 · 종가 주문 가능 여부 확인 필요")
+                    label.new(labelAt, exitPrice, "청산 " + f_price(exitPrice) + "\n" + basis + " " + f_pct(r) + " · 시간 밖", xloc=xloc.bar_time, style=label.style_label_down, color=r > 0 ? color.teal : color.red, textcolor=color.white, size=size.small, tooltip=f_when(marketEnd) + " 한국 · 종가 주문 가능 여부 확인 필요")
                 entryPrice := na
         // 경매가 빠져 다음 시각에 종가를 확정한 경우에도 그 시각의 시가부터 차례로 본다.
         if canCompare and not na(compareEntry) and t >= compareAfter and hour(t, KST) >= 8 and pOpen > 0 and pVolume > 0
@@ -1604,7 +1604,7 @@ if supported and barstate.isconfirmed and count > 0
                         entryEvent := true
                         entryMessage := NAME + " | " + f_when(openedAt) + " 시가 진입 기록 " + f_price(entryPrice) + " · " + f_when(endedAt) + " 종가 기준(한국 주문 시간 밖)"
                         if showLabels
-                            label.new(daily ? time : t, entryPrice, "매수 " + f_price(entryPrice), xloc=xloc.bar_time, style=label.style_label_up, color=color.blue, textcolor=color.white)
+                            label.new(daily ? time : t, entryPrice, "진입 " + f_price(entryPrice), xloc=xloc.bar_time, style=label.style_label_up, color=color.blue, textcolor=color.white)
                     else
                         missedOpen := openedAt
                         if showLabels and not na(pOpen)
@@ -1628,11 +1628,11 @@ if previewEvent or entryEvent or exitEvent or recheckEvent or cancelledEvent or 
     if recheckEvent or cancelledEvent
         message := (message == "" ? "" : message + "\n") + recheckMessage
     if kstEvent
-        message := (message == "" ? "" : message + "\n") + NAME + " | 한국 23:55 모의 보유 중 · 기한 " + f_when(marketEnd) + " 한국 시간 밖"
+        message := (message == "" ? "" : message + "\n") + NAME + " | 한국 23:55 보유 중 · 기한 " + f_when(marketEnd) + " 한국 시간 밖"
     if windowEvent and notifyWindow
         message := (message == "" ? "" : message + "\n") + windowMessage
     alert(message, alert.freq_once_per_bar_close)
-alertcondition(kstEvent, "한국 23:55 보유 확인", "SOXS 오늘도 간다 | 모의 보유 중 · 기한은 한국 시간 밖")
+alertcondition(kstEvent, "한국 23:55 보유 확인", "SOXS 오늘도 간다 | 보유 중 · 기한은 한국 시간 밖")
 alertcondition(windowEvent, "비교용 시가 기록", "SOXS 오늘도 간다 | 종가 청산 후 다음 한국 시간 첫 분봉 시가 확인")
 plot(paired, "종가와 다음 창 비교 수", display=display.data_window)
 plot(missedPair, "다음 창 미확인 수", display=display.data_window)
@@ -1903,9 +1903,9 @@ if enabled and barstate.isconfirmed
             if handledDate == dayKey
                 dayState := "청산 완료 " + f_pct(tradeReturn, "0.00")
             if showLabels
-                label.new(bar_index, exitPx, "모의 청산 " + f_price(exitPx) + "\n" + f_clock(actualExit) + " " + lastReason + " " + f_pct(tradeReturn, "0.0"), style=label.style_label_down, color=tradeReturn > 0 ? color.teal : color.red, textcolor=color.white, size=size.small,
+                label.new(bar_index, exitPx, "청산 " + f_price(exitPx) + "\n" + f_clock(actualExit) + " " + lastReason + " " + f_pct(tradeReturn, "0.0"), style=label.style_label_down, color=tradeReturn > 0 ? color.teal : color.red, textcolor=color.white, size=size.small,
                      tooltip="한국 " + f_korean_time(actualExit) + " 기준 · 봉 확정 " + f_korean_time(recordedAt))
-            alert("속지마 | 모의 청산 " + f_price(exitPx) + " · 한국 " + f_korean_time(actualExit) + " · " + lastReason + " · 기록 " + f_korean_time(recordedAt) + " · " + f_pct(tradeReturn, "0.00"), alert.freq_once_per_bar_close)
+            alert("속지마 | 청산 " + f_price(exitPx) + " · 한국 " + f_korean_time(actualExit) + " · " + lastReason + " · 기록 " + f_korean_time(recordedAt) + " · " + f_pct(tradeReturn, "0.00"), alert.freq_once_per_bar_close)
 
     if hm == decisionMin and time >= effectiveStart and qualified and sourceTime == time
         if not na(entryPx)
@@ -1946,9 +1946,9 @@ if enabled and barstate.isconfirmed
                     timeline := (notified ? "예고 " + f_korean_time(previewAt) : str.format_time(enteredAt, "MM/dd", KST) + " 예고 없음") + " · 진입 " + f_clock(enteredAt)
                     dayState := "오늘 진입 완료"
                     if showLabels
-                        label.new(bar_index, entryPx, "모의 진입 " + f_clock(enteredAt) + "\n" + f_price(entryPx), style=label.style_label_up, color=color.blue, textcolor=color.white, size=size.small,
+                        label.new(bar_index, entryPx, "진입 " + f_clock(enteredAt) + "\n" + f_price(entryPx), style=label.style_label_up, color=color.blue, textcolor=color.white, size=size.small,
                              tooltip=timeline + " 한국 · 청산 예정 " + f_clock(sellAt))
-                    alert("속지마 | 모의 진입 기록 " + f_price(entryPx) + " · 한국 " + f_korean_time(enteredAt) + " · " + (notified ? f_clock(previewAt) + " 예고" : "예고 없음") + " · 청산 예정 " + f_clock(sellAt), alert.freq_once_per_bar_close)
+                    alert("속지마 | 진입 기록 " + f_price(entryPx) + " · 한국 " + f_korean_time(enteredAt) + " · " + (notified ? f_clock(previewAt) + " 예고" : "예고 없음") + " · 청산 예정 " + f_clock(sellAt), alert.freq_once_per_bar_close)
             else
                 dayState := not baseOk ? "전 거래일 기준가 없음" : na(fixedGap) ? "판정 분봉 없음" : qualified ? "집계 시작 전" : "갭 문턱 미달"
                 if previewAt == decisionAt
@@ -2195,10 +2195,10 @@ if f_book
     else
         outsideStats.record(r)
     int at = exitBar == bar_index ? time : time_close[1]
-    events := addEvent(events, "모의 청산 " + kstStamp(at) + " $" + str.tostring(exitPx, format.mintick) + " · " + signedValue(r, "0.00") + "% · 진입은 " + inWindow(entryInside))
+    events := addEvent(events, "청산 " + kstStamp(at) + " $" + str.tostring(exitPx, format.mintick) + " · " + signedValue(r, "0.00") + "% · 진입은 " + inWindow(entryInside))
     posOpen := false
     if showLb
-        label.new(exitBar, exitPx, "매도 $" + str.tostring(exitPx, format.mintick) + "\n청산 " + signedValue(r, "0.0") + "%", style=label.style_label_down,
+        label.new(exitBar, exitPx, "청산 $" + str.tostring(exitPx, format.mintick) + "\n" + signedValue(r, "0.0") + "%", style=label.style_label_down,
                   color=r > 0 ? color.new(color.teal, 10) : color.new(color.red, 10), textcolor=color.white, size=size.small)
 
 // ───── 2) 새 정규장 세션·달리는 저점 ─────
@@ -2228,13 +2228,13 @@ if enterNow
     posOpen   := true
     entryInside := canEnter
     entryAt := time
-    events := addEvent(events, "모의 진입 " + kstStamp(time) + " 시가 $" + str.tostring(open, format.mintick) + " · " + inWindow(entryInside) + " · 봉 확정 " + kstStamp(time_close))
+    events := addEvent(events, "진입 " + kstStamp(time) + " 시가 $" + str.tostring(open, format.mintick) + " · " + inWindow(entryInside) + " · 봉 확정 " + kstStamp(time_close))
     entryPx   := open
     entrySess := sessIdx
     entryDate := dkey
     ahLast    := close
     if showLb
-        label.new(bar_index, entryPx, "모의 진입 $" + str.tostring(entryPx, format.mintick) + "\n" + inWindow(entryInside), style=label.style_label_up,
+        label.new(bar_index, entryPx, "진입 $" + str.tostring(entryPx, format.mintick) + "\n" + inWindow(entryInside), style=label.style_label_up,
                   color=entryInside ? color.blue : color.orange, textcolor=color.white, size=size.small, tooltip=kstStamp(entryAt) + " 한국 · " + inWindow(entryInside))
 enterNext := false
 
@@ -2261,11 +2261,11 @@ if not na(hitPx)
         insideStats.record(r2)
     else
         outsideStats.record(r2)
-    events := addEvent(events, "모의 " + (r2 > 0 ? "목표" : "손절") + " " + kstStamp(time_close) + " $" + str.tostring(hitPx, format.mintick) + " · " + signedValue(r2, "0.00") + "% · 진입은 " + inWindow(entryInside))
+    events := addEvent(events, "청산 · " + (r2 > 0 ? "목표" : "손절") + " " + kstStamp(time_close) + " $" + str.tostring(hitPx, format.mintick) + " · " + signedValue(r2, "0.00") + "% · 진입은 " + inWindow(entryInside))
     posOpen := false
     if showLb
         reason = r2 > 0 ? "목표 " : "손절 "
-        label.new(bar_index, hitPx, "매도 $" + str.tostring(hitPx, format.mintick) + "\n" + reason + signedValue(r2, "0.0") + "%", style=label.style_label_down,
+        label.new(bar_index, hitPx, "청산 $" + str.tostring(hitPx, format.mintick) + "\n" + reason + signedValue(r2, "0.0") + "%", style=label.style_label_down,
                   color=r2 > 0 ? color.new(color.teal, 10) : color.new(color.red, 10), textcolor=color.white, size=size.small)
 
 // ───── 5) 신호(봉 종가 확정) ─────
@@ -2303,8 +2303,8 @@ if sigRaw
 
 if barstate.isconfirmed and events != ""
     alert(events, alert.freq_once_per_bar_close)
-alertcondition(enterNow and barstate.isconfirmed, "모의 진입 확정", "SOXS 안죽었다 | 다음 봉 시가 모의 진입 · 봉 마감 후 확인")
-alertcondition(enterNow and not entryInside and barstate.isconfirmed, "한국 시간 밖 진입", "SOXS 안죽었다 | 00~08시 모의 진입 · 한국 주문 시간 밖")
+alertcondition(enterNow and barstate.isconfirmed, "진입 확정", "SOXS 안죽었다 | 다음 봉 시가 진입 · 봉 마감 후 확인")
+alertcondition(enterNow and not entryInside and barstate.isconfirmed, "한국 시간 밖 진입", "SOXS 안죽었다 | 00~08시 진입 · 한국 주문 시간 밖")
 
 alertcondition(sigConf, "저점+X% 신호", "SOXS 저점 대비 X% 반등 신호(종가 확정) — 다음 봉 시가 진입 규칙")
 alertcondition((f_book or not na(hitPx)) and barstate.isconfirmed, "청산 확정", "SOXS 안죽었다 청산 확정. 차트의 매도 표시를 확인하세요.")
@@ -2379,7 +2379,7 @@ const notes = {
   ],
   b50: [
     "SOXS 쉬었다 간다", "진입할 때 SOXX가 직전 60분 동안 얼마나 움직였는지와 목표가에 닿은 시장을 표시합니다.",
-    "SOXX 등락을 표시하며 상승해도 기존 신호는 유지합니다. 목표는 +2%, 모의 손절은 꺼져 있습니다.",
+    "목표는 +2%이고 손절은 꺼져 있습니다. ‘청산’의 ‘손절 (%, 0은 끔)’에 하락률을 양수로 넣으면 손절을 반영합니다. ‘평가손실 경고’는 알림만 보냅니다.",
     "‘비교’에서 ‘SOXX 60분 하락 때만 진입’을 켜면 보합·상승·자료 부족을 제외합니다. ‘목표·손절은 정규장만’은 R1에도 따로 있습니다.",
     "대조할 두 시각에서 각각 5분 이내 종가가 필요합니다. 장외 가격이 목표에 닿아도 실제 주문 체결 여부는 알 수 없습니다."
   ],
@@ -2390,14 +2390,14 @@ const notes = {
     "비교에는 야간 또는 연장 세션의 분봉이 필요합니다. 일봉에서는 기본 거래만 보입니다. 비교용 시가는 당시 호가나 실제 청산가와 다를 수 있습니다."
   ],
   gap: [
-    "프리장에 속지마 SOXS 가자", "SOXL의 프리장 갭을 확인한 시각과 SOXS 모의 진입이 기록된 시각을 나눠 보여 줍니다.",
+    "프리장에 속지마 SOXS 가자", "SOXL의 프리장 갭을 확인한 시각과 SOXS 진입 시각을 나눠 보여 줍니다.",
     "갭 기준은 +3%입니다. 미국 동부 09:00에 예고하고 09:01에 진입을 기록합니다. 09:44에 청산을 예고하고 09:45에 기록합니다.",
     "‘예고 시각 표시’와 ‘청산 1분 전 예고’를 개별 설정할 수 있습니다. 한국 시각은 서머타임에 맞춰 표시됩니다.",
     "필요한 봉이 빠지면 예고 후에도 취소될 수 있습니다. 예정한 청산 봉이 없을 때는 대체한 가격을 구분합니다."
   ],
   low: [
     "SOXS 안죽었다", "한국 08:00~24:00 안에 진입한 거래와 밖에서 진입한 거래의 건수와 누적 손익을 나눠 보여 줍니다.",
-    "기존 신호를 모두 표시합니다. 예고 시각과 실제 모의 진입 봉의 시각을 구분합니다.",
+    "기존 신호를 모두 표시합니다. 예고 시각과 진입 봉의 시각을 구분합니다.",
     "‘신호’에서 ‘한국 08:00~24:00에만 진입’을 켜면 시간 밖 진입을 제외합니다.",
     "시간 제한을 켜면 보유 구간도 달라집니다. 제한 전 ‘시간 안’ 통계와 다른 거래가 생길 수 있습니다. 기본 목표·손절 감시는 미국 정규장입니다."
   ]

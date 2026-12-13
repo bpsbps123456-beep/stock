@@ -27,6 +27,16 @@ class SoxsPineV2(unittest.TestCase):
     def test_copy_page_matches_all_sources(self):
         self.check.check_bundle(self.check.sources())
 
+    def test_plain_signal_names_and_order_notice(self):
+        for key, text in self.check.sources().items():
+            with self.subTest(indicator=key):
+                self.assertNotIn("모의", text)
+                self.assertIn("진입", text)
+                self.assertIn("청산", text)
+        page = self.check.BUNDLE.read_text(encoding="utf8")
+        self.assertNotIn("모의", page)
+        self.assertIn("증권사 계좌를 읽거나 주문을 보내지 않습니다", page)
+
     def test_stale_minute_and_entry_boundaries(self):
         self.check.edges()
 

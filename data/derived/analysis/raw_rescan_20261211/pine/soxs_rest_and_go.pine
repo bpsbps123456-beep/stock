@@ -28,10 +28,10 @@ rthOnly = input.bool(false, "목표·손절은 정규장만", group="비교", di
 greenNeed = input.int(5, "3분 연속 양봉 수", minval=1, group="신호", tooltip=OUTSIDE, display=display.none)
 risePct = input.float(0.5, "2분 5봉 상승 (%)", minval=0, step=0.1, group="신호", tooltip=OUTSIDE, display=display.none)
 targetPct = input.float(2.0, "목표 (%)", minval=0.01, step=0.1, group="청산", tooltip=OUTSIDE, display=display.none)
-stopPct = input.float(0.0, "모의 손절 (%, 0은 끔)", minval=0, maxval=99, step=0.5, group="청산",
-     tooltip="진입 봉부터 선택한 시간대에 검사합니다. 실제 스탑 주문의 장외 체결은 보장되지 않습니다.", display=display.none)
+stopPct = input.float(0.0, "손절 (%, 0은 끔)", minval=0, maxval=99, step=0.5, group="청산",
+     tooltip="진입가 대비 하락률을 양수로 입력합니다. 진입 봉부터 저가가 손절선에 닿으면 청산을 기록합니다. 주문을 보내지 않으며 실제 체결가는 달라질 수 있습니다.", display=display.none)
 warnPct = input.float(0.0, "평가손실 경고 (%, 0은 끔)", minval=0, maxval=99, step=0.5, group="보기",
-     tooltip="확정 1분 종가에서 손실 기준에 닿으면 보유 중 한 번 알립니다. 모의 청산에는 영향을 주지 않습니다.", display=display.none)
+     tooltip="확정 1분 종가에서 손실 기준에 닿으면 보유 중 한 번 알립니다. 청산에는 영향을 주지 않습니다.", display=display.none)
 deadlineMode = input.string(C1, "기한", options=[C1, C0], group="청산",
      tooltip="진입 봉 시작보다 뒤에 오는 정규장 종가 중 두 번째(C1) 또는 첫 번째(C0)입니다. " + OUTSIDE, display=display.none)
 startHour = input.int(8, "진입 시작 (KST 시)", minval=0, maxval=23, group="진입", tooltip=OUTSIDE, display=display.none)
@@ -289,10 +289,10 @@ if validChart and barstate.isconfirmed
             alertBuyPx := entryPx
             alertTargetPx := targetPx
             if showMarks
-                label.new(time, entryPx, "모의 진입 " + price(entryPx) + "\nSOXX " + sxText(r60), xloc=xloc.bar_time, style=label.style_label_up,
+                label.new(time, entryPx, "진입 " + price(entryPx) + "\nSOXX " + sxText(r60), xloc=xloc.bar_time, style=label.style_label_up,
                      color=na(r60) ? color.gray : down ? color.teal : color.blue, textcolor=color.white, size=size.small,
                      tooltip=kst(time) + " 시가 · " + kst(t) + " 기록\n" + sxDetail(r60, from60, to60))
-            messages := appendMessage(messages, "쉬었다 간다 | 모의 진입 " + kst(time) + " 시가 " + price(entryPx) + " · 봉 확정 " + kst(t) +
+            messages := appendMessage(messages, "쉬었다 간다 | 진입 " + kst(time) + " 시가 " + price(entryPx) + " · 봉 확정 " + kst(t) +
                  " · " + sxDetail(r60, from60, to60) + " · 목표 " + price(targetPx) + (na(stopPx) ? " · 손절 없음" : " · 손절 " + price(stopPx)) +
                  " · 기한 " + kst(deadlineAt) + " 종가 · " + (rthOnly ? "정규장만 감시" : "장외 포함 감시"))
         else
@@ -329,10 +329,10 @@ if validChart and barstate.isconfirmed
         lastTrade := kst(exitAt) + " · " + reason + " " + percent(r)
         sellEvent := true
         if showMarks
-            label.new(exitLabelAt, exitPx, "매도 " + price(exitPx) + "\n" + reason + " " + percent(r, "0.0"), xloc=xloc.bar_time,
+            label.new(exitLabelAt, exitPx, "청산 " + price(exitPx) + "\n" + reason + " " + percent(r, "0.0"), xloc=xloc.bar_time,
                  style=label.style_label_down, color=color.new(r > 0 ? color.teal : color.red, 10), textcolor=color.white, size=size.small,
                  tooltip=kst(exitAt) + " · " + windowNote + (externalTouch ? "\n장외 가격 도달 · 실제 체결 미확인" : ""))
-        messages := appendMessage(messages, "쉬었다 간다 | 모의 청산 " + kst(exitAt) + " · " + reason + " " + price(exitPx) + " · " + windowNote + " · " + percent(r) + (externalTouch ? " · 장외 체결 미확인" : ""))
+        messages := appendMessage(messages, "쉬었다 간다 | 청산 " + kst(exitAt) + " · " + reason + " " + price(exitPx) + " · " + windowNote + " · " + percent(r) + (externalTouch ? " · 장외 체결 미확인" : ""))
         entryPx := na
 
     float markedReturn = na(entryPx) ? 0.0 : netReturn(entryPx, close)
@@ -394,7 +394,7 @@ plot(lastSxOld / 1000.0, "SOXX 기준 종가 시각(초)", display=display.data_
 plot(lastSxEnd / 1000.0, "SOXX 비교 종가 시각(초)", display=display.data_window)
 plot(nOutside, "장외 목표·손절 건수", display=display.data_window)
 plot(skipped60, "SOXX 조건 제외 건수", display=display.data_window)
-plot(showLevels and holding ? stopPx : na, "모의 손절가", color=color.red, style=plot.style_steplinebr)
+plot(showLevels and holding ? stopPx : na, "손절가", color=color.red, style=plot.style_steplinebr)
 plot(showLevels and holding ? entryPx : na, "진입가", color=color.blue, style=plot.style_steplinebr)
 plot(showLevels and holding ? targetPx : na, "목표가", color=color.aqua, style=plot.style_steplinebr)
 plotshape(showMarks and skipped, "건너뜀", shape.xcross, location.belowbar, color.gray, size=size.tiny)
@@ -437,4 +437,4 @@ if showTable and barstate.islast
     string picked = na(lastSxAt) ? "아직 없음" : lastSxKind + " " + str.format_time(lastSxAt, "MM/dd HH:mm", KST) + " · " + sxText(lastSxRet)
     panelRow(4, downOnly ? "60분 하락만 · 제외 " + str.tostring(skipped60) : "SOXX 60분 · 표시만", picked, na(lastSxRet) ? color.silver : lastSxRet < 0 ? color.aqua : color.orange)
     panelRow(5, rthOnly ? "정규장만" : "장외 포함", "목표·손절 " + str.tostring(nTouches) + "건 중 장외 " + str.tostring(nOutside) + "건")
-    panelRow(6, "최근 모의 청산", lastTrade)
+    panelRow(6, "최근 청산", lastTrade)

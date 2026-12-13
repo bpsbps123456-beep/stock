@@ -161,10 +161,10 @@ if f_book
     else
         outsideStats.record(r)
     int at = exitBar == bar_index ? time : time_close[1]
-    events := addEvent(events, "모의 청산 " + kstStamp(at) + " $" + str.tostring(exitPx, format.mintick) + " · " + signedValue(r, "0.00") + "% · 진입은 " + inWindow(entryInside))
+    events := addEvent(events, "청산 " + kstStamp(at) + " $" + str.tostring(exitPx, format.mintick) + " · " + signedValue(r, "0.00") + "% · 진입은 " + inWindow(entryInside))
     posOpen := false
     if showLb
-        label.new(exitBar, exitPx, "매도 $" + str.tostring(exitPx, format.mintick) + "\n청산 " + signedValue(r, "0.0") + "%", style=label.style_label_down,
+        label.new(exitBar, exitPx, "청산 $" + str.tostring(exitPx, format.mintick) + "\n" + signedValue(r, "0.0") + "%", style=label.style_label_down,
                   color=r > 0 ? color.new(color.teal, 10) : color.new(color.red, 10), textcolor=color.white, size=size.small)
 
 // ───── 2) 새 정규장 세션·달리는 저점 ─────
@@ -194,13 +194,13 @@ if enterNow
     posOpen   := true
     entryInside := canEnter
     entryAt := time
-    events := addEvent(events, "모의 진입 " + kstStamp(time) + " 시가 $" + str.tostring(open, format.mintick) + " · " + inWindow(entryInside) + " · 봉 확정 " + kstStamp(time_close))
+    events := addEvent(events, "진입 " + kstStamp(time) + " 시가 $" + str.tostring(open, format.mintick) + " · " + inWindow(entryInside) + " · 봉 확정 " + kstStamp(time_close))
     entryPx   := open
     entrySess := sessIdx
     entryDate := dkey
     ahLast    := close
     if showLb
-        label.new(bar_index, entryPx, "모의 진입 $" + str.tostring(entryPx, format.mintick) + "\n" + inWindow(entryInside), style=label.style_label_up,
+        label.new(bar_index, entryPx, "진입 $" + str.tostring(entryPx, format.mintick) + "\n" + inWindow(entryInside), style=label.style_label_up,
                   color=entryInside ? color.blue : color.orange, textcolor=color.white, size=size.small, tooltip=kstStamp(entryAt) + " 한국 · " + inWindow(entryInside))
 enterNext := false
 
@@ -227,11 +227,11 @@ if not na(hitPx)
         insideStats.record(r2)
     else
         outsideStats.record(r2)
-    events := addEvent(events, "모의 " + (r2 > 0 ? "목표" : "손절") + " " + kstStamp(time_close) + " $" + str.tostring(hitPx, format.mintick) + " · " + signedValue(r2, "0.00") + "% · 진입은 " + inWindow(entryInside))
+    events := addEvent(events, "청산 · " + (r2 > 0 ? "목표" : "손절") + " " + kstStamp(time_close) + " $" + str.tostring(hitPx, format.mintick) + " · " + signedValue(r2, "0.00") + "% · 진입은 " + inWindow(entryInside))
     posOpen := false
     if showLb
         reason = r2 > 0 ? "목표 " : "손절 "
-        label.new(bar_index, hitPx, "매도 $" + str.tostring(hitPx, format.mintick) + "\n" + reason + signedValue(r2, "0.0") + "%", style=label.style_label_down,
+        label.new(bar_index, hitPx, "청산 $" + str.tostring(hitPx, format.mintick) + "\n" + reason + signedValue(r2, "0.0") + "%", style=label.style_label_down,
                   color=r2 > 0 ? color.new(color.teal, 10) : color.new(color.red, 10), textcolor=color.white, size=size.small)
 
 // ───── 5) 신호(봉 종가 확정) ─────
@@ -269,8 +269,8 @@ if sigRaw
 
 if barstate.isconfirmed and events != ""
     alert(events, alert.freq_once_per_bar_close)
-alertcondition(enterNow and barstate.isconfirmed, "모의 진입 확정", "SOXS 안죽었다 | 다음 봉 시가 모의 진입 · 봉 마감 후 확인")
-alertcondition(enterNow and not entryInside and barstate.isconfirmed, "한국 시간 밖 진입", "SOXS 안죽었다 | 00~08시 모의 진입 · 한국 주문 시간 밖")
+alertcondition(enterNow and barstate.isconfirmed, "진입 확정", "SOXS 안죽었다 | 다음 봉 시가 진입 · 봉 마감 후 확인")
+alertcondition(enterNow and not entryInside and barstate.isconfirmed, "한국 시간 밖 진입", "SOXS 안죽었다 | 00~08시 진입 · 한국 주문 시간 밖")
 
 alertcondition(sigConf, "저점+X% 신호", "SOXS 저점 대비 X% 반등 신호(종가 확정) — 다음 봉 시가 진입 규칙")
 alertcondition((f_book or not na(hitPx)) and barstate.isconfirmed, "청산 확정", "SOXS 안죽었다 청산 확정. 차트의 매도 표시를 확인하세요.")

@@ -211,7 +211,7 @@ if supported and barstate.isconfirmed and count > 0
                 lastExitApprox := not auction
                 exitEvent := true
                 string basis = auction ? "종가" : "종가 근사"
-                exitMessage := NAME + " | " + f_when(marketEnd) + " " + basis + " 모의 청산 " + f_price(exitPrice) + " " + f_pct(r) + " · 한국 시간 밖"
+                exitMessage := NAME + " | " + f_when(marketEnd) + " " + basis + " 청산 " + f_price(exitPrice) + " " + f_pct(r) + " · 한국 시간 밖"
                 if canCompare
                     if not na(compareEntry)
                         missedPair += 1
@@ -220,7 +220,7 @@ if supported and barstate.isconfirmed and count > 0
                     compareAfter := marketEnd + 60000
                 if showLabels
                     int labelAt = daily ? time : (auction or lastOnlyRegular) ? t : lastRegularAt
-                    label.new(labelAt, exitPrice, "모의 청산 " + f_price(exitPrice) + "\n" + basis + " " + f_pct(r) + " · 시간 밖", xloc=xloc.bar_time, style=label.style_label_down, color=r > 0 ? color.teal : color.red, textcolor=color.white, size=size.small, tooltip=f_when(marketEnd) + " 한국 · 종가 주문 가능 여부 확인 필요")
+                    label.new(labelAt, exitPrice, "청산 " + f_price(exitPrice) + "\n" + basis + " " + f_pct(r) + " · 시간 밖", xloc=xloc.bar_time, style=label.style_label_down, color=r > 0 ? color.teal : color.red, textcolor=color.white, size=size.small, tooltip=f_when(marketEnd) + " 한국 · 종가 주문 가능 여부 확인 필요")
                 entryPrice := na
         // 경매가 빠져 다음 시각에 종가를 확정한 경우에도 그 시각의 시가부터 차례로 본다.
         if canCompare and not na(compareEntry) and t >= compareAfter and hour(t, KST) >= 8 and pOpen > 0 and pVolume > 0
@@ -266,7 +266,7 @@ if supported and barstate.isconfirmed and count > 0
                         entryEvent := true
                         entryMessage := NAME + " | " + f_when(openedAt) + " 시가 진입 기록 " + f_price(entryPrice) + " · " + f_when(endedAt) + " 종가 기준(한국 주문 시간 밖)"
                         if showLabels
-                            label.new(daily ? time : t, entryPrice, "매수 " + f_price(entryPrice), xloc=xloc.bar_time, style=label.style_label_up, color=color.blue, textcolor=color.white)
+                            label.new(daily ? time : t, entryPrice, "진입 " + f_price(entryPrice), xloc=xloc.bar_time, style=label.style_label_up, color=color.blue, textcolor=color.white)
                     else
                         missedOpen := openedAt
                         if showLabels and not na(pOpen)
@@ -290,11 +290,11 @@ if previewEvent or entryEvent or exitEvent or recheckEvent or cancelledEvent or 
     if recheckEvent or cancelledEvent
         message := (message == "" ? "" : message + "\n") + recheckMessage
     if kstEvent
-        message := (message == "" ? "" : message + "\n") + NAME + " | 한국 23:55 모의 보유 중 · 기한 " + f_when(marketEnd) + " 한국 시간 밖"
+        message := (message == "" ? "" : message + "\n") + NAME + " | 한국 23:55 보유 중 · 기한 " + f_when(marketEnd) + " 한국 시간 밖"
     if windowEvent and notifyWindow
         message := (message == "" ? "" : message + "\n") + windowMessage
     alert(message, alert.freq_once_per_bar_close)
-alertcondition(kstEvent, "한국 23:55 보유 확인", "SOXS 오늘도 간다 | 모의 보유 중 · 기한은 한국 시간 밖")
+alertcondition(kstEvent, "한국 23:55 보유 확인", "SOXS 오늘도 간다 | 보유 중 · 기한은 한국 시간 밖")
 alertcondition(windowEvent, "비교용 시가 기록", "SOXS 오늘도 간다 | 종가 청산 후 다음 한국 시간 첫 분봉 시가 확인")
 plot(paired, "종가와 다음 창 비교 수", display=display.data_window)
 plot(missedPair, "다음 창 미확인 수", display=display.data_window)

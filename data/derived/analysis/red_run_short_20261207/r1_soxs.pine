@@ -17,7 +17,7 @@
 // 1분 차트에서도 매수·청산은 5분, 음봉은 40분 기준이다. 연장 시간(04~20시)만 쓰면 야간 자료가 빠진다.
 // SOXS 차트에서만 진입·청산을 표시한다. 1분 이력이 짧으면 선행 판단은 자료 부족으로 남긴다.
 //  상태 표는 기본 오른쪽 위(설정에서 위치·글자 크기·끄기) — 성적·지금·(보유 중이면) 매수가·손절·목표·기한·신호 조건. 초록 = 보유, 빨강 = 손절, 청록 = 목표.
-// 알림(2026-12-12): 음봉 조건만 성립하면 후보, SOXS 시가가 확인되면 모의 진입이다. 같은 계산에서 진입까지 확인하면 후보 알림을 생략한다.
+// 알림(2026-12-12): 음봉 조건만 성립하면 후보, SOXS 시가가 확인되면 진입이다. 같은 계산에서 진입까지 확인하면 후보 알림을 생략한다.
 //  손절·목표 알림은 5분봉 마감 뒤에 나온다. 차트의 장외 가격 도달은 체결 확인과 구분한다.
 // 휴장·반일장 목록은 2024~2027 NYSE(exchange_calendars XNYS). 2028년부터는 주말만 거른다.
 // v2 · 선행 보유는 네 지표의 기본값을 1분 자료로 계산한다. 다른 지표의 설정이나 계정 보유는 읽지 않는다.
@@ -167,7 +167,7 @@ finalize(float o, float c, int runIn, int tEnd) =>
     [r, ok]
 
 // ── v2 · 다른 스크립트나 계좌를 연결하지 않고 네 지표의 기본값을 다시 계산한다.
-// 기준은 R1의 모의 시가 직전이다. 시각이 같은 신규 진입·이미 끝난 거래는 세지 않는다.
+// 기준은 R1의 시가 직전이다. 시각이 같은 신규 진입·이미 끝난 거래는 세지 않는다.
 const int MINUTE_MS = 60000
 const int GAP_MS = 30 * MINUTE_MS
 const int FILL_MS = 5 * MINUTE_MS
@@ -354,7 +354,7 @@ method step(Peers p, Bucket two, Bucket three, int idx) =>
         p.prevDate := p.date
         p.date := key
 
-    // 속지마 · SOXL과 SOXS 09:00의 종가 확정 뒤에만 모의 보유로 친다.
+    // 속지마 · SOXL과 SOXS 09:00의 종가 확정 뒤에만 보유로 친다.
     if hm == 540 and ts >= startT
         int q = array.size(gT) > 0 ? array.binary_search(gT, ts) : -1
         if q >= 0 and array.get(mV, idx) > 0 and c > 0
@@ -533,7 +533,7 @@ sigMsg(int t) => tag() + " 후보 " + kstStr(t) + " (한국) · " + shortSym(sig
 canAlert(int evT) => okSym and barstate.isrealtime and not na(rtStart) and evT >= rtStart and evT <= timenow and timenow - evT <= 2 * P5
 outLabel(int t, float px, float r, string why) =>
     if okSym
-        label.new(t, px, "매도 " + (r >= 0 ? "+" : "") + str.tostring(r * 100, "#.#") + "%\n" + why, xloc = xloc.bar_time, style = label.style_label_down, color = r >= 0 ? color.new(color.teal, 0) : color.new(color.red, 0), textcolor = color.white, size = size.small)
+        label.new(t, px, "청산 " + (r >= 0 ? "+" : "") + str.tostring(r * 100, "#.#") + "%\n" + why, xloc = xloc.bar_time, style = label.style_label_down, color = r >= 0 ? color.new(color.teal, 0) : color.new(color.red, 0), textcolor = color.white, size = size.small)
 
 if barstate.isrealtime and na(rtStart)
     rtStart := timenow
@@ -615,7 +615,7 @@ while i < nL or j < nS
             outLabel(dlT, px, r, "기한 종가 · " + windowAt(dlT))
             if canAlert(dlT) and dlT > alertedOut
                 alertedOut := dlT
-                alert(tag() + " 모의 청산(기한 종가) SOXS " + fmtPx(px) + " → " + str.tostring(r * 100, "#.##") + "% · " + kstStr(dlT) + " · " + windowAt(dlT), alert.freq_all)
+                alert(tag() + " 청산(기한 종가) SOXS " + fmtPx(px) + " → " + str.tostring(r * 100, "#.##") + "% · " + kstStr(dlT) + " · " + windowAt(dlT), alert.freq_all)
         // (3) 손절·목표: 매수 다음 5분봉부터, 한 봉에 둘 다면 손절 먼저
         if done and inPos and tau > eT and (not rthOnly or sessionAt(tau) == "정규")
             float stopPx = ePx * (1 - slPct / 100)
@@ -635,7 +635,7 @@ while i < nL or j < nS
                 eq *= 1 + r
                 peak := math.max(peak, eq)
                 mdd := math.min(mdd, eq / peak - 1)
-                // 도달한 5분봉의 시작과 모의 청산이 확정되는 마감을 구분한다.
+                // 도달한 5분봉의 시작과 청산이 확정되는 마감을 구분한다.
                 lastExitT := tc
                 lastExitPx := px
                 lastRet := r
@@ -648,7 +648,7 @@ while i < nL or j < nS
                 outLabel(onMinute ? tc - MIN : tau, px, r, why + " · " + venue + "\n" + kstStr(tc) + " 확정")
                 if canAlert(tc) and tc > alertedOut
                     alertedOut := tc
-                    alert(tag() + " 모의 청산 SOXS " + fmtPx(px) + " → " + str.tostring(r * 100, "#.##") + "% · 봉 확정 " + lastTouch + (venue == "정규" ? "" : " · 장외 체결 미확인"), alert.freq_all)
+                    alert(tag() + " 청산 SOXS " + fmtPx(px) + " → " + str.tostring(r * 100, "#.##") + "% · 봉 확정 " + lastTouch + (venue == "정규" ? "" : " · 장외 체결 미확인"), alert.freq_all)
         // (4) 매수: 신호 뒤 첫 SOXS 5분봉(04:00 봉이면 다음 봉) 시가, 15분 안, 한국 08~24시, 포지션 없고 직전 청산 봉이 끝난 뒤. 시가만 쓰므로 형성 중 봉도 된다
         if not na(pendSig) and tau >= pendSig
             if etMin(tau) != 240
@@ -676,12 +676,12 @@ while i < nL or j < nS
                         lastEntryT := tau
                         lastEntryPx := o
                         if okSym
-                            label.new(tau, o, "모의 진입 " + fmtPx(o) + "\n" + shortInfo, xloc = xloc.bar_time, style = label.style_label_up,
+                            label.new(tau, o, "진입 " + fmtPx(o) + "\n" + shortInfo, xloc = xloc.bar_time, style = label.style_label_up,
                                  color = nLocal > 0 ? color.teal : nPeer > 0 ? color.orange : known ? color.blue : color.gray, textcolor = color.white, size = size.small,
                                  tooltip = "후보 " + kstStr(pendSig) + " → 진입 " + kstStr(tau) + " (한국)\n" + context + "\n손절 " + stopText(ePx) + " · 목표 " + targetText(ePx) + "\n기한 " + kstStr(dlT) + " 미국 정규장 종가")
                         if canAlert(tau) and tau > alertedIn
                             alertedIn := tau
-                            alert(tag() + " 모의 진입 SOXS " + fmtPx(o) + " (" + kstStr(tau) + " 한국 5분봉 시가) · " + context + " · 손절 " + stopText(ePx) + " · 목표 " + targetText(ePx) + " · 기한 " + kstStr(dlT) + " 한국 · " + (rthOnly ? "정규장만 감시" : "장외 포함 감시"), alert.freq_all)
+                            alert(tag() + " 진입 SOXS " + fmtPx(o) + " (" + kstStr(tau) + " 한국 5분봉 시가) · " + context + " · 손절 " + stopText(ePx) + " · 목표 " + targetText(ePx) + " · 기한 " + kstStr(dlT) + " 한국 · " + (rthOnly ? "정규장만 감시" : "장외 포함 감시"), alert.freq_all)
                 pendSig := na
         if not done
             break
@@ -707,7 +707,7 @@ if barstate.isconfirmed
 bool waiting = not inPos and not na(pendSig) and pendSig >= startT and pendSig >= freeAt and asOf >= pendSig and asOf <= pendSig + 15 * MIN and (not kstOnly or isKst(asOf))
 if peerMode == OBSERVE and waiting and canAlert(pendSig) and pendSig > alertedSig
     alertedSig := pendSig
-    alert(sigMsg(pendSig) + " · 선행 여부는 모의 시가에 확정", alert.freq_all)
+    alert(sigMsg(pendSig) + " · 선행 여부는 시가에 확정", alert.freq_all)
 
 // ---------------------------------------------------------------- 그리기
 bgcolor(okSym and inPos ? color.new(color.green, 92) : na, title = "보유 중")

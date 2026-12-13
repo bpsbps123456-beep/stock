@@ -196,9 +196,9 @@ if enabled and barstate.isconfirmed
             if handledDate == dayKey
                 dayState := "청산 완료 " + f_pct(tradeReturn, "0.00")
             if showLabels
-                label.new(bar_index, exitPx, "모의 청산 " + f_price(exitPx) + "\n" + f_clock(actualExit) + " " + lastReason + " " + f_pct(tradeReturn, "0.0"), style=label.style_label_down, color=tradeReturn > 0 ? color.teal : color.red, textcolor=color.white, size=size.small,
+                label.new(bar_index, exitPx, "청산 " + f_price(exitPx) + "\n" + f_clock(actualExit) + " " + lastReason + " " + f_pct(tradeReturn, "0.0"), style=label.style_label_down, color=tradeReturn > 0 ? color.teal : color.red, textcolor=color.white, size=size.small,
                      tooltip="한국 " + f_korean_time(actualExit) + " 기준 · 봉 확정 " + f_korean_time(recordedAt))
-            alert("속지마 | 모의 청산 " + f_price(exitPx) + " · 한국 " + f_korean_time(actualExit) + " · " + lastReason + " · 기록 " + f_korean_time(recordedAt) + " · " + f_pct(tradeReturn, "0.00"), alert.freq_once_per_bar_close)
+            alert("속지마 | 청산 " + f_price(exitPx) + " · 한국 " + f_korean_time(actualExit) + " · " + lastReason + " · 기록 " + f_korean_time(recordedAt) + " · " + f_pct(tradeReturn, "0.00"), alert.freq_once_per_bar_close)
 
     if hm == decisionMin and time >= effectiveStart and qualified and sourceTime == time
         if not na(entryPx)
@@ -239,9 +239,9 @@ if enabled and barstate.isconfirmed
                     timeline := (notified ? "예고 " + f_korean_time(previewAt) : str.format_time(enteredAt, "MM/dd", KST) + " 예고 없음") + " · 진입 " + f_clock(enteredAt)
                     dayState := "오늘 진입 완료"
                     if showLabels
-                        label.new(bar_index, entryPx, "모의 진입 " + f_clock(enteredAt) + "\n" + f_price(entryPx), style=label.style_label_up, color=color.blue, textcolor=color.white, size=size.small,
+                        label.new(bar_index, entryPx, "진입 " + f_clock(enteredAt) + "\n" + f_price(entryPx), style=label.style_label_up, color=color.blue, textcolor=color.white, size=size.small,
                              tooltip=timeline + " 한국 · 청산 예정 " + f_clock(sellAt))
-                    alert("속지마 | 모의 진입 기록 " + f_price(entryPx) + " · 한국 " + f_korean_time(enteredAt) + " · " + (notified ? f_clock(previewAt) + " 예고" : "예고 없음") + " · 청산 예정 " + f_clock(sellAt), alert.freq_once_per_bar_close)
+                    alert("속지마 | 진입 기록 " + f_price(entryPx) + " · 한국 " + f_korean_time(enteredAt) + " · " + (notified ? f_clock(previewAt) + " 예고" : "예고 없음") + " · 청산 예정 " + f_clock(sellAt), alert.freq_once_per_bar_close)
             else
                 dayState := not baseOk ? "전 거래일 기준가 없음" : na(fixedGap) ? "판정 분봉 없음" : qualified ? "집계 시작 전" : "갭 문턱 미달"
                 if previewAt == decisionAt
