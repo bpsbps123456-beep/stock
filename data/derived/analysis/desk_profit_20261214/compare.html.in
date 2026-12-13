@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'">
+<title>11월 이후 익절 비교 | GBRC</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f8;color:#18243b;font:15px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all}
+:root{--ink:#142238;--blue:#2558b8;--teal:#006759;--line:#dce2e9;--red:#b2363d;--gray:#56677e}
+main{max-width:1150px;margin:auto;padding:32px 24px 44px}header{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;margin-bottom:21px}h1,h2,h3,p{margin:0}h1{font-size:clamp(25px,4vw,35px);letter-spacing:-1.2px;line-height:1.28;margin:6px 0 5px}h2{font-size:20px;line-height:1.45;letter-spacing:-.55px}h3{font-size:16px}small,.hint{color:var(--gray);font-size:13px}.brand{font-weight:740;color:var(--teal);letter-spacing:.7px;font-size:12px}.chip{display:inline-block;white-space:nowrap;border-radius:20px;color:#28544a;font-weight:650;font-size:12px;background:#e3f1ec;padding:5px 12px}
+a{color:var(--blue);text-underline-offset:3px}button,input,select{font:inherit;color:inherit}button,select{cursor:pointer;border:1px solid #cdd5de;padding:8px 13px;background:white;border-radius:8px;font-size:14px;max-width:100%}button:hover{background:#e9f1ff;border-color:#a7badb}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #578de4;outline-offset:2px}select{padding-right:16px}
+.panel,.card{background:white;border:1px solid var(--line);border-radius:15px}.panel{padding:20px 22px;margin:15px 0}.bar,.group,.header,.tabs{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.bar{gap:10px 18px;margin:14px 0}.group{font-size:13px;font-weight:640;color:var(--gray)}.group select{font-weight:550;color:var(--ink)}.bar .reset{margin-left:auto}.tabs{gap:0}.tabs button{white-space:nowrap}.tabs button:first-child{border-radius:8px 0 0 8px}.tabs button+button{border-radius:0 8px 8px 0;margin-left:-1px}.tabs button[aria-pressed=true],button.filled{color:white;background:var(--ink);border-color:var(--ink)}
+#quick{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 15px}#quick button{font-size:13px;padding:6px 12px;border-radius:20px}#quick button[aria-pressed=true]{color:#fff;background:#00695c;border-color:#00695c}
+#cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}.card{display:block;text-align:left;color:var(--ink);padding:16px 18px;box-shadow:0 1px 2px #c9d0df30;position:relative}.card[aria-pressed=true]{border:2px solid #006e61;background:#f6fffb;padding:15px 17px}.card b{font-size:16px}.card strong{font-size:30px;line-height:1.35;letter-spacing:-1px}.card .line{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap}.card .line:first-child{margin-bottom:5px}.card span{font-weight:650}.pos{color:var(--teal)}.neg{color:var(--red)}.tiny{font-size:12px;color:var(--gray)}.header{justify-content:space-between;gap:10px;margin-bottom:10px}.key{display:flex;align-items:center;flex-wrap:wrap;gap:12px;font-size:13px}.dot{width:18px;height:3px;display:inline-block;background:var(--teal);vertical-align:middle;margin-right:6px}.dot.gray{background:#8290a6}.muted{color:var(--gray)}
+#chart{width:100%;display:block;min-height:208px;touch-action:pan-y}#hover{min-height:25px;text-align:center;font-size:14px;margin:0 auto 4px;font-weight:580}#chart text{font-size:12px;fill:#53647c}#seek{width:100%;accent-color:#006e61;margin:6px 0 12px}#metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;border-top:1px solid var(--line);padding-top:14px}#metrics span,#metrics b,#metrics small{display:block}#metrics span{font-size:13px;color:var(--gray)}#metrics b{font-size:21px;margin:2px 0}#metrics small{font-size:12px}
+.callout{background:#f1f6fc;padding:11px 14px;border-radius:9px;color:#294c75;font-size:14px;line-height:1.65;margin-top:12px}.notice{display:flex;align-items:baseline;gap:8px;font-size:14px;margin-top:12px}.notice b{white-space:nowrap}#notes{font-size:14px}.scroller{overflow:auto;max-height:595px;margin-top:10px;border:1px solid var(--line);border-radius:10px}table{border-collapse:separate;border-spacing:0;text-align:right;font-size:14px;width:100%;white-space:nowrap}th,td{padding:10px;border-bottom:1px solid #e8edf2}td:first-child,th:first-child{text-align:left}th{position:sticky;top:0;background:#f1f4f8;z-index:2;color:#52617a;font-size:13px}tbody tr:hover{background:#f2f7fc}tbody tr.active{background:#def4ed}tbody tr:last-child td{border-bottom:none}td.active,th.active{font-weight:750;color:#006759}td button{border:0;background:none;display:block;padding:2px 4px;font-size:14px;text-align:left;font-weight:620}td small{display:block;font-size:12px}td strong{display:block}
+#basis{font-size:14px;margin-top:10px}details{margin-top:12px}summary{cursor:pointer;font-weight:640;font-size:15px}li{margin:6px 0}footer{font-size:13px;color:var(--gray);margin:15px auto;line-height:1.8}.mini{font-size:13px;padding:6px 10px}.rowtext{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.sub{font-size:14px;color:var(--gray);margin-top:5px}#probes:empty{display:none}#forward{font-size:14px}.mobile{display:none}.screen{overflow-wrap:anywhere}#matrix th:first-child{min-width:210px}
+@media(max-width:820px){main{padding:20px 14px}.panel{padding:15px}.bar .reset{margin-left:0}#cards{gap:7px}.card{padding:12px}.card[aria-pressed=true]{padding:11px}.card b{font-size:14px}.card strong{font-size:24px}.card .line{gap:2px}.chip{padding:4px 8px}#metrics{grid-template-columns:repeat(2,1fr)}#matrix th:first-child{min-width:160px}}
+@media(max-width:610px){main{padding:18px 11px}header{display:block;margin-bottom:14px}.chip{margin-top:10px}h2{font-size:18px}.panel{padding:13px}.group{flex:1 1 auto}.group select{max-width:100%;flex:1}.bar{gap:8px 10px;margin:10px 0}.bar .reset{font-size:13px}.card,.card[aria-pressed=true]{padding:10px 11px}.card[aria-pressed=true]{padding:9px 10px}.card .line{flex-wrap:nowrap;gap:5px}.card strong{font-size:21px}.card b{font-size:15px}#cards{grid-template-columns:1fr;gap:6px}.card .line:first-child{margin-bottom:0}.card .line:nth-child(2){margin:0}.card .line:last-child{border-top:1px solid #dde5ed;margin-top:4px;padding-top:4px}#quick{gap:5px}#quick button{padding:5px 9px;font-size:12px}.notice{display:block}.desktop{display:none}.mobile{display:inline}.scroller{max-height:460px}th,td{padding:9px 6px}table,td button{font-size:13px}#matrix th:first-child{min-width:112px}#matrix td:first-child{min-width:112px;max-width:144px;white-space:normal;word-break:normal}td small{font-size:11px}#hover{font-size:12px}#metrics b{font-size:19px}#metrics small{font-size:11px}#chart text{font-size:11px}footer{font-size:12px}}
+@media print{body{background:white}main{max-width:none}.panel{break-inside:avoid}#quick,.reset,#seek,.scroller{display:none}}
+</style>
+</head>
+<body>
+<main>
+<header><div><div class="brand">GBRC &nbsp; / &nbsp; 미국 대형주 연구</div><h1>익절하면 수익이 얼마나 달라질까?</h1><p class="hint">2026년 12월 11일 미국 종가까지 &nbsp;·&nbsp; 원화 복리 &nbsp;·&nbsp; 거래비용 0% &nbsp;·&nbsp; 모의 계좌</p></div><div class="chip">세 모델 × 149가지 조건</div></header>
+<section aria-label="계좌 선택">
+<div class="bar">
+<label class="group">기간과 시작 <select id="period" aria-label="기간과 시작"></select></label>
+<div class="tabs" id="timing" aria-label="정기 매매 기준"><button id="opening" data-mode="open">시가</button><button id="quote" data-mode="quote">개장 후 호가</button></div>
+<label class="group">모델 <select id="group" aria-label="모델 묶음"><option value="primary">결합 5 · 업종 8 · 업종 5</option><option value="reference">기존 5 · 업종 8 · 업종 5</option><option value="sizes">결합 4 · 결합 5 · 업종 8</option></select></label>
+<button class="reset" id="reset">처음으로</button>
+</div>
+<div id="quick" aria-label="주요 익절 조건"></div>
+<div class="bar"><label class="group">익절 조건 <select aria-label="익절 조건" id="rule"></select></label><span id="when" class="hint"></span></div>
+<p id="explain" class="sub"></p>
+<div id="cards" aria-label="동일한 조건을 쓴 세 모델"></div>
+<div class="notice"><b>모델별 비교</b><span class="hint">위에서 모델을 누르면 아래 그래프와 수치가 바뀝니다. 차이는 해당 모델의 익절 없는 계좌 대비입니다.</span></div>
+</section>
+<section class="panel" aria-label="누적 수익과 위험">
+<div class="header"><h2 id="heading"></h2><div class="key"><span><i class="dot"></i>선택 조건</span><span><i class="dot gray"></i>익절 없음</span></div></div>
+<svg id="chart" aria-label="선택한 계좌와 익절 없는 계좌의 누적 수익률" role="img"></svg>
+<div id="hover" aria-live="polite"></div>
+<input id="seek" type="range" aria-label="거래일별 누적 수익률" min="0">
+<div id="metrics"></div>
+<div id="probes" class="callout"></div>
+<details><summary>비용과 시각별 민감도</summary><p class="sub" id="cost"></p></details>
+</section>
+<section class="panel" id="compare">
+<div class="header"><h2>같은 익절 조건으로 비교</h2><span id="amount" class="hint"></span></div>
+<p class="hint">조건 이름을 누르면 위 그래프에 반영됩니다. 수익과 익절 없는 원본 대비 차이를 표시합니다.</p>
+<div class="bar">
+<label class="group">방식 <select aria-label="익절 방식별 필터" id="family"></select></label>
+<label class="group">정렬 <select aria-label="정렬" id="sort"><option value="listed">기본 순서</option><option value="gain">선택 모델 수익순</option><option value="dd">선택 모델 낙폭 작은 순</option><option value="few">익절 횟수 적은 순</option></select></label>
+<label class="group"><input type="checkbox" id="gate">선택 모델의 시가·호가 동시 통과만</label>
+</div>
+<div class="scroller"><table id="matrix"><thead id="cols"></thead><tbody id="body"></tbody></table></div>
+<p class="hint" id="basis"></p>
+<p class="hint">동시 통과는 4분기와 11월 이후 보유분 유지 계좌에서 같은 모델보다 수익이 높고 최대낙폭이 더 깊지 않으며, 12월 손실도 없는 경우입니다. 기간을 바꿔도 이 기준은 고정됩니다.</p>
+</section>
+<section class="panel" id="forward"><h2>익절 조건을 미리 골랐다면</h2><p class="sub">아래 표는 11월 2일~12월 11일 보유분 유지 계좌입니다. 9~10월 점수로 11월부터 적용하고, 매달 변경할 때는 10~11월 점수로 12월 조건을 다시 정했습니다.</p><div class="scroller"><table><thead><tr><th>모델</th><th>익절 없음</th><th>11월 선택 유지</th><th>월별 재선택</th></tr></thead><tbody id="walk"></tbody></table></div><p class="sub">선발 모델은 같은 하반기 자료에서 먼저 고른 후보입니다. 익절 규칙의 전방 성적에도 종목 선발 단계의 선택 편향이 남습니다.</p></section>
+<section class="panel" id="notes"><h2>읽는 법</h2>
+<ul><li>결합 5개는 하루와 3일 상대거래량을 함께 씁니다. 대조군의 결합 4개는 업종별 최대 2개, 기존 5개는 하루 상대거래량 기준입니다. 업종 보정은 업종 안에서 평소보다 거래가 특히 많아진 종목을 고릅니다. 8개 모델의 잔류 기준은 25위입니다.</li>
+<li>전일 SOXX와 100일선에 따라 TIME 공격과 방어를 전환합니다. 방어 종목에만 익절을 적용하고, 상시 운용 보기에서는 전환을 끕니다. 10월 13일 이후는 모두 방어였습니다.</li>
+<li>시가로 정기 매매할 때는 개장 5·15·25분 뒤에 익절 주문을 활성화합니다. 호가는 세 시각의 양방향 호가로 정기 매매하고 각각 9·19·29분부터 익절을 적용합니다. 세 계좌의 수익률과 최대낙폭을 각각 평균 냅니다. 차트의 평균 잔고에서 구한 낙폭과 다를 수 있습니다.</li>
+<li>지정가는 주문이 유효한 정규장 1분봉 고가가 목표를 1센트 이상 넘으면 지정가로 계산했습니다. 부분 체결과 호가 잔량을 모두 알 수 없어 실전 수익과 다를 수 있습니다.</li>
+<li>매도 대금은 원래 명단이 바뀔 때까지 달러 현금으로 둡니다. 매입가와 목표는 달러 기준입니다. 배당·이자·세금은 제외했습니다.</li></ul>
+<details id="controls"><summary>추가 대조군 두 가지</summary><div id="supplement" class="sub"></div></details>
+</section>
+<footer>GBRC &nbsp;·&nbsp; 2026.12.14 &nbsp;·&nbsp; 하반기 23~25세대 &nbsp;·&nbsp; 입력 7497e87e67a8<br>
+<a href="report.md">연구 보고서</a> &nbsp;·&nbsp; <a href="BRIEF.md">사전 계획</a> &nbsp;·&nbsp; <a href="grid_open.csv">시가 자료</a> &nbsp;·&nbsp; <a href="grid_quote.csv">호가 자료</a> &nbsp;·&nbsp; <a href="fills.csv">모의 익절 내역</a></footer>
+<noscript>비교 화면에는 자바스크립트가 필요합니다. 같은 폴더의 report.md에서 핵심 표를 볼 수 있습니다.</noscript>
+</main>
+<script>
+'use strict';
+const D=@@CONTENT@@;
+const $=id=>document.getElementById(id), S=D.scale, names=D.titles;
+const groups={primary:['pair5','sector8','sector5'],reference:['rv5','sector8','sector5'],sizes:['pair4','pair5','sector8']};
+let modelIds=groups.primary;
+const ix=Object.fromEntries(D.rules.map((r,i)=>[r.rule,i])), label=k=>D.rules[ix[k]].label;
+const quick=[['K8','+8% · 재매수 제한'],['L8','+8% 전량'],['R2','전일 반영 +2%'],['V1','변동성 1배'],['V2','변동성 2배'],['R8','전일 반영 +8%'],['L3h','+3% 절반'],['D2_4h','+2·4% 분할']];
+const core=['hold','L1','L2','L3h','L3','L5','L8','L10','D2_4h','C3','T3_1','P2_1','P3_1','R2','R5','R8','V1','V2','A5_2','K8','W3'];
+const opts=(data)=>data.map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('');
+$('period').innerHTML=opts(Object.entries(D.options));
+$('rule').innerHTML=opts(D.rules.map(r=>[r.rule,r.label]));
+$('family').innerHTML=opts([['core','주요 조건'],['all','전체 149개'],...Object.entries(Object.fromEntries(D.rules.slice(1).map(r=>[r.kind,r.family])))]);
+$('quick').innerHTML=quick.map(([k,v])=>'<button data-rule="'+k+'">'+v+'</button>').join('');
+const count=x=>Number(x.toFixed(1)).toLocaleString('ko-KR'), signed=(x,n=2)=>(x<0?'−':x>0?'+':'')+Math.abs(x*100/S).toFixed(n);
+const pct=x=>signed(x)+'%', pp=x=>signed(x,Math.abs(x)<1000&&x!==0?3:2)+'%p', tone=x=>x>0?'pos':x<0?'neg':'muted';
+const round=x=>(100*x/S).toFixed(1)+'%', diff=(x,y)=>'<span class="'+tone(x-y)+'">'+pp(x-y)+'</span>';
+let pick='sector5', mode='open', key='carry', rule='K8', hover=0, layout;
+const item=(model=pick,k=rule,v=key,method=mode)=>D.series[method][v][model][ix[k]];
+
+function decode(r){
+ let a='평균 매입가에서 +'+r.level+'%에 ', f=r.fraction===1?'전량':r.fraction===.5?'절반':'25%';
+ return ({
+ H:'원래 명단에 따른 정기 교체만 진행합니다.',
+ L:a+f+(r.fraction===.25?'를':'을')+' 매도합니다. 명단이 바뀌면 남아 있는 종목도 원래 목표 비중으로 되돌립니다.',
+ K:a+f+'을 매도합니다. 그 종목이 원래 명단에서 빠질 때까지 다시 사지 않습니다.',
+ R:'평균 매입가와 전일 종가 중 높은 가격에 '+r.level+'%를 더한 값에서 '+f+'을 매도합니다.',
+ D:'평균 매입가 대비 +'+r.level+'%에서 절반, +'+r.second+'%에서 나머지를 매도합니다. 두 지정가를 함께 설정합니다.',
+ V:'전일까지 20거래일의 일간 수익률 표준편차 × '+r.level+'를 목표 수익률로 씁니다. 목표는 1~12%로 제한하고 매입가 대비 목표에 도달하면 '+f+'을 매도합니다.',
+ T:'종가가 매입가 대비 +'+r.level+'%에 도달한 뒤, 최고 종가에서 '+r.second+'% 이상 밀린 채 마치면 다음 개장에 '+f+'을 매도합니다.',
+ P:'전일까지 종가가 매입가 대비 +'+r.level+'%에 도달하면 최고 종가보다 '+r.second+'% 낮게 매도 스탑을 둡니다. 갭이 생기면 손실이 날 수 있습니다.',
+ C:'종가가 매입가 대비 +'+r.level+'% 이상이면 다음 개장에 '+f+'을 매도합니다.',
+ A:'첫날 +'+r.level+'%, 이후 +'+r.second+'%로 목표를 낮춥니다. 매입가 대비 목표에 도달하면 '+f+'을 매도합니다.',
+ W:'명단을 바꾼 직후의 달러 자산에서 종가 기준 +'+r.level+'% 도달 후 다음 개장에 명단이 그대로면 보유량의 '+f+'을 한 번 매도합니다.'
+ })[r.kind];
+}
+function topSection(){
+ $('period').value=key;$('rule').value=rule;
+ document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));
+ document.querySelectorAll('#quick button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.rule===rule));
+ const dates=D.dates[key];
+ $('when').textContent='2026.'+dates[0].replace('-','.')+' – '+dates.at(-1).replace('-','.')+'  ·  '+dates.length+'거래일';
+ $('explain').textContent=decode(D.rules[ix[rule]]);
+ $('cards').innerHTML=modelIds.map(m=>{
+  const r=item(m),b=item(m,'hold');
+  return '<button type="button" class="card" id="pick_'+m+'" data-model="'+m+'" aria-pressed="'+(m===pick)+'"><div class="line"><b>'+names[m]+'</b><small>'+ (m===pick?'그래프 선택됨':'그래프 보기')+'</small></div><div class="line"><strong>'+pct(r[0])+'</strong>'+diff(r[0],b[0])+'</div><div class="line"><small>익절 없음 '+pct(b[0])+'</small><small>낙폭 '+pct(r[1])+'</small></div></button>';
+ }).join('');
+ $('heading').textContent=names[pick]+' · '+label(rule);
+ const r=item(),b=item(pick,'hold');
+ const m=(a,v,d)=>'<div><span>'+a+'</span><b>'+v+'</b><small>'+d+'</small></div>';
+ $('metrics').innerHTML=m('누적 수익률',pct(r[0]),'익절 없음 '+pct(b[0]))+m('최대낙폭',pct(r[1]),'익절 없음 '+pct(b[1]))+m('익절 조건 매도',count(r[12])+'건','전체 매매 '+count(r[11])+'건 · 손실로 끝난 익절 신호 '+count(r[13])+'건')+m('평균 주식 비중',round(r[7]),'익절 없음 '+round(b[7]));
+ $('cost').innerHTML='시각별 수익 &nbsp; 5분 '+pct(r[8])+' · 15분 '+pct(r[9])+' · 25분 '+pct(r[10])+'<br>시각별 최대낙폭 중 최저 '+pct(r[3])+' · 달러 수익 '+pct(r[6])+' · 누적 매매대금 '+r[14].toFixed(2)+'배<br>편도 0.10% 추가 시 '+pct(r[4])+' (원본 '+pct(b[4])+') &nbsp;·&nbsp; 편도 0.25% 추가 시 '+pct(r[5])+' (원본 '+pct(b[5])+')<br>익절 조건에 따라 손실로 팔린 건수는 해당 조건으로 매도한 건 중에서 셉니다. 매매 건수는 세 시각의 평균입니다.';
+ const probe=D.probes[pick+'__'+rule],text=[];
+ if(key==='carry'&&probe){
+  if(probe[mode]!=null)text.push('목표가를 처음 넘긴 분에 적격 매수호가까지 확인할 때 <b>'+pct(probe[mode])+'</b>');
+  if(probe.lag)text.push('원래 종목 교체를 하루 늦춘 시가 계좌 <b>'+pct(probe.lag[0])+'</b> (같은 지연·익절 없음 '+pct(probe.lag[1])+')');
+ }
+ $('probes').innerHTML=text.join('<br>');
+ $('supplement').innerHTML=D.series[mode][key].rv5?['rv5','pair4'].map(m=>{
+  let a=item(m),b=item(m,'hold');return names[m]+' &nbsp; '+pct(b[0])+' → <b>'+pct(a[0])+'</b> ('+diff(a[0],b[0])+'), 최대낙폭 '+pct(a[1]);
+ }).join('<br>'):'이 보기에는 세 모델만 있습니다. 11월 이후 보유분 유지 또는 11월 2일 현금 출발로 바꾸면 대조군도 볼 수 있습니다.';
+}
+function table(){
+ const sort=$('sort').value, family=$('family').value, gate=$('gate').checked, flags=D.flags[pick];
+ let set=D.rules.filter((r,i)=>i>0&&(!gate||flags[i]===3)&&(family==='core'?core.includes(r.rule):family==='all'||family===r.kind));
+ if(sort!=='listed'){
+  const metric=k=>sort==='gain'?item(pick,k)[0]:sort==='few'?-item(pick,k)[12]:item(pick,k)[1];
+  set.sort((a,b)=>metric(b.rule)-metric(a.rule));
+ }
+ if(sort==='listed'&&family==='core')set.sort((a,b)=>core.indexOf(a.rule)-core.indexOf(b.rule));
+ set.unshift(D.rules[0]);
+ $('amount').textContent='익절 없음 + '+(set.length-1)+'개 조건';
+ $('cols').innerHTML='<tr><th>매도 규칙</th>'+modelIds.map(m=>'<th class="'+(m===pick?'active':'')+'">'+names[m]+'</th>').join('')+'<th class="desktop">선택 낙폭</th><th class="desktop">익절 건수</th></tr>';
+ $('body').innerHTML=set.map(r=>{
+  const k=r.rule, v=item(pick,k);
+  return '<tr class="'+(k===rule?'active':'')+'"><td><button data-choice="'+k+'">'+r.label+'</button></td>'+modelIds.map(m=>{
+   const a=item(m,k),b=item(m,'hold');
+   return '<td class="'+(m===pick?'active':'')+'"><strong>'+pct(a[0])+'</strong><small>'+(k==='hold'?'기준':diff(a[0],b[0]))+'</small></td>';
+  }).join('')+'<td class="desktop">'+pct(v[1])+'</td><td class="desktop">'+count(v[12])+'</td></tr>';
+ }).join('');
+ $('basis').textContent=names[pick]+'에서 148개 중 '+flags.filter(a=>a===3).length+'개가 시가와 호가에 모두 통과했습니다.';
+}
+function walk(){
+ $('walk').innerHTML=modelIds.map(m=>{
+  const [a,b,x,y]=D.walk[mode][m];
+  return '<tr><td>'+names[m]+'</td><td>'+pct(item(m,'hold','carry')[0])+'</td><td>'+pct(x)+'<small>'+label(a)+'</small></td><td>'+pct(y)+'<small>12월 '+label(b)+'</small></td></tr>';
+ }).join('');
+}
+function chart(){
+ const svg=$('chart'),w=Math.max(274,Math.floor(svg.getBoundingClientRect().width)||900), small=w<610, h=small?220:255, left=45, right=w-12, top=17, bottom=h-30;
+ const dates=['시작',...D.dates[key]],a=[0,...item()[15]],b=[0,...item(pick,'hold')[15]];
+ const mn=Math.min(...a,...b), mx=Math.max(...a,...b);
+ const unit=Math.max(1,...[.5,1,2,5,10,20,30].filter(k=>k<=(mx-mn)*100/S/3.5))*S/100;
+ const lo=Math.floor(mn/unit)*unit,hi=Math.max(lo+unit,Math.ceil(mx/unit)*unit);
+ const x=i=>left+(right-left)*i/(a.length-1),y=v=>top+(bottom-top)*(hi-v)/(hi-lo),points=v=>v.map((p,i)=>x(i).toFixed(2)+','+y(p).toFixed(2)).join(' ');
+ let paint='';
+ for(let z=lo;z<=hi;z+=unit){
+  paint+='<line x1="'+left+'" y1="'+y(z)+'" x2="'+right+'" y2="'+y(z)+'" stroke="'+(z?'#e4e9ef':'#bcc7d4')+'"/><text x="'+(left-7)+'" y="'+(y(z)+4)+'" text-anchor="end">'+(100*z/S).toFixed(0)+'%</text>';
+ }
+ const ticks=small?4:7;
+ for(let j=0;j<ticks;j++){
+  const i=Math.round((a.length-1)*j/(ticks-1));
+  paint+='<text x="'+x(i)+'" y="'+(h-7)+'" text-anchor="'+(j===ticks-1?'end':j===0?'start':'middle')+'">'+dates[i].replace('-','/')+'</text>';
+ }
+ paint+='<polyline points="'+points(b)+'" stroke="#8394ae" stroke-width="2.3" stroke-dasharray="5 4" fill="none"/>';
+ paint+='<polyline points="'+points(a)+'" stroke="#007565" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/><g id="marker"></g>';
+ svg.setAttribute('viewBox','0 0 '+w+' '+h);svg.setAttribute('height',h);svg.innerHTML=paint;
+ layout={a,b,dates,x,y,top,bottom,left,right};$('seek').max=a.length-1;mark(Math.min(hover,a.length-1));
+}
+function mark(i){
+ const {a,b,dates,x,y,top,bottom}=layout;
+ hover=i;$('seek').value=i;
+ $('marker').innerHTML='<line x1="'+x(i)+'" x2="'+x(i)+'" y1="'+top+'" y2="'+bottom+'" stroke="#798ba4" stroke-dasharray="2 3"/>'+
+ [b,a].map((s,j)=>'<circle cx="'+x(i)+'" cy="'+y(s[i])+'" r="4.5" stroke="#fff" stroke-width="1.5" fill="'+(j?'#007565':'#8394ae')+'"/>').join('');
+ $('hover').innerHTML=dates[i].replace('-','/')+' &nbsp; 선택 '+pct(a[i])+' &nbsp; 원본 '+pct(b[i])+' &nbsp; '+diff(a[i],b[i]);
+ $('seek').setAttribute('aria-valuetext',$('hover').textContent);
+}
+function show(){
+ const extra=Boolean(D.series[mode][key].rv5);
+ $('group').disabled=!extra;
+ modelIds=extra?groups[$('group').value]:groups.primary;
+ if(!extra)$('group').value='primary';
+ if(!modelIds.includes(pick))pick=modelIds[0];
+ hover=D.dates[key].length;topSection();table();walk();chart();
+}
+$('chart').addEventListener('pointermove',e=>{
+ const x=e.clientX-$('chart').getBoundingClientRect().left, {left,right,a}=layout;
+ mark(Math.round((a.length-1)*Math.min(1,Math.max(0,(x-left)/(right-left)))));
+});
+$('seek').addEventListener('input',e=>mark(Number(e.target.value)));
+$('period').onchange=e=>{key=e.target.value;show()};
+$('group').onchange=e=>{pick=groups[e.target.value][0];show()};
+$('rule').onchange=e=>{rule=e.target.value;show()};
+$('timing').onclick=e=>{const b=e.target.closest('[data-mode]');if(b){mode=b.dataset.mode;show()}};
+$('quick').onclick=e=>{const b=e.target.closest('[data-rule]');if(b){rule=b.dataset.rule;show()}};
+$('cards').onclick=e=>{const b=e.target.closest('[data-model]');if(b){pick=b.dataset.model;show();$('pick_'+pick).focus({preventScroll:true})}};
+$('body').onclick=e=>{const b=e.target.closest('[data-choice]');if(b){rule=b.dataset.choice;show();$('cards').scrollIntoView({block:'start'})}};
+for(const id of ['gate','family','sort'])$(id).onchange=()=>{table();$('body').parentElement.parentElement.scrollTop=0};
+$('reset').onclick=()=>{pick='sector5';mode='open';key='carry';rule='K8';$('group').value='primary';$('family').value='core';$('sort').value='listed';$('gate').checked=false;show()};
+let task;window.addEventListener('resize',()=>{cancelAnimationFrame(task);task=requestAnimationFrame(chart)});
+show();
+</script>
+</body>
+</html>
