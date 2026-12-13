@@ -100,11 +100,11 @@ def schedules(p, picks):
     }
 
 
-def forward(e, root, t):
+def forward(e, root, t, models=src.SPECS, prefix=""):
     out = []
     picks = {}
     p = e.p
-    for model in src.SPECS:
+    for model in models:
         z = t[t.model == model]
         chosen = {k: choose(z[z.fit == k], "score") for k in src.reg.g.sw.fits(p)}
         picks[model] = chosen
@@ -132,11 +132,11 @@ def forward(e, root, t):
                                 **stats(book, *p.windows[tag]),
                             )
                         )
-    src.dump(root, "choices", picks)
-    src.save(root, "forward", out)
+    src.dump(root, prefix + "choices", picks)
+    src.save(root, prefix + "forward", out)
 
 
-def check_control(mode, results):
+def check_control(mode, results, models=src.SPECS):
     base = results[results.rule.eq("hold")]
     fields = [
         "ret",
@@ -161,7 +161,7 @@ def check_control(mode, results):
         for row in base[base["case"].isin(cases)].itertuples():
             if row.period == "Sep":
                 continue
-            a = prior.loc[(src.SPECS[row.model], row.period), fields].to_numpy(float)
+            a = prior.loc[(models[row.model], row.period), fields].to_numpy(float)
             b = np.array([getattr(row, k) for k in fields])
             np.testing.assert_allclose(
                 a, b, rtol=1e-10, atol=1e-10, err_msg=str((row.model, row.case, mode, row.period))
