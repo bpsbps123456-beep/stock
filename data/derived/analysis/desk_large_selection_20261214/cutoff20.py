@@ -48,6 +48,15 @@ def fit(create=False):
     p.days = p.days[: p.t]
     p.terminal = {i: row for i, row in p.terminal.items() if i < p.t}
     p.market = p.market.iloc[: p.t]
+    # Undo later unit changes included by the shared daily loader. Even
+    # pre-event ratios are tested without their common later multipliers.
+    for event in pd.read_csv(h.B / "actions.csv").itertuples():
+        if event.day > p.days[-1]:
+            j = p.id[event.ticker]
+            p.cl[:, j] *= event.factor
+            p.op[:, j] *= event.factor
+            if event.event == "split":
+                p.vol[:, j] /= event.factor
     assert p.days[-1] == "2026-09-30" and table.day.max() == "2026-09-29"
     s = c.Research(p, raw=c.matrix(p, table))
     rows = []

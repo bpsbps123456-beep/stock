@@ -188,7 +188,7 @@ def score_orders(p, raw, liquid):
     split = np.ones((p.t, p.n))
     for e in pd.read_csv(h.B / "actions.csv").itertuples():
         j = p.id[e.ticker]
-        if j < p.n and e.event == "split":
+        if j < p.n and e.event == "split" and e.day in p.days:
             split[: p.days.get_loc(e.day), j] *= e.factor
     bars = raw["slots"]
     full = raw["regular"]
