@@ -149,6 +149,8 @@ def summarize():
 
 def verify(p):
     z = h.read("starts")
+    # The independent all-starts matrix excludes the 456 secondary controls.
+    z = z[z.name.isin(NAMES)]
     z = z[(z["first"] >= p.days[p.nov]) & z.width.isin(WIDTHS)]
     checks = 0
     for m in MODES:

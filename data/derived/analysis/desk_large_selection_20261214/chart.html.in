@@ -266,6 +266,12 @@ for(const g of ['20','21']){
   shortcuts.push([pick(g,k),title+' · '+z]);
  }
 }
+const novBase=item(data.baseline,'open','new11');
+const novBoth=data.specs.filter(key=>{
+ const a=item(key,'open','new11');
+ return a.ret>novBase.ret&&a.dd>=novBase.dd;
+});
+for(const key of novBoth)shortcuts.push([key,'사후 · 11월 수익·낙폭 개선 · '+label(key)]);
 $('preset').innerHTML=shortcuts.map(([a,b],i)=>option(i,b)).join('');
 function apply(key){
  let [s,r,n,k]=key.split('.');
@@ -415,6 +421,7 @@ function contextTables(){
     if(!choices.has(v))choices.set(v,n);
   }
  }
+ for(const v of novBoth)if(!choices.has(v)&&data.switch.some(row=>row[0]===v))choices.set(v,'사후 11월');
  if(!choices.has(make())&&data.switch.some(v=>v[0]===make()))choices.set(make(),'선택');
  for(const [name,role] of choices){
    const get=k=>data.switch.find(v=>v[0]===name&&v[1]===mode&&v[2]===k),a=get('Q4'),b=get('Nov+'),d=get('Dec');

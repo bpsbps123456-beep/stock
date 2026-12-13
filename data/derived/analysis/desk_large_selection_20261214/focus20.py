@@ -25,6 +25,10 @@ def shortlist(picks=None):
     picks = g.info() if picks is None else picks
     out = [*c.MAIN4, *c.PRICE4, c.D, c.B]
     out += [c.Spec.parse(z["name"]) for pick in (picks, g.info(21)) for z in pick.values()]
+    # Post-hoc diagnostics for every November winner, including the fixed-rank
+    # and two-slot controls. Nothing in this list enters fitting or the gate.
+    gate = h.read("gate_open")
+    out += [c.Spec.parse(n) for n in gate.loc[gate.new11_delta_ret > 1e-10, "name"]]
     return list(dict.fromkeys(out))
 
 

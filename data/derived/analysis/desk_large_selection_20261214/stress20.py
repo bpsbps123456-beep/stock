@@ -81,8 +81,8 @@ def exclusion(s, cases):
     out = []
     for group, key, start, lo in (
         ("carry", "Q4", None, p.oct),
-        ("fresh11", "new11", p.nov),
-        ("fresh12", "new12", p.dec),
+        ("fresh11", "new11", p.nov, p.nov),
+        ("fresh12", "new12", p.dec, p.dec),
     ):
         subset = notfx[
             (notfx.group == group)

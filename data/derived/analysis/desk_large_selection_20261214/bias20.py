@@ -64,7 +64,10 @@ def compute():
     assert new.shape == (115, 1464) and price.shape == (115, 504)
     first = prior_grid()
     for rule, a in g.BASES.items():
-        close(new[a.name], first[h.u.PRIOR[rule].name])
+        # sweep.combined keeps the generation-16 name for the daily 25-rank
+        # baseline and drops its duplicate in generation 17.
+        prior = h.T.pair.cap.LEAD if rule == "base" else h.u.PRIOR[rule]
+        close(new[a.name], first[prior.name])
     lead = c.MAIN.name
     mains = new[[a.name for a in g.CANDIDATES if a.generation == 20]]
     names = list(
