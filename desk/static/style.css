@@ -660,3 +660,49 @@ main [id] { scroll-margin-top: calc(var(--bar-height) + 70px); }
   .heading-thumb { display: none; }
   .jform input[name="ticker"], .jform input[name="qty"], .jform input[name="price"], .jform input[name="amount"] { width: 100%; }
 }
+
+/* Daily defense. On narrow screens the ticket, exits and chart read in that order. */
+@media (min-width: 1081px) {
+  .primary.with-exits { grid-template-areas: "ticket exits" "ticket account"; align-items: start; }
+  .primary.with-exits.review-only { grid-template-areas: "ticket exits" "account exits"; }
+  .primary.with-exits #ticket { grid-area: ticket; }
+  .primary.with-exits #daily-exits { grid-area: exits; }
+  .primary.with-exits #account { grid-area: account; }
+}
+.profit-card { min-width: 0; }
+.profit-card > header { margin-bottom: 8px; }
+.profit-grid { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+.profit-grid th, .profit-grid td {
+  padding: 9px 3px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--line);
+  font: 500 13px/1.35 var(--mono); color: var(--ink-2);
+}
+.profit-grid thead th { font: 500 12px var(--sans); color: var(--ink-2); }
+.profit-grid th:first-child { text-align: left; padding-left: 0; }
+.profit-grid tbody th { color: var(--ink); font-weight: 700; }
+.profit-grid .limit { padding-right: 0; color: var(--ink); font-weight: 600; }
+.profit-grid .has-lot .limit { color: var(--accent); }
+.profit-grid .basis-tag { font: 500 11px/1.4 var(--sans); color: var(--ink-2); }
+.exit-help, .exit-tip, .paper-changes summary {
+  color: var(--ink-2); font-size: 12px; line-height: 1.65; word-break: keep-all;
+}
+.exit-tip { margin: 11px 0 7px; }
+.exit-tip strong { color: var(--ink); }
+.exit-help summary, .paper-changes summary { color: var(--accent); font-weight: 600; cursor: pointer; }
+.exit-help p { margin: 7px 0 2px; }
+.paper-changes { margin-bottom: 8px; }
+.order.preview { cursor: default; }
+@media (max-width: 590px) {
+  .profit-card { padding: 14px 12px; }
+  .profit-grid th, .profit-grid td { font-size: clamp(10px, 2.85vw, 12px); padding: 7px 1px; }
+  .profit-grid thead th { font-size: 11px; }
+  .profit-grid .basis-tag { display: block; font-size: 10px; }
+  .profit-card header .right { margin-left: 0; }
+}
+
+.exit-comparison { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.exit-comparison .paper-status { display: inline-block; margin-left: 9px; color: var(--ink); }
+.exit-comparison .profit-grid { margin: 6px 0; }
+.exit-comparison .chosen { background: var(--accent-soft); }
+.exit-comparison .chosen th { color: var(--accent); }
+.exit-comparison .profit-grid th:first-child { padding-left: 5px; }
+.exit-comparison .profit-grid td:last-child { padding-right: 5px; }

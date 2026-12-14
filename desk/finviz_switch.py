@@ -42,7 +42,7 @@ def decision(book, weekly, session, completed, basket, basket_issue=None):
     close, mean = float(closes[-1]), float(closes[1:].mean())
     on = close >= mean
     switched = on != (closes[-2] >= closes[:-1].mean())
-    result.update(close=close, sma100=mean)
+    result.update(close=close, sma100=mean, switched=bool(switched))
     if on:
         if not weekly["target"] and not weekly["ranked"]:
             result["reason"] = "기존 주간 전략의 목표를 확인할 수 없습니다."

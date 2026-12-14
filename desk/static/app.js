@@ -21,9 +21,9 @@ const STACK_COLORS = [
   "#9085e9", "#199e70", "#f0b429", "#d95926", "#6aa7f0", "#e276a4", "#55b8b8", "#a8a396",
 ];
 const SEED_PRESETS = [
-  [35_000_000, "3,500만 원 (종목당 500만)"],
-  [70_000_000, "7,000만 원 (종목당 1,000만)"],
-  [140_000_000, "1억 4,000만 원 (종목당 2,000만)"],
+  [35_000_000, "3,500만 원 (총액)"],
+  [70_000_000, "7,000만 원 (총액)"],
+  [140_000_000, "1억 4,000만 원 (총액)"],
   [10_000_000, "1,000만 원 (총액)"],
   [30_000_000, "3,000만 원 (총액)"],
   [50_000_000, "5,000만 원 (총액)"],
@@ -360,6 +360,7 @@ function renderAccountViews() {
   renderAccountControls();
   renderTiles();
   renderTicket();
+  renderDailyExits();
   renderAccount();
   renderAlloc();
   renderPositions();
@@ -459,7 +460,16 @@ function modeMeta(route, pf) {
       gap,
     };
   }
-  if (route?.mode === "finviz" || (below && pf?.mode === "finviz")) {
+  if (route?.mode === "daily") {
+    return {
+      key: "daily", title: "매일 점검 · 결합 5종목",
+      short: "방어 · 매일 결합 5", pillCls: "status-pill is-accent",
+      img: "/static/img/mode-defense.svg", imgAlt: "방어 모드", ico: "shield",
+      summary: "SOXX 100일선 아래 · " + (route.order_due ? "명단 교체 후 익절가 확인" : "보유분 익절가 갱신"),
+      gap,
+    };
+  }
+  if (route?.mode === "finviz" || (below && pf?.mode === "finviz" && !route?.source)) {
     const paused = route?.mode === "blocked";
     return {
       key: "finviz",
@@ -586,7 +596,7 @@ function priceLine(r) {
   ];
 }
 
-function orderLine(a, i) {
+function orderLine(a, i, preview = false) {
   const r = targetOf(a.ticker);
   const buy = a.side === "BUY";
   const why = r ? r.reasons.map(friendlyReason).join(" · ") : (a.side === "SELL" ? "목표 제외 · 전량 매도" : "");
@@ -595,9 +605,10 @@ function orderLine(a, i) {
     : [h("div", { class: "big" }, pctAbs(a.target_weight, 0)), h("div", { class: "small" }, "시세 확인 필요")];
   const fill = () => prefill(a.ticker, a.side, a.qty, a.price);
   return h("div", {
-    class: "order", style: `animation-delay:${40 + i * 45}ms`, tabindex: "0", role: "button",
+    class: "order" + (preview ? " preview" : ""), style: `animation-delay:${40 + i * 45}ms`,
+    ...(preview ? {} : { tabindex: "0", role: "button",
     "aria-label": `${a.ticker} ${buy ? "매수" : "매도"} 입력`, onclick: fill,
-    onkeydown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fill(); } },
+    onkeydown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fill(); } } }),
   },
     h("span", { class: `stamp ${buy ? "buy" : "sell"}` }, buy ? "▲ 매수" : "▼ 매도", h("small", null, buy ? "BUY" : "SELL")),
     h("div", null,
@@ -607,11 +618,59 @@ function orderLine(a, i) {
     h("div", { class: "o-qty" }, qty));
 }
 
+function renderDailyExits() {
+  const host = $("#daily-exits"), route = S.finviz_switch;
+  const daily = route?.mode === "daily" ? route.daily : null;
+  const explained = Boolean(host.querySelector("details[open]"));
+  host.hidden = !daily;
+  host.parentElement.classList.toggle("with-exits", !!daily);
+  host.parentElement.classList.toggle("review-only", !!daily && !route.order_due);
+  if (!daily) return mount(host);
+  const pf = activePortfolio();
+  const names = daily[pf.isSim ? "simulation" : "journal"];
+  const pending = pf.isSim && S.sim_account.pending_since;
+  const entries = names.map((r) => {
+    const actual = !pending && r.limit != null;
+    const example = !pending && !actual && !r.closed && route.order_due;
+    const label = pending ? "정산 대기" : r.closed ? "매도 완료" : actual
+      ? (pf.isSim ? "가정 평단" : "기록 평단") : example ? "종가 예시" : "미보유";
+    return h("tr", { class: actual ? "has-lot" : "" },
+      h("th", { scope: "row" }, r.ticker),
+      h("td", null, pctAbs(r.volatility, 2)),
+      h("td", null, pct(r.rate, 2)),
+      h("td", null, h("span", { class: "basis-tag" }, label), " ", usd(actual ? r.basis : example ? r.close : null)),
+      h("td", { class: "limit" }, actual ? usd(r.limit) : example ? usd(r.example) : "—"));
+  });
+  const anyExample = route.order_due && !pending && names.some((r) => !r.closed && !r.basis);
+  const rule = daily.rule;
+  const hasBasis = !pending && names.some((r) => r.limit != null);
+  mount(host,
+    h("header", null,
+      h("h2", null, "오늘의 익절 기준"),
+      h("span", { class: "status-pill is-accent" }, `변동성 ${rule.multiplier}배`),
+      h("span", { class: "right sub" }, pf.badge, " · ", md(S.session.date), " 정규장")),
+    h("table", { class: "profit-grid", "aria-label": "종목별 변동성과 익절률, 기준 단가 및 지정가" },
+      h("thead", null, h("tr", null, ["종목", "변동성", "익절률", "기준 단가", hasBasis ? "익절가" : (anyExample ? "예시 가격" : "익절가")].map(
+        (label) => h("th", { scope: "col" }, label)))),
+      h("tbody", null, entries)),
+    pending ? h("p", { class: "exit-tip" }, pf.pauseReason) :
+      h("p", { class: "exit-tip" },
+        anyExample ? h("strong", null, "종가 예시는 체결 전 참고용입니다. ") : null,
+        route.order_due ? "교체 후 평균 매입단가로 다시 확인하세요. " : "",
+        "정규장 당일 지정가로 전량 익절하면 다음 명단 교체까지 현금으로 둡니다. 주문은 직접 내야 하며 체결은 보장되지 않습니다."),
+    h("details", { class: "exit-help", open: explained },
+      h("summary", null, "변동성이란?  ·  익절가 계산 방법"),
+      h("p", null, `직전 ${rule.window}거래일 동안 하루 수익률이 평균에서 얼마나 흔들렸는지 나타내는 표준편차입니다. 오를지 내릴지 알려 주지는 않습니다.`),
+      h("p", null, `예를 들어 평균단가가 100달러이고 변동성이 3%라면, 1배 익절가는 103달러입니다. 매일 ${pctAbs(rule.floor, 0)}~${pctAbs(rule.ceiling, 0)} 안에서 새로 정하고 1센트 단위로 올립니다.`),
+      h("p", null, `${md(route.signal_date)} 종가 기준 · 미국 대형주 ${daily.available}/${daily.universe}개 확인 · ${daily.eligible}개 통과. 하루·3일 상대거래량 순위에 각각 ${rule.rank_offset}을 더한 뒤 두 역수를 합칩니다. 자격을 유지한 기존 종목은 ${rule.retain}위까지 남깁니다.`)));
+}
+
 function renderTicket() {
   const ses = S.session, route = S.finviz_switch;
   const pf = activePortfolio();
   const mm = modeMeta(route, pf);
-  const blocked = !route || (route.mode !== "desk" && route.mode !== "finviz");
+  const blocked = !["desk", "daily", "finviz"].includes(route?.mode);
+  const daily = route?.mode === "daily";
   const finviz = route?.mode === "finviz";
 
   const head = h("div", { class: "t-head" },
@@ -619,8 +678,9 @@ function renderTicket() {
       h("div", { class: "t-title" }, `${ses.label} 미국장`),
       h("div", { class: "t-meta" },
         "개장 ", h("b", null, hhmm(ses.open_kst)), " (한국시간)",
-        !blocked && !finviz ? [" · 펀드 ", h("b", null, md(S.status.pdf_used))] : null,
-        ses.next_rebalance ? [" · 다음 교체 ", h("b", null, ses.next_rebalance)] : null)),
+        !blocked && !finviz && !daily ? [" · 펀드 ", h("b", null, md(S.status.pdf_used))] : null,
+        daily ? [" · 기준 종가 ", h("b", null, md(route.signal_date))] :
+          ses.next_rebalance ? [" · 다음 교체 ", h("b", null, ses.next_rebalance)] : null)),
     h("span", { class: "flag" }, "SOXX 100일선 전환"));
 
   const basketTags = (finviz && route.new_targets?.length)
@@ -633,7 +693,7 @@ function renderTicket() {
     h("div", { class: "mode-info" },
       h("div", { class: "mode-top" },
         h("span", { class: "mode-title" }, mm.title),
-        h("span", { class: mm.pillCls }, route?.order_due ? "오늘 주문" : (mm.paused ? "기존 유지" : "유지 중"))),
+        h("span", { class: mm.pillCls }, blocked ? "확인 대기" : route?.order_due ? (pf.isSim ? "가정 계좌" : "오늘 주문") : (daily ? "익절만" : "유지 중"))),
       h("p", { class: "mode-sub" }, mm.summary),
       soxxGauge(route),
       basketTags.length ? h("div", { class: "basket-chips" }, basketTags.map((t) =>
@@ -654,6 +714,14 @@ function renderTicket() {
     return;
   }
 
+  if (daily && !route.order_due) {
+    mount($("#ticket"), head, hero,
+      h("div", { class: "rest-box", role: "status" },
+        h("span", { class: "rest-ico", "aria-hidden": "true" }, "✓"),
+        h("div", null, h("strong", null, "명단 유지 · 보유분만 익절 점검"),
+          h("p", null, "전량 익절한 자리는 다음 명단 교체까지 현금으로 둬요. 다음 점검은 ", ses.next_rebalance, "입니다."))));
+    return;
+  }
   if (route.order_due !== true) {
     mount($("#ticket"), head, hero,
       h("div", { class: "rest-box", role: "status" },
@@ -668,7 +736,17 @@ function renderTicket() {
 
   // Order due today
   let orders = S.actions;
-  if (!hasRealBook()) {
+  if (pf.isSim && S.sim_account.actions) {
+    if (S.sim_account.pending_since) {
+      mount($("#ticket"), head, hero, h("div", { class: "rest-box is-warn" }, pf.pauseReason));
+      return;
+    }
+    const scale = simSeedKrw / S.sim_account.seed_krw;
+    orders = S.sim_account.actions.map((a) => ({ ...a,
+      qty: a.qty == null ? null : a.qty * scale, amount: a.amount == null ? null : a.amount * scale,
+      whole: a.qty == null ? null : Math.floor(a.qty * scale + 1e-9),
+    }));
+  } else if (!hasRealBook()) {
     const budgetUsd = pf.equityUsd || (simSeedKrw / S.fx);
     orders = S.targets.map((r) => {
       const amount = r.weight * budgetUsd;
@@ -678,11 +756,19 @@ function renderTicket() {
   }
   const active = orders.filter((a) => a.side !== "HOLD");
   const holds = orders.filter((a) => a.side === "HOLD");
-  const body = active.map((a, i) => orderLine(a, i));
+  const removed = active.filter((a) => a.side === "SELL" && !targetOf(a.ticker));
+  const folded = pf.isSim && daily && removed.length > 1;
+  const body = active.filter((a) => !folded || !removed.includes(a)).map((a, i) => orderLine(a, i, pf.isSim));
+  if (folded) {
+    body.unshift(h("details", { class: "paper-changes" },
+      h("summary", null, `기존 ${removed.length}종목 정리 · 가정 계좌 내역 보기`),
+      removed.map((a) => orderLine(a, 0, true))));
+  }
 
   if (!active.length) {
     const unchanged = finviz && !S.targets.length
       ? "이달 방어 조건 종목이 없어 달러 현금을 유지해요."
+      : daily ? "조정할 보유분이 없어요. 전량 매도한 자리는 현금으로 남겨요."
       : `목표 비중과 차이가 작아(${pctAbs(S.settings.tolerance, 0)} 이내) 주문하지 않아요.`;
     body.push(h("div", { class: "order", style: "cursor:default" },
       h("span", { class: "stamp hold" }, "— 유지"),
@@ -703,7 +789,8 @@ function renderTicket() {
   mount($("#ticket"), head, hero,
     h("div", { class: "orders" }, body),
     h("div", { class: "t-foot" },
-      h("span", { class: "grow" }, "종목을 누르면 ‘매매 기록·차트’ 입력란에 자동 채워져요.")));
+      h("span", { class: "grow" }, pf.isSim ? "가정 계좌로 계산한 교체 예시입니다. 실제 체결은 매매 기록에 따로 입력하세요."
+        : "종목을 누르면 ‘매매 기록·차트’ 입력란에 자동 채워져요.")));
 }
 
 function prefill(tk, side, qty, price) {
@@ -811,15 +898,19 @@ function renderPositions() {
 function renderAlloc() {
   const pf = activePortfolio();
   const route = S.finviz_switch;
-  const routeReady = route && (route.mode === "desk" || route.mode === "finviz");
+  const routeReady = ["desk", "daily", "finviz"].includes(route?.mode);
 
   const rows = new Map();
   let targetLabel = "목표";
   let cashTarget = 0;
 
   if (routeReady) {
-    S.targets.forEach((r) => rows.set(r.ticker, { tk: r.ticker, tgt: r.weight, cur: 0 }));
-    cashTarget = S.cash_target || 0;
+    const daily = route.mode === "daily";
+    const exits = daily ? route.daily[pf.isSim ? "simulation" : "journal"] : [];
+    const inactive = new Set(exits.filter((r) => r.closed || (!route.order_due && !r.basis)).map((r) => r.ticker));
+    S.targets.forEach((r) => rows.set(r.ticker, { tk: r.ticker, tgt: inactive.has(r.ticker) ? 0 : r.weight, cur: 0 }));
+    cashTarget = (S.cash_target || 0) + S.targets.filter((r) => inactive.has(r.ticker)).reduce((a, r) => a + r.weight, 0);
+    if (daily && !route.order_due) targetLabel = "교체일 기준";
   } else if (pf.referenceTargets.length) {
     targetLabel = "기준";
     pf.referenceTargets.forEach((r) => rows.set(r.ticker, { tk: r.ticker, tgt: r.weight, cur: 0 }));
@@ -838,7 +929,8 @@ function renderAlloc() {
   if (cashTarget > 0.005 || cashNow > 0.005) list.push({ tk: "현금", tgt: cashTarget, cur: cashNow });
 
   $("#alloc-badge").textContent = !routeReady && pf.paused ? "기존 보유 기준" : pf.badge;
-  $("#alloc-sub").textContent = !routeReady && pf.paused ? (pf.pauseReason || "이달 방어 명단 확인 대기") : "";
+  $("#alloc-sub").textContent = route?.mode === "daily" ? "익절 후 현금 유지 · 명단 변경 때만 재배분" :
+    !routeReady && pf.paused ? (pf.pauseReason || "방어 명단 확인 대기") : "";
   mount($("#alloc-legend"),
     h("span", null, swatch("var(--s-account)", "height:8px"), "지금"),
     h("span", null, swatch("var(--s-strategy)", "width:3px;height:12px"), targetLabel));
@@ -918,7 +1010,7 @@ function renderRank() {
   mount($("#rank-body"),
     inDefense ? h("div", { class: "banner", style: "margin-bottom:12px" },
       h("span", { class: "ico", "aria-hidden": "true" }, "!"),
-      h("span", null, "지금은 하락장 방어 모드(SOXX 100일선 아래)라 이 종목들을 보유하지 않아요. SOXX가 100일선 위로 돌아오면 아래 ‘복귀 후보’ 7종목으로 전환해요.")) : null,
+      h("span", null, "지금은 SOXX가 100일선 아래라 방어 기준을 적용해요. 100일선 이상으로 돌아오면 아래 TIME 주간 후보 7종목을 기준으로 전환해요.")) : null,
     table([["순위"], ["종목"], ["60일 강세", 1], ["6개월 수익", 1], ["TIME 비중", 1], ["분야"], ["상태"]], rows),
     h("p", { class: "card-foot-note" },
       `한도: 종목 ${capPct("stock_cap")} · 섹터 ${capPct("sector_cap")} · 반도체(점선) ${capPct("semis_cap")}`));
@@ -958,17 +1050,17 @@ function renderFinvizLab() {
         : `진행 중 (${closed}/${need}개월 완료)`;
     const shown = [...(score.months || [])].reverse().find((m) => m.returns);
     scoreContent = h("div", null,
-      h("div", { class: "ui-ctl-label" }, "자동 채점 (대안 vs 현재 방어 종목)"),
+      h("div", { class: "ui-ctl-label" }, "자동 채점 (30·40·175 vs 기존 월초 방어)"),
       h("p", null, statusLine),
       h("div", { class: "progress-bar", "aria-hidden": "true" }, h("i", { style: `width:${pctDone}%` })),
       closed > 0 ? h("p", null,
         `누적 · 대안 `, h("b", { class: `mono ${cls(score.total.sma30_40_175)}` }, pct(score.total.sma30_40_175)),
-        " vs 현재 ", h("b", { class: `mono ${cls(score.total.current)}` }, pct(score.total.current)),
+        " vs 월초 ", h("b", { class: `mono ${cls(score.total.current)}` }, pct(score.total.current)),
         ` · 우세 ${score.wins}/${closed}개월 (방어 전환 ${score.evacuation_months}개월)`) : null,
       shown ? h("p", null,
         `${shown.month}${shown.forward ? (shown.status === "진행 중" ? " (진행 중)" : "") : shown.late ? " (늦게 만든 달 · 참고)" : " (참고)"} · 대안 `,
         h("b", { class: `mono ${cls(shown.returns.sma30_40_175)}` }, pct(shown.returns.sma30_40_175)),
-        " vs 현재 ", h("b", { class: `mono ${cls(shown.returns.current)}` }, pct(shown.returns.current))) : null);
+        " vs 월초 ", h("b", { class: `mono ${cls(shown.returns.current)}` }, pct(shown.returns.current))) : null);
   }
 
   mount(host,
@@ -1136,8 +1228,38 @@ function tableView(host, dates, cols) {
   mount(host, h("div", { class: "scroll" }, table([["날짜"], ...cols.map((c) => [c.label, 1])], rows)));
 }
 
+function renderExitComparison(pf) {
+  const host = $("#exit-comparison");
+  if (!host) return;
+  const c = pf.isSim && S.sim_account?.exit_comparison;
+  host.hidden = !c || S.session.date < c.start;
+  if (host.hidden) return mount(host);
+  const open = !!host.querySelector("details[open]");
+  const official = c.rows.find((r) => r.active);
+  const title = md(c.start) + " 이후 모의 비교";
+  const status = c.pending ? md(c.pending) + " 정산 대기" : official
+    ? `기본 ${official.multiple}배 ${pct(official.gain, 2)} · 원화` : "첫 정산 전";
+  const summary = h("summary", null, title, h("span", { class: "paper-status" }, status));
+  const body = official ? [
+    h("p", null, `${md(c.through)} 종가까지 ${c.sessions}거래일 · 방어 ${c.defense}일`,
+      c.skipped ? ` · 개장 전 기록이 없어 보유를 유지한 날 ${c.skipped}일` : ""),
+    h("table", { class: "profit-grid", "aria-label": "기본 데스크 적용 이후 익절 기준별 원화 모의 성과" },
+      h("thead", null, h("tr", null, ["익절 기준", "원화 수익률", "최대낙폭", "익절"].map(
+        (label) => h("th", { scope: "col" }, label)))),
+      h("tbody", null, c.rows.map((r) => h("tr", { class: r.active ? "chosen" : "" },
+        h("th", { scope: "row" }, r.multiple ? `${r.multiple}배${r.active ? " · 기본" : ""}` : "익절 없음"),
+        h("td", null, h("span", { class: cls(r.gain) }, pct(r.gain, 2))),
+        h("td", null, pct(r.drawdown, 2)), h("td", null, r.exits + "건"))))),
+  ] : h("p", null, c.pending
+    ? "네 계좌의 정산 날짜가 같아지면 결과를 함께 표시합니다."
+    : "첫 거래일 정산 후 수익률과 최대낙폭, 익절 건수가 표시됩니다.");
+  mount(host, h("details", { open }, summary, body, h("p", null,
+    "이전 종가의 같은 가정 계좌에서 시작해 방어일 익절만 0.8배·1배·1.2배·없음으로 바꿔 비교합니다. 시가 교체, 수수료 0원 기준입니다. 기본값은 자동으로 바뀌지 않습니다.")));
+}
+
 function renderAccount() {
   const pf = activePortfolio();
+  renderExitComparison(pf);
   const hs = pf.history;
   const host = $("#account-chart");
   $("#account-badge").textContent = pf.badge;
@@ -1197,7 +1319,7 @@ function renderPrice() {
   const pf = activePortfolio();
   if (!priceTicker || !S.series[priceTicker]) {
     priceTicker = (pf.positions[0] && S.series[pf.positions[0].ticker] && pf.positions[0].ticker)
-      || (S.targets[0] && S.targets[0].ticker)
+      || (S.targets[0] && S.series[S.targets[0].ticker] && S.targets[0].ticker)
       || tks[0];
   }
   mount($("#price-tickers"), tks.map((t) => h("button", {
@@ -1210,7 +1332,7 @@ function renderPrice() {
     return s;
   };
   mount($("#price-legend"),
-    h("span", null, tri("var(--s-account)", "var(--s-account)"), pf.isSim ? "11/1~ 매수" : "내 매수·매도"),
+    h("span", null, tri("var(--s-account)", "var(--s-account)"), pf.isSim ? "가정 매수·익절" : "내 매수·매도"),
     h("span", null, tri("var(--surface)", "var(--s-strategy)"), "전략 편입·편출"));
   const s = S.series[priceTicker];
   if (!s) { mount($("#price-chart"), h("p", { class: "muted" }, "표시할 종목이 없어요.")); return; }
@@ -1224,6 +1346,12 @@ function renderPrice() {
     };
   });
   if (pf.isSim) {
+    for (const fill of S.sim_account.events || []) {
+      if (fill.kind === "profit" && fill.ticker === priceTicker && fill.date >= s.dates[0]) {
+        markers.push({ date: fill.date, value: fill.price, shape: "down",
+          fill: "var(--s-account)", stroke: "var(--s-account)", label: `가정 익절 @ ${usd(fill.price)}` });
+      }
+    }
     const sp = pf.positions.find((p) => p.ticker === priceTicker);
     if (sp && sp.opened && sp.avg_cost) {
       markers.push({
@@ -1293,16 +1421,16 @@ function renderNotes() {
   const st = S.model.stats;
   mount($("#notes"),
     h("p", null, h("b", null, "SOXX 100일선 전환: "),
-      "전날 SOXX 종가가 100일 평균 아래면 월초 재무·추세 우량 방어 종목(FINVIZ, 유동비율>1.5·부채비율<0.5, 거래량 급증 상위 7개·각 1/7)으로 전환하고, 회복하면 TIME 주간 7종목으로 복귀해요. 월초 명단이 미수집된 달에는 매수·매도를 함께 보류해요."),
+      "전날 SOXX 종가가 100일 평균 아래면 미국 대형주의 하루·3일 상대거래량 순위를 합쳐 5종목을 매일 점검해요. 기존 종목은 자격을 유지하고 25위 이내면 남기고, 같은 업종은 두 개까지 담아요. 명단이 바뀌면 변동성이 낮을수록 큰 비중으로 배분해요. 한 종목은 최대 25%예요. SOXX가 100일선 이상이면 TIME 주간 7종목으로 돌아가요."),
     h("p", null, h("b", null, "TIME 주간 7종목: "),
       "TIME 펀드 미국 종목 중 60일 강세 점수(잔차 모멘텀, 2026-11-21 적용) 상위 7개 선정, 기존 종목은 12위 안 유지. ",
       `한도: 종목 ${capPct("stock_cap")} · 섹터 ${capPct("sector_cap")} · 반도체(미분류 포함) ${capPct("semis_cap")}. 초과분은 현금 유지.`),
     h("p", null, h("b", null, "11/1~ 가정 계좌: "),
-      "2026-11-01 이후 첫 미국 거래일 시가부터 위 전환 규칙대로 수수료 0원 투자했을 때의 원화·달러 평가액이에요. 실제 매매 기록을 넣으면 실제 계좌로 자동 전환돼요."),
+      "11월부터 수수료 0원, 시가 교체로 계산해요. 12월 11일까지 월초 방어 기록을 유지하고, 12월 14일부터 매일 결합 5종목에 변동성 1배 익절을 적용해요. 모의 익절은 개장 15분 뒤부터 정규장 1분봉 고가가 지정가보다 1센트 이상 높으면 지정가 체결로 집계해요."),
     h("p", null, h("b", null, `과거 모의 주의 (${md(S.model.start)}~ · 원화 · 개장가 가정): `),
       `7종목 모의 ${pct(st.total)}(최악 ${pct(st.mdd)}) vs TIME ETF ${pct(S.model.etf_total)}. 과거 선택편향이 있으며 미래 수익을 보장하지 않아요.`),
     h("p", null, h("b", null, "자료 출처: "),
-      `TIME PDF · Yahoo Finance · 생성 ${S.generated_at} (한국시간)`));
+      `TIME PDF · Yahoo Finance · Alpaca SIP · 생성 ${S.generated_at} (한국시간)`));
 }
 
 /* ------------------------------------------------------------------ wiring */

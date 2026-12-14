@@ -71,8 +71,9 @@ def _log(entry: dict, path: Path = RUN_LOG) -> None:
 def observe() -> tuple[bool, str | None]:
     from .state import Desk
     desk = Desk()
-    desk.maintain_paper()  # 월초 집계(없을 때만) + 개장 전 관찰 기록(없을 때만)
-    return desk.capture_issue is None, desk.capture_issue
+    desk.maintain_paper()  # 매일 방어 명단·정산과 기존 월초 관찰 기록
+    issue = desk.daily_issue or desk.ledger_issue or desk.capture_issue
+    return issue is None, issue
 
 
 def briefing_due(now: datetime | None = None, folder: Path = BRIEFINGS) -> bool:

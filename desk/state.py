@@ -17,7 +17,7 @@ import numpy as np
 
 from gbrc.etf.storage import NORMALIZED_HOLDINGS_DIR
 
-from . import alerts, config, defensive_screener, finviz_basket, finviz_score, finviz_switch, finviz_trend, journal, ledger, marketdata, sim_account, strategies as S
+from . import alerts, config, daily_defense, defensive_screener, finviz_basket, finviz_score, finviz_switch, finviz_trend, journal, ledger, marketdata, sim_account, strategies as S
 from .common import clean  # noqa: F401  (server and older imports use state.clean)
 from .config import latest_completed
 
@@ -64,6 +64,42 @@ def _cap_note(weight: float, raw: float | None, sector: str) -> str | None:
     return f"같은 섹터 {rule['sector_cap']:.0%} 상한 적용: {raw:.0%}→{weight:.0%}"
 
 
+def draft_actions(rows, acct, price, due, tol, sold=()):
+    """A comparison against one account, with no order entry or inferred fill."""
+    # actions: target weights vs the journal account at current prices
+    equity = acct["market_value"] + max(acct["cash"], 0.0)
+    held = {p["ticker"]: p for p in acct["positions"]}
+    actions = []
+    order_tickers = {r["ticker"] for r in rows} | set(held)
+    # An intraday sale must never create a repurchase draft for the same list.
+    order_tickers.difference_update(sold)
+    if not due:
+        order_tickers = set()
+    for tk in sorted(order_tickers):
+        tw = next((r["weight"] for r in rows if r["ticker"] == tk), 0.0)
+        px = price.get(tk)
+        cur = held.get(tk)
+        cur_val = cur["value"] if cur and cur["value"] == cur["value"] else 0.0
+        if not px or equity <= 0:
+            side = "BUY" if tw > 0 and not cur else ("SELL" if tw == 0 and cur else "HOLD")
+            actions.append({"ticker": tk, "side": side, "target_weight": tw, "current_weight": 0.0,
+                            "qty": None, "amount": None, "price": px})
+            continue
+        diff = tw * equity - cur_val
+        if tw == 0 and cur:
+            side, qty = "SELL", cur["qty"]
+        elif abs(diff) <= 1e-10 or abs(diff) < tol * equity:
+            side, qty = "HOLD", 0.0
+        else:
+            side, qty = ("BUY" if diff > 0 else "SELL"), abs(diff) / px
+        actions.append({"ticker": tk, "side": side, "target_weight": tw,
+                        "current_weight": cur_val / equity, "qty": qty,
+                        "whole": math.floor(qty + 1e-9) if qty else 0, "amount": qty * px, "price": px})
+    order = {"SELL": 0, "BUY": 1, "HOLD": 2}
+    actions.sort(key=lambda a: (order[a["side"]], -a["target_weight"]))
+    return actions
+
+
 class Desk:
     def __init__(self) -> None:
         self.lock = threading.RLock()
@@ -77,6 +113,8 @@ class Desk:
         self.capture_attempt = None
         self.capture_issue = None
         self.ledger_issue = None
+        self.daily_issue = None
+        self.daily_charts = None
         self.basket = None
         self.basket_issue = None
         self.last_bar_repair = None
@@ -104,7 +142,7 @@ class Desk:
     def ensure(self, force: bool = False) -> None:
         with self.lock:
             now = datetime.now(config.NY)
-            session, _ = config.next_us_session(now)
+            session, _ = daily_defense.order_session(now)
             self.capture_month(now)
             self.basket_issue = self.capture_issue
             try:
@@ -114,10 +152,11 @@ class Desk:
             extra = {e["ticker"] for e in journal.load_entries() if e.get("ticker")}
             extra.add("SOXX")
             extra.update(sim_account.basket_symbols_since())
+            completed = last_completed_session(now)
+            extra.update(daily_defense.tracked_through(completed))
             if self.basket:
                 extra.update(self.basket["symbols"])
             key = self._data_key(), tuple(sorted(extra))
-            completed = last_completed_session(now)
             stale_close = self.book is not None and self.book.days[-1] < completed
             retry = self.book is not None and marketdata.retry_due()  # lost tickers are asked for once more
             if force or self.book is None or key != self.key or stale_close or retry:
@@ -129,6 +168,30 @@ class Desk:
             if self.basket and (self.last_bar_repair is None or time.monotonic() - self.last_bar_repair >= 300):
                 self.last_bar_repair = time.monotonic()
                 self.repaired_bars.update(marketdata.repair_basket_bars(self.book, self.basket, completed))
+
+    def _daily_chart_closes(self, days, missing, now):
+        """Display-only history for new daily names not yet in the weekly price book."""
+        if not missing or not days:
+            return {}
+        key = days[0], days[-1], tuple(sorted((tk, r["close"]) for tk, r in missing.items()))
+        stamp = time.monotonic()
+        cache = self.daily_charts
+        if cache and cache[0] == key and (len(cache[2]) == len(missing) or stamp - cache[1] < 300):
+            return cache[2]
+        series = {}
+        try:
+            data = marketdata._sip_basket_bars(sorted(missing), days[0], days[-1],
+                                               now - timedelta(minutes=16), full=True)
+            for tk, info in missing.items():
+                daily = data.get(tk, {})
+                if days[-1] not in daily or not math.isclose(daily[days[-1]][1], info["close"],
+                                                              rel_tol=.002, abs_tol=.01):
+                    continue
+                series[tk] = np.array([daily[day][1] if day in daily else np.nan for day in days], float)
+        except (OSError, KeyError, ValueError, TypeError, AttributeError, IndexError):
+            pass  # Do not block the draft or fill missing history with a reference price.
+        self.daily_charts = key, stamp, series
+        return series
 
     def _get_quotes(self, tickers: set[str], force: bool) -> dict:
         missing = tickers - set(self.quotes)
@@ -166,7 +229,7 @@ class Desk:
             self.ensure()
             book, path, basket, basket_issue = self.book, self.path, self.basket, self.basket_issue
             now = datetime.now(config.KST)
-            session, open_kst = config.next_us_session(now)
+            session, open_kst = daily_defense.order_session(now)
             if basket and basket["effective_date"][:7] != session[:7]:
                 basket = None
             tg = S.next_target(book, path, session)
@@ -180,15 +243,20 @@ class Desk:
             except OSError:
                 switch["record_error"] = "이번 신호를 모의 관찰 기록에 저장하지 못했습니다."
             paper = self.trend_paper.observe(book, tg, session, completed, now, weekly_target)
+            switch = daily_defense.route(switch, session, now)
+            self.daily_issue = switch["reason"] if (
+                session >= daily_defense.RULE.effective and switch["mode"] == "blocked"
+            ) else None
             return book, path, now, session, open_kst, tg, switch, paper
 
     def maintain_paper(self):
         now = datetime.now(config.NY)
         self.capture_month(now)
-        session, _ = config.next_us_session(now)
+        session, _ = daily_defense.order_session(now)
         filename = session + ".json"
-        if not all((folder / filename).exists() for folder in
-                   (finviz_switch.observation_dir(), finviz_trend.observation_dir())):
+        need_daily = session >= daily_defense.RULE.effective
+        if need_daily or not all((folder / filename).exists() for folder in
+                                 (finviz_switch.observation_dir(), finviz_trend.observation_dir())):
             if last_completed_session(now) == config.market_calendar().previous_session(session).date().isoformat():
                 self._decision()
         self.record_ledgers()
@@ -198,12 +266,15 @@ class Desk:
         with self.lock:
             self.ensure()
             last = ledger.read(ledger.CONTROL_LEDGER)
-            if last and last[-1]["date"] >= self.book.days[-1]:
+            accounts = ledger.read(ledger.SIM_LEDGER)
+            if (last and last[-1]["date"] >= self.book.days[-1] and
+                    accounts and accounts[-1]["date"] >= self.book.days[-1]):
                 return
             try:
                 ledger.record_control(self.book, self.path)
-                ledger.record_sim(sim_account.simulate(self.book, self.path))
-                self.ledger_issue = None
+                sim = sim_account.simulate(self.book, self.path)
+                ledger.record_sim(sim)
+                self.ledger_issue = sim["pause_reason"] if sim and sim.get("pending_since") else None
             except Exception as exc:  # 기록 실패가 주문 화면을 막지 않는다
                 self.ledger_issue = f"원장 기록 실패: {exc}"
 
@@ -211,7 +282,9 @@ class Desk:
     def state(self, force_quotes: bool = False) -> dict:
         book, path, now, session, open_kst, tg, switch, paper = self._decision()
         settings = journal.load_settings()
-        alt = switch["mode"] == "finviz"
+        daily = switch["mode"] == "daily"
+        alt = daily or switch["mode"] == "finviz"
+        daily_map = {r["ticker"]: r for r in switch["new_targets"]} if daily else {}
         blocked = switch["mode"] == "blocked"
         target = {} if blocked else tg["target"]
         ranked = tg["ranked"]
@@ -227,7 +300,11 @@ class Desk:
             if len(ok):
                 last_close[tk] = (book.days[ok[-1]], float(col[ok[-1]]))
 
-        sim_basket_tks = sim_account.basket_symbols_since() & set(book.cls.columns)
+        # A new defensive signal can contain securities outside the weekly price book.
+        for tk, info in daily_map.items():
+            last_close[tk] = (switch["signal_date"], info["close"])
+        sim_basket_tks = (sim_account.basket_symbols_since() |
+                          daily_defense.tracked_through(book.days[-1])) & set(book.cls.columns)
         relevant = ({tickers[k] for k in target} | {r["ticker"] for r in ranked[:12]}
                     | {e["ticker"] for e in entries if e.get("ticker")} | sim_basket_tks)
         quotes = self._get_quotes(relevant, force_quotes)
@@ -251,7 +328,7 @@ class Desk:
             if missing:
                 switch = dict(switch, mode="blocked", order_due=False, new_targets=[], new_cash_target=None,
                               reason="주문 평가 가격 확인 대기 · " + ", ".join(missing))
-                blocked, alt, target = True, False, {}
+                blocked, daily, alt, target = True, False, False, {}
 
         # model and TIME ETF in KRW; the ETF is read at the KRX close that prices each US day
         ms = S.model_status(book, path, alerts.LONG_WINDOW)
@@ -273,7 +350,12 @@ class Desk:
             note = _cap_note(wv, tg["raw"].get(key), sector)
             if note:
                 reasons.append(note)
-            if alt:
+            if daily:
+                info = daily_map[tk]
+                sector = info["industry"]
+                reasons = [f"결합 {info['rank']}위 · 하루 상대거래량 {info['rv_rank']}위 · 3일 {info['pulse_rank']}위",
+                           f"20일 변동성 {info['volatility']:.2%} · 오늘 익절 기준 +{info['rate']:.2%}"]
+            elif alt:
                 pos = switch["basket_symbols"].index(tk) + 1
                 reasons = [f"월말 재무·추세 조건 통과 · 상대거래량 {pos}위 · 월초 한 자리 1/7"]
             q = quotes.get(tk) or {}
@@ -286,36 +368,10 @@ class Desk:
                          "since": switch["effective_date"] if alt else since.get(key), "reasons": reasons})
         cash_target = None if blocked else max(0.0, 1.0 - sum(target.values()))
 
-        # actions: target weights vs the journal account at current prices
-        equity = acct["market_value"] + max(acct["cash"], 0.0)
-        tol = float(settings["tolerance"])
         held = {p["ticker"]: p for p in acct["positions"]}
-        actions = []
-        order_tickers = {r["ticker"] for r in rows} | set(held)
-        if not switch["order_due"]:
-            order_tickers = set()
-        for tk in sorted(order_tickers):
-            tw = next((r["weight"] for r in rows if r["ticker"] == tk), 0.0)
-            px = price.get(tk)
-            cur = held.get(tk)
-            cur_val = cur["value"] if cur and cur["value"] == cur["value"] else 0.0
-            if not px or equity <= 0:
-                side = "BUY" if tw > 0 and not cur else ("SELL" if tw == 0 and cur else "HOLD")
-                actions.append({"ticker": tk, "side": side, "target_weight": tw, "current_weight": 0.0,
-                                "qty": None, "amount": None, "price": px})
-                continue
-            diff = tw * equity - cur_val
-            if tw == 0 and cur:
-                side, qty = "SELL", cur["qty"]
-            elif abs(diff) < tol * equity:
-                side, qty = "HOLD", 0.0
-            else:
-                side, qty = ("BUY" if diff > 0 else "SELL"), abs(diff) / px
-            actions.append({"ticker": tk, "side": side, "target_weight": tw,
-                            "current_weight": cur_val / equity, "qty": qty,
-                            "whole": math.floor(qty + 1e-9) if qty else 0, "amount": qty * px, "price": px})
-        order = {"SELL": 0, "BUY": 1, "HOLD": 2}
-        actions.sort(key=lambda a: (order[a["side"]], -a["target_weight"]))
+        sold = {e["ticker"] for e in entries if daily and e["type"] == "sell" and
+                switch["effective_date"] <= e["date"] <= session} - set(held)
+        actions = draft_actions(rows, acct, price, switch["order_due"], float(settings["tolerance"]), sold)
 
         # data status
         warnings = []
@@ -361,7 +417,23 @@ class Desk:
         except Exception as exc:  # an edited rule must not take the page down
             risk = [{"level": "warning", "title": "점검 기준을 확인하지 못했습니다", "body": str(exc)}]
 
-        sim = sim_account.simulate(book, path, quotes)
+        sim = sim_account.dashboard(book, path, quotes)
+        if sim and sim.get("pending_since"):
+            warnings.append(sim["pause_reason"])
+        if sim:
+            sim_px = {p["ticker"]: p["price"] for p in sim["positions"]}
+            sim_px.update({r["ticker"]: r["price"] for r in rows})
+            sim["actions"] = draft_actions(rows, sim, sim_px, switch["order_due"] and
+                                           not sim.get("pending_since"), 0.0)
+        if daily:
+            picked = switch["new_targets"]
+            sim_closed = {e["ticker"] for e in (sim or {}).get("events", [])
+                          if e.get("kind") == "profit" and e["date"] >= switch["effective_date"]}
+            switch["daily"]["journal"] = daily_defense.exit_rows(picked, acct["positions"], sold)
+            switch["daily"]["simulation"] = daily_defense.exit_rows(
+                picked, (sim or {}).get("positions", []), sim_closed)
+            if switch["daily"]["late"]:
+                warnings.append("오늘 방어 명단이 개장 뒤 처음 확인됐습니다. 가정 계좌에는 시가 체결을 소급하지 않습니다.")
 
         # per-ticker price series with user trades and model entries/exits
         sim_held = {p["ticker"] for p in sim["positions"]} if sim else set()
@@ -369,13 +441,19 @@ class Desk:
                                | {e["ticker"] for e in entries if e.get("ticker")})
         series = {}
         start = max(0, len(book.days) - 190)
+        absent = {tk: r for tk, r in daily_map.items() if daily and
+                  (tk not in book.cls.columns or not np.isfinite(book.cls[tk].iloc[-1]))}
+        supplemental = self._daily_chart_closes(book.days[start:], absent, now)
         for tk in chart_tickers:
-            if tk not in book.cls.columns:
+            if tk in supplemental:
+                col = supplemental[tk]
+            elif tk in book.cls.columns:
+                col = book.cls[tk].to_numpy(float)[start:]
+            else:
                 continue
-            col = book.cls[tk].to_numpy(float)
             first = np.flatnonzero(np.isfinite(col))
-            begin = max(start, int(first[0])) if len(first) else start  # recent listings start at their first close
-            col = col[begin:]
+            begin = start + int(first[0]) if len(first) else start
+            col = col[begin - start:]
             keys = [k for k, t in book.ticker.items() if t == tk]
             marks = [{"date": e["date"], "kind": "me_" + e["type"], "price": e["price"], "qty": e["qty"]}
                      for e in entries if e.get("ticker") == tk]
@@ -385,14 +463,17 @@ class Desk:
 
         due = switch["order_due"]
         rebalance_on = session if due else config.next_rebalance(session)
-        if alt and not due:
+        if daily and not due:
+            rebalance_on = config.market_calendar().next_session(session).date().isoformat()
+        elif alt and not due:
             next_month = (date.fromisoformat(session).replace(day=28) + timedelta(days=4)).replace(day=1)
             rebalance_on = finviz_basket.month_dates(next_month)[1]
         return clean({
             "generated_at": now.strftime("%Y-%m-%d %H:%M:%S"),
             "busy": self.busy,
             "settings": settings,
-            "strategy": config.ORDER_RULE_NAME,
+            "strategy": (daily_defense.ORDER_RULE_NAME if session >= daily_defense.RULE.effective
+                         else config.ORDER_RULE_NAME),
             "finviz_switch": switch,
             "finviz_trend_paper": paper,
             "finviz_score": finviz_score.cached(),
