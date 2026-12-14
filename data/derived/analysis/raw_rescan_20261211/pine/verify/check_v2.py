@@ -1,4 +1,4 @@
-"""Pine v2의 시각 경계와 기존 하반기 원장 대조. 입력을 읽기만 하고 연구 결과를 고치지 않는다."""
+"""배포본 5개의 동기화와 R1에 내장된 v2 기준의 원장 대조. v3 손절은 replay_v3.cjs에서 확인한다."""
 
 import argparse
 from collections import deque
@@ -14,7 +14,7 @@ ANALYSIS = PINE.parents[1]
 STUDY = ANALYSIS / "soxs_execution_20261212"
 RESULTS = STUDY / "results"
 FILES = {
-    "b50": PINE / "soxs_rest_and_go.pine",
+    "b50": PINE / "soxs_rest_and_go_v3.pine",
     "r1": ANALYSIS / "red_run_short_20261207/r1_soxs.pine",
     "day": PINE / "soxs_keeps_going.pine",
     "gap": PINE / "soxl_kimchi_gap.pine",
@@ -44,7 +44,13 @@ def sources(parse=False):
     ):
         block = src[name][src[name].index(start) : src[name].index(end)].strip()
         assert block in src["r1"], (name, "R1 내장 기본값과 공통 부분이 달라짐")
-    assert 'downOnly = input.bool(false' in src["b50"]
+    assert 'downOnly = input.bool(false' in (PINE / "soxs_rest_and_go.pine").read_text(encoding="utf8")
+    assert 'downOnly = input.bool(true' in src["b50"]
+    assert 'stopMode = input.string(TIMED' in src["b50"]
+    for field, width in (("stopPct", 8), ("midPct", 6), ("latePct", 4)):
+        assert f"{field} = input.float({width}.0," in src["b50"]
+    for phase, minutes in ((1, 180), (2, 480)):
+        assert f"const int STEP{phase} = {minutes} * MINUTE_MS" in src["b50"]
     assert 'peerMode = input.string(OBSERVE' in src["r1"]
     assert all("rthOnly = input.bool(false" in src[k] for k in ("b50", "r1"))
     assert "compareWindow = input.bool(true" in src["day"]
@@ -207,7 +213,7 @@ def raw_test(folder, base, raw, expected):
     ids = choose(raw[raw.rule == "b50"], lambda e: flags[e.id])
     fixed = expected[(expected.rule == "b50") & (expected.decision == "once")]
     assert ids == fixed.id.tolist()
-    print("B50", len(flags), "건의 양 끝 시각 대조 · 필터 적용", len(ids), "건 일치")
+    print("B50 v2", len(flags), "건의 양 끝 시각 대조 · 필터 적용", len(ids), "건 일치")
 
     # Pine과 같은 방식으로 SOXS 1분을 한 번씩 읽어 각 지표의 보유 구간을 만든다.
     # 연구 엔진의 특수한 04:00 가격 보정 대신 TV 방식으로 원시 봉 자체를 읽는다.
@@ -293,7 +299,7 @@ def raw_test(folder, base, raw, expected):
             assert diffs == [("2026-11-18 17:15", -1)], diffs
         else:
             assert not diffs, (rule, diffs)
-        print(rule, len(pairs), "진입 대조 · 청산 시각 차이(한국, 분)", diffs)
+        print(rule, "v2", len(pairs), "진입 대조 · 청산 시각 차이(한국, 분)", diffs)
     rows = list(base.itertuples())
     stale = 0
     endtimes = s.ns.to_numpy() + MIN

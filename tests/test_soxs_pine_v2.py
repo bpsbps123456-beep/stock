@@ -27,6 +27,21 @@ class SoxsPineV2(unittest.TestCase):
     def test_copy_page_matches_all_sources(self):
         self.check.check_bundle(self.check.sources())
 
+    def test_latest_rest_and_go_is_selected_first(self):
+        page = self.check.BUNDLE.read_text(encoding="utf8")
+        nav = page.split("<nav ", 1)[1].split("</nav>", 1)[0]
+        self.assertIn('data-key="b50" data-file="soxs_rest_and_go_v3.pine" aria-pressed="true"',
+                      nav.split("</button>", 1)[0])
+        self.assertEqual(nav.count('aria-pressed="true"'), 1)
+        for caption in ("진입 시<b>−8%", "3시간 후<b>−6%", "8시간 후<b>−4%"):
+            self.assertIn(caption, page)
+        pine = self.check.sources()["b50"]
+        self.assertIn("targetPct = input.float(2.0,", pine)
+        self.assertIn('alertcondition(stepEvent, "손절선 변경"', pine)
+        self.assertIn('plot(stopOnBar, "적용 손절선"', pine)
+        self.assertIn('hour(stamp, KST) >= 8', pine)
+        self.assertIn("int age = stamp - entered", pine)
+
     def test_plain_signal_names_and_order_notice(self):
         for key, text in self.check.sources().items():
             with self.subTest(indicator=key):
