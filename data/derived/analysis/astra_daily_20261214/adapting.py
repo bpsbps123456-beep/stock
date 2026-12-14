@@ -42,7 +42,8 @@ def family(e, case="lag1", q=None):
         raw = single(e, Spec(sl=sl), case, q)
         chosen = join(raw)
         code = f"{sl:g}"
-        for stem, p in (("a", []), ("b", b), ("r", r), ("br", accounts["both"])):
+        for stem, p in (("a", []), ("b", b), ("r_", r), ("br", accounts["both"])):
+            assert stem + code not in accounts
             accounts[stem + code] = join(p, chosen)
             allalerts[stem + code] = join(p, raw)
         allalerts["a" + code] = raw
@@ -56,7 +57,7 @@ def menus():
         small=["a1.5", "a0.75", "a3"],
         sl=basic,
         b50=["b50"] + [f"b{x:g}" for x in SLS],
-        mixed=["b50", "r1", "both"] + [f"{k}{x:g}" for x in SLS for k in ("a", "b", "r", "br")],
+        mixed=["b50", "r1", "both"] + [f"{k}{x:g}" for x in SLS for k in ("a", "b", "r_", "br")],
     )
 
 
