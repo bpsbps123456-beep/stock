@@ -1,8 +1,6 @@
 """Frozen market data, closed-candle state and input locks shared by this study."""
 
 from pathlib import Path
-from types import SimpleNamespace
-from datetime import datetime, timezone
 import hashlib
 import json
 import sys
@@ -18,9 +16,10 @@ sys.path[:0] = [str(PRIOR), str(ROOT)]
 from gbrc import manifest
 import minute as prior
 from signals import features, signals
-from sources import ET, KST, JUL, OCT, END, MIN, DAY, INF, MONTHS, kst, tradable
-from replay import Trade
-from account import numbers, interval
+from sources import ET, JUL, OCT, END, MIN, INF, MONTHS, tradable
+from sources import kst as kst, DAY as DAY, KST as KST
+from replay import Trade as Trade
+from account import numbers as numbers, interval as interval
 from fetch_alpaca import URL, keys
 
 LOCK = HERE / "inputs_manifest.json"
@@ -58,6 +57,8 @@ def seal(lock, files, label):
     assert all(f.is_relative_to(ROOT) for f in items)
     if not lock.exists():
         manifest.write(lock, items, provider=label)
+        # Nested manifests must keep the original Windows bytes on checkout.
+        lock.write_bytes(lock.read_text(encoding="utf8").replace("\n", "\r\n").encode())
     m = manifest.verify(lock)
     assert {ROOT / e["path"] for e in m["files"]} == items
     assert m["combined_sha256"] == manifest.build(items)["combined_sha256"]
