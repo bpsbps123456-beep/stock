@@ -1,10 +1,12 @@
 {
   "inputs": {
+    "bid_manifest.json": "b4d2f0459a20",
     "chat_manifest.json": "37f062af15a2",
     "forecast_inputs_manifest.json": "ee7b80079054",
     "gemma_manifest.json": "1f567dec1251",
     "holdout_manifest.json": "134b2857760e",
     "inputs_manifest.json": "e0dd0a7cc7ad",
+    "learn_manifest.json": "dd630ae2c5bd",
     "quote_manifest.json": "881d9a6438c7",
     "regret_manifest.json": "90bfde915bb1",
     "review_manifest.json": "b45322c3cf0d",
@@ -26,14 +28,65 @@
     "forecast_signals": 311,
     "predictions": 114
   },
+  "drop_one": {
+    "n": 50,
+    "worst": "2026-11-23 14:05",
+    "worst_return": -0.3629943502825,
+    "results": {
+      "chat": {
+        "ex_worst": 0.3643702821552508,
+        "better": 49,
+        "min_gap": -0.1917224688826069,
+        "max_gap": 0.42953371566655385
+      },
+      "gemma": {
+        "ex_worst": 0.4909782133805132,
+        "better": 0,
+        "min_gap": -0.06511453765734454,
+        "max_gap": -4.440892098500626e-16
+      },
+      "logit": {
+        "ex_worst": -0.03124479768722055,
+        "better": 17,
+        "min_gap": -0.5873375487250783,
+        "max_gap": 0.0893749224524818
+      },
+      "hour": {
+        "ex_worst": 0.3798312661832337,
+        "better": 49,
+        "min_gap": -0.176261484854624,
+        "max_gap": 0.44499469969453675
+      },
+      "score": {
+        "ex_worst": 0.3822997081808741,
+        "better": 49,
+        "min_gap": -0.1737930428569836,
+        "max_gap": 0.5029194283205765
+      },
+      "always": {
+        "ex_worst": 0.5560927510378577,
+        "better": 0,
+        "min_gap": 0.0,
+        "max_gap": 0.0
+      }
+    }
+  },
+  "bids": {
+    "minutes": 1705,
+    "with_quotes": 1697,
+    "valid": 6260570,
+    "candidates": 3336,
+    "realizations": 6667,
+    "fallback": 0
+  },
   "search": {
     "grid": 6126,
     "forward_values": 960,
     "decisions": 640
   },
   "ledger": {
-    "ledgers": 7,
-    "trades": 19160
+    "ledgers": 9,
+    "trades": 26453
   },
   "extra": {
     "graded": false
