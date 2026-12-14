@@ -1,0 +1,45 @@
+{
+  "model": "gemma3:4b",
+  "digest": "68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "up": {
+        "type": "integer",
+        "enum": [
+          20,
+          30,
+          40,
+          45,
+          50,
+          55,
+          60,
+          70,
+          80
+        ]
+      },
+      "factor": {
+        "type": "string",
+        "enum": [
+          "trend",
+          "breakout",
+          "reversal",
+          "ceiling",
+          "weakness",
+          "noise"
+        ]
+      }
+    },
+    "required": [
+      "up",
+      "factor"
+    ],
+    "additionalProperties": false
+  },
+  "instructions": "Forecast the instrument in this anonymous snapshot. No outside data. Latest completed 15-minute candle is last. Treat as a volatile ETF. All signed distances are level/current minus 1 in percent. Prior regular-session high and confirmed pivot can act as resistance only when ABOVE price. Consider higher-timeframe direction, recent momentum, candle rejections, and exhaustion near a level. Do not assume continuation simply from a high score. Scores are bullish and bearish respectively (0 to 100). Body is signed, close location and top wick are percentages of range. Positive returns mean this same instrument rose, not the index. HTF is sign of close minus EMA50 on the previous fully closed four-hour candle.\nEstimate the probability in percent that the instrument price will be HIGHER at the horizon than at the delayed entry. Use up=50 if uncertain, at least 55 to take upside exposure and at most 45 to exit. Select one factor. Return only the requested fields.",
+  "horizon": {
+    "daily": "Forecast from 5 minutes after this midnight snapshot until 09:30 local exchange time, 565 minutes later.",
+    "signal": "A potential long trigger just fired. Forecast the next 4 hours, starting 1 minute after this snapshot."
+  },
+  "temperature": 0
+}
