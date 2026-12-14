@@ -52,6 +52,21 @@ class SoxsPineV2(unittest.TestCase):
         self.assertNotIn("모의", page)
         self.assertIn("증권사 계좌를 읽거나 주문을 보내지 않습니다", page)
 
+    def test_five_tables_share_rows_and_stages(self):
+        # 2026-12-14 사용자 요청: 어느 표를 봐도 같은 줄·같은 용어·같은 단계
+        src = self.check.sources()
+        blocks = {self.check.ui_block(text) for text in src.values()}
+        self.assertEqual(len(blocks), 1)
+        block = blocks.pop()
+        for text in ("청산 누적 · 최대 낙폭", "지금", "매수가 · 손절 · 목표", "일정 (한국)", "최근 청산 (한국)",
+                     "① 관망", "② 감시", "③ 진입 대기", "④ 보유", "이후 ", "건 · 승률 "):
+            self.assertIn(text, block)
+        for key, text in src.items():
+            with self.subTest(indicator=key):
+                self.assertIn("var table", text.split(self.check.UI_END, 1)[1])
+                for old in ("확정 누적", "청산 낙폭", "평가 최대낙폭", "비교용 시가 (한국)", "현재 선행 · 기본값", "08~24시 진입", "panelRow("):
+                    self.assertNotIn(old, text)
+
     def test_stale_minute_and_entry_boundaries(self):
         self.check.edges()
 

@@ -21,9 +21,16 @@ FILES = {
     "low": ANALYSIS / "soxs_early_low_hold_20261211/soxs_low_rebound.pine",
 }
 BUNDLE = PINE / "SOXS-v2.html"
+UI_START = "// ───── 공통 상태 표 ·"
+UI_END = "// ───── 공통 상태 표 끝"
 MIN = 60_000_000_000
 INF = 2**63 - 1
 JUL = pd.Timestamp("2026-07-01", tz="America/New_York").value
+
+
+def ui_block(text):
+    """다섯 지표가 공유하는 상태 표 블록(2026-12-14 통일). 줄 이름과 단계는 여기 한 곳에서만 정한다."""
+    return text[text.index(UI_START) : text.index(UI_END)]
 
 
 def sources(parse=False):
@@ -44,6 +51,8 @@ def sources(parse=False):
     ):
         block = src[name][src[name].index(start) : src[name].index(end)].strip()
         assert block in src["r1"], (name, "R1 내장 기본값과 공통 부분이 달라짐")
+    assert len({ui_block(text) for text in src.values()}) == 1, "공통 상태 표 블록이 다섯 파일에서 다름"
+    assert all(text.count("uiTable(") == 2 for text in src.values()), "지표마다 공통 표를 한 번만 그린다"
     assert 'downOnly = input.bool(false' in (PINE / "soxs_rest_and_go.pine").read_text(encoding="utf8")
     assert 'downOnly = input.bool(true' in src["b50"]
     assert 'stopMode = input.string(TIMED' in src["b50"]
