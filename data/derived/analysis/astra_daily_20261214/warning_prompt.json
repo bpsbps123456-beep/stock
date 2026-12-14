@@ -1,0 +1,23 @@
+{
+  "prompt": "Judge this anonymous long position at its first sign of danger. The original protective exit sits 1.5 entry ATR below cost. The still-active target is 4.5 ATR above cost. The held position has just declined at least 0.75 ATR but is still above its original stop. Only earlier information is visible. Decide if the current decline looks persistent (EXIT earlier), ordinary (KEEP initial protection), or like a temporary shakeout followed by a likely recovery (WIDEN to 3 ATR). Consider trend, pace and a possible failed support test. No knowledge of the name or future.\nL and S are last fully closed 15m scores /100. H is prior closed 4h trend sign, R is RSI and D is ADX. Mins is minutes held. Pnl and worst are signed multiples of entry ATR. GapLow is the nearest distance to a previous support below price (last regular low or preceding 20-candle low) in entry ATR. Hour and Qtr are the past 60 and 15 minutes' percentage changes. Tail is the lower wick percent of the last five-minute range. Lift is distance up from the five-minute low in entry ATR. Last5 are five consecutive 1-minute moves in hundredths of an ATR, most recent last. The last five minutes may have sparse prints. The cost of widening can be substantial if a loss continues. Give a single decision.",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "enum": [
+          "EXIT",
+          "KEEP",
+          "WIDEN"
+        ]
+      }
+    },
+    "required": [
+      "action"
+    ],
+    "additionalProperties": false
+  },
+  "digest": "68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7",
+  "model": "gemma3:4b",
+  "temperature": 0
+}
