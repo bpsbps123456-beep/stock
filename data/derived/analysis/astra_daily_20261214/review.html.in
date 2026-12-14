@@ -44,7 +44,7 @@ nav{background:white;box-shadow:0 1px 0 var(--line)}.tabs{gap:28px;overflow:auto
 <div class="card"><div class="row"><h2>그날 어느 방향을 예상했나</h2><div class="flex"><select id="dayPeriod" aria-label="예측 기간"><option value="Q4">4분기</option><option value="Q3">3분기</option><option value="M12">12월</option><option value="H2">전체</option></select><select id="dayModel" aria-label="모델"></select></div></div>
 <p class="sub">미국 동부 0시까지의 확정 자료를 읽고 5분 뒤부터 09시 30분까지의 방향을 예측했습니다. 한국 기준 오후 1시 또는 2시에 한 번 판단합니다.</p>
 <div class="values" id="dayStats"></div><div id="dayVerdict" class="note"></div>
-<div id="dayRows" class="scroll limit"></div><div class="hint">55% 이상 상승, 45% 이하 하락, 그 사이는 대기입니다. 직접 보유 계좌는 상승일에만 보유합니다. 하락일에는 현금으로 둡니다. 방향 적중률의 분모에는 대기가 빠집니다.</div>
+<div id="dayRows" class="scroll limit"></div><div class="hint">55% 이상 상승, 45% 이하 하락, 그 사이는 대기입니다. 직접 보유 계좌는 상승일에만 보유합니다. 하락일에는 현금으로 둡니다. 방향 적중률의 분모에는 대기가 빠집니다. 직전 점수와 가격 방향은 확률을 계산하지 않아 전망치를 비웠습니다.</div>
 </div></section>
 <section class="area" hidden id="tests">
 <div class="card"><h2>앞 기간에 선발한 설정이 다음 기간에도 통했나</h2><p class="sub">설정 6,126개를 중복 없이 시험했습니다. 3분기 수익률로 1위를 골라 다음 구간인 4분기에 적용했습니다.</p><div class="scroll" id="pool"></div><div class="note">사후 최고는 실제 결과를 다 본 뒤에 고른 값입니다. 당시 고를 수 있었던 결과는 ‘고정’과 ‘매월’ 열입니다. 15분 70점이라는 출발점은 앞 연구에서 같은 기간의 결과를 이미 확인했습니다.</div></div>
@@ -210,18 +210,19 @@ $('stopPeriod').onchange=$('stopKind').onchange=stopTable;
 const labels={chat:'대화 모델',gemma:'Gemma 3 4B',logit:'과거 정답으로 학습',score:'상승·하락 점수 비교',hour:'직전 한 시간 방향'};
 opts('dayModel',labels);
 function decision(p){return p>=55?'상승':p<=45?'하락':'대기'}
+function viewForecast(key,p){return ['score','hour'].includes(key)?'—':Number(p.toFixed(2))+'%'}
 function dayTable(){
  const key=$('dayModel').value,per=$('dayPeriod').value,rows=db.daily.filter(x=>per==='H2'||per===x.period||(per==='M12'&&x.start.startsWith('2026-12'))).reverse();
  const met=db.direction.find(x=>x.model===key&&x.window===per);
  const account=rows.reduce((v,x)=>v*(x[key]>=55?1+x.ret:1),1)-1;
  $('dayStats').innerHTML=kv('유효 예측',rows.length+'일')+kv('방향 적중',met.right+' / '+met.made)+kv('대기',met.neutral+'일')+kv('상승 판단',met.up+'일')+kv('상승일만 보유',val(account));
  $('dayVerdict').textContent='실제로 오른 날은 '+met.positive+'일입니다. 상승으로 본 날 중 '+met.up_ok+'일이 올랐고, 하락으로 본 '+met.down+'일 중 '+met.down_ok+'일이 내렸습니다. 상승 판단일에만 보유했다면 '+met.missed+'번의 상승을 놓치고 '+met.avoided+'번의 하락을 피했습니다.';
- $('dayRows').innerHTML=table(['진입 가능 시각','예측','상승 전망치','실제 개장까지','결과','매수 가정가','개장 시가','종가까지 참고'],rows.map(x=>{const p=x[key],t=decision(p);return [x.start,t,Math.round(p)+'%',val(x.ret),t==='대기'?'—':(p>=55&&x.ret>0||p<=45&&x.ret<0)?'적중':'빗나감',x.paid.toFixed(3),x.sold.toFixed(3),val(x.rth)]}));
+ $('dayRows').innerHTML=table(['진입 가능 시각','예측','상승 전망치','실제 개장까지','결과','매수 가정가','개장 시가','종가까지 참고'],rows.map(x=>{const p=x[key],t=decision(p);return [x.start,t,viewForecast(key,p),val(x.ret),t==='대기'?'—':(p>=55&&x.ret>0||p<=45&&x.ret<0)?'적중':'빗나감',x.paid.toFixed(3),x.sold.toFixed(3),val(x.rth)]}));
 }
 $('dayPeriod').onchange=$('dayModel').onchange=dayTable;
 if(db.extra){
  const t=db.extra.filter(x=>x.prospective&&x.end_et.endsWith('09:30')&&Object.keys(labels).includes(x.model));
- $('extra').hidden=false;$('extra').innerHTML='<h2>12월 14일 별도 확인</h2><p class="sub">한국시간 14시까지의 정보로 판단한 뒤 16시 31분에 평가 기준을 고정했습니다. 17시 가격은 '+t[0].paid.toFixed(3)+'달러, 23시 30분 가격은 '+t[0].sold.toFixed(3)+'달러였습니다. 아래 과거 표에 합치지 않은 하루입니다.</p><div class="scroll">'+table(['방법','예상','상승 전망치','실제 등락','결과'],t.map(x=>[labels[x.model],decision(x.up),Math.round(x.up)+'%',val(x.actual),x.correct===null?(x.decision===0?'대기':'보합'):x.correct?'적중':'빗나감']))+'</div>';
+ $('extra').hidden=false;$('extra').innerHTML='<h2>12월 14일 별도 확인</h2><p class="sub">한국시간 14시까지의 정보로 판단한 뒤 16시 31분에 평가 기준을 고정했습니다. 17시 가격은 '+t[0].paid.toFixed(3)+'달러, 23시 30분 가격은 '+t[0].sold.toFixed(3)+'달러였습니다. 아래 과거 표에 합치지 않은 하루입니다.</p><div class="scroll">'+table(['방법','예상','상승 전망치','실제 등락','결과'],t.map(x=>[labels[x.model],decision(x.up),viewForecast(x.model,x.up),val(x.actual),x.correct===null?(x.decision===0?'대기':'보합'):x.correct?'적중':'빗나감']))+'</div>';
  if(db.overview){
   const refs={base:'원본',wide:'3 ATR 고정',fixed:'3분기 1위',rolling:'12월 선발',day20:'최근 20일 선택',day40:'최근 40일 선택',day60:'최근 60일 선택',chat_review:'대화 모델 · 진입과 청산',chat_stop:'대화 모델 · 손절만 조절',gemma_stop:'Gemma · 손절만 조절',logit_stop:'회귀 · 손절만 조절'};
   const paths=db.overview.filter(row=>refs[row.rule]);

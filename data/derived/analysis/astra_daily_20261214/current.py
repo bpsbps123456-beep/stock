@@ -8,6 +8,7 @@ import pandas as pd
 from market import (
     A,
     HERE,
+    ROOT,
     LOCK,
     PRIOR,
     MIN,
@@ -22,8 +23,8 @@ from market import (
     read,
     write_json,
     lock_inputs,
-    seal,
 )
+from pinned import PROOF, verify_v3
 from rules import Engine, Spec, join, rows
 from stress import single
 from adapting import replay, LENS
@@ -37,7 +38,6 @@ sys.path.insert(0, str(EXITS))
 from exits import Position, RULE, ready
 
 VERSION = RULE["T8a180"]
-PROOF = HERE / "current_manifest.json"
 INPUTS = [
     LOCK,
     HERE / "CURRENT.md",
@@ -184,11 +184,9 @@ def bias(full):
 
 def run():
     lock_inputs()
-    seal(
-        PROOF,
-        INPUTS,
-        "SOXS v3 verified Pine signals, T8a180 replay against the same SOXS Astra window.",
-    )
+    proof = verify_v3()
+    assert set(INPUTS) == {ROOT / f["path"] for f in proof["files"]}
+    print(PROOF.name, proof["combined_sha256"][:12])
     m = prior.tape("SOXS")
     chart = visible(m)
     e, clock = Engine(m), Clock(m)

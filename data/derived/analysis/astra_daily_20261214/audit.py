@@ -36,6 +36,7 @@ from stops import alternatives, score, parts, STOPS
 from holdout import CUT, OPEN, CLOSE, LAST, register, get_tape
 from forecasts import MODELS, classify
 from gbrc import manifest
+from pinned import PROOF, verify_v3
 
 
 def clip(m, t):
@@ -79,7 +80,7 @@ def prefixes(m, df, warning):
 def locks():
     records = {}
     for path in sorted(HERE.glob("*_manifest.json")):
-        m = manifest.verify(path)
+        m = verify_v3() if path == PROOF else manifest.verify(path)
         assert all(not Path(x["path"]).is_absolute() for x in m["files"])
         hashed = "\n".join(v["path"] + " " + v["sha256"] for v in m["files"])
         assert hashlib.sha256(hashed.encode()).hexdigest() == m["combined_sha256"]
@@ -306,7 +307,8 @@ def verify_prices(data, rows, forecasts, ends):
     px = data.set_index("t").o
     starts = [MONDAY + 5 * MIN, CUT]
     assert rows.shape[0] == len(starts) * len(ends) * len(MODELS)
-    table = rows.set_index(["model", "start", "end"], verify_integrity=True)
+    table = rows.set_index(["model", "start", "end"])
+    assert table.index.is_unique
     for start in starts:
         for end in ends:
             move = px[end] / px[start] - 1
