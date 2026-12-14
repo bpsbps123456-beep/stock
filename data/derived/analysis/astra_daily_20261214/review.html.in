@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light"><title>SOXS 손절 복기실 · GBRC</title>
+<style>
+:root{--ink:#122838;--dim:#536778;--muted:#718292;--line:#d6e0e4;--page:#eff3f4;--paper:white;--teal:#006858;--blue:#245bd4;--rust:#ac451b;--red:#b83342;--lime:#c0ef8b}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);font:15px/1.62 system-ui,-apple-system,"Malgun Gothic",sans-serif;background:var(--page);letter-spacing:-.015em;word-break:keep-all;font-variant-numeric:tabular-nums}button,input,select{font:inherit;color:inherit;cursor:pointer;letter-spacing:inherit}button,select,.tag{padding:8px 13px;border-radius:9px;border:1px solid var(--line);background:white;font-weight:650}button:hover,select:hover{border-color:#70999e;background:#f3faf9}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #72a7fd;outline-offset:1px}button.active,.action{background:var(--ink);color:white;border-color:var(--ink)}button:disabled{opacity:.4;cursor:default}h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,4vw,40px);line-height:1.23;letter-spacing:-.05em;font-weight:760}h2{font-size:21px;letter-spacing:-.035em}h3{font-size:16px}small,.small{color:var(--dim);font-size:13px}a{color:#1647a5;text-underline-offset:4px}main,.wrap{width:min(1190px,94%);margin:auto}
+header{background:#112c37;color:white}header .wrap{padding:21px 0 25px}.flex,.row,.switch,.tabs,.pick,.label{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.row{justify-content:space-between}.identity{color:#d7e9e5;font-size:13px;font-weight:600;letter-spacing:.04em}.brand{font-size:15px;color:var(--lime);font-weight:860;letter-spacing:.1em}.badge{border:1px solid #89b0ad;border-radius:30px;display:inline-block;padding:3px 10px;font-size:12px;color:#d8f4f0}header h1{margin-top:22px}header p{color:#c9dbe0;margin-top:8px;font-size:14px}
+nav{background:white;box-shadow:0 1px 0 var(--line)}.tabs{gap:28px;overflow:auto;flex-wrap:nowrap}.tabs button{background:none;color:var(--dim);border:0;border-radius:0;font-weight:700;padding:15px 2px 12px;white-space:nowrap;border-bottom:3px solid transparent}.tabs button.active{color:var(--teal);border-color:var(--teal)}main{padding:23px 0 42px}.area{display:grid;grid-template-columns:1fr;gap:16px}.area[hidden], [hidden]{display:none!important}.card{min-width:0;background:var(--paper);border-radius:16px;border:1px solid #dbe4e7;padding:20px 23px;box-shadow:0 2px 5px #162e3803}.soft{color:var(--dim)}.sub{margin:5px 0 12px;color:var(--dim);font-size:14px}.tiles{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr))}.tiles .card{padding:16px 19px}.tiles h3{font-size:14px}.num{display:block;font-size:clamp(22px,3vw,31px);line-height:1.2;letter-spacing:-.04em;font-weight:780;margin:8px 0 5px}.teal,.pos{color:var(--teal)}.neg{color:var(--red)}.amber{color:var(--rust)}.note{background:#f0f6f6;border-radius:10px;color:#294a52;font-size:14px;padding:12px 15px;margin-top:13px}.warn{background:#fdf5e9;color:#82451d}.head{padding-bottom:4px}.switch{gap:4px}.switch button{font-size:13px;padding:6px 12px}.grid{display:grid;grid-template-columns:1.4fr 1fr;gap:15px}.chart{position:relative;min-width:0}.chart svg{display:block;width:100%;overflow:visible}.legend{margin:8px 0 4px;display:flex;gap:10px 17px;flex-wrap:wrap;align-items:center;font-size:13px}.leg{display:inline-flex;align-items:center;gap:6px}.dot{width:10px;height:10px;border-radius:50%;display:inline-block;vertical-align:middle;flex-shrink:0}.tip{position:absolute;background:#122838f2;color:white;pointer-events:none;font-size:12px;line-height:1.8;border-radius:10px;padding:10px 12px;box-shadow:0 3px 10px #12283830;z-index:5}
+.scroll{overflow:auto;width:100%;margin-top:10px}table{font-size:14px;text-align:right;width:100%;border-collapse:collapse;white-space:nowrap}td,th{padding:10px 12px;border-bottom:1px solid #e7edef}th{background:#f4f7f8;color:var(--dim);font-size:12px;position:sticky;top:0;z-index:1}td:first-child,th:first-child{text-align:left}td label{display:flex;align-items:center;gap:7px;cursor:pointer}tr.pickrow{background:#f8fbfa}td b{font-weight:710}input[type=checkbox]{width:16px;height:16px;accent-color:var(--teal);margin:0;flex-shrink:0}.hint{margin:9px 0 0;display:block;color:var(--dim);font-size:13px}.limit{max-height:460px}.values{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:16px 0 10px}.kv{background:#f3f6f8;border-radius:10px;padding:12px 14px}.kv span{display:block;color:var(--dim);font-size:12px}.kv b{font-size:19px}.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}.choices button{text-align:left;display:grid;gap:4px;padding:15px}.choices span{font-size:13px;font-weight:500;color:var(--dim)}.choices .active span{color:#deecee}.choices strong{font-size:23px}.choices .active strong{color:var(--lime)}.rest{margin-top:14px}.rest a{margin-right:16px}.quizIntro{margin:4px 0 0;color:var(--dim)}.fine{font-size:13px;color:var(--dim);line-height:1.7}.ico{display:inline-block;font-weight:700;letter-spacing:.04em;color:var(--teal);font-size:12px}.big{font-size:22px}.score{font-size:13px;font-weight:700;padding:5px 11px;background:#edf6f3;color:var(--teal);border-radius:30px}.panel{margin-top:16px;padding-top:13px;border-top:1px solid var(--line)}.panel p{margin:7px 0 12px}.panel:last-child p{margin-bottom:0}footer{padding:18px 0 30px;font-size:12px;color:var(--dim)}.key{color:var(--dim);font-size:13px}
+@media(max-width:760px){body{font-size:14px}header .wrap{padding:15px 0 20px}header h1{margin-top:15px}header p{font-size:13px}.identity{font-size:11px}.badge{font-size:11px}.tabs{gap:17px}.tabs button{font-size:14px;padding:11px 0 9px}.card,.tiles .card{padding:14px;border-radius:12px}.area{gap:11px}main{padding-top:14px}.tiles{grid-template-columns:1fr;gap:8px}.tiles .card{display:grid;grid-template-columns:1fr auto;gap:3px 8px;align-items:center}.tiles small{grid-column:1/-1}.num{margin:0}.grid{grid-template-columns:1fr}.values{grid-template-columns:repeat(3,1fr)}.kv{padding:8px 10px}.kv b{font-size:16px}.choices{gap:5px}.choices button{padding:10px 7px;border-radius:8px}.choices span{font-size:11px}.choices strong{font-size:15px}h2{font-size:18px}td,th{padding:8px}table{font-size:13px}.scroll table th:first-child,.scroll table td:first-child{position:sticky;left:0;background:white}.scroll table th:first-child{background:#f4f7f8;z-index:2}.small{font-size:12px}.tag,button,select{padding:7px 9px}.note{padding:11px}#riskPanel{padding:14px 10px}}@media print{nav,.switch,.action{display:none}.card{break-inside:avoid}.limit{max-height:none}body{background:white}}
+</style></head>
+<body><header><div class="wrap"><div class="row identity"><div class="flex"><span class="brand">GBRC</span><span>전략 연구 &nbsp; / &nbsp; SOXS · 15분봉</span></div><span class="badge">과거 모의 실험 · 실제 주문 없음</span></div><h1>손절을 다시 판단한다면</h1><p>2026년 7월 1일 ~ 12월 11일 · 115거래일 · SOXS 한 종목 · 매매 비용 0% · 모든 거래의 표시 시각은 한국 기준</p></div></header>
+<nav><div class="wrap tabs" id="tabs"><button class="active" data-id="summary">성과 비교</button><button data-id="review">손절 복기</button><button data-id="days">매일 한 번</button><button data-id="tests">다섯 실험</button></div></nav>
+<main>
+<section class="area" id="summary">
+<div class="tiles">
+<div class="card"><h3>4분기 원본 손절 후 목표 도달</h3><strong class="num teal">34 / 46건</strong><small>원래 목표와 반대 신호를 유지한 경우</small></div>
+<div class="card"><h3>손절이 더 큰 손실을 막은 경우</h3><strong class="num amber">11 / 46건</strong><small>나머지 1건은 손실이 줄었지만 여전히 손실</small></div>
+<div class="card"><h3>4분기 하루 한 번 대화 모델 방향 적중</h3><strong class="num">16 / 34일</strong><small>50일 중 16일은 대기 · 상승과 하락을 모두 채점</small></div>
+</div>
+<div class="card"><div class="row"><h2>원금 100의 변화</h2><div class="switch" id="period"></div></div><div class="legend" id="keys"></div>
+<div class="chart" id="equity"></div>
+<div class="fine">동부시간 20시 평가 · 선 위에 포인터를 올리면 날짜별 금액을 볼 수 있습니다. 아래 표에서 비교할 계좌를 선택하세요.</div>
+<div class="scroll" id="book"></div>
+<span class="hint">각 기간에 새로 진입한 거래 기준입니다. 최대 낙폭은 보유 중 1분 종가와 청산가로 계산합니다. 별표는 20·40·60일을 따로 쓴 세 계좌의 동액 평균입니다.</span>
+<div class="note warn">4분기는 10월 1일~12월 11일입니다. 손절 3 ATR은 4분기 성적을 본 뒤 눈에 띈 설정입니다. 3분기에는 −19.04%였습니다. 수익률은 실현 가능한 매매 수익을 보장하지 않습니다.</div></div>
+<div class="card"><div class="row"><h2>같은 신호도 주문 조건에 따라 달라집니다</h2><select id="execution" aria-label="체결 조건"></select></div><div id="executionTable" class="scroll"></div><p id="executionNote" class="note"></p></div>
+</section>
+<section class="area" hidden id="review">
+<div class="card" id="riskPanel">
+<div class="row"><div><span class="ico">미래를 가린 복기 · 65건</span><h2>원래 손절선까지 절반 넘게 밀렸습니다</h2></div><div class="flex"><button id="prev" aria-label="이전 사례">이전</button><span id="count" class="score"></span><button id="next" aria-label="다음 사례">다음</button></div></div>
+<p class="quizIntro">매수가를 0%로 놓았습니다. 그때까지 확정된 분봉 종가만 보고 한 가지를 고르면 이후 경로가 열립니다.</p><div class="values" id="facts"></div><div id="caseChart" class="chart"></div><div id="actionButtons" class="choices"></div><div aria-live="polite" id="answer"></div>
+<div class="row rest"><span class="fine" id="progress"></span><div class="flex"><button id="clearAnswers">처음부터</button><button class="action" id="nextBlind">다음 미공개 사례</button></div></div>
+<p class="hint">하루 첫 경보만 사용합니다. 답변을 기다린 1분 사이에 원래 규칙이 끝나면 변경할 수 없습니다. 복기 선택은 이 탭에서만 유지됩니다.</p>
+</div>
+<div class="card"><div class="row"><h2>실제로 손절된 거래 104건</h2><div class="flex"><select id="stopPeriod" aria-label="손절 기간"><option value="Q4">4분기</option><option value="Q3">3분기</option><option value="H2">전체</option></select><select id="stopKind" aria-label="손절 유형"><option value="all">모든 손절</option><option value="target">보유 시 목표 도달</option><option value="saved">추가 손실 방지</option><option value="back">본전 회복 후 손실</option></select></div></div><div id="stopInfo" class="note"></div>
+<div class="row rest"><h3>손절 이후 가격 경로</h3><select id="stopPick" aria-label="진입일과 시각"></select></div>
+<div class="chart" id="path"></div><div class="small" id="pathInfo"></div><p class="hint">표의 진입 시각을 누르면 해당 거래의 경로가 표시됩니다. 가로축은 실제 경과 시간이며 휴장 구간은 마지막 관측값과 다음 값을 연결했습니다.</p><div class="scroll limit" id="stopRows"></div><p class="hint">손절 해제 열은 반대 신호 또는 목표까지 한 거래만 추적합니다. 이후 새 진입이 겹칠 수 있어 이 열의 수익을 복리로 곱하면 안 됩니다.</p></div></section>
+<section class="area" hidden id="days">
+<div class="card"><div class="row"><h2>그날 어느 방향을 예상했나</h2><div class="flex"><select id="dayPeriod" aria-label="예측 기간"><option value="Q4">4분기</option><option value="Q3">3분기</option><option value="M12">12월</option><option value="H2">전체</option></select><select id="dayModel" aria-label="모델"></select></div></div>
+<p class="sub">미국 동부 0시까지의 확정 자료를 읽고 5분 뒤부터 09시 30분까지의 방향을 예측했습니다. 한국 기준 오후 1시 또는 2시에 한 번 판단합니다.</p>
+<div class="values" id="dayStats"></div><div id="dayVerdict" class="note"></div>
+<div id="dayRows" class="scroll limit"></div><div class="hint">55% 이상 상승, 45% 이하 하락, 그 사이는 대기입니다. 직접 보유 계좌는 상승일에만 보유합니다. 하락일에는 현금으로 둡니다. 방향 적중률의 분모에는 대기가 빠집니다.</div>
+</div><div id="extra" class="card" hidden></div></section>
+<section class="area" hidden id="tests">
+<div class="card"><h2>앞 기간에 선발한 설정이 다음 기간에도 통했나</h2><p class="sub">설정 6,126개를 중복 없이 시험했습니다. 3분기 수익률로 1위를 골라 다음 구간인 4분기에 적용했습니다.</p><div class="scroll" id="pool"></div><div class="note">사후 최고는 실제 결과를 다 본 뒤에 고른 값입니다. 당시 고를 수 있었던 결과는 ‘고정’과 ‘매월’ 열입니다. 15분 70점이라는 출발점은 앞 연구에서 같은 기간의 결과를 이미 확인했습니다.</div></div>
+<div class="card"><h2>어떻게 읽을까요?</h2>
+<div class="panel"><h3>기준과 시간</h3><p>원본은 다섯 항목에 각 20점을 주고 70점 돌파를 봅니다. 직전 확정 4시간 추세를 사용하고 신호를 1분 늦춰 한국 08시부터 자정 전까지 한 번에 한 거래만 진입합니다. 반대 신호는 주문 가능한 첫 시각에 처리합니다.</p></div>
+<div class="panel"><h3>손절 거리와 목표</h3><p>ATR은 최근 가격이 움직인 폭을 나타냅니다. 원본은 손절 1.5배, 이익 목표 4.5배입니다. 3배 실험은 목표를 원래 자리에 두고 손절선만 두 배 멀리 둡니다. 진입 다음 분부터 장외에도 보호주문이 작동한다는 가정이 결과에 크게 작용했습니다.</p></div>
+<div class="panel"><h3>하루 한 번과 경보 시점</h3><p>시각을 정해 하루 한 번 방향을 본 경우와 한국 날짜별 첫 0.75 ATR 하락 때만 다시 판단한 경우를 따로 셌습니다. 대화 모델은 익명 수치표를 보고 답했고, Gemma 3 4B는 PC에서 각 자료를 독립적으로 읽었습니다. 깃허브 제작자가 운용한 AI의 실적은 알 수 없습니다.</p></div>
+<div class="panel"><h3>기존 지표와 혼합</h3><p>‘쉬었다 간다’와 Astra의 독립 계좌에서 발생한 신호 중 한 계좌가 비어 있을 때 먼저 온 신호를 받았습니다. 같은 시각이면 기존 지표가 우선합니다. 수익률 두 개를 더하지 않았습니다.</p></div>
+<div class="panel"><h3>검산 자료</h3><div class="rest"><a href="report.md">전체 보고서</a><a href="daily_outcomes.csv">일별 예측 원장</a><a href="stop_decisions.csv">손절 원장</a><a href="warning_outcomes.csv">위험 경보 원장</a><a href="checks.json">검증 결과</a></div></div></div>
+</section></main>
+<footer class="wrap">GBRC · SOXS 연구 기록 &nbsp; / &nbsp; 입력 e0dd0a7cc7ad &nbsp; / &nbsp; 달러 전액 복리 · 과거 모의 재생 · 외부 통신 없음</footer>
+<script id="data" type="application/json">@@DATA@@</script>
+<script>
+
+const $=id=>document.getElementById(id), db=JSON.parse($('data').textContent);
+const fmt=(v,n=2)=>(v===null||v===undefined)?'—':(v<0?'−':v>0?'+':'')+Math.abs(100*v).toFixed(n)+'%';
+const val=(v,n=2)=>'<b class="'+(v>0?'pos':v<0?'neg':'')+'">'+fmt(v,n)+'</b>';
+const table=(labels,lines)=>'<table><thead><tr>'+labels.map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+lines.map(r=>'<tr>'+r.map(t=>'<td>'+t+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+const kv=(label,info)=>'<div class="kv"><span>'+label+'</span><b>'+info+'</b></div>';
+const opts=(id,map)=>$(id).innerHTML=Object.entries(map).map(([key,v])=>'<option value="'+key+'">'+v+'</option>').join('');
+const names={base:'Astra 원본',b50:'쉬었다 간다',r1:'R1',wide:'손절 3 ATR',d:'매일 세 폭 중 선택 *',dB:'매일 선택 + 쉬었다 간다 *',combine:'원본 + 쉬었다 간다',top:'3 ATR + 쉬었다 간다',risk:'첫 경보 · 대화 모델',atRisk:'첫 경보 · 모두 확대',gem:'매일 Gemma로 손절 조절',chat:'매일 대화 모델로 손절 조절',valid:'판단 가능일 전부 3 ATR',fixed:'3분기 1위 설정',move:'매월 직전 두 달 1위',off:'손절 해제'};
+const palette=['#153c52','#1465ce','#944cb8','#d45524','#397b32','#008372','#6b4e36','#c22859','#c18200','#6a4eac','#127886','#819126','#005dac','#8a6d54','#994237','#777e88'];
+const colors=Object.fromEntries(Object.keys(names).map((k,i)=>[k,palette[i]]));
+const dot=k=>'<span class="dot" style="background:'+colors[k]+'"></span>';
+const periods={Q4:'4분기',M12:'12월', 'Nov+':'11월부터',Q3:'3분기',H2:'전체'};
+const svg=(w,h,str,title)=>'<svg role="img" aria-label="'+title+'" viewBox="0 0 '+w+' '+h+'">'+str+'</svg>';
+const txt=(x,y,body,anchor='start',color='#536778',size=12)=>'<text x="'+x+'" y="'+y+'" fill="'+color+'" font-size="'+size+'" text-anchor="'+anchor+'">'+body+'</text>';
+const line=(x,y,X,Y,color='#dce5e9',dashed=false)=>'<path d="M'+x+' '+y+'L'+X+' '+Y+'" stroke="'+color+'" '+(dashed?'stroke-dasharray="5 4"':'')+'/>';
+const curve=(pts,col,width=2)=>'<polyline points="'+pts.map(p=>p.map(y=>y.toFixed(2)).join(',')).join(' ')+'" fill="none" stroke="'+col+'" stroke-linejoin="round" stroke-linecap="round" stroke-width="'+width+'"/>';
+let windowKey='Q4',chosen=new Set(['base','b50','d','dB']),tab='summary';
+function switchTab(id){
+ tab=id;document.querySelectorAll('.area').forEach(el=>el.hidden=el.id!==id);
+ document.querySelectorAll('#tabs button').forEach(el=>{el.classList.toggle('active',el.dataset.id===id);el.setAttribute('aria-pressed',String(el.dataset.id===id))});
+ if(id==='summary') show();if(id==='review'){drawCard();afterStop()}
+}
+document.querySelectorAll('#tabs button').forEach(el=>el.onclick=()=>switchTab(el.dataset.id));
+function show(){
+ const pack=db.curves[windowKey],values=pack.lines;
+ let shown=Object.keys(values).filter(k=>chosen.has(k));if(!shown.length){shown=['base'];chosen.add('base')}
+ $('period').innerHTML=Object.entries(periods).map(([k,title])=>'<button class="'+(k===windowKey?'active':'')+'" data-period="'+k+'">'+title+'</button>').join('');
+ $('period').querySelectorAll('button').forEach(b=>b.onclick=()=>{windowKey=b.dataset.period;show()});
+ $('keys').innerHTML=shown.map(k=>'<span class="leg">'+dot(k)+names[k]+' <b>'+fmt(values[k].cum)+'</b></span>').join('');
+ const summary=Object.entries(values).map(([k,x])=>['<label><input type="checkbox" data-key="'+k+'" '+(shown.includes(k)?'checked':'')+'>'+dot(k)+names[k]+'</label>',val(x.cum),fmt(x.dd),x.multi?'3계좌':(x.n+'건'+(x.pending?' · 진행 '+x.pending:'')),val(x.c10),val(x.c25)]);
+ $('book').innerHTML=table(['계좌를 눌러 비교','누적 수익','최대 낙폭','거래','편도 0.10%','편도 0.25%'],summary);
+ document.querySelectorAll('#book input').forEach(el=>{el.disabled=shown.length===1&&el.checked;el.onchange=()=>{const k=el.dataset.key;if(el.checked)chosen.add(k);else chosen.delete(k);show();$('book').querySelector('input[data-key="'+k+'"]').focus({preventScroll:true})}});
+ const root=$('equity'),w=Math.max(300,root.clientWidth),h=w<540?248:290,pad=37,n=pack.labels.length;
+ const points=shown.flatMap(k=>values[k].v),min=Math.min(...points),max=Math.max(...points);
+ const step=Math.max(5,Math.ceil((max-min)/5/5)*5),lo=Math.floor(min/step)*step,hi=Math.ceil(max/step)*step+step*.2;
+ const X=i=>pad+(w-pad-14)*i/(n-1),Y=v=>h-30-(h-47)*(v-lo)/(hi-lo);
+ let draw='';
+ for(let y=lo;y<=hi;y+=step){draw+=line(pad,Y(y),w-10,Y(y))+txt(pad-7,Y(y)+4,y,'end')}
+ const labels=Math.min(n,w<540?4:8);for(let j=0;j<labels;j++){let i=Math.round((n-1)*j/(labels-1));draw+=txt(X(i),h-6,pack.labels[i],j===labels-1?'end':'middle')}
+ draw+=line(pad,Y(100),w-10,Y(100),'#8497a6',true);
+ for(let k of shown){const v=values[k].v;draw+=curve(v.map((y,i)=>[X(i),Y(y)]),colors[k],2.5)+'<circle cx="'+X(n-1)+'" cy="'+Y(v[n-1])+'" r="3" fill="'+colors[k]+'"/>'}
+ root.innerHTML=svg(w,h,draw+'<line id="cursor" y1="5" y2="'+(h-30)+'" stroke="#617688" opacity="0"/>','선택한 모의 계좌의 날짜별 평가액')+'<div id="tooltip" hidden class="tip"></div>';
+ root.onpointermove=ev=>{const x=ev.clientX-root.getBoundingClientRect().left,i=Math.max(0,Math.min(n-1,Math.round((n-1)*(x-pad)/(w-pad-14))));
+ const tip=$('tooltip');tip.innerHTML='<b>'+pack.labels[i]+'</b>'+shown.map(k=>'<div>'+dot(k)+' '+names[k]+' &nbsp; '+values[k].v[i].toFixed(2)+'</div>').join('');
+ tip.hidden=false;tip.style.top='5px';tip.style.left=Math.max(0,Math.min(w-tip.offsetWidth,X(i)>w/2?X(i)-tip.offsetWidth-10:X(i)+10))+'px';
+ $('cursor').setAttribute('opacity','1');['x1','x2'].forEach(v=>$('cursor').setAttribute(v,X(i)))};
+ root.onpointerleave=()=>{$('tooltip').hidden=true;$('cursor').setAttribute('opacity','0')};
+}
+const cases={lag1:'1분 후 진입',lag5:'5분 후 진입',ask_tick:'당시 첫 매도호가',regular:'정규장 보호만',hybrid:'정규장 자동 + 장외 대응',manual:'한국 23시 55분에 종료'};
+opts('execution',cases);
+const remarks={lag1:'확정 신호 1분 뒤부터의 첫 유효 시가에 진입합니다. 장외에도 손절과 목표가 작동한다고 가정했습니다.',lag5:'체결을 늦추고 새 진입가에서 손절과 목표를 다시 정했습니다.',ask_tick:'당시 처음 보인 매도호가로 진입하고 가격 단위에 맞췄습니다. 매수 가능한 수량과 이후 매도 체결은 확인되지 않았습니다.',regular:'장외 진입은 유지하되 보호주문은 미국 정규장과 종가 경매에만 작동합니다. 반대 신호 청산은 기존 시간 규칙을 따릅니다.',hybrid:'정규장에는 보호주문이 작동하고, 장외에는 한국 주문 시간 안에서만 다음 분 시가로 대응합니다.',manual:'손절과 목표를 확인한 다음 분 시가로 종료하고, 자정 전 23시 55분에 남은 거래를 정리합니다.'};
+function stress(){
+ const map={base:'base',b50:'b50',r1:'r1',base_b50:'combine',wide:'wide',wide_b50:'top',always_stop:'valid',gemma_stop:'gem',small:'d',small_b50:'dB'};
+ const sc=$('execution').value;let rows=Object.keys(map).map(k=>{const line=db.costs.find(v=>v.group===k&&v.rule===sc),base=db.costs.find(v=>v.group===k&&v.rule==='lag1');return [names[map[k]],val(line.cum),fmt(line.mdd),fmt(base.cum),((line.cum-base.cum)*100).toFixed(2)+'%p']});
+ $('executionTable').innerHTML=table(['4분기 모의 계좌','선택 조건','최대 낙폭','기본 조건','차이'],rows);$('executionNote').textContent=remarks[sc];
+}
+$('execution').onchange=stress;
+const titles=['조기 청산','원래 손절 유지','손절 폭 확대'],codes=['EXIT','KEEP','WIDEN'],reasons={stop:'손절',target:'목표 도달',opposite:'반대 신호',early:'조기 청산',open:'평가', '':''};
+let answers=new Map(),card=0;
+function drawCard(){
+ const d=db.cards[card],v=d.known,open=answers.has(card),picked=answers.get(card);
+ $('count').textContent=(card+1)+' / '+db.cards.length;$('prev').disabled=card===0;$('next').disabled=card===db.cards.length-1;
+ $('facts').innerHTML=kv('현재 수익률',val(d.pnl))+kv('원래 손절선',fmt(-d.sl))+kv('보유 시간',v.Mins+'분')+kv('상승 / 하락 점수',v.L+' / '+v.S)+kv('4시간 추세',v.H>0?'상승':v.H<0?'하락':'중립');
+ const el=$('caseChart'),w=Math.max(el.clientWidth,280),h=w<530?245:283,pad=45,right=w-10,mid=pad+(right-pad)*(open?.38:.63);
+ const seen=d.before.map(v=>v[1]),levels=[0,-d.sl*100,...seen];if(open){levels.push(...d.after.map(v=>v[1]),...d.result.filter(x=>x!==null).map(y=>y*100))}
+ let lo=Math.min(...levels),hi=Math.max(...levels),gap=Math.max(.25,(hi-lo)*.12);lo-=gap;hi+=gap;
+ const X=i=>pad+i/Math.max(1,d.span)*(mid-pad),A=i=>mid+i/Math.max(1,d.post)*(right-mid),Y=y=>h-32-(y-lo)/(hi-lo)*(h-56);
+ let g='<rect x="'+mid+'" y="13" width="'+(right-mid)+'" height="'+(h-42)+'" rx="5" fill="'+(open?'#f0f6f6':'#edf1f4')+'"/>';
+ for(let i=0;i<5;i++){let y=lo+(hi-lo)*i/4;g+=line(pad,Y(y),right,Y(y))+txt(pad-5,Y(y)+4,(Math.abs(y)<.05?'0.0':y.toFixed(1))+'%','end','#526976',11)}
+ g+=line(pad,Y(0),right,Y(0),'#8597a3',true)+line(pad,Y(-d.sl*100),right,Y(-d.sl*100),'#b93645',true);
+ g+=curve(d.before.map(([x,y])=>[X(x),Y(y)]),'#2157ae',2.2);
+ if(d.buy>=0)g+='<circle cx="'+X(d.buy)+'" cy="'+Y(0)+'" r="3.5" fill="#143f75"/>'+txt(X(d.buy),Y(0)-8,'진입','middle','#143f75',11);
+ g+=line(mid,15,mid,h-27,'#567887',true)+txt(mid,11,'판단 시점','middle','#25414d',12);
+ g+=txt(pad,h-6,d.span+'분 전')+txt(mid,h-6,'현재','middle');
+ if(open){g+=curve(d.after.map(([x,y])=>[A(x),Y(y)]),'#008673',2.2)+txt(right,h-6,d.post+'분 뒤','end')}
+ else{g+=txt((mid+right)/2,h/2,'판단 후 공개','middle','#516776',w<520?11:14)}
+ el.innerHTML=svg(w,h,g,'진입가 대비 분봉 종가 수익률. 붉은 점선은 원래 손절선입니다.');
+ const detail=['1분 뒤 시가','1.5 ATR','3 ATR'];
+ $('actionButtons').innerHTML=titles.map((t,i)=>'<button data-answer="'+i+'" class="'+(picked===i?'active':'')+'">'+t+(open?'<strong>'+fmt(d.result[i])+'</strong><span>'+(d.result[i]===null?'변경 불가':reasons[d.why[i]]+' · '+d.finish[i].slice(5))+'</span>':'<span>'+detail[i]+'</span>')+'</button>').join('');
+ $('actionButtons').querySelectorAll('button').forEach(b=>{b.onclick=()=>{if(!open){answers.set(card,Number(b.dataset.answer));drawCard()}};if(open)b.setAttribute('aria-disabled','true')});
+ $('answer').innerHTML=open?'<div class="note"><b>'+d.opening+' 진입 · '+d.warning+' 판단</b><br>'+(d.ready?'나의 선택은 '+titles[picked]+'입니다. 같은 거래에서 원래 청산과의 차이는 '+((d.result[picked]-d.result[1])*100).toFixed(2)+'%p입니다.':'판단을 기다리는 동안 기존 규칙이 끝나 선택을 반영할 수 없었습니다.')+'<br>대화 모델과 Gemma의 선택은 각각 ‘'+titles[codes.indexOf(d.chat)]+'’, ‘'+titles[codes.indexOf(d.gemma)]+'’입니다.</div>':'<p class="hint">붉은 점선은 원래 손절선입니다. 가격은 분봉 종가로 표시해 분 안에 목표나 손절선을 건드린 경로와 다를 수 있습니다.</p>';
+ const effective=[...answers.entries()].filter(([i])=>db.cards[i].ready);
+ const changes=effective.map(([i,a])=>db.cards[i].result[a]-db.cards[i].result[1]);
+ $('progress').textContent=answers.size+'건 공개 · 반영 가능 '+effective.length+'건 · 원본보다 개선 '+changes.filter(x=>x>1e-8).length+'건 · 악화 '+changes.filter(x=>x< -1e-8).length+'건';
+ $('nextBlind').disabled=answers.size===db.cards.length;
+}
+$('prev').onclick=()=>{card--;drawCard()};$('next').onclick=()=>{card++;drawCard()};$('nextBlind').onclick=()=>{for(let i=1;i<=db.cards.length;i++){let j=(card+i)%db.cards.length;if(!answers.has(j)){card=j;break}}drawCard()};
+$('clearAnswers').onclick=()=>{card=0;answers.clear();drawCard()};
+
+function afterStop(){
+ const x=db.stops.find(v=>v.start===$('stopPick').value),el=$('path');
+ if(!x){el.innerHTML='';$('pathInfo').innerHTML='';return}
+ if(tab!=='review')return;
+ const w=Math.max(275,el.clientWidth),h=248,margin=48;
+ const pts=x.history.map(k=>k[1]).concat([0,100*x.actual,100*x.off,100*x.wide]);
+ const lo=Math.min(...pts),hi=Math.max(...pts);
+ const X=a=>margin+(w-margin-18)*a/Math.max(x.duration,1),Y=y=>h-36-(h-71)*(y-lo)/(hi-lo);
+ let g='';
+ for(let i=0;i<5;i++){const y=lo+(hi-lo)*i/4;g+=line(margin,Y(y),w-12,Y(y))+txt(margin-5,Y(y)+4,y.toFixed(1)+'%','end','#526976',11)}
+ g+=line(margin,Y(0),w-12,Y(0),'#729295',true);
+ g+=curve(x.history.map(([a,y])=>[X(a),Y(y)]),'#17465b',1.9);
+ g+=line(X(x.elapsed),18,X(x.elapsed),h-26,'#b83342',true)+txt(Math.max(70,Math.min(w-35,X(x.elapsed))),13,'원본 손절','middle','#b83342');
+ for(const [a,v,c] of [[x.duration,x.off,'#006858'],[x.wtime,x.wide,'#2157ae'],[x.elapsed,x.actual,'#b83342']])g+='<circle cx="'+X(a)+'" cy="'+Y(v*100)+'" r="4" fill="'+c+'" stroke="white" stroke-width="1"/>';
+ g+=txt(margin,h-6,'진입')+txt(w-12,h-6,x.duration+'분 뒤','end');
+ el.innerHTML=svg(w,h,g,'원래 손절과 대안 청산 전까지의 실제 분봉 종가 변화');
+ $('pathInfo').innerHTML='<b>'+x.start+' 진입 · $'+x.paid.toFixed(3)+'</b><br>원본 '+val(x.actual)+' · 손절 3 ATR '+val(x.wide)+' · 손절 해제 '+val(x.off)+' ('+reasons[x.off_why]+', '+x.off_end+')<br>'+(x.recovered?'손절 뒤 처음 본전에 닿은 시각은 '+x.first_recovery+'입니다.':'대체 청산까지 본전을 회복하지 못했습니다.')+' 손절 다음 분부터 대체 청산 구간의 분봉 저가는 진입가 대비 '+fmt(x.trough)+'였습니다.';
+}
+$('stopPick').onchange=afterStop;
+function stopTable(){
+ const per=$('stopPeriod').value,k=$('stopKind').value,filter={all:x=>true,target:x=>x.off_why==='target',saved:x=>x.off<x.actual,back:x=>x.recovered&&x.off<0};
+ const list=db.stops.filter(x=>(per==='H2'||x.period===per)&&filter[k](x)).reverse();
+ const ok=list.filter(x=>x.off>x.actual).length,help=list.filter(x=>x.off<x.actual).length;
+ $('stopInfo').textContent=list.length+'건 중 계속 보유가 유리했던 경우 '+ok+'건, 원래 손절이 유리했던 경우 '+help+'건입니다. ‘본전 회복’은 손절 다음 분부터 대체 청산까지 고가가 진입가 이상이었던 경우입니다.';
+ $('stopRows').innerHTML=table(['진입 시각','손절 시각','원본','3 ATR','손절 해제','대체 청산','본전 회복','4시간 뒤'],list.map(x=>['<button style="padding:2px 7px;font-size:13px" data-deal="'+x.start+'">'+x.start.slice(5)+'</button>',x.finish.slice(5),val(x.actual),val(x.wide),val(x.off),reasons[x.off_why],x.recovered?'예':'아니요',val(x.after240)]));
+ const sel=$('stopPick');sel.innerHTML=list.map(x=>'<option value="'+x.start+'">'+x.start+' 진입</option>').join('');
+ const focus=list.find(x=>x.start==='2026-11-23 21:16');
+ if(focus)sel.value=focus.start;
+ sel.disabled=!list.length;
+ $('stopRows').querySelectorAll('button').forEach(b=>b.onclick=()=>{sel.value=b.dataset.deal;afterStop();$('path').scrollIntoView({block:'center'})});
+ afterStop();
+}
+$('stopPeriod').onchange=$('stopKind').onchange=stopTable;
+const labels={chat:'대화 모델',gemma:'Gemma 3 4B',logit:'과거 정답으로 학습',score:'상승·하락 점수 비교',hour:'직전 한 시간 방향'};
+opts('dayModel',labels);
+function decision(p){return p>=55?'상승':p<=45?'하락':'대기'}
+function dayTable(){
+ const key=$('dayModel').value,per=$('dayPeriod').value,rows=db.daily.filter(x=>per==='H2'||per===x.period||(per==='M12'&&x.start.startsWith('2026-12'))).reverse();
+ const met=db.direction.find(x=>x.model===key&&x.window===per);
+ const account=rows.reduce((v,x)=>v*(x[key]>=55?1+x.ret:1),1)-1;
+ $('dayStats').innerHTML=kv('유효 예측',rows.length+'일')+kv('방향 적중',met.right+' / '+met.made)+kv('대기',met.neutral+'일')+kv('상승 판단',met.up+'일')+kv('상승일만 보유',val(account));
+ $('dayVerdict').textContent='실제로 오른 날은 '+met.positive+'일입니다. 상승으로 본 날 중 '+met.up_ok+'일이 올랐고, 하락으로 본 '+met.down+'일 중 '+met.down_ok+'일이 내렸습니다. 상승 판단일에만 보유했다면 '+met.missed+'번의 상승을 놓치고 '+met.avoided+'번의 하락을 피했습니다.';
+ $('dayRows').innerHTML=table(['진입 가능 시각','예측','방향 점수','실제 개장까지','결과','매수 가정가','개장 시가','종가까지 참고'],rows.map(x=>{const p=x[key],t=decision(p);return [x.start,t,Math.round(p)+'%',val(x.ret),t==='대기'?'—':(p>=55&&x.ret>0||p<=45&&x.ret<0)?'적중':'빗나감',x.paid.toFixed(3),x.sold.toFixed(3),val(x.rth)]}));
+}
+$('dayPeriod').onchange=$('dayModel').onchange=dayTable;
+if(db.extra){
+ const t=db.extra.filter(x=>x.prospective&&x.end_et.endsWith('09:30')&&Object.keys(labels).includes(x.model));
+ $('extra').hidden=false;$('extra').innerHTML='<h2>12월 14일 별도 확인</h2><p class="sub">오후 2시에 잘라 본 정보로 예측을 저장한 뒤, 오후 5시부터 밤 11시 30분까지 처음 나온 가격을 확인했습니다. 위 과거 표에 합치지 않았습니다.</p><div class="scroll">'+table(['방법','예상','실제 등락','결과'],t.map(x=>[labels[x.model],decision(x.up),val(x.actual),x.correct===null?'대기':x.correct?'적중':'빗나감']))+'</div>';
+}
+const categories={weight:'① 다섯 항목 배점',threshold:'② 돌파 기준점',atr:'③ 손절과 목표',overlap:'④ 기존 지표와 동시성',candle:'⑤ 저항·캔들',joint:'여러 요소의 조합',all:'전체 중복 제거'};
+$('pool').innerHTML=table(['변경한 항목','설정 수','선발 때 3분기','고정 4분기','매월 4분기','사후 최고','원본 초과 수'],db.groups.filter(x=>x.group in categories).map(x=>[categories[x.group],x.configs.toLocaleString(),val(x.fixed_train),val(x.fixed),val(db.moving[x.group]),val(x.best),x.above]));
+let resize;window.addEventListener('resize',()=>{clearTimeout(resize);resize=setTimeout(()=>{if(tab==='summary')show();if(tab==='review'){drawCard();afterStop()}},110)});
+stress();stopTable();dayTable();switchTab('summary');
+</script></body></html>
