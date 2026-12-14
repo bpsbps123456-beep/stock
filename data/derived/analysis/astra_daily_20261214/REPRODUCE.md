@@ -4,7 +4,7 @@
 
 ## 준비
 
-- 저장소 루트에서 실행한다. 검산 당시 Python 3.14.11, NumPy 2.4.2, pandas 3.0.2, PyArrow 25.0.0, requests 2.32.5 환경을 썼다. [앞선 실험의 점수·분봉 모듈](../astra_20261214/)과 [기존 SOXS 체결 연구](../soxs_execution_20261212/)도 같은 버전으로 필요하다.
+- 저장소 루트에서 실행한다. 검산 당시 Python 3.14.11, NumPy 2.4.2, pandas 3.0.2, PyArrow 25.0.0, requests 2.32.5 환경을 썼다. [앞선 실험의 점수·분봉 모듈](../astra_20261214/)과 [기존 SOXS 체결 연구](../soxs_execution_20261212/), [v3 신호 원장과 관련 모듈](../soxs_b50_july_20261214/)도 같은 버전으로 필요하다.
 - 분봉 중 [SOXS·SOXL 기본 캐시](../soxs_minute_run_20261211/cache/)의 `m1_SOXS.parquet`, `m1_SOXL.parquet`와 [SOXS 추가 캐시](../soxs_early_low_hold_20261211/cache/)의 `m1_SOXS_delta.parquet`는 용량 때문에 Git에 없다. 해당 원본이 없으면 해시와 일치하는 자료가 있는 PC에서 실행해야 한다. [검산 결과](checks.json), CSV와 [복기 화면](review.html)은 이 파일 없이 읽을 수 있다.
 - 원자료와 기존 기록은 유지한다. 공통 `gbrc/manifest.py`가 파일별 크기와 SHA256을 검증한다. 원자료가 바뀌면 다른 실험이다. 저장한 전망과 질문은 고정 입력이다. 이번 대화에서 직접 남긴 익명 판단은 [날짜별](chat_daily.csv)·[경보별](warning_chat.csv) 파일에 있고 로컬 모델의 이름·체크섬·질문은 [일별](prompt.json)·[위험](warning_prompt.json)·[폭](risk_prompt.json) 파일에 있다. 답변을 다시 생성하거나 모델을 설치할 필요가 없다.
 - 아래 순서에서는 저장한 예측과 가격을 읽는다. 12월 14일의 원본 시세는 별도 확정 뒤에만 재현한다. 시세 파일과 해시 목록을 지우지 않는다. 외부 가격 수집은 목록이 없을 때에만 최초 수행하도록 설계했다. Alpaca 계정의 주문 기능은 사용하지 않는다.
@@ -40,6 +40,7 @@ Invoke-AstraStudy forecasts lock
 foreach ($task in 'stops','grade','combined','placebo','stress','adapting','danger','sensitivity','learn') {
     Invoke-AstraStudy $task
 }
+Invoke-AstraStudy current
 if (Test-Path -LiteralPath "$d/bid_manifest.json") { Invoke-AstraStudy bid_replay }
 if (Test-Path -LiteralPath "$d/open_manifest.json") { Invoke-AstraStudy holdout open }
 if (Test-Path -LiteralPath "$d/finish_manifest.json") { Invoke-AstraStudy holdout finish }
@@ -60,6 +61,7 @@ py -m unittest
 | [adapt_selection](adapt_selection.csv) · [mean_lookback](mean_lookback.csv) · [lookback_timing](lookback_timing.csv) | 학습 종료 시각과 적용 시각, 동액 평균, 날짜 재배열 |
 | [stress](stress.csv) · [overlap](overlap.csv) | 체결 조건 민감도, 같은 신호와 같은 자본을 구별한 결합 |
 | [bias](bias.json) · [bias_extra](bias_extra.json) · [bias_followup](bias_followup.json) | 기간을 여덟 묶음으로 나눈 과적합 검산, 유효 시행 수와 DSR |
+| [current](current.csv) · [current_ledger](current_ledger.csv) · [current_manifest](current_manifest.json) | 12월 14일 버전인 쉬었다 간다 v3와 결합한 별도 대조 |
 | [holdout_plan](holdout_plan.json) | 과거 검증과 섞지 않을 새 하루의 시작·종료와 설정 |
 
 - `t`, `entry`, `exit`, `plan`, `cutoff`, `last_label`은 UTC 나노초다. `plan`은 신호가 알려진 시각, `entry`는 체결 가정 시각이다. 문자열 시각은 `_et`·`et` 또는 선발표의 `when`·`asof` 등을 제외하면 한국시간으로 기재했다. 일별 `up`과 모델별 예측값은 0~100점이다.

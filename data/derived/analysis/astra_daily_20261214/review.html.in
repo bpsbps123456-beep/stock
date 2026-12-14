@@ -20,7 +20,7 @@ nav{background:white;box-shadow:0 1px 0 var(--line)}.tabs{gap:28px;overflow:auto
 </div>
 <div class="card"><div class="row"><h2>원금 100의 변화</h2><div class="switch" id="period"></div></div><div class="legend" id="keys"></div>
 <div class="chart" id="equity"></div>
-<div class="fine">동부시간 20시 평가 · 선 위에 포인터를 올리면 날짜별 금액을 볼 수 있습니다. 아래 표에서 비교할 계좌를 선택하세요.</div>
+<div class="fine">동부시간 20시 평가 · 선 위에 포인터를 올리면 날짜별 금액을 볼 수 있습니다. 아래 표에서 비교할 계좌를 선택하세요. 쉬었다 간다 v3는 SOXX 60분 하락 조건과 시간별 손절 8·6·4%를 적용합니다. 구판은 12월 12일 비교 기준입니다.</div>
 <div class="scroll" id="book"></div>
 <span class="hint">각 기간에 새로 진입한 거래 기준입니다. 최대 낙폭은 보유 중 1분 종가와 청산가로 계산합니다. 별표는 20·40·60일을 따로 쓴 세 계좌의 동액 평균입니다.</span>
 <div class="note warn">4분기는 10월 1일~12월 11일입니다. 손절 3 ATR은 4분기 성적을 본 뒤 눈에 띈 설정입니다. 3분기에는 −19.04%였습니다. 수익률은 실현 가능한 매매 수익을 보장하지 않습니다.</div></div>
@@ -51,7 +51,7 @@ nav{background:white;box-shadow:0 1px 0 var(--line)}.tabs{gap:28px;overflow:auto
 <div class="panel"><h3>기준과 시간</h3><p>원본은 다섯 항목에 각 20점을 주고 70점 돌파를 봅니다. 직전 확정 4시간 추세를 사용하고 신호를 1분 늦춰 한국 08시부터 자정 전까지 한 번에 한 거래만 진입합니다. 반대 신호는 주문 가능한 첫 시각에 처리합니다.</p></div>
 <div class="panel"><h3>손절 거리와 목표</h3><p>ATR은 최근 가격이 움직인 폭을 나타냅니다. 원본은 손절 1.5배, 이익 목표 4.5배입니다. 3배 실험은 목표를 원래 자리에 두고 손절선만 두 배 멀리 둡니다. 진입 다음 분부터 장외에도 보호주문이 작동한다는 가정이 결과에 크게 작용했습니다.</p></div>
 <div class="panel"><h3>하루 한 번과 경보 시점</h3><p>시각을 정해 하루 한 번 방향을 본 경우와 한국 날짜별 첫 0.75 ATR 하락 때만 다시 판단한 경우를 따로 셌습니다. 대화 모델은 익명 수치표를 보고 답했고, Gemma 3 4B는 PC에서 각 자료를 독립적으로 읽었습니다. 깃허브 제작자가 운용한 AI의 실적은 알 수 없습니다.</p></div>
-<div class="panel"><h3>기존 지표와 혼합</h3><p>‘쉬었다 간다’와 Astra의 독립 계좌에서 발생한 신호 중 한 계좌가 비어 있을 때 먼저 온 신호를 받았습니다. 같은 시각이면 기존 지표가 우선합니다. 수익률 두 개를 더하지 않았습니다.</p></div>
+<div class="panel"><h3>기존 지표와 혼합</h3><p>‘쉬었다 간다’와 Astra의 독립 계좌에서 발생한 신호 중 한 계좌가 비어 있을 때 먼저 온 신호를 받았습니다. 같은 시각이면 기존 지표가 우선합니다. v3는 12월 14일 추가 검증에서 별도로 비교했습니다. 4분기 3 ATR와 v3를 결합했을 때 장외 보호주문을 빼면 수익이 +374.78%에서 +16.25%로 바뀝니다.</p></div>
 <div class="panel"><h3>검산 자료</h3><div class="rest"><a href="report.md">전체 보고서</a><a href="daily_outcomes.csv">일별 예측 원장</a><a href="stop_decisions.csv">손절 원장</a><a href="warning_outcomes.csv">위험 경보 원장</a><a href="checks.json">검증 결과</a><a href="bid_accounts.csv">청산 호가 대조</a><a href="learn_accounts.csv">경보별 학습</a></div></div></div>
 </section></main>
 <footer class="wrap">GBRC · SOXS 연구 기록 &nbsp; / &nbsp; 입력 e0dd0a7cc7ad &nbsp; / &nbsp; 달러 전액 복리 · 과거 모의 재생 · 외부 통신 없음</footer>
@@ -64,8 +64,8 @@ const val=(v,n=2)=>'<b class="'+(v>0?'pos':v<0?'neg':'')+'">'+fmt(v,n)+'</b>';
 const table=(labels,lines)=>'<table><thead><tr>'+labels.map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+lines.map(r=>'<tr>'+r.map(t=>'<td>'+t+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
 const kv=(label,info)=>'<div class="kv"><span>'+label+'</span><b>'+info+'</b></div>';
 const opts=(id,map)=>$(id).innerHTML=Object.entries(map).map(([key,v])=>'<option value="'+key+'">'+v+'</option>').join('');
-const names={base:'Astra 원본',b50:'쉬었다 간다',r1:'R1',wide:'손절 3 ATR',d:'매일 세 폭 중 선택 *',dB:'매일 선택 + 쉬었다 간다 *',combine:'원본 + 쉬었다 간다',top:'3 ATR + 쉬었다 간다',risk:'첫 경보 · 대화 모델',atRisk:'첫 경보 · 모두 확대',gem:'매일 Gemma로 손절 조절',chat:'매일 대화 모델로 손절 조절',valid:'판단 가능일 전부 3 ATR',fixed:'3분기 1위 설정',move:'매월 직전 두 달 1위',off:'손절 해제',ridge:'첫 경보 · 지표 학습',mean:'첫 경보 · 과거 평균'};
-const palette=['#153c52','#1465ce','#944cb8','#d45524','#397b32','#008372','#6b4e36','#c22859','#c18200','#6a4eac','#127886','#819126','#005dac','#8a6d54','#994237','#777e88','#185339','#412f9b'];
+const names={base:'Astra 원본',b50:'쉬었다 간다 구판',r1:'R1',wide:'손절 3 ATR',d:'매일 세 폭 중 선택 *',dB:'매일 선택 + 구판 *',combine:'원본 + 구판',top:'3 ATR + 구판',risk:'첫 경보 · 대화 모델',atRisk:'첫 경보 · 모두 확대',gem:'매일 Gemma로 손절 조절',chat:'매일 대화 모델로 손절 조절',valid:'판단 가능일 전부 3 ATR',fixed:'3분기 1위 설정',move:'매월 직전 두 달 1위',off:'손절 해제',ridge:'첫 경보 · 지표 학습',mean:'첫 경보 · 과거 평균',v3:'쉬었다 간다 v3',vbase:'원본 + v3',v125:'1.25 ATR + v3',vwide:'3 ATR + v3',vd:'매일 선택 + v3 *',sl125:'손절 1.25 ATR'};
+const palette=['#153c52','#1465ce','#944cb8','#d45524','#397b32','#008372','#6b4e36','#c22859','#c18200','#6a4eac','#127886','#819126','#005dac','#8a6d54','#994237','#777e88','#185339','#412f9b','#437475','#763871','#527620','#a74b08','#9a3563','#8a6608'];
 const colors=Object.fromEntries(Object.keys(names).map((k,i)=>[k,palette[i]]));
 const dot=k=>'<span class="dot" style="background:'+colors[k]+'"></span>';
 const periods={Q4:'4분기',M12:'12월', 'Nov+':'11월부터',Q3:'3분기',H2:'전체'};
@@ -73,7 +73,7 @@ const svg=(w,h,str,title)=>'<svg role="img" aria-label="'+title+'" viewBox="0 0 
 const txt=(x,y,body,anchor='start',color='#536778',size=12)=>'<text x="'+x+'" y="'+y+'" fill="'+color+'" font-size="'+size+'" text-anchor="'+anchor+'">'+body+'</text>';
 const line=(x,y,X,Y,color='#dce5e9',dashed=false)=>'<path d="M'+x+' '+y+'L'+X+' '+Y+'" stroke="'+color+'" '+(dashed?'stroke-dasharray="5 4"':'')+'/>';
 const curve=(pts,col,width=2)=>'<polyline points="'+pts.map(p=>p.map(y=>y.toFixed(2)).join(',')).join(' ')+'" fill="none" stroke="'+col+'" stroke-linejoin="round" stroke-linecap="round" stroke-width="'+width+'"/>';
-let windowKey='Q4',chosen=new Set(['base','b50','d','dB']),tab='summary';
+let windowKey='Q4',chosen=new Set(['base','v3','vd','dB']),tab='summary';
 function switchTab(id){
  tab=id;document.querySelectorAll('.area').forEach(el=>el.hidden=el.id!==id);
  document.querySelectorAll('#tabs button').forEach(el=>{el.classList.toggle('active',el.dataset.id===id);el.setAttribute('aria-pressed',String(el.dataset.id===id))});
@@ -110,11 +110,11 @@ function show(){
 const cases={lag1:'1분 후 진입',lag5:'5분 후 진입',ask_tick:'당시 첫 매도호가',regular:'정규장 보호만',hybrid:'정규장 자동 + 장외 대응',manual:'한국 23시 55분에 종료'};
 if(db.costs.some(v=>v.rule==='confirmed')){cases.confirmed='양쪽 호가 확인';cases.next='호가 확인 · 손절 한 분 뒤'}
 opts('execution',cases);
-const remarks={lag1:'확정 신호 1분 뒤부터의 첫 유효 시가에 진입합니다. 장외에도 손절과 목표가 작동한다고 가정했습니다.',lag5:'체결을 늦추고 새 진입가에서 손절과 목표를 다시 정했습니다.',ask_tick:'당시 처음 보인 매도호가로 진입하고 가격 단위에 맞췄습니다. 매수 가능한 수량과 이후 매도 체결은 확인되지 않았습니다.',regular:'장외 진입은 유지하되 보호주문은 미국 정규장과 종가 경매에만 작동합니다. 반대 신호 청산은 기존 시간 규칙을 따릅니다.',hybrid:'정규장에는 보호주문이 작동하고, 장외에는 한국 주문 시간 안에서만 다음 분 시가로 대응합니다.',manual:'손절과 목표를 확인한 다음 분 시가로 종료하고, 자정 전 23시 55분에 남은 거래를 정리합니다.'};
-remarks.confirmed='첫 매도호가로 사고, 목표와 손절 모두 같은 분에 실제 매수호가가 닿은 경우에만 반영합니다. 호가 수량과 주문 순서는 가정에 남습니다. R1은 이번 추가 점검에서 제외했습니다.';
-remarks.next='첫 매도호가로 진입합니다. 목표에는 같은 분 매수호가가 필요합니다. 손절선이 깨지면 다음 분 첫 매수호가로 청산합니다. R1은 제외했습니다.';
+const remarks={lag1:'확정 신호 1분 뒤부터의 첫 유효 시가에 진입합니다. 장외에도 손절과 목표가 작동한다고 가정했습니다.',lag5:'체결을 늦추고 새 진입가에서 손절과 목표를 다시 정했습니다.',ask_tick:'당시 처음 보인 매도호가로 진입하고 가격 단위에 맞췄습니다. 매수 가능한 수량과 이후 매도 체결은 확인되지 않았습니다.',regular:'장외 진입은 유지하되 보호주문은 미국 정규장에만 작동합니다. 반대 신호 청산은 기존 시간 규칙을 따릅니다.',hybrid:'정규장에는 보호주문이 작동하고, 장외에는 한국 주문 시간 안에서만 다음 분 시가로 대응합니다.',manual:'손절과 목표를 확인한 다음 분 시가로 종료하고, 자정 전 23시 55분에 남은 거래를 정리합니다.'};
+remarks.confirmed='첫 매도호가로 사고, 목표와 손절 모두 같은 분에 실제 매수호가가 닿은 경우에만 반영합니다. 호가 수량과 주문 순서는 가정에 남습니다. R1과 v3는 호가 점검에서 제외했습니다.';
+remarks.next='첫 매도호가로 진입합니다. 목표에는 같은 분 매수호가가 필요합니다. 손절선이 깨지면 다음 분 첫 매수호가로 청산합니다. R1과 v3는 호가 점검에서 제외했습니다.';
 function stress(){
- const map={base:'base',b50:'b50',r1:'r1',base_b50:'combine',wide:'wide',wide_b50:'top',always_stop:'valid',gemma_stop:'gem',small:'d',small_b50:'dB'};
+ const map={base:'base',b50:'b50',r1:'r1',base_b50:'combine',wide:'wide',wide_b50:'top',always_stop:'valid',gemma_stop:'gem',small:'d',small_b50:'dB',v3:'v3',vbase:'vbase',v125:'v125',vwide:'vwide',vd:'vd',sl125:'sl125',chat_stop:'chat',warn_chat:'risk',warn_WIDEN:'atRisk'};
  const sc=$('execution').value;let rows=Object.keys(map).filter(k=>db.costs.some(v=>v.group===k&&v.rule===sc)).map(k=>{const line=db.costs.find(v=>v.group===k&&v.rule===sc),base=db.costs.find(v=>v.group===k&&v.rule==='lag1');return [names[map[k]],val(line.cum),fmt(line.mdd),fmt(base.cum),((line.cum-base.cum)*100).toFixed(2)+'%p']});
  $('executionTable').innerHTML=table(['4분기 모의 계좌','선택 조건','최대 낙폭','기본 조건','차이'],rows);$('executionNote').textContent=remarks[sc];
 }

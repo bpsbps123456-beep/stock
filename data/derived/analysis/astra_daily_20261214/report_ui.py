@@ -30,6 +30,7 @@ def curves(e):
     learned = ledger("learn_ledger")
     ai = ledger("ai_ledger")
     a = ledger("adapt_ledger")
+    v3 = ledger("current_ledger")
     o = ledger("forward_ledger")
     pair = prior.references(e.m)["lag1"]
     mix = [join([x for x in pair["b50"] if x.plan >= OCT], a[f"small_d{n}"]) for n in (20, 40, 60)]
@@ -38,6 +39,12 @@ def curves(e):
         "b50": [pair["b50"]],
         "r1": [pair["r1"]],
         "wide": [st["wide_lag1"]],
+        "sl125": [st["sl125_lag1"]],
+        "v3": [v3["lag1_v3"]],
+        "vbase": [v3["lag1_base"]],
+        "v125": [v3["lag1_sl125"]],
+        "vwide": [v3["lag1_wide"]],
+        "vd": [v3[f"lag1_d{n}"] for n in (20, 40, 60)],
         "d": [a[f"small_d{n}"] for n in (20, 40, 60)],
         "dB": mix,
         "combine": [st["base_b50_lag1"]],
@@ -64,7 +71,7 @@ def curves(e):
         at = (e.horizons[take] - c.t[0]) // MIN
         items = {}
         for name, paths in books.items():
-            if lo < OCT and name in ("d", "dB", "fixed", "move"):
+            if lo < OCT and name in ("d", "dB", "vd", "fixed", "move"):
                 continue
             clipped = [[x for x in book if lo <= x.entry < hi] for book in paths]
             path = c.portfolio(clipped)
@@ -212,7 +219,18 @@ def payload():
     d = d[
         (d.window == "Q4")
         & d.group.isin(
-            ["base", "b50", "r1", "base_b50", "wide", "wide_b50", "always_stop", "gemma_stop"]
+            [
+                "base",
+                "b50",
+                "r1",
+                "base_b50",
+                "sl125",
+                "wide",
+                "wide_b50",
+                "always_stop",
+                "gemma_stop",
+                "chat_stop",
+            ]
         )
     ]
     d = d[d.rule.isin(["lag1", "regular", "ask_tick", "lag5", "hybrid", "manual"])]
@@ -233,6 +251,17 @@ def payload():
     if (HERE / "bid_accounts.csv").exists():
         bids = read("bid_accounts.csv").query("window=='Q4'").rename(columns={"case": "rule"})
     review = read("learn_accounts.csv").query("window in ('Q4','M12','H2','Q3') and delay == 1")
+    decisions = review[(review.window == "Q4") & review.group.isin(("chat", "WIDEN"))].copy()
+    decisions["group"] = "warn_" + decisions["group"]
+    decisions["rule"] = "lag1"
+    versions = {"v3": "v3", "base": "vbase", "sl125": "v125", "wide": "vwide", "daily": "vd"}
+    added = read("current.csv")
+    added = added[added.rule.isin(versions)].rename(columns={"case": "rule_id", "rule": "group"})
+    added["group"] = added.group.map(versions)
+    for row in added[added.rule_id == "lag1"].itertuples():
+        line = w[row.window]["lines"][row.group]
+        assert abs(line["cum"] - row.cum) < 1e-9 and abs(line["dd"] - row.mdd) < 1e-9
+    added = added[added.window == "Q4"].rename(columns={"rule_id": "rule"})
     obj = dict(
         curves=w,
         cards=quiz(e),
@@ -245,7 +274,7 @@ def payload():
                 "period start finish paid actual wide wide_end off off_why off_end recovered first_recovery after240 peak trough history duration elapsed wtime".split()
             ]
         ),
-        costs=records(pd.concat([d[cols], avg[cols], bids[cols]])),
+        costs=records(pd.concat([d[cols], avg[cols], bids[cols], added[cols], decisions[cols]])),
         warnings=records(review),
         direction=records(scores),
         groups=records(read("selection.csv")),
