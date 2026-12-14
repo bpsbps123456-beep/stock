@@ -13,7 +13,7 @@ def rma(s, n):
     return seed.ewm(alpha=1 / n, adjust=False).mean().reindex(s.index)
 
 
-def features(b, scale=1, warm=None):
+def features(b, scale=1, warm=None, *, details=False):
     """Index by completed bar. bias refers to the preceding completed HTF candle."""
     o, h, low, c, v = [b[k] for k in "ohlcv"]
 
@@ -52,6 +52,8 @@ def features(b, scale=1, warm=None):
         ),
         index=c.index,
     )
+    if details:
+        res = res.assign(fast=f, mid=m, slow=s, rsi=rsi, adx=adx, hist=hist)
     for direction, key in [(1, "long"), (-1, "short")]:
         trend = (
             7 * ((f - m) * direction > 0)
@@ -62,7 +64,12 @@ def features(b, scale=1, warm=None):
         momentum += 5 * (hist * direction > 0) + 5 * (hist.diff() * direction > 0)
         strength = (10 + 10 * (adx >= 20)) * ((plus - minus) * direction > 0)
         volume = (6 + 6 * (rv >= 1) + 8 * (rv >= 1.5)) * ((c - o) * direction > 0)
-        res[key] = trend + momentum + strength + volume + 10 + 10 * b.bias * direction
+        htf = 10 + 10 * b.bias * direction
+        parts = [trend, momentum, strength, volume, htf]
+        res[key] = sum(parts)
+        if details:
+            for label, part in zip(("trend", "momentum", "strength", "volume", "htf"), parts):
+                res[key + "_" + label] = part
         contrary = ((c - s) * direction < 0) & (s.diff(length(5)) * direction < 0) & (adx >= 20)
         res[key + "_ok"] = ~contrary & (rank < 90)
     return res
