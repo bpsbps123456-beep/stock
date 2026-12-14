@@ -1,0 +1,34 @@
+{
+  "model": "gemma3:4b",
+  "digest": "68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7",
+  "question": "Assess stop risk over the next 24 hours using ONLY this anonymous snapshot at exchange midnight. Closed 15-minute bars. If a NEW long entry occurs, will the normal protective distance be too tight, appropriate or too wide? The target stays fixed at +4.5 times 15-minute ATR; a bearish score crossing also closes the trade. The normal stop is -1.5 ATR. Repeated wicks rejected near support can imply that price will first dip below that stop and then recover. Persistent downtrends can turn a dip into a much larger loss. Balance both and use ordinary risk when uncertain.\nChoose exactly one action: WIDEN to -3 ATR if a temporary whipsaw is relatively more likely, KEEP at -1.5 ATR if ambiguous, TIGHTEN to -0.75 ATR if a persistent adverse move is relatively more likely. This is not a direction prediction. Do not assume a trade will take place. Scores are bullish then bearish. Signed distances are (level/price - 1) as percentages. HTF is the previous four-hour trend (+1 rising, -1 falling). Candle tuples are percent return, signed body, location, upper wick (these three as percentages of full range) and relative volume, oldest first. Return a single action and the most important factor.",
+  "format": {
+    "type": "object",
+    "properties": {
+      "factor": {
+        "type": "string",
+        "enum": [
+          "chop",
+          "trend",
+          "rejection",
+          "exhaustion",
+          "unclear"
+        ]
+      },
+      "action": {
+        "type": "string",
+        "enum": [
+          "TIGHTEN",
+          "KEEP",
+          "WIDEN"
+        ]
+      }
+    },
+    "required": [
+      "factor",
+      "action"
+    ],
+    "additionalProperties": false
+  },
+  "temperature": 0
+}
