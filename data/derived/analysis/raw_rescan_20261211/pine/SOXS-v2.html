@@ -81,23 +81,23 @@ footer{margin-top:22px;font-size:13px;color:var(--sub)}
     <span>TradingView · Pine v6</span>
   </header>
   <div class="head">
-    <div><h1>SOXS 지표 5개</h1><p class="intro">지표를 고른 뒤 코드를 복사해 Pine 편집기에 하나씩 붙여 넣으세요. 다섯 표는 같은 줄 순서와 ① 관망 ② 감시 ③ 진입 대기 ④ 보유 단계를 씁니다.</p></div>
+    <div><h1>SOXS 지표 5개</h1><p class="intro">지표를 고른 뒤 코드를 복사해 Pine 편집기에 하나씩 붙여 넣으세요. 다섯 표는 같은 줄 순서와 ① 관망 ② 감시 ③ 매수 대기 ④ 보유 단계를 씁니다.</p></div>
     <div class="tagrow" aria-label="공통 차트 설정"><span>SOXS 표준 캔들</span><span>1분봉</span><span>23시간 세션</span></div>
   </div>
   <noscript><p class="noscript">이 페이지의 복사 기능은 자바스크립트가 필요합니다. 같은 폴더의 README.md에서 원본 파일도 열 수 있습니다.</p></noscript>
   <div class="layout">
     <nav aria-label="지표 선택">
       <button data-key="b50" data-file="soxs_rest_and_go_v3.pine" aria-pressed="true"><b>01</b><span>쉬었다 간다 v3<small>시간별 손절 8 → 6 → 4%</small></span></button>
-      <button data-key="r1" data-file="r1_soxs.pine" aria-pressed="false"><b>02</b><span>R1 SOXS<small>먼저 진입한 지표</small></span></button>
+      <button data-key="r1" data-file="r1_soxs.pine" aria-pressed="false"><b>02</b><span>R1 SOXS<small>먼저 매수한 지표</small></span></button>
       <button data-key="day" data-file="soxs_keeps_going.pine" aria-pressed="false"><b>03</b><span>오늘도 간다<small>시가 → 그날 종가</small></span></button>
-      <button data-key="gap" data-file="soxl_kimchi_gap.pine" aria-pressed="false"><b>04</b><span>프리장에 속지마<small>진입·청산 예고</small></span></button>
+      <button data-key="gap" data-file="soxl_kimchi_gap.pine" aria-pressed="false"><b>04</b><span>프리장에 속지마<small>매수·매도 예고</small></span></button>
       <button data-key="low" data-file="soxs_low_rebound.pine" aria-pressed="false"><b>05</b><span>안죽었다<small>저점 +7% 반등</small></span></button>
     </nav>
     <article aria-labelledby="heading">
       <div aria-live="polite"><p class="eyebrow" id="subtitle"></p><h2 id="heading"></h2></div>
       <p id="lead"></p>
-      <div id="ladder" role="group" aria-label="진입가 기준 손절선">
-        <div>진입 시<b>−8%</b></div><div>3시간 후<b>−6%</b></div><div>8시간 후<b>−4%</b></div>
+      <div id="ladder" role="group" aria-label="매수가 기준 손절선">
+        <div>매수 시<b>−8%</b></div><div>3시간 후<b>−6%</b></div><div>8시간 후<b>−4%</b></div>
       </div>
       <dl><dt>기본</dt><dd id="normal"></dd><dt>설정</dt><dd id="option"></dd><dt>확인</dt><dd id="caution"></dd></dl>
       <div class="actions">
@@ -115,7 +115,7 @@ footer{margin-top:22px;font-size:13px;color:var(--sub)}
     <div><h3><em>2</em>새 지표로 저장</h3>Pine 편집기에서 새 지표를 열고 기본 문구 전체를 지운 뒤 붙여 넣으세요. 저장하고 차트에 추가한 뒤 이전 버전은 숨기세요.</div>
     <div><h3><em>3</em>알림 확인</h3>알림이 필요하면 새 지표에서 <b>모든 alert() 함수 호출</b>을 선택하세요. 중복을 피하려면 기존 알림은 따로 중지하세요.</div>
   </section>
-  <footer>2026.12.14 · 기본 집계는 미국 동부 2026년 7월 1일 이후 차트에 실린 자료 기준입니다. 한국 시간 안은 08:00 이상 24:00 미만입니다. 진입·청산은 차트 가격으로 계산합니다. 증권사 계좌를 읽거나 주문을 보내지 않습니다.</footer>
+  <footer>2026.12.14 · 기본 집계는 미국 동부 2026년 7월 1일 이후 차트에 실린 자료 기준입니다. 한국 시간 안은 08:00 이상 24:00 미만입니다. 매수·매도는 차트 가격으로 계산합니다. 증권사 계좌를 읽거나 주문을 보내지 않습니다.</footer>
 </main>
 <!-- 아래 원문은 verify/check_v2.py --sync 를 실행하면 각 .pine 정본으로 갱신된다. -->
 <script type="text/plain" id="source-b50">//@version=6
@@ -347,7 +347,7 @@ marketName(int ts) =>
     hm < 240 or hm >= 1200 ? "야간" : hm < 570 ? "프리" : hm < end ? "정규" : "애프터"
 
 signalText(int ts, float px) =>
-    "SOXS 후보 " + kst(ts) + " · 기준 " + price(px) + " · 다음 1분봉 시가 대기(5분 미만, 진입 시간 안에서만)"
+    "SOXS 후보 " + kst(ts) + " · 기준 " + price(px) + " · 다음 1분봉 시가 대기(5분 미만, 매수 시간 안에서만)"
 
 appendMessage(string previous, string message) =>
     previous == "" ? message : previous + "\n" + message
@@ -453,12 +453,12 @@ if validChart and barstate.isconfirmed
             alertBuyPx := entryPx
             alertTargetPx := targetPx
             if showMarks
-                label.new(time, entryPx, "진입 " + price(entryPx) + "\nSOXX " + sxText(r60), xloc=xloc.bar_time, style=label.style_label_up,
+                label.new(time, entryPx, "매수 " + price(entryPx) + "\nSOXX " + sxText(r60), xloc=xloc.bar_time, style=label.style_label_up,
                      color=na(r60) ? color.gray : down ? color.teal : color.blue, textcolor=color.white, size=size.small,
                      tooltip=kst(time) + " 시가 · " + kst(t) + " 기록\n" + sxDetail(r60, from60, to60) +
                      "\n목표 " + price(targetPx) + (na(stopPx) ? " · 손절 꺼짐" : " · 손절 " + widthText(stopStep) + " " + price(stopPx)) +
                      (stopMode == TIMED ? "\n다음 변경 " + nextStepText(entryAt, stopStep, entryPx, deadlineAt) : ""))
-            messages := appendMessage(messages, "쉬었다 간다 | 진입 " + kst(time) + " 시가 " + price(entryPx) + " · 봉 확정 " + kst(t) +
+            messages := appendMessage(messages, "쉬었다 간다 | 매수 " + kst(time) + " 시가 " + price(entryPx) + " · 봉 확정 " + kst(t) +
                  " · " + sxDetail(r60, from60, to60) + " · 목표 " + price(targetPx) + (na(stopPx) ? " · 손절 없음" : " · 손절 " + widthText(stopStep) + " " + price(stopPx)) +
                  (stopMode == TIMED ? " · 다음 변경 " + nextStepText(entryAt, stopStep, entryPx, deadlineAt) : "") +
                  " · 기한 " + kst(deadlineAt) + " 종가 · " + (rthOnly ? "정규장만 감시" : "장외 포함 감시"))
@@ -491,7 +491,7 @@ if validChart and barstate.isconfirmed
         if changed and na(exitPx)
             stepEvent := true
             string stepText = "손절선 변경 " + widthText(stage) + " · " + price(stopPx)
-            string stepInfo = kst(time) + " 적용 · 진입 " + kst(entryAt) + " " + price(entryPx) + " · " + nextStepText(entryAt, stage, entryPx, deadlineAt)
+            string stepInfo = kst(time) + " 적용 · 매수 " + kst(entryAt) + " " + price(entryPx) + " · " + nextStepText(entryAt, stage, entryPx, deadlineAt)
             if showSteps
                 label.new(time, stopPx, "손절선 " + widthText(stage) + "\n" + price(stopPx), xloc=xloc.bar_time,
                      style=label.style_label_up, color=color.rgb(147, 79, 12), textcolor=color.white, size=size.small, tooltip=stepInfo)
@@ -514,10 +514,10 @@ if validChart and barstate.isconfirmed
         lastRet := r
         sellEvent := true
         if showMarks
-            label.new(exitLabelAt, exitPx, "청산 " + price(exitPx) + "\n" + reason + " " + percent(r, "0.0"), xloc=xloc.bar_time,
+            label.new(exitLabelAt, exitPx, "매도 " + price(exitPx) + "\n" + reason + " " + percent(r, "0.0"), xloc=xloc.bar_time,
                  style=label.style_label_down, color=color.new(r > 0 ? color.teal : color.red, 10), textcolor=color.white, size=size.small,
                  tooltip=kst(exitAt) + " · " + windowNote + (externalTouch ? "\n장외 가격 도달 · 실제 체결 미확인" : ""))
-        messages := appendMessage(messages, "쉬었다 간다 | 청산 " + kst(exitAt) + " · " + reason + " " + price(exitPx) + " · " + windowNote + " · " + percent(r) + (externalTouch ? " · 장외 체결 미확인" : ""))
+        messages := appendMessage(messages, "쉬었다 간다 | 매도 " + kst(exitAt) + " · " + reason + " " + price(exitPx) + " · " + windowNote + " · " + percent(r) + (externalTouch ? " · 장외 체결 미확인" : ""))
         entryPx := na
         entryAt := na
         stopPx := na
@@ -556,7 +556,7 @@ if validChart and barstate.isconfirmed
             if startAllowed and (not downOnly or (not na(preRet) and preRet < 0))
                 signalEvent := true
                 alertSignalPx := close
-                messages := appendMessage(messages, signalText(t, close) + " · 예고 시점 " + sxDetail(preRet, preFrom, preTo) + " · 진입 시 다시 확인")
+                messages := appendMessage(messages, signalText(t, close) + " · 예고 시점 " + sxDetail(preRet, preFrom, preTo) + " · 매수 시 다시 확인")
 
     // 한 봉에 매수·매도·예고가 겹쳐도 메시지를 한 번에 전달한다.
     if messages != ""
@@ -564,8 +564,8 @@ if validChart and barstate.isconfirmed
 
 alertcondition(stepEvent, "손절선 변경", "SOXS 쉬었다 간다 | 손절선 변경 {{plot(\"적용 손절선\")}}")
 alertcondition(externalTouch, "장외 목표·손절 도달", "SOXS 쉬었다 간다 | 장외 가격 도달 · 실제 체결 미확인")
-alertcondition(lossEvent, "평가손실 경고", "SOXS 쉬었다 간다 평가손실 기준 도달 · 미청산")
-alertcondition(signalEvent, "신호 (예고)", "SOXS 다음 1분봉 시가 대기 · 진입 시간 내 5분 미만 · 기준 {{plot(\"예고 기준가\")}}")
+alertcondition(lossEvent, "평가손실 경고", "SOXS 쉬었다 간다 평가손실 기준 도달 · 매도 전")
+alertcondition(signalEvent, "신호 (예고)", "SOXS 다음 1분봉 시가 대기 · 매수 시간 내 5분 미만 · 기준 {{plot(\"예고 기준가\")}}")
 alertcondition(buyEvent, "매수", "SOXS 매수 {{plot(\"매수 체결가\")}} · 목표 {{plot(\"매도 목표가\")}} · {{time}} UTC")
 alertcondition(sellEvent, "매도", "SOXS 매도 {{plot(\"매도 체결가\")}} · {{time}} UTC")
 plot(stopOnBar, "적용 손절선", display=display.none)
@@ -611,9 +611,10 @@ string panelTextSize = switch tableTextSize
     "보통" => size.normal
     => size.small
 // ───── 공통 상태 표 · SOXS 다섯 지표가 같은 줄과 같은 단계를 쓴다 (2026-12-14 사용자 요청) ─────
-// 줄 순서: 이름(시작일·청산 건수·승률) / 청산 누적 · 최대 낙폭 / 지금 / 매수가 · 손절 · 목표 / 일정 (한국) / 최근 청산 (한국).
-// 오른쪽 칸은 단계 ① 관망 ② 감시 ③ 진입 대기 ④ 보유다. 지금 단계만 색칠하고, 칸에 마우스를 올리면 이 지표의 조건이 나온다.
-// 누적과 최대 낙폭은 둘 다 청산한 거래만으로 센다. 보유 중 평가는 '지금' 줄에 따로 쓴다.
+// 줄 순서: 이름(시작일·매도 건수·승률) / 매도 누적 · 최대 낙폭 / 지금 / 매수가 · 손절 · 목표 / 일정 (한국) / 최근 매도 (한국).
+// 오른쪽 칸은 단계 ① 관망 ② 감시 ③ 매수 대기 ④ 보유다. 지금 단계만 색칠하고, 칸에 마우스를 올리면 이 지표의 조건이 나온다.
+// 누적과 최대 낙폭은 둘 다 매도한 거래만으로 센다. 보유 중이면 '지금' 줄에 그 거래 손익과 지금 팔면 누적을 따로 쓴다.
+// 화면 용어는 매수·매도로 통일한다(2026-12-14 사용자 결정). 입력 이름과 데이터 창 값 이름은 저장된 설정·알림 때문에 그대로 둔다.
 // 이 블록은 다섯 파일에서 글자까지 같아야 한다(verify/check_v2.py).
 uiPct(float r) =>
     na(r) ? "—" : (r >= 0 ? "+" : "") + str.tostring(r * 100, "0.0") + "%"
@@ -634,19 +635,19 @@ uiRule(string entry, string stop, float targetPct) =>
     entry + " · " + stop + " · " + (targetPct > 0 ? "+" + str.tostring(targetPct, "0.#") + "%" : "없음")
 
 uiHolding(float openRet, float marked) =>
-    "보유 " + uiPct(openRet) + " · 평가 누적 " + uiPct(marked - 1)
+    "보유 " + uiPct(openRet) + " · 지금 팔면 누적 " + uiPct(marked - 1)
 
 uiLast(int t, string why, float r) =>
     na(t) ? "아직 없음" : uiKst(t) + " · " + why + " " + uiPct(r)
 
 uiTable(table tb, string sz, string name, int fromT, int n, int w, float eq, float dd, int stage, array<string> tips, string nowText, color nowColor, string levels, string plan, string lastText) =>
     string head = str.format_time(fromT, "yyyy-MM-dd", "Asia/Seoul") + " 이후 " + str.tostring(n) + "건 · 승률 " + (n > 0 ? str.tostring(100.0 * w / n, "0") + "%" : "—")
-    array<string> keys = array.from(name, "청산 누적 · 최대 낙폭", "지금", "매수가 · 손절 · 목표", "일정 (한국)", "최근 청산 (한국)")
+    array<string> keys = array.from(name, "매도 누적 · 최대 낙폭", "지금", "매수가 · 손절 · 목표", "일정 (한국)", "최근 매도 (한국)")
     array<string> values = array.from(head, uiPct(eq - 1) + " · " + uiPct(dd), nowText, levels, plan, lastText)
     array<color> tones = array.from(color.white, eq >= 1 ? color.lime : color.red, nowColor, color.white, color.white, color.white)
-    array<string> steps = array.from("① 관망", "② 감시", "③ 진입 대기", "④ 보유")
+    array<string> steps = array.from("① 관망", "② 감시", "③ 매수 대기", "④ 보유")
     array<color> fills = array.from(color.gray, color.orange, color.blue, color.green)
-    string ddTip = "청산한 거래만 복리로 누적합니다. 최대 낙폭은 이 누적의 고점 대비 가장 큰 하락입니다. 보유 중 평가는 '지금' 줄에 있습니다."
+    string ddTip = "매도한 거래만 복리로 누적합니다. 최대 낙폭은 이 누적의 고점 대비 가장 큰 하락입니다. 보유 중 손익은 '지금' 줄에 있습니다."
     for r = 0 to 5
         string stepName = ""
         string stepTip = ""
@@ -666,13 +667,13 @@ if showTable and barstate.islast
     string riseInfo = na(rise5) ? "—" : percent(rise5, "0.0")
     string greenInfo = na(greenRun) ? "—" : str.tostring(greenRun) + "/" + str.tostring(greenNeed)
     string conditions = "1분 음봉 " + redInfo + " · 2분 5봉 " + riseInfo + " · 3분 양봉 " + greenInfo
-    string warning = not isOne ? "1분봉 필요" : not chart.is_standard ? "표준 봉 필요" : syminfo.ticker != "SOXS" ? "SOXS 차트 필요" : not validHours ? "진입 시간 확인" : year(time, ET) < 2025 or year(time, ET) > 2027 ? "기한 달력 범위 밖" : not seenExtended and syminfo.session == session.regular ? "정규장만 표시" : not seenNight ? "야간 봉 미확인" : ""
+    string warning = not isOne ? "1분봉 필요" : not chart.is_standard ? "표준 봉 필요" : syminfo.ticker != "SOXS" ? "SOXS 차트 필요" : not validHours ? "매수 시간 확인" : year(time, ET) < 2025 or year(time, ET) > 2027 ? "기한 달력 범위 밖" : not seenExtended and syminfo.session == session.regular ? "정규장만 표시" : not seenNight ? "야간 봉 미확인" : ""
     bool hoursNow = validHours and allowed(time)
     // 감시 = 3분 양봉과 2분 상승이 갖춰져 1분 음봉 두 개만 남은 때
     bool setupReady = not na(rise5) and math.sign(rise5 - risePct / 100) >= 0 and nz(greenRun) >= greenNeed
     int stage = holding ? 3 : not na(pendingAt) ? 2 : validChart and hoursNow and setupReady ? 1 : 0
     string hoursText = str.tostring(startHour, "00") + ":00~" + str.tostring(endHour, "00") + ":00"
-    string nowText = holding ? uiHolding(currentReturn, currentEquity) : stage == 2 ? "후보 · 다음 1분봉 시가" + (downOnly ? "에서 SOXX 60분 하락 확인" : "") : validChart and validHours and not hoursNow ? "한국 " + hoursText + " 밖 · 진입 안 함" : conditions
+    string nowText = holding ? uiHolding(currentReturn, currentEquity) : stage == 2 ? "후보 · 다음 1분봉 시가" + (downOnly ? "에서 SOXX 60분 하락 확인" : "") : validChart and validHours and not hoursNow ? "한국 " + hoursText + " 밖 · 매수 안 함" : conditions
     nowText += warning == "" ? "" : " · " + warning
     color nowColor = holding ? (currentReturn < 0 ? color.red : color.lime) : warning != "" ? color.orange : color.white
     string ladder = stopMode == TIMED ? "-" + str.tostring(stopPct, "0.#") + "→" + str.tostring(midPct, "0.#") + "→" + str.tostring(latePct, "0.#") + "%" : stopMode == FIXED ? uiStopPct(stopPct) : "없음"
@@ -683,12 +684,12 @@ if showTable and barstate.islast
     if holding and stopMode == TIMED and visibleStep < 2
         [stepAt, stepLevel] = nextStepAt(entryAt, visibleStep)
         stepText := stepAt < deadlineAt ? " → " + uiKst(stepAt) + " 손절 " + uiStopPct(widthFor(stepLevel)) : ""
-    string plan = holding ? "진입 " + uiKst(entryAt) + stepText + " → " + uiKst(deadlineAt) + " 종가" : stage == 2 ? "다음 1분봉 시가 진입 → " + closeText : hoursText + " 판정 → 다음 1분 시가 → " + closeText
+    string plan = holding ? "매수 " + uiKst(entryAt) + stepText + " → " + uiKst(deadlineAt) + " 종가" : stage == 2 ? "다음 1분봉 시가 매수 → " + closeText : hoursText + " 판정 → 다음 1분 시가 → " + closeText
     array<string> tips = array.from(
          "신호를 기다릴 조건이 아직 없습니다 · 한국 " + hoursText + " 안에서 3분 연속 양봉 " + str.tostring(greenNeed) + "개와 2분 5봉 +" + str.tostring(risePct, "0.0#") + "%가 갖춰지면 감시합니다.",
          "방아쇠 대기 · 1분 음봉이 2개 연속 나오면 신호입니다.",
-         "신호 다음 1분봉 시가에 진입합니다." + (downOnly ? " 그때 SOXX가 60분 전보다 낮아야 합니다." : ""),
-         "목표 +" + str.tostring(targetPct, "0.#") + "% · 손절 " + (stopMode == TIMED ? "-" + str.tostring(stopPct, "0.#") + "% → 3시간 후 -" + str.tostring(midPct, "0.#") + "% → 8시간 후 -" + str.tostring(latePct, "0.#") + "%" : ladder) + " · 둘 다 아니면 " + closeText + "에 청산합니다.")
+         "신호 다음 1분봉 시가에 매수합니다." + (downOnly ? " 그때 SOXX가 60분 전보다 낮아야 합니다." : ""),
+         "목표 +" + str.tostring(targetPct, "0.#") + "% · 손절 " + (stopMode == TIMED ? "-" + str.tostring(stopPct, "0.#") + "% → 3시간 후 -" + str.tostring(midPct, "0.#") + "% → 8시간 후 -" + str.tostring(latePct, "0.#") + "%" : ladder) + " · 둘 다 아니면 " + closeText + "에 매도합니다.")
     uiTable(panel, panelTextSize, "쉬었다 간다 v3", startAt, trades, wins, equity, mdd, stage, tips, nowText, nowColor, levels, plan, uiLast(lastExitAt, lastWhy, lastRet))
 </script>
 <script type="text/plain" id="source-r1">//@version=6
@@ -1220,12 +1221,12 @@ sessionAt(int t) =>
 
 windowAt(int t) => isKst(t) ? "한국 시간 안" : "한국 시간 밖"
 
-sigMsg(int t) => tag() + " 후보 " + kstStr(t) + " (한국) · " + shortSym(sigSym) + " 40분 " + str.tostring(kRun) + "번째 연속 음봉 마감" + (useReg ? " · " + shortSym(regSym) + " 종가<EMA" + str.tostring(regLen) : "") + " · SOXS 시가 확인 전(미진입, 미국 04:00 봉 제외, 15분 이내)"
+sigMsg(int t) => tag() + " 후보 " + kstStr(t) + " (한국) · " + shortSym(sigSym) + " 40분 " + str.tostring(kRun) + "번째 연속 음봉 마감" + (useReg ? " · " + shortSym(regSym) + " 종가<EMA" + str.tostring(regLen) : "") + " · SOXS 시가 확인 전(매수 전, 미국 04:00 봉 제외, 15분 이내)"
 // 알림을 켜기 전 사건과 뒤늦게 들어온 과거 봉은 다시 알리지 않는다. 하위 봉이 닫힌 뒤 도착할 수 있어 5분봉 2개까지 허용한다.
 canAlert(int evT) => okSym and barstate.isrealtime and not na(rtStart) and evT >= rtStart and evT <= timenow and timenow - evT <= 2 * P5
 outLabel(int t, float px, float r, string why) =>
     if okSym
-        label.new(t, px, "청산 " + (r >= 0 ? "+" : "") + str.tostring(r * 100, "#.#") + "%\n" + why, xloc = xloc.bar_time, style = label.style_label_down, color = r >= 0 ? color.new(color.teal, 0) : color.new(color.red, 0), textcolor = color.white, size = size.small)
+        label.new(t, px, "매도 " + (r >= 0 ? "+" : "") + str.tostring(r * 100, "#.#") + "%\n" + why, xloc = xloc.bar_time, style = label.style_label_down, color = r >= 0 ? color.new(color.teal, 0) : color.new(color.red, 0), textcolor = color.white, size = size.small)
 
 if barstate.isrealtime and na(rtStart)
     rtStart := timenow
@@ -1308,7 +1309,7 @@ while i < nL or j < nS
             outLabel(dlT, px, r, "기한 종가 · " + windowAt(dlT))
             if canAlert(dlT) and dlT > alertedOut
                 alertedOut := dlT
-                alert(tag() + " 청산(기한 종가) SOXS " + fmtPx(px) + " → " + str.tostring(r * 100, "#.##") + "% · " + kstStr(dlT) + " · " + windowAt(dlT), alert.freq_all)
+                alert(tag() + " 매도(기한 종가) SOXS " + fmtPx(px) + " → " + str.tostring(r * 100, "#.##") + "% · " + kstStr(dlT) + " · " + windowAt(dlT), alert.freq_all)
         // (3) 손절·목표: 매수 다음 5분봉부터, 한 봉에 둘 다면 손절 먼저
         if done and inPos and tau > eT and (not rthOnly or sessionAt(tau) == "정규")
             float stopPx = ePx * (1 - slPct / 100)
@@ -1341,7 +1342,7 @@ while i < nL or j < nS
                 outLabel(onMinute ? tc - MIN : tau, px, r, why + " · " + venue + "\n" + kstStr(tc) + " 확정")
                 if canAlert(tc) and tc > alertedOut
                     alertedOut := tc
-                    alert(tag() + " 청산 SOXS " + fmtPx(px) + " → " + str.tostring(r * 100, "#.##") + "% · 봉 확정 " + lastTouch + (venue == "정규" ? "" : " · 장외 체결 미확인"), alert.freq_all)
+                    alert(tag() + " 매도 SOXS " + fmtPx(px) + " → " + str.tostring(r * 100, "#.##") + "% · 봉 확정 " + lastTouch + (venue == "정규" ? "" : " · 장외 체결 미확인"), alert.freq_all)
         // (4) 매수: 신호 뒤 첫 SOXS 5분봉(04:00 봉이면 다음 봉) 시가, 15분 안, 한국 08~24시, 포지션 없고 직전 청산 봉이 끝난 뒤. 시가만 쓰므로 형성 중 봉도 된다
         if not na(pendSig) and tau >= pendSig
             if etMin(tau) != 240
@@ -1368,12 +1369,12 @@ while i < nL or j < nS
                         lastEntryT := tau
                         lastEntryPx := o
                         if okSym
-                            label.new(tau, o, "진입 " + fmtPx(o) + "\n" + shortInfo, xloc = xloc.bar_time, style = label.style_label_up,
+                            label.new(tau, o, "매수 " + fmtPx(o) + "\n" + shortInfo, xloc = xloc.bar_time, style = label.style_label_up,
                                  color = nLocal > 0 ? color.teal : nPeer > 0 ? color.orange : known ? color.blue : color.gray, textcolor = color.white, size = size.small,
-                                 tooltip = "후보 " + kstStr(pendSig) + " → 진입 " + kstStr(tau) + " (한국)\n" + context + "\n손절 " + stopText(ePx) + " · 목표 " + targetText(ePx) + "\n기한 " + kstStr(dlT) + " 미국 정규장 종가")
+                                 tooltip = "후보 " + kstStr(pendSig) + " → 매수 " + kstStr(tau) + " (한국)\n" + context + "\n손절 " + stopText(ePx) + " · 목표 " + targetText(ePx) + "\n기한 " + kstStr(dlT) + " 미국 정규장 종가")
                         if canAlert(tau) and tau > alertedIn
                             alertedIn := tau
-                            alert(tag() + " 진입 SOXS " + fmtPx(o) + " (" + kstStr(tau) + " 한국 5분봉 시가) · " + context + " · 손절 " + stopText(ePx) + " · 목표 " + targetText(ePx) + " · 기한 " + kstStr(dlT) + " 한국 · " + (rthOnly ? "정규장만 감시" : "장외 포함 감시"), alert.freq_all)
+                            alert(tag() + " 매수 SOXS " + fmtPx(o) + " (" + kstStr(tau) + " 한국 5분봉 시가) · " + context + " · 손절 " + stopText(ePx) + " · 목표 " + targetText(ePx) + " · 기한 " + kstStr(dlT) + " 한국 · " + (rthOnly ? "정규장만 감시" : "장외 포함 감시"), alert.freq_all)
                 pendSig := na
         if not done
             break
@@ -1436,9 +1437,10 @@ string tbPos = switch tbPosIn
 string tbSz = tbSzIn == "아주 작게" ? size.tiny : size.small
 
 // ───── 공통 상태 표 · SOXS 다섯 지표가 같은 줄과 같은 단계를 쓴다 (2026-12-14 사용자 요청) ─────
-// 줄 순서: 이름(시작일·청산 건수·승률) / 청산 누적 · 최대 낙폭 / 지금 / 매수가 · 손절 · 목표 / 일정 (한국) / 최근 청산 (한국).
-// 오른쪽 칸은 단계 ① 관망 ② 감시 ③ 진입 대기 ④ 보유다. 지금 단계만 색칠하고, 칸에 마우스를 올리면 이 지표의 조건이 나온다.
-// 누적과 최대 낙폭은 둘 다 청산한 거래만으로 센다. 보유 중 평가는 '지금' 줄에 따로 쓴다.
+// 줄 순서: 이름(시작일·매도 건수·승률) / 매도 누적 · 최대 낙폭 / 지금 / 매수가 · 손절 · 목표 / 일정 (한국) / 최근 매도 (한국).
+// 오른쪽 칸은 단계 ① 관망 ② 감시 ③ 매수 대기 ④ 보유다. 지금 단계만 색칠하고, 칸에 마우스를 올리면 이 지표의 조건이 나온다.
+// 누적과 최대 낙폭은 둘 다 매도한 거래만으로 센다. 보유 중이면 '지금' 줄에 그 거래 손익과 지금 팔면 누적을 따로 쓴다.
+// 화면 용어는 매수·매도로 통일한다(2026-12-14 사용자 결정). 입력 이름과 데이터 창 값 이름은 저장된 설정·알림 때문에 그대로 둔다.
 // 이 블록은 다섯 파일에서 글자까지 같아야 한다(verify/check_v2.py).
 uiPct(float r) =>
     na(r) ? "—" : (r >= 0 ? "+" : "") + str.tostring(r * 100, "0.0") + "%"
@@ -1459,19 +1461,19 @@ uiRule(string entry, string stop, float targetPct) =>
     entry + " · " + stop + " · " + (targetPct > 0 ? "+" + str.tostring(targetPct, "0.#") + "%" : "없음")
 
 uiHolding(float openRet, float marked) =>
-    "보유 " + uiPct(openRet) + " · 평가 누적 " + uiPct(marked - 1)
+    "보유 " + uiPct(openRet) + " · 지금 팔면 누적 " + uiPct(marked - 1)
 
 uiLast(int t, string why, float r) =>
     na(t) ? "아직 없음" : uiKst(t) + " · " + why + " " + uiPct(r)
 
 uiTable(table tb, string sz, string name, int fromT, int n, int w, float eq, float dd, int stage, array<string> tips, string nowText, color nowColor, string levels, string plan, string lastText) =>
     string head = str.format_time(fromT, "yyyy-MM-dd", "Asia/Seoul") + " 이후 " + str.tostring(n) + "건 · 승률 " + (n > 0 ? str.tostring(100.0 * w / n, "0") + "%" : "—")
-    array<string> keys = array.from(name, "청산 누적 · 최대 낙폭", "지금", "매수가 · 손절 · 목표", "일정 (한국)", "최근 청산 (한국)")
+    array<string> keys = array.from(name, "매도 누적 · 최대 낙폭", "지금", "매수가 · 손절 · 목표", "일정 (한국)", "최근 매도 (한국)")
     array<string> values = array.from(head, uiPct(eq - 1) + " · " + uiPct(dd), nowText, levels, plan, lastText)
     array<color> tones = array.from(color.white, eq >= 1 ? color.lime : color.red, nowColor, color.white, color.white, color.white)
-    array<string> steps = array.from("① 관망", "② 감시", "③ 진입 대기", "④ 보유")
+    array<string> steps = array.from("① 관망", "② 감시", "③ 매수 대기", "④ 보유")
     array<color> fills = array.from(color.gray, color.orange, color.blue, color.green)
-    string ddTip = "청산한 거래만 복리로 누적합니다. 최대 낙폭은 이 누적의 고점 대비 가장 큰 하락입니다. 보유 중 평가는 '지금' 줄에 있습니다."
+    string ddTip = "매도한 거래만 복리로 누적합니다. 최대 낙폭은 이 누적의 고점 대비 가장 큰 하락입니다. 보유 중 손익은 '지금' 줄에 있습니다."
     for r = 0 to 5
         string stepName = ""
         string stepTip = ""
@@ -1496,18 +1498,18 @@ if showTb and okSym and barstate.islast
     int stage = inPos ? 3 : waiting ? 2 : regOn and hoursOk ? 1 : 0
     string runText = shortSym(sigSym) + " 40분 연속 음봉 " + str.tostring(run) + "/" + str.tostring(kRun)
     string regText = not useReg ? "대전제 끔" : not regKnown ? shortSym(regSym) + " 일봉 자료 없음" : shortSym(regSym) + (regOn ? " < " : " ≥ ") + "EMA" + str.tostring(regLen)
-    string nowText = inPos ? uiHolding(openRet, marked) : waiting ? "후보 · SOXS 5분 시가 대기 (신호 " + uiClock(pendSig) + ")" : not hoursOk ? "한국 00~08시 · 진입 안 함" : stage == 1 ? runText + " · " + regText : regText + " · 신호 꺼짐"
+    string nowText = inPos ? uiHolding(openRet, marked) : waiting ? "후보 · SOXS 5분 시가 대기 (신호 " + uiClock(pendSig) + ")" : not hoursOk ? "한국 00~08시 · 매수 안 함" : stage == 1 ? runText + " · " + regText : regText + " · 신호 꺼짐"
     color nowColor = inPos ? (openRet < 0 ? color.red : color.lime) : useReg and not regKnown ? color.orange : color.white
     string levels = inPos ? uiPx(eRaw) + " · " + uiPx(slPct > 0 ? ePx * (1 - slPct / 100) : na) + " · " + uiPx(tpPct > 0 ? ePx * (1 + tpPct / 100) : na) : uiRule("5분 시가", uiStopPct(slPct), tpPct)
     // 40분 칸은 미국 동부 자정 기준이다. 다음 칸이 닫히는 시각에 음봉 수를 다시 센다
     int nextJudge = timestamp(ET, year(asOf, ET), month(asOf, ET), dayofmonth(asOf, ET), 0, 0) + (math.floor(etMin(asOf) / 40) + 1) * 40 * MIN
     string capText = capN == 0 ? "그날 종가" : capN == 1 ? "다음 날 종가" : str.tostring(capN) + "일째 종가"
-    string plan = inPos ? "진입 " + uiKst(eT) + " → 기한 " + uiKst(dlT) + " 종가" : waiting ? "신호 " + uiKst(pendSig) + " → 15분 안 5분 시가 진입" : "판정 " + uiClock(nextJudge) + " (40분봉 마감) → 5분 시가 → " + capText
+    string plan = inPos ? "매수 " + uiKst(eT) + " → 기한 " + uiKst(dlT) + " 종가" : waiting ? "신호 " + uiKst(pendSig) + " → 15분 안 5분 시가 매수" : "판정 " + uiClock(nextJudge) + " (40분봉 마감) → 5분 시가 → " + capText
     array<string> tips = array.from(
          "신호가 나지 않는 때입니다 · " + (useReg ? shortSym(regSym) + " 일봉 종가가 EMA" + str.tostring(regLen) + " 이상" : "") + (useReg and kstOnly ? " 또는 " : "") + (kstOnly ? "한국 00~08시" : ""),
          "방아쇠 대기 · " + shortSym(sigSym) + " 40분봉이 " + str.tostring(kRun) + "번째 연속 음봉으로 마감하면 신호입니다.",
-         "신호 뒤 15분 안의 첫 SOXS 5분봉 시가에 진입합니다." + (peerMode == OBSERVE ? "" : " " + peerMode + " 조건을 함께 봅니다."),
-         "손절 " + uiStopPct(slPct) + " · 목표 " + (tpPct > 0 ? "+" + str.tostring(tpPct, "0.#") + "%" : "없음") + " · 둘 다 아니면 " + capText + "에 청산합니다.")
+         "신호 뒤 15분 안의 첫 SOXS 5분봉 시가에 매수합니다." + (peerMode == OBSERVE ? "" : " " + peerMode + " 조건을 함께 봅니다."),
+         "손절 " + uiStopPct(slPct) + " · 목표 " + (tpPct > 0 ? "+" + str.tostring(tpPct, "0.#") + "%" : "없음") + " · 둘 다 아니면 " + capText + "에 매도합니다.")
     uiTable(tb, tbSz, "R1 SOXS v2", fromT, nTr, nWin, eq, mdd, stage, tips, nowText, nowColor, levels, plan, uiLast(lastExitT, lastWhy, lastRet))
 </script>
 <script type="text/plain" id="source-day">//@version=6
@@ -1723,7 +1725,7 @@ if supported and barstate.isconfirmed and count > 0
                 lastExitApprox := not auction
                 exitEvent := true
                 string basis = auction ? "종가" : "종가 근사"
-                exitMessage := NAME + " | " + f_when(marketEnd) + " " + basis + " 청산 " + f_price(exitPrice) + " " + f_pct(r) + " · 한국 시간 밖"
+                exitMessage := NAME + " | " + f_when(marketEnd) + " " + basis + " 매도 " + f_price(exitPrice) + " " + f_pct(r) + " · 한국 시간 밖"
                 if canCompare
                     if not na(compareEntry)
                         missedPair += 1
@@ -1732,7 +1734,7 @@ if supported and barstate.isconfirmed and count > 0
                     compareAfter := marketEnd + 60000
                 if showLabels
                     int labelAt = daily ? time : (auction or lastOnlyRegular) ? t : lastRegularAt
-                    label.new(labelAt, exitPrice, "청산 " + f_price(exitPrice) + "\n" + basis + " " + f_pct(r) + " · 시간 밖", xloc=xloc.bar_time, style=label.style_label_down, color=r > 0 ? color.teal : color.red, textcolor=color.white, size=size.small, tooltip=f_when(marketEnd) + " 한국 · 종가 주문 가능 여부 확인 필요")
+                    label.new(labelAt, exitPrice, "매도 " + f_price(exitPrice) + "\n" + basis + " " + f_pct(r) + " · 시간 밖", xloc=xloc.bar_time, style=label.style_label_down, color=r > 0 ? color.teal : color.red, textcolor=color.white, size=size.small, tooltip=f_when(marketEnd) + " 한국 · 종가 주문 가능 여부 확인 필요")
                 entryPrice := na
         // 경매가 빠져 다음 시각에 종가를 확정한 경우에도 그 시각의 시가부터 차례로 본다.
         if canCompare and not na(compareEntry) and t >= compareAfter and hour(t, KST) >= 8 and pOpen > 0 and pVolume > 0
@@ -1742,7 +1744,7 @@ if supported and barstate.isconfirmed and count > 0
             nextWindowEq *= 1 + lastWindowR
             paired += 1
             windowEvent := true
-            windowMessage := NAME + " | 청산 후 참고값 · 한국 " + f_when(t) + " 시가 " + f_price(pOpen) + " · 같은 진입에서 종가 " + f_pct(compareReturn) + " / 다음 창 " + f_pct(lastWindowR)
+            windowMessage := NAME + " | 매도 후 참고값 · 한국 " + f_when(t) + " 시가 " + f_price(pOpen) + " · 같은 매수에서 종가 " + f_pct(compareReturn) + " / 다음 창 " + f_pct(lastWindowR)
             compareEntry := na
             compareAfter := na
         // 공식 종가가 도착했으면 경매 체결 봉이 닫히기 전에도 예고할 수 있다.
@@ -1776,9 +1778,9 @@ if supported and barstate.isconfirmed and count > 0
                     if t == openedAt and na(entryPrice) and not na(pOpen)
                         entryPrice := pOpen
                         entryEvent := true
-                        entryMessage := NAME + " | " + f_when(openedAt) + " 시가 진입 기록 " + f_price(entryPrice) + " · " + f_when(endedAt) + " 종가 기준(한국 주문 시간 밖)"
+                        entryMessage := NAME + " | " + f_when(openedAt) + " 시가 매수 기록 " + f_price(entryPrice) + " · " + f_when(endedAt) + " 종가 기준(한국 주문 시간 밖)"
                         if showLabels
-                            label.new(daily ? time : t, entryPrice, "진입 " + f_price(entryPrice), xloc=xloc.bar_time, style=label.style_label_up, color=color.blue, textcolor=color.white)
+                            label.new(daily ? time : t, entryPrice, "매수 " + f_price(entryPrice), xloc=xloc.bar_time, style=label.style_label_up, color=color.blue, textcolor=color.white)
                     else
                         missedOpen := openedAt
                         if showLabels and not na(pOpen)
@@ -1807,7 +1809,7 @@ if previewEvent or entryEvent or exitEvent or recheckEvent or cancelledEvent or 
         message := (message == "" ? "" : message + "\n") + windowMessage
     alert(message, alert.freq_once_per_bar_close)
 alertcondition(kstEvent, "한국 23:55 보유 확인", "SOXS 오늘도 간다 | 보유 중 · 기한은 한국 시간 밖")
-alertcondition(windowEvent, "비교용 시가 기록", "SOXS 오늘도 간다 | 종가 청산 후 다음 한국 시간 첫 분봉 시가 확인")
+alertcondition(windowEvent, "비교용 시가 기록", "SOXS 오늘도 간다 | 종가 매도 후 다음 한국 시간 첫 분봉 시가 확인")
 plot(paired, "종가와 다음 창 비교 수", display=display.data_window)
 plot(missedPair, "다음 창 미확인 수", display=display.data_window)
 plot(paired > 0 ? (sameCloseEq - 1) * 100 : na, "비교 거래 종가 누적 %", display=display.data_window)
@@ -1815,8 +1817,8 @@ plot(paired > 0 ? (nextWindowEq - 1) * 100 : na, "비교 거래 다음 창 시�
 alertcondition(recheckEvent, "개장 전 조건 충족", "SOXS 오늘도 간다 | 개장 전 공식 일봉 조건 충족 · 시가 미확정")
 alertcondition(cancelledEvent, "개장 전 예고 취소", "SOXS 오늘도 간다 | 공식 일봉 조건 미달 · 이전 예고 취소")
 alertcondition(previewEvent, "신호(예고)", "SOXS 오늘도 간다 | 다음 정규장 매수일 · 한국 시각과 가격은 지표 표 참조")
-alertcondition(entryEvent, "매수", "SOXS 오늘도 간다 | 정규장 시가 진입 기록 · 봉 마감 후 확인")
-alertcondition(exitEvent, "매도", "SOXS 오늘도 간다 | 종가 청산 기록 · 근사 여부는 라벨 참조")
+alertcondition(entryEvent, "매수", "SOXS 오늘도 간다 | 정규장 시가 매수 기록 · 봉 마감 후 확인")
+alertcondition(exitEvent, "매도", "SOXS 오늘도 간다 | 종가 매도 기록 · 근사 여부는 라벨 참조")
 
 plot(showPosition ? entryPrice : na, "보유 중 진입가", color=color.blue, style=plot.style_steplinebr, linewidth=2)
 bgcolor(showPosition and not na(entryPrice) ? color.new(color.blue, 92) : na, title="보유 중")
@@ -1837,9 +1839,10 @@ string panelTextSize = switch tableTextSize
     "보통" => size.normal
     => size.small
 // ───── 공통 상태 표 · SOXS 다섯 지표가 같은 줄과 같은 단계를 쓴다 (2026-12-14 사용자 요청) ─────
-// 줄 순서: 이름(시작일·청산 건수·승률) / 청산 누적 · 최대 낙폭 / 지금 / 매수가 · 손절 · 목표 / 일정 (한국) / 최근 청산 (한국).
-// 오른쪽 칸은 단계 ① 관망 ② 감시 ③ 진입 대기 ④ 보유다. 지금 단계만 색칠하고, 칸에 마우스를 올리면 이 지표의 조건이 나온다.
-// 누적과 최대 낙폭은 둘 다 청산한 거래만으로 센다. 보유 중 평가는 '지금' 줄에 따로 쓴다.
+// 줄 순서: 이름(시작일·매도 건수·승률) / 매도 누적 · 최대 낙폭 / 지금 / 매수가 · 손절 · 목표 / 일정 (한국) / 최근 매도 (한국).
+// 오른쪽 칸은 단계 ① 관망 ② 감시 ③ 매수 대기 ④ 보유다. 지금 단계만 색칠하고, 칸에 마우스를 올리면 이 지표의 조건이 나온다.
+// 누적과 최대 낙폭은 둘 다 매도한 거래만으로 센다. 보유 중이면 '지금' 줄에 그 거래 손익과 지금 팔면 누적을 따로 쓴다.
+// 화면 용어는 매수·매도로 통일한다(2026-12-14 사용자 결정). 입력 이름과 데이터 창 값 이름은 저장된 설정·알림 때문에 그대로 둔다.
 // 이 블록은 다섯 파일에서 글자까지 같아야 한다(verify/check_v2.py).
 uiPct(float r) =>
     na(r) ? "—" : (r >= 0 ? "+" : "") + str.tostring(r * 100, "0.0") + "%"
@@ -1860,19 +1863,19 @@ uiRule(string entry, string stop, float targetPct) =>
     entry + " · " + stop + " · " + (targetPct > 0 ? "+" + str.tostring(targetPct, "0.#") + "%" : "없음")
 
 uiHolding(float openRet, float marked) =>
-    "보유 " + uiPct(openRet) + " · 평가 누적 " + uiPct(marked - 1)
+    "보유 " + uiPct(openRet) + " · 지금 팔면 누적 " + uiPct(marked - 1)
 
 uiLast(int t, string why, float r) =>
     na(t) ? "아직 없음" : uiKst(t) + " · " + why + " " + uiPct(r)
 
 uiTable(table tb, string sz, string name, int fromT, int n, int w, float eq, float dd, int stage, array<string> tips, string nowText, color nowColor, string levels, string plan, string lastText) =>
     string head = str.format_time(fromT, "yyyy-MM-dd", "Asia/Seoul") + " 이후 " + str.tostring(n) + "건 · 승률 " + (n > 0 ? str.tostring(100.0 * w / n, "0") + "%" : "—")
-    array<string> keys = array.from(name, "청산 누적 · 최대 낙폭", "지금", "매수가 · 손절 · 목표", "일정 (한국)", "최근 청산 (한국)")
+    array<string> keys = array.from(name, "매도 누적 · 최대 낙폭", "지금", "매수가 · 손절 · 목표", "일정 (한국)", "최근 매도 (한국)")
     array<string> values = array.from(head, uiPct(eq - 1) + " · " + uiPct(dd), nowText, levels, plan, lastText)
     array<color> tones = array.from(color.white, eq >= 1 ? color.lime : color.red, nowColor, color.white, color.white, color.white)
-    array<string> steps = array.from("① 관망", "② 감시", "③ 진입 대기", "④ 보유")
+    array<string> steps = array.from("① 관망", "② 감시", "③ 매수 대기", "④ 보유")
     array<color> fills = array.from(color.gray, color.orange, color.blue, color.green)
-    string ddTip = "청산한 거래만 복리로 누적합니다. 최대 낙폭은 이 누적의 고점 대비 가장 큰 하락입니다. 보유 중 평가는 '지금' 줄에 있습니다."
+    string ddTip = "매도한 거래만 복리로 누적합니다. 최대 낙폭은 이 누적의 고점 대비 가장 큰 하락입니다. 보유 중 손익은 '지금' 줄에 있습니다."
     for r = 0 to 5
         string stepName = ""
         string stepTip = ""
@@ -1909,18 +1912,18 @@ if showTable and barstate.islast
     float priorGap = ready ? displayPrev / displayAverage - 1 : float(na)
     int stage = not supported ? 0 : pending ? 3 : watching ? 1 : buyDay and not half and not missed and target >= startAt ? 2 : 0
     string avgName = str.tostring(length) + "일 평균"
-    string nowText = pending ? uiHolding(openRet, equity * (1 + openRet)) : not supported ? "설정 확인" : stage == 1 ? (missed ? "오늘 시가 건너뜀 · " : "") + "오늘 종가로 판정 · 지금 " + avgName + "보다 " + uiPct(liveGap) : stage == 2 ? "매수일 · 전일 종가가 " + avgName + "보다 " + uiPct(priorGap) : missed ? "시가 진입 건너뜀" : target < startAt ? "집계 시작 전" : half ? "반일장 · 쉬는 날" : not ready ? "일봉 확정 대기" : "쉬는 날 · 전일 종가가 " + avgName + "보다 " + uiPct(priorGap)
+    string nowText = pending ? uiHolding(openRet, equity * (1 + openRet)) : not supported ? "설정 확인" : stage == 1 ? (missed ? "오늘 시가 건너뜀 · " : "") + "오늘 종가로 판정 · 지금 " + avgName + "보다 " + uiPct(liveGap) : stage == 2 ? "매수일 · 전일 종가가 " + avgName + "보다 " + uiPct(priorGap) : missed ? "시가 매수 건너뜀" : target < startAt ? "집계 시작 전" : half ? "반일장 · 쉬는 날" : not ready ? "일봉 확정 대기" : "쉬는 날 · 전일 종가가 " + avgName + "보다 " + uiPct(priorGap)
     nowText += warning == "" ? "" : " · " + warning
     color nowColor = pending ? (openRet < 0 ? color.red : color.lime) : warning != "" or (supported and not ready and stage == 0) ? color.orange : color.white
     string levels = pending ? uiPx(entryPrice) + " · 없음 · 없음" : uiRule("정규장 시가", "없음", 0)
     int targetClose = na(target) ? int(na) : f_at(target, 16, 0)
-    string plan = pending ? "진입 " + uiKst(marketOpen) + " → 청산 " + uiKst(marketEnd) + " 종가" : stage == 2 ? "진입 " + uiKst(target) + " 시가 → 청산 " + uiKst(targetClose) + " 종가" : supported ? "판정 " + uiClock(targetClose) + " 종가 → 진입 " + uiClock(target) + " 시가 → 청산 " + uiClock(targetClose) + " 종가" : "—"
+    string plan = pending ? "매수 " + uiKst(marketOpen) + " → 매도 " + uiKst(marketEnd) + " 종가" : stage == 2 ? "매수 " + uiKst(target) + " 시가 → 매도 " + uiKst(targetClose) + " 종가" : supported ? "판정 " + uiClock(targetClose) + " 종가 → 매수 " + uiClock(target) + " 시가 → 매도 " + uiClock(targetClose) + " 종가" : "—"
     string rule = "전일 정규장 종가가 최근 " + avgName + (threshold != 0 ? "의 " + uiPct(threshold) + " 위" : "") + "보다 높은 날"
     array<string> tips = array.from(
          "쉬는 날입니다 · 매수일은 " + rule + "입니다. 반일장은 제외합니다.",
          "정규장 중 · 오늘 종가가 " + avgName + "보다 높으면 다음 정규장 시가에 매수합니다. 지금 값은 현재가로 계산한 참고값입니다.",
-         "매수일 · 다음 정규장 시가에 진입합니다.",
-         "손절·목표 없이 그날 정규장 종가에 청산합니다.")
+         "매수일 · 다음 정규장 시가에 매수합니다.",
+         "손절·목표 없이 그날 정규장 종가에 매도합니다.")
     string lastText = uiLast(lastExit, lastExitApprox ? "종가 근사" : "종가", lastReturn)
     uiTable(panel, panelTextSize, "오늘도 간다 v2", firstAt, trades, wins, equity, drawdown, stage, tips, nowText, nowColor, levels, plan, lastText)
 </script>
@@ -2091,10 +2094,10 @@ if enabled and barstate.isconfirmed
     if remindExit and not na(entryPx) and time_close == plannedExitBar
         exitPreview := true
         exitWarnAt := time_close
-        timeline += " · 청산 예고 " + f_clock(exitWarnAt)
+        timeline += " · 매도 예고 " + f_clock(exitWarnAt)
         if showLabels and showPreview
-            label.new(bar_index, high, "청산 예고 " + f_clock(exitWarnAt), yloc=yloc.abovebar, style=label.style_label_down, color=color.gray, textcolor=color.white, size=size.tiny)
-        alert("속지마 | 청산 예고 " + f_korean_time(exitWarnAt) + " 한국 · " + f_clock(plannedExitBar + MINUTE_MS) + " 종가 기준 · 진입 " + f_price(entryPx) + " · 현재 " + f_price(close), alert.freq_once_per_bar_close)
+            label.new(bar_index, high, "매도 예고 " + f_clock(exitWarnAt), yloc=yloc.abovebar, style=label.style_label_down, color=color.gray, textcolor=color.white, size=size.tiny)
+        alert("속지마 | 매도 예고 " + f_korean_time(exitWarnAt) + " 한국 · " + f_clock(plannedExitBar + MINUTE_MS) + " 종가 기준 · 매수 " + f_price(entryPx) + " · 현재 " + f_price(close), alert.freq_once_per_bar_close)
     // 청산 먼저. 대체 체결 알림도 해당 1분봉이 닫힐 때 보내되 체결 시각은 그 봉 시작이다.
     if not na(entryPx) and time >= plannedExitBar
         bool scheduledFill = time == plannedExitBar
@@ -2102,7 +2105,7 @@ if enabled and barstate.isconfirmed
         if (scheduledFill and chartTraded) or fallbackFill
             exitPx := scheduledFill ? close : open
             actualExit := scheduledFill ? time_close : time
-            lastReason := scheduledFill ? "시간 청산" : "다음 봉 시가"
+            lastReason := scheduledFill ? "정시 매도" : "다음 봉 시가"
             float fee = feePct / 100
             tradeReturn := exitPx * (1 - fee) / (entryPx * (1 + fee)) - 1
             trades += 1
@@ -2115,16 +2118,16 @@ if enabled and barstate.isconfirmed
             lastExit := actualExit
             recordedAt := time_close
             fallbackCount += scheduledFill ? 0 : 1
-            timeline += " · 청산 " + f_clock(actualExit) + (scheduledFill ? "" : " 대체")
+            timeline += " · 매도 " + f_clock(actualExit) + (scheduledFill ? "" : " 대체")
             entryPx := na
             plannedExitBar := na
             sold := true
             if handledDate == dayKey
-                dayState := "청산 완료 " + f_pct(tradeReturn, "0.00")
+                dayState := "매도 완료 " + f_pct(tradeReturn, "0.00")
             if showLabels
-                label.new(bar_index, exitPx, "청산 " + f_price(exitPx) + "\n" + f_clock(actualExit) + " " + lastReason + " " + f_pct(tradeReturn, "0.0"), style=label.style_label_down, color=tradeReturn > 0 ? color.teal : color.red, textcolor=color.white, size=size.small,
+                label.new(bar_index, exitPx, "매도 " + f_price(exitPx) + "\n" + f_clock(actualExit) + " " + lastReason + " " + f_pct(tradeReturn, "0.0"), style=label.style_label_down, color=tradeReturn > 0 ? color.teal : color.red, textcolor=color.white, size=size.small,
                      tooltip="한국 " + f_korean_time(actualExit) + " 기준 · 봉 확정 " + f_korean_time(recordedAt))
-            alert("속지마 | 청산 " + f_price(exitPx) + " · 한국 " + f_korean_time(actualExit) + " · " + lastReason + " · 기록 " + f_korean_time(recordedAt) + " · " + f_pct(tradeReturn, "0.00"), alert.freq_once_per_bar_close)
+            alert("속지마 | 매도 " + f_price(exitPx) + " · 한국 " + f_korean_time(actualExit) + " · " + lastReason + " · 기록 " + f_korean_time(recordedAt) + " · " + f_pct(tradeReturn, "0.00"), alert.freq_once_per_bar_close)
 
     if hm == decisionMin and time >= effectiveStart and qualified and sourceTime == time
         if not na(entryPx)
@@ -2136,11 +2139,11 @@ if enabled and barstate.isconfirmed
             previewAt := time_close
             previewCount += 1
             timeline := "예고 " + f_korean_time(previewAt)
-            dayState := "갭 통과 · 진입 봉 확인 대기"
+            dayState := "갭 통과 · 매수 봉 확인 대기"
             if showLabels and showPreview
                 label.new(bar_index, low, "예고 " + f_clock(previewAt) + "\n" + f_pct(fixedGap, "0.00"), yloc=yloc.belowbar,
-                     style=label.style_label_up, color=color.gray, textcolor=color.white, size=size.tiny, tooltip="진입 전 · 양쪽 다음 봉 확인 필요")
-            alert("속지마 | 예고 " + f_korean_time(previewAt) + " 한국 · SOXL 갭 " + f_pct(fixedGap, "0.00") + " · 진입 미확정 · SOXS " + f_clock(buyAt) + " 진입 예정 · " + f_clock(sellAt) + " 청산 예정", alert.freq_once_per_bar_close)
+                     style=label.style_label_up, color=color.gray, textcolor=color.white, size=size.tiny, tooltip="매수 전 · 양쪽 다음 봉 확인 필요")
+            alert("속지마 | 예고 " + f_korean_time(previewAt) + " 한국 · SOXL 갭 " + f_pct(fixedGap, "0.00") + " · 매수 미확정 · SOXS " + f_clock(buyAt) + " 매수 예정 · " + f_clock(sellAt) + " 매도 예정", alert.freq_once_per_bar_close)
 
     // 08:59 SOXS 봉이 없었어도 SOXL 판정 봉은 09:00에 읽을 수 있다.
     // 09:00 SOXS 봉이 없으면 당일 다음 봉에서 건너뜀만 표시한다.
@@ -2150,7 +2153,7 @@ if enabled and barstate.isconfirmed
             if qualified and buyAt - MINUTE_MS >= effectiveStart
                 if hm != entryMin or not chartTraded or na(sourceEntryDate) or sourceEntryDate != dayKey or sourceTime != time or not na(entryPx)
                     skipped := true
-                    dayState := not na(entryPx) ? "건너뜀(보유 중)" : "건너뜀(진입 분봉 누락)"
+                    dayState := not na(entryPx) ? "건너뜀(보유 중)" : "건너뜀(매수 분봉 누락)"
                     if previewAt == decisionAt
                         voidCount += 1
                         timeline += " · 예고 취소"
@@ -2162,12 +2165,12 @@ if enabled and barstate.isconfirmed
                     enteredAt := time_close
                     bool notified = not na(previewAt) and previewAt == decisionAt
                     withoutNotice += notified ? 0 : 1
-                    timeline := (notified ? "예고 " + f_korean_time(previewAt) : str.format_time(enteredAt, "MM/dd", KST) + " 예고 없음") + " · 진입 " + f_clock(enteredAt)
-                    dayState := "오늘 진입 완료"
+                    timeline := (notified ? "예고 " + f_korean_time(previewAt) : str.format_time(enteredAt, "MM/dd", KST) + " 예고 없음") + " · 매수 " + f_clock(enteredAt)
+                    dayState := "오늘 매수 완료"
                     if showLabels
-                        label.new(bar_index, entryPx, "진입 " + f_clock(enteredAt) + "\n" + f_price(entryPx), style=label.style_label_up, color=color.blue, textcolor=color.white, size=size.small,
-                             tooltip=timeline + " 한국 · 청산 예정 " + f_clock(sellAt))
-                    alert("속지마 | 진입 기록 " + f_price(entryPx) + " · 한국 " + f_korean_time(enteredAt) + " · " + (notified ? f_clock(previewAt) + " 예고" : "예고 없음") + " · 청산 예정 " + f_clock(sellAt), alert.freq_once_per_bar_close)
+                        label.new(bar_index, entryPx, "매수 " + f_clock(enteredAt) + "\n" + f_price(entryPx), style=label.style_label_up, color=color.blue, textcolor=color.white, size=size.small,
+                             tooltip=timeline + " 한국 · 매도 예정 " + f_clock(sellAt))
+                    alert("속지마 | 매수 기록 " + f_price(entryPx) + " · 한국 " + f_korean_time(enteredAt) + " · " + (notified ? f_clock(previewAt) + " 예고" : "예고 없음") + " · 매도 예정 " + f_clock(sellAt), alert.freq_once_per_bar_close)
             else
                 dayState := not baseOk ? "전 거래일 기준가 없음" : na(fixedGap) ? "판정 분봉 없음" : qualified ? "집계 시작 전" : "갭 문턱 미달"
                 if previewAt == decisionAt
@@ -2188,11 +2191,11 @@ plot(bought ? entryPx : na, "알림 매수가", display=display.none)
 plot(sold ? exitPx : na, "알림 매도가", display=display.none)
 plot(sold ? f_hhmm(actualExit) : na, "알림 한국 매도 HHMM", display=display.none)
 plot(sold ? tradeReturn * 100 : na, "알림 청산 수익률", display=display.none)
-alertcondition(preview, "신호(예고)", '속지마 | 예고 · SOXL 갭 {{plot("예고 갭 퍼센트")}}% · SOXS 한국 {{plot("알림 한국 매수 HHMM")}} 진입 예정 / {{plot("알림 한국 예정 매도 HHMM")}} 청산 예정(HHMM)')
-alertcondition(skipped and previewAt == decisionAt, "예고 취소", "속지마 | 진입 확인 조건 미충족 · 예고 취소")
-alertcondition(bought, "매수", '프리장에 속지마 | SOXS 진입 기록 ${{plot("알림 매수가")}} · 한국 {{plot("알림 한국 매수 HHMM")}}(HHMM)')
-alertcondition(exitPreview, "청산 1분 전", '프리장에 속지마 | 한국 {{plot("알림 한국 예정 매도 HHMM")}}(HHMM) 청산 예정')
-alertcondition(sold, "매도", '프리장에 속지마 | SOXS 청산 기록 ${{plot("알림 매도가")}} · 한국 {{plot("알림 한국 매도 HHMM")}}(HHMM) · 수익 {{plot("알림 청산 수익률")}}%')
+alertcondition(preview, "신호(예고)", '속지마 | 예고 · SOXL 갭 {{plot("예고 갭 퍼센트")}}% · SOXS 한국 {{plot("알림 한국 매수 HHMM")}} 매수 예정 / {{plot("알림 한국 예정 매도 HHMM")}} 매도 예정(HHMM)')
+alertcondition(skipped and previewAt == decisionAt, "예고 취소", "속지마 | 매수 확인 조건 미충족 · 예고 취소")
+alertcondition(bought, "매수", '프리장에 속지마 | SOXS 매수 기록 ${{plot("알림 매수가")}} · 한국 {{plot("알림 한국 매수 HHMM")}}(HHMM)')
+alertcondition(exitPreview, "매도 1분 전", '프리장에 속지마 | 한국 {{plot("알림 한국 예정 매도 HHMM")}}(HHMM) 매도 예정')
+alertcondition(sold, "매도", '프리장에 속지마 | SOXS 매도 기록 ${{plot("알림 매도가")}} · 한국 {{plot("알림 한국 매도 HHMM")}}(HHMM) · 수익 {{plot("알림 청산 수익률")}}%')
 plot(previewCount, "진입 예고 건수", display=display.data_window)
 plot(withoutNotice, "예고 없이 진입한 건수", display=display.data_window)
 plot(voidCount, "예고 취소 건수", display=display.data_window)
@@ -2219,9 +2222,10 @@ string panelTextSize = switch tableTextSize
     "보통" => size.normal
     => size.small
 // ───── 공통 상태 표 · SOXS 다섯 지표가 같은 줄과 같은 단계를 쓴다 (2026-12-14 사용자 요청) ─────
-// 줄 순서: 이름(시작일·청산 건수·승률) / 청산 누적 · 최대 낙폭 / 지금 / 매수가 · 손절 · 목표 / 일정 (한국) / 최근 청산 (한국).
-// 오른쪽 칸은 단계 ① 관망 ② 감시 ③ 진입 대기 ④ 보유다. 지금 단계만 색칠하고, 칸에 마우스를 올리면 이 지표의 조건이 나온다.
-// 누적과 최대 낙폭은 둘 다 청산한 거래만으로 센다. 보유 중 평가는 '지금' 줄에 따로 쓴다.
+// 줄 순서: 이름(시작일·매도 건수·승률) / 매도 누적 · 최대 낙폭 / 지금 / 매수가 · 손절 · 목표 / 일정 (한국) / 최근 매도 (한국).
+// 오른쪽 칸은 단계 ① 관망 ② 감시 ③ 매수 대기 ④ 보유다. 지금 단계만 색칠하고, 칸에 마우스를 올리면 이 지표의 조건이 나온다.
+// 누적과 최대 낙폭은 둘 다 매도한 거래만으로 센다. 보유 중이면 '지금' 줄에 그 거래 손익과 지금 팔면 누적을 따로 쓴다.
+// 화면 용어는 매수·매도로 통일한다(2026-12-14 사용자 결정). 입력 이름과 데이터 창 값 이름은 저장된 설정·알림 때문에 그대로 둔다.
 // 이 블록은 다섯 파일에서 글자까지 같아야 한다(verify/check_v2.py).
 uiPct(float r) =>
     na(r) ? "—" : (r >= 0 ? "+" : "") + str.tostring(r * 100, "0.0") + "%"
@@ -2242,19 +2246,19 @@ uiRule(string entry, string stop, float targetPct) =>
     entry + " · " + stop + " · " + (targetPct > 0 ? "+" + str.tostring(targetPct, "0.#") + "%" : "없음")
 
 uiHolding(float openRet, float marked) =>
-    "보유 " + uiPct(openRet) + " · 평가 누적 " + uiPct(marked - 1)
+    "보유 " + uiPct(openRet) + " · 지금 팔면 누적 " + uiPct(marked - 1)
 
 uiLast(int t, string why, float r) =>
     na(t) ? "아직 없음" : uiKst(t) + " · " + why + " " + uiPct(r)
 
 uiTable(table tb, string sz, string name, int fromT, int n, int w, float eq, float dd, int stage, array<string> tips, string nowText, color nowColor, string levels, string plan, string lastText) =>
     string head = str.format_time(fromT, "yyyy-MM-dd", "Asia/Seoul") + " 이후 " + str.tostring(n) + "건 · 승률 " + (n > 0 ? str.tostring(100.0 * w / n, "0") + "%" : "—")
-    array<string> keys = array.from(name, "청산 누적 · 최대 낙폭", "지금", "매수가 · 손절 · 목표", "일정 (한국)", "최근 청산 (한국)")
+    array<string> keys = array.from(name, "매도 누적 · 최대 낙폭", "지금", "매수가 · 손절 · 목표", "일정 (한국)", "최근 매도 (한국)")
     array<string> values = array.from(head, uiPct(eq - 1) + " · " + uiPct(dd), nowText, levels, plan, lastText)
     array<color> tones = array.from(color.white, eq >= 1 ? color.lime : color.red, nowColor, color.white, color.white, color.white)
-    array<string> steps = array.from("① 관망", "② 감시", "③ 진입 대기", "④ 보유")
+    array<string> steps = array.from("① 관망", "② 감시", "③ 매수 대기", "④ 보유")
     array<color> fills = array.from(color.gray, color.orange, color.blue, color.green)
-    string ddTip = "청산한 거래만 복리로 누적합니다. 최대 낙폭은 이 누적의 고점 대비 가장 큰 하락입니다. 보유 중 평가는 '지금' 줄에 있습니다."
+    string ddTip = "매도한 거래만 복리로 누적합니다. 최대 낙폭은 이 누적의 고점 대비 가장 큰 하락입니다. 보유 중 손익은 '지금' 줄에 있습니다."
     for r = 0 to 5
         string stepName = ""
         string stepTip = ""
@@ -2282,16 +2286,16 @@ if showTable and barstate.islast
     bool watching = enabled and waitingDecision and hm >= 240
     int stage = not enabled ? 0 : holding ? 3 : waitingBuy ? 2 : watching ? 1 : 0
     string threshold = "문턱 +" + str.tostring(gapPct) + "%"
-    string nowText = holding ? uiHolding(openRet, equity * (1 + openRet)) : not enabled ? "설정 확인" : stage == 2 ? "SOXL 갭 " + f_pct(fixedGap, "0.00") + " 통과 · " + f_clock(buyAt) + " 진입 대기" : stage == 1 ? "SOXL 지금 갭 " + (na(liveGap) ? "—" : f_pct(liveGap, "0.00")) + " (" + threshold + ")" : waitingDecision ? "판정 대기 · 프리장부터 갭 계산" : dayState + (na(fixedGap) ? "" : " · SOXL 갭 " + f_pct(fixedGap, "0.00"))
+    string nowText = holding ? uiHolding(openRet, equity * (1 + openRet)) : not enabled ? "설정 확인" : stage == 2 ? "SOXL 갭 " + f_pct(fixedGap, "0.00") + " 통과 · " + f_clock(buyAt) + " 매수 대기" : stage == 1 ? "SOXL 지금 갭 " + (na(liveGap) ? "—" : f_pct(liveGap, "0.00")) + " (" + threshold + ")" : waitingDecision ? "판정 대기 · 프리장부터 갭 계산" : dayState + (na(fixedGap) ? "" : " · SOXL 갭 " + f_pct(fixedGap, "0.00"))
     nowText += warning == "" ? "" : " · " + warning
     color nowColor = holding ? (openRet < 0 ? color.red : color.lime) : warning != "" ? color.orange : color.white
     string levels = holding ? uiPx(entryPx) + " · 없음 · 없음" : uiRule(f_clock(buyAt) + " 종가", "없음", 0)
-    string plan = enabled ? "판정 " + f_clock(decisionAt) + " → 진입 " + f_clock(buyAt) + " → 청산 " + f_clock(sellAt) : "—"
+    string plan = enabled ? "판정 " + f_clock(decisionAt) + " → 매수 " + f_clock(buyAt) + " → 매도 " + f_clock(sellAt) : "—"
     array<string> tips = array.from(
          "오늘 판정이 끝났거나 프리장 전입니다 · 다음 거래일 프리장부터 다시 봅니다.",
          "프리장 · " + f_clock(decisionAt) + " 판정에서 SOXL이 전 거래일 정규장 종가보다 +" + str.tostring(gapPct) + "% 이상이면 통과합니다.",
-         "갭 통과 · " + f_clock(buyAt) + " SOXS 1분봉 종가에 진입합니다.",
-         "손절·목표 없이 " + f_clock(sellAt) + " 1분봉 종가에 청산합니다.")
+         "갭 통과 · " + f_clock(buyAt) + " SOXS 1분봉 종가에 매수합니다.",
+         "손절·목표 없이 " + f_clock(sellAt) + " 1분봉 종가에 매도합니다.")
     uiTable(panel, panelTextSize, "속지마 v2", effectiveStart, trades, wins, equity, mdd, stage, tips, nowText, nowColor, levels, plan, uiLast(lastExit, lastReason, lastR))
 </script>
 <script type="text/plain" id="source-low">//@version=6
@@ -2457,10 +2461,10 @@ if f_book
     int at = exitBar == bar_index ? time : time_close[1]
     lastExitAt := at
     lastWhy := not na(stpLv) and exitPx <= stpLv ? "손절" : not na(tgtLv) and exitPx >= tgtLv ? "목표" : exitSel
-    events := addEvent(events, "청산 " + kstStamp(at) + " $" + str.tostring(exitPx, format.mintick) + " · " + signedValue(r, "0.00") + "% · 진입은 " + inWindow(entryInside))
+    events := addEvent(events, "매도 " + kstStamp(at) + " $" + str.tostring(exitPx, format.mintick) + " · " + signedValue(r, "0.00") + "% · 매수는 " + inWindow(entryInside))
     posOpen := false
     if showLb
-        label.new(exitBar, exitPx, "청산 $" + str.tostring(exitPx, format.mintick) + "\n" + signedValue(r, "0.0") + "%", style=label.style_label_down,
+        label.new(exitBar, exitPx, "매도 $" + str.tostring(exitPx, format.mintick) + "\n" + signedValue(r, "0.0") + "%", style=label.style_label_down,
                   color=r > 0 ? color.new(color.teal, 10) : color.new(color.red, 10), textcolor=color.white, size=size.small)
 
 // ───── 2) 새 정규장 세션·달리는 저점 ─────
@@ -2490,13 +2494,13 @@ if enterNow
     posOpen   := true
     entryInside := canEnter
     entryAt := time
-    events := addEvent(events, "진입 " + kstStamp(time) + " 시가 $" + str.tostring(open, format.mintick) + " · " + inWindow(entryInside) + " · 봉 확정 " + kstStamp(time_close))
+    events := addEvent(events, "매수 " + kstStamp(time) + " 시가 $" + str.tostring(open, format.mintick) + " · " + inWindow(entryInside) + " · 봉 확정 " + kstStamp(time_close))
     entryPx   := open
     entrySess := sessIdx
     entryDate := dkey
     ahLast    := close
     if showLb
-        label.new(bar_index, entryPx, "진입 $" + str.tostring(entryPx, format.mintick) + "\n" + inWindow(entryInside), style=label.style_label_up,
+        label.new(bar_index, entryPx, "매수 $" + str.tostring(entryPx, format.mintick) + "\n" + inWindow(entryInside), style=label.style_label_up,
                   color=entryInside ? color.blue : color.orange, textcolor=color.white, size=size.small, tooltip=kstStamp(entryAt) + " 한국 · " + inWindow(entryInside))
 enterNext := false
 
@@ -2525,11 +2529,11 @@ if not na(hitPx)
         insideStats.record(r2)
     else
         outsideStats.record(r2)
-    events := addEvent(events, "청산 · " + (r2 > 0 ? "목표" : "손절") + " " + kstStamp(time_close) + " $" + str.tostring(hitPx, format.mintick) + " · " + signedValue(r2, "0.00") + "% · 진입은 " + inWindow(entryInside))
+    events := addEvent(events, "매도 · " + (r2 > 0 ? "목표" : "손절") + " " + kstStamp(time_close) + " $" + str.tostring(hitPx, format.mintick) + " · " + signedValue(r2, "0.00") + "% · 매수는 " + inWindow(entryInside))
     posOpen := false
     if showLb
         reason = r2 > 0 ? "목표 " : "손절 "
-        label.new(bar_index, hitPx, "청산 $" + str.tostring(hitPx, format.mintick) + "\n" + reason + signedValue(r2, "0.0") + "%", style=label.style_label_down,
+        label.new(bar_index, hitPx, "매도 $" + str.tostring(hitPx, format.mintick) + "\n" + reason + signedValue(r2, "0.0") + "%", style=label.style_label_down,
                   color=r2 > 0 ? color.new(color.teal, 10) : color.new(color.red, 10), textcolor=color.white, size=size.small)
 
 // ───── 5) 신호(봉 종가 확정) ─────
@@ -2567,11 +2571,11 @@ if sigRaw
 
 if barstate.isconfirmed and events != ""
     alert(events, alert.freq_once_per_bar_close)
-alertcondition(enterNow and barstate.isconfirmed, "진입 확정", "SOXS 안죽었다 | 다음 봉 시가 진입 · 봉 마감 후 확인")
-alertcondition(enterNow and not entryInside and barstate.isconfirmed, "한국 시간 밖 진입", "SOXS 안죽었다 | 00~08시 진입 · 한국 주문 시간 밖")
+alertcondition(enterNow and barstate.isconfirmed, "매수 확정", "SOXS 안죽었다 | 다음 봉 시가 매수 · 봉 마감 후 확인")
+alertcondition(enterNow and not entryInside and barstate.isconfirmed, "한국 시간 밖 매수", "SOXS 안죽었다 | 00~08시 매수 · 한국 주문 시간 밖")
 
-alertcondition(sigConf, "저점+X% 신호", "SOXS 저점 대비 X% 반등 신호(종가 확정) — 다음 봉 시가 진입 규칙")
-alertcondition((f_book or not na(hitPx)) and barstate.isconfirmed, "청산 확정", "SOXS 안죽었다 청산 확정. 차트의 매도 표시를 확인하세요.")
+alertcondition(sigConf, "저점+X% 신호", "SOXS 저점 대비 X% 반등 신호(종가 확정) — 다음 봉 시가 매수 규칙")
+alertcondition((f_book or not na(hitPx)) and barstate.isconfirmed, "매도 확정", "SOXS 안죽었다 매도 확정. 차트의 매도 표시를 확인하세요.")
 
 // ───── 그림 ─────
 plot(showLv and armed ? runLow : na, "오늘 저점(첫 N분 안)", color=color.new(color.orange, 0), style=plot.style_steplinebr, linewidth=1)
@@ -2603,9 +2607,10 @@ string panelTextSize = switch tableTextSize
     "보통" => size.normal
     => size.small
 // ───── 공통 상태 표 · SOXS 다섯 지표가 같은 줄과 같은 단계를 쓴다 (2026-12-14 사용자 요청) ─────
-// 줄 순서: 이름(시작일·청산 건수·승률) / 청산 누적 · 최대 낙폭 / 지금 / 매수가 · 손절 · 목표 / 일정 (한국) / 최근 청산 (한국).
-// 오른쪽 칸은 단계 ① 관망 ② 감시 ③ 진입 대기 ④ 보유다. 지금 단계만 색칠하고, 칸에 마우스를 올리면 이 지표의 조건이 나온다.
-// 누적과 최대 낙폭은 둘 다 청산한 거래만으로 센다. 보유 중 평가는 '지금' 줄에 따로 쓴다.
+// 줄 순서: 이름(시작일·매도 건수·승률) / 매도 누적 · 최대 낙폭 / 지금 / 매수가 · 손절 · 목표 / 일정 (한국) / 최근 매도 (한국).
+// 오른쪽 칸은 단계 ① 관망 ② 감시 ③ 매수 대기 ④ 보유다. 지금 단계만 색칠하고, 칸에 마우스를 올리면 이 지표의 조건이 나온다.
+// 누적과 최대 낙폭은 둘 다 매도한 거래만으로 센다. 보유 중이면 '지금' 줄에 그 거래 손익과 지금 팔면 누적을 따로 쓴다.
+// 화면 용어는 매수·매도로 통일한다(2026-12-14 사용자 결정). 입력 이름과 데이터 창 값 이름은 저장된 설정·알림 때문에 그대로 둔다.
 // 이 블록은 다섯 파일에서 글자까지 같아야 한다(verify/check_v2.py).
 uiPct(float r) =>
     na(r) ? "—" : (r >= 0 ? "+" : "") + str.tostring(r * 100, "0.0") + "%"
@@ -2626,19 +2631,19 @@ uiRule(string entry, string stop, float targetPct) =>
     entry + " · " + stop + " · " + (targetPct > 0 ? "+" + str.tostring(targetPct, "0.#") + "%" : "없음")
 
 uiHolding(float openRet, float marked) =>
-    "보유 " + uiPct(openRet) + " · 평가 누적 " + uiPct(marked - 1)
+    "보유 " + uiPct(openRet) + " · 지금 팔면 누적 " + uiPct(marked - 1)
 
 uiLast(int t, string why, float r) =>
     na(t) ? "아직 없음" : uiKst(t) + " · " + why + " " + uiPct(r)
 
 uiTable(table tb, string sz, string name, int fromT, int n, int w, float eq, float dd, int stage, array<string> tips, string nowText, color nowColor, string levels, string plan, string lastText) =>
     string head = str.format_time(fromT, "yyyy-MM-dd", "Asia/Seoul") + " 이후 " + str.tostring(n) + "건 · 승률 " + (n > 0 ? str.tostring(100.0 * w / n, "0") + "%" : "—")
-    array<string> keys = array.from(name, "청산 누적 · 최대 낙폭", "지금", "매수가 · 손절 · 목표", "일정 (한국)", "최근 청산 (한국)")
+    array<string> keys = array.from(name, "매도 누적 · 최대 낙폭", "지금", "매수가 · 손절 · 목표", "일정 (한국)", "최근 매도 (한국)")
     array<string> values = array.from(head, uiPct(eq - 1) + " · " + uiPct(dd), nowText, levels, plan, lastText)
     array<color> tones = array.from(color.white, eq >= 1 ? color.lime : color.red, nowColor, color.white, color.white, color.white)
-    array<string> steps = array.from("① 관망", "② 감시", "③ 진입 대기", "④ 보유")
+    array<string> steps = array.from("① 관망", "② 감시", "③ 매수 대기", "④ 보유")
     array<color> fills = array.from(color.gray, color.orange, color.blue, color.green)
-    string ddTip = "청산한 거래만 복리로 누적합니다. 최대 낙폭은 이 누적의 고점 대비 가장 큰 하락입니다. 보유 중 평가는 '지금' 줄에 있습니다."
+    string ddTip = "매도한 거래만 복리로 누적합니다. 최대 낙폭은 이 누적의 고점 대비 가장 큰 하락입니다. 보유 중 손익은 '지금' 줄에 있습니다."
     for r = 0 to 5
         string stepName = ""
         string stepTip = ""
@@ -2660,7 +2665,7 @@ if showTb and barstate.islast
     float openRet = posOpen ? close / entryPx - 1 : 0.0
     // 감시 = 첫 N분 저점이 잡혀 방아쇠 종가를 기다리는 때
     int stage = not chartOK ? 0 : posOpen ? 3 : enterNext ? 2 : armed and fOk and not blocked ? 1 : 0
-    string nowText = posOpen ? uiHolding(openRet, eq * (1 + openRet)) : not chartOK ? "설정 확인" : stage == 2 ? "신호 확정 · 다음 1분봉 시가 진입" : stage == 1 ? "첫 " + str.tostring(winMin) + "분 저점 " + uiPx(runLow) + " · " + uiPx(trig) + " 종가 돌파 대기" + (canSignal ? "" : " · 한국 시간 밖") : time_close < startAt ? "집계 시작 전" : expired ? "진입 만료" : armed and blocked ? "한국 00~08시 · 진입 안 함" : armed and not fOk ? "필터 미충족 · " + fltSel : fired ? "오늘 신호 끝" : inReg ? "오늘 신호 없음" : "다음 정규장 대기"
+    string nowText = posOpen ? uiHolding(openRet, eq * (1 + openRet)) : not chartOK ? "설정 확인" : stage == 2 ? "신호 확정 · 다음 1분봉 시가 매수" : stage == 1 ? "첫 " + str.tostring(winMin) + "분 저점 " + uiPx(runLow) + " · " + uiPx(trig) + " 종가 돌파 대기" + (canSignal ? "" : " · 한국 시간 밖") : time_close < startAt ? "집계 시작 전" : expired ? "매수 만료" : armed and blocked ? "한국 00~08시 · 매수 안 함" : armed and not fOk ? "필터 미충족 · " + fltSel : fired ? "오늘 신호 끝" : inReg ? "오늘 신호 없음" : "다음 정규장 대기"
     nowText += warning == "" ? "" : " · " + warning
     color nowColor = posOpen ? (openRet < 0 ? color.red : color.lime) : warning != "" ? color.orange : color.white
     int closeAt = timestamp(TZ, year(time, TZ), monET, domET, isHalf ? 13 : 16, 0)
@@ -2672,11 +2677,11 @@ if showTb and barstate.islast
         => uiKst(closeAt) + " 종가"
     string levels = posOpen ? uiPx(entryPx) + " · " + uiPx(stpNow) + " · " + uiPx(tgtNow) : uiRule("1분 시가", uiStopPct(stpPct), tgtPct)
     int openAt = timestamp(TZ, year(time, TZ), monET, domET, 9, 30)
-    string plan = posOpen ? "진입 " + uiKst(entryAt) + " → " + deadline : stage == 2 ? "다음 1분봉 시가 진입 → " + exitSel : "저점 " + uiClock(openAt) + "~" + uiClock(openAt + winMin * 60000) + " → +" + str.tostring(xPct, "0.#") + "% 종가 → 다음 1분 시가"
+    string plan = posOpen ? "매수 " + uiKst(entryAt) + " → " + deadline : stage == 2 ? "다음 1분봉 시가 매수 → " + exitSel : "저점 " + uiClock(openAt) + "~" + uiClock(openAt + winMin * 60000) + " → +" + str.tostring(xPct, "0.#") + "% 종가 → 다음 1분 시가"
     array<string> tips = array.from(
          "오늘 신호가 끝났거나 정규장 밖입니다 · 정규장 첫 " + str.tostring(winMin) + "분 안의 저점을 새로 찾습니다." + (kstOnly ? " 한국 00~08시 신호는 건너뜁니다." : ""),
          "방아쇠 대기 · 첫 " + str.tostring(winMin) + "분 안의 저점보다 +" + str.tostring(xPct, "0.#") + "% 높은 1분 종가가 나오면 신호입니다." + (fltSel == "없음" ? "" : " 필터: " + fltSel),
-         "신호 다음 1분봉 시가에 진입합니다.",
+         "신호 다음 1분봉 시가에 매수합니다.",
          "목표 " + (tgtPct > 0 ? "+" + str.tostring(tgtPct, "0.#") + "%" : "없음") + " · 손절 " + uiStopPct(stpPct) + " · 둘 다 아니면 " + exitSel + " · 목표·손절 감시는 " + watchSel + "입니다.")
     uiTable(panel, panelTextSize, "안죽었다 v2", shownFrom, trades, wins, eq, mdd, stage, tips, nowText, nowColor, levels, plan, uiLast(lastExitAt, lastWhy, lastR))
 </script>
@@ -2684,14 +2689,14 @@ if showTb and barstate.islast
 "use strict";
 const notes = {
   r1: [
-    "R1 SOXS", "다른 네 지표 중 어떤 지표가 R1보다 먼저 진입해 아직 보유 중인지 진입 라벨에 표시합니다.",
+    "R1 SOXS", "다른 네 지표 중 어떤 지표가 R1보다 먼저 매수해 아직 보유 중인지 매수 라벨에 표시합니다.",
     "선행 보유는 ‘표시만’입니다. 1분 차트에서도 SOXL 40분 음봉과 SOXS 5분 가격을 사용합니다.",
     "‘비교’의 ‘선행 보유’에서 ‘선행 보유만’ 또는 ‘한국 시간 내 선행만’을 고를 수 있습니다. 긴 이력은 40분봉에서도 볼 수 있습니다.",
-    "R1은 네 지표의 v2 기본값을 내부에서 계산합니다. ‘쉬었다 간다’의 선행 보유 표시는 v3와 다를 수 있습니다. 라벨에 마우스를 올리면 선행 진입 시각이 나옵니다."
+    "R1은 네 지표의 v2 기본값을 내부에서 계산합니다. ‘쉬었다 간다’의 선행 보유 표시는 v3와 다를 수 있습니다. 라벨에 마우스를 올리면 선행 매수 시각이 나옵니다."
   ],
   b50: [
-    "SOXS 쉬었다 간다 v3", "SOXX가 직전 60분간 하락했을 때만 진입합니다. 손절선은 진입가와 진입 후 경과시간을 기준으로 바뀝니다.",
-    "목표는 +2%입니다. 목표나 손절선에 닿지 않으면 진입 후 두 번째 미국 정규장 종가에 청산합니다.",
+    "SOXS 쉬었다 간다 v3", "SOXX가 직전 60분간 하락했을 때만 매수합니다. 손절선은 매수가와 매수 후 경과시간을 기준으로 바뀝니다.",
+    "목표는 +2%입니다. 목표나 손절선에 닿지 않으면 매수 후 두 번째 미국 정규장 종가에 매도합니다.",
     "한국 00~08시에는 기존 손절선을 유지합니다. 08시 이후 첫 봉에서 경과시간에 맞춰 바로 조입니다.",
     "표의 ‘매수가 · 손절 · 목표’ 줄에 지금 손절가가, ‘일정’ 줄에 다음 변경 시각이 나옵니다. 알림은 1분봉 마감 때 전송됩니다. ‘청산 → 손절 방식’에서 고정 8%와 비교할 수 있습니다."
   ],
@@ -2699,18 +2704,18 @@ const notes = {
     "SOXS 오늘도 간다", "전일 정규장 종가가 최근 5일 종가 평균보다 높은 날, 정규장 시가에 사서 그날 종가에 팝니다.",
     "손절·목표가 없습니다. 표의 ‘지금’ 줄에 전일 종가와 5일 평균의 차이가 나오고, 정규장 중에는 현재가로 계산한 오늘 판정 참고값이 나옵니다.",
     "‘비교’에서 ‘한국 23:55 보유 알림’과 ‘비교용 시가 기록 알림’을 따로 켤 수 있습니다. 종가와 다음 한국 시간 첫 시가의 비교 누적은 데이터 창에 있습니다.",
-    "비교에는 야간 또는 연장 세션의 분봉이 필요합니다. 일봉에서는 기본 거래만 보입니다. 비교용 시가는 당시 호가나 실제 청산가와 다를 수 있습니다."
+    "비교에는 야간 또는 연장 세션의 분봉이 필요합니다. 일봉에서는 기본 거래만 보입니다. 비교용 시가는 당시 호가나 실제 매도가와 다를 수 있습니다."
   ],
   gap: [
-    "프리장에 속지마 SOXS 가자", "SOXL의 프리장 갭을 확인한 시각과 SOXS 진입 시각을 나눠 보여 줍니다.",
-    "갭 기준은 +3%입니다. 미국 동부 09:00에 예고하고 09:01에 진입을 기록합니다. 09:44에 청산을 예고하고 09:45에 기록합니다.",
+    "프리장에 속지마 SOXS 가자", "SOXL의 프리장 갭을 확인한 시각과 SOXS 매수 시각을 나눠 보여 줍니다.",
+    "갭 기준은 +3%입니다. 미국 동부 09:00에 예고하고 09:01에 매수를 기록합니다. 09:44에 매도를 예고하고 09:45에 기록합니다.",
     "‘예고 시각 표시’와 ‘청산 1분 전 예고’를 개별 설정할 수 있습니다. 한국 시각은 서머타임에 맞춰 표시됩니다.",
-    "필요한 봉이 빠지면 예고 후에도 취소될 수 있습니다. 예정한 청산 봉이 없을 때는 대체한 가격을 구분합니다."
+    "필요한 봉이 빠지면 예고 후에도 취소될 수 있습니다. 예정한 매도 봉이 없을 때는 대체한 가격을 구분합니다."
   ],
   low: [
-    "SOXS 안죽었다", "정규장 첫 120분 안의 저점보다 +7% 높은 1분 종가가 나오면 다음 1분봉 시가에 진입합니다.",
-    "목표 +2%, 손절 −10%, 둘 다 아니면 다음 날 정규장 종가에 청산합니다. 한국 시간 밖 진입은 주황 라벨이고, 안팎 건수와 누적은 데이터 창에 있습니다.",
-    "‘신호’에서 ‘한국 08:00~24:00에만 진입’을 켜면 시간 밖 진입을 제외합니다.",
+    "SOXS 안죽었다", "정규장 첫 120분 안의 저점보다 +7% 높은 1분 종가가 나오면 다음 1분봉 시가에 매수합니다.",
+    "목표 +2%, 손절 −10%, 둘 다 아니면 다음 날 정규장 종가에 매도합니다. 한국 시간 밖 매수는 주황 라벨이고, 안팎 건수와 누적은 데이터 창에 있습니다.",
+    "‘신호’에서 ‘한국 08:00~24:00에만 진입’을 켜면 시간 밖 매수를 제외합니다.",
     "시간 제한을 켜면 보유 구간도 달라집니다. 제한 전 ‘시간 안’ 통계와 다른 거래가 생길 수 있습니다. 기본 목표·손절 감시는 미국 정규장입니다."
   ]
 };

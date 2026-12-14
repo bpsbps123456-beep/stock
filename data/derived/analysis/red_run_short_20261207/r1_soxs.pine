@@ -527,12 +527,12 @@ sessionAt(int t) =>
 
 windowAt(int t) => isKst(t) ? "한국 시간 안" : "한국 시간 밖"
 
-sigMsg(int t) => tag() + " 후보 " + kstStr(t) + " (한국) · " + shortSym(sigSym) + " 40분 " + str.tostring(kRun) + "번째 연속 음봉 마감" + (useReg ? " · " + shortSym(regSym) + " 종가<EMA" + str.tostring(regLen) : "") + " · SOXS 시가 확인 전(미진입, 미국 04:00 봉 제외, 15분 이내)"
+sigMsg(int t) => tag() + " 후보 " + kstStr(t) + " (한국) · " + shortSym(sigSym) + " 40분 " + str.tostring(kRun) + "번째 연속 음봉 마감" + (useReg ? " · " + shortSym(regSym) + " 종가<EMA" + str.tostring(regLen) : "") + " · SOXS 시가 확인 전(매수 전, 미국 04:00 봉 제외, 15분 이내)"
 // 알림을 켜기 전 사건과 뒤늦게 들어온 과거 봉은 다시 알리지 않는다. 하위 봉이 닫힌 뒤 도착할 수 있어 5분봉 2개까지 허용한다.
 canAlert(int evT) => okSym and barstate.isrealtime and not na(rtStart) and evT >= rtStart and evT <= timenow and timenow - evT <= 2 * P5
 outLabel(int t, float px, float r, string why) =>
     if okSym
-        label.new(t, px, "청산 " + (r >= 0 ? "+" : "") + str.tostring(r * 100, "#.#") + "%\n" + why, xloc = xloc.bar_time, style = label.style_label_down, color = r >= 0 ? color.new(color.teal, 0) : color.new(color.red, 0), textcolor = color.white, size = size.small)
+        label.new(t, px, "매도 " + (r >= 0 ? "+" : "") + str.tostring(r * 100, "#.#") + "%\n" + why, xloc = xloc.bar_time, style = label.style_label_down, color = r >= 0 ? color.new(color.teal, 0) : color.new(color.red, 0), textcolor = color.white, size = size.small)
 
 if barstate.isrealtime and na(rtStart)
     rtStart := timenow
@@ -615,7 +615,7 @@ while i < nL or j < nS
             outLabel(dlT, px, r, "기한 종가 · " + windowAt(dlT))
             if canAlert(dlT) and dlT > alertedOut
                 alertedOut := dlT
-                alert(tag() + " 청산(기한 종가) SOXS " + fmtPx(px) + " → " + str.tostring(r * 100, "#.##") + "% · " + kstStr(dlT) + " · " + windowAt(dlT), alert.freq_all)
+                alert(tag() + " 매도(기한 종가) SOXS " + fmtPx(px) + " → " + str.tostring(r * 100, "#.##") + "% · " + kstStr(dlT) + " · " + windowAt(dlT), alert.freq_all)
         // (3) 손절·목표: 매수 다음 5분봉부터, 한 봉에 둘 다면 손절 먼저
         if done and inPos and tau > eT and (not rthOnly or sessionAt(tau) == "정규")
             float stopPx = ePx * (1 - slPct / 100)
@@ -648,7 +648,7 @@ while i < nL or j < nS
                 outLabel(onMinute ? tc - MIN : tau, px, r, why + " · " + venue + "\n" + kstStr(tc) + " 확정")
                 if canAlert(tc) and tc > alertedOut
                     alertedOut := tc
-                    alert(tag() + " 청산 SOXS " + fmtPx(px) + " → " + str.tostring(r * 100, "#.##") + "% · 봉 확정 " + lastTouch + (venue == "정규" ? "" : " · 장외 체결 미확인"), alert.freq_all)
+                    alert(tag() + " 매도 SOXS " + fmtPx(px) + " → " + str.tostring(r * 100, "#.##") + "% · 봉 확정 " + lastTouch + (venue == "정규" ? "" : " · 장외 체결 미확인"), alert.freq_all)
         // (4) 매수: 신호 뒤 첫 SOXS 5분봉(04:00 봉이면 다음 봉) 시가, 15분 안, 한국 08~24시, 포지션 없고 직전 청산 봉이 끝난 뒤. 시가만 쓰므로 형성 중 봉도 된다
         if not na(pendSig) and tau >= pendSig
             if etMin(tau) != 240
@@ -675,12 +675,12 @@ while i < nL or j < nS
                         lastEntryT := tau
                         lastEntryPx := o
                         if okSym
-                            label.new(tau, o, "진입 " + fmtPx(o) + "\n" + shortInfo, xloc = xloc.bar_time, style = label.style_label_up,
+                            label.new(tau, o, "매수 " + fmtPx(o) + "\n" + shortInfo, xloc = xloc.bar_time, style = label.style_label_up,
                                  color = nLocal > 0 ? color.teal : nPeer > 0 ? color.orange : known ? color.blue : color.gray, textcolor = color.white, size = size.small,
-                                 tooltip = "후보 " + kstStr(pendSig) + " → 진입 " + kstStr(tau) + " (한국)\n" + context + "\n손절 " + stopText(ePx) + " · 목표 " + targetText(ePx) + "\n기한 " + kstStr(dlT) + " 미국 정규장 종가")
+                                 tooltip = "후보 " + kstStr(pendSig) + " → 매수 " + kstStr(tau) + " (한국)\n" + context + "\n손절 " + stopText(ePx) + " · 목표 " + targetText(ePx) + "\n기한 " + kstStr(dlT) + " 미국 정규장 종가")
                         if canAlert(tau) and tau > alertedIn
                             alertedIn := tau
-                            alert(tag() + " 진입 SOXS " + fmtPx(o) + " (" + kstStr(tau) + " 한국 5분봉 시가) · " + context + " · 손절 " + stopText(ePx) + " · 목표 " + targetText(ePx) + " · 기한 " + kstStr(dlT) + " 한국 · " + (rthOnly ? "정규장만 감시" : "장외 포함 감시"), alert.freq_all)
+                            alert(tag() + " 매수 SOXS " + fmtPx(o) + " (" + kstStr(tau) + " 한국 5분봉 시가) · " + context + " · 손절 " + stopText(ePx) + " · 목표 " + targetText(ePx) + " · 기한 " + kstStr(dlT) + " 한국 · " + (rthOnly ? "정규장만 감시" : "장외 포함 감시"), alert.freq_all)
                 pendSig := na
         if not done
             break
@@ -743,9 +743,10 @@ string tbPos = switch tbPosIn
 string tbSz = tbSzIn == "아주 작게" ? size.tiny : size.small
 
 // ───── 공통 상태 표 · SOXS 다섯 지표가 같은 줄과 같은 단계를 쓴다 (2026-12-14 사용자 요청) ─────
-// 줄 순서: 이름(시작일·청산 건수·승률) / 청산 누적 · 최대 낙폭 / 지금 / 매수가 · 손절 · 목표 / 일정 (한국) / 최근 청산 (한국).
-// 오른쪽 칸은 단계 ① 관망 ② 감시 ③ 진입 대기 ④ 보유다. 지금 단계만 색칠하고, 칸에 마우스를 올리면 이 지표의 조건이 나온다.
-// 누적과 최대 낙폭은 둘 다 청산한 거래만으로 센다. 보유 중 평가는 '지금' 줄에 따로 쓴다.
+// 줄 순서: 이름(시작일·매도 건수·승률) / 매도 누적 · 최대 낙폭 / 지금 / 매수가 · 손절 · 목표 / 일정 (한국) / 최근 매도 (한국).
+// 오른쪽 칸은 단계 ① 관망 ② 감시 ③ 매수 대기 ④ 보유다. 지금 단계만 색칠하고, 칸에 마우스를 올리면 이 지표의 조건이 나온다.
+// 누적과 최대 낙폭은 둘 다 매도한 거래만으로 센다. 보유 중이면 '지금' 줄에 그 거래 손익과 지금 팔면 누적을 따로 쓴다.
+// 화면 용어는 매수·매도로 통일한다(2026-12-14 사용자 결정). 입력 이름과 데이터 창 값 이름은 저장된 설정·알림 때문에 그대로 둔다.
 // 이 블록은 다섯 파일에서 글자까지 같아야 한다(verify/check_v2.py).
 uiPct(float r) =>
     na(r) ? "—" : (r >= 0 ? "+" : "") + str.tostring(r * 100, "0.0") + "%"
@@ -766,19 +767,19 @@ uiRule(string entry, string stop, float targetPct) =>
     entry + " · " + stop + " · " + (targetPct > 0 ? "+" + str.tostring(targetPct, "0.#") + "%" : "없음")
 
 uiHolding(float openRet, float marked) =>
-    "보유 " + uiPct(openRet) + " · 평가 누적 " + uiPct(marked - 1)
+    "보유 " + uiPct(openRet) + " · 지금 팔면 누적 " + uiPct(marked - 1)
 
 uiLast(int t, string why, float r) =>
     na(t) ? "아직 없음" : uiKst(t) + " · " + why + " " + uiPct(r)
 
 uiTable(table tb, string sz, string name, int fromT, int n, int w, float eq, float dd, int stage, array<string> tips, string nowText, color nowColor, string levels, string plan, string lastText) =>
     string head = str.format_time(fromT, "yyyy-MM-dd", "Asia/Seoul") + " 이후 " + str.tostring(n) + "건 · 승률 " + (n > 0 ? str.tostring(100.0 * w / n, "0") + "%" : "—")
-    array<string> keys = array.from(name, "청산 누적 · 최대 낙폭", "지금", "매수가 · 손절 · 목표", "일정 (한국)", "최근 청산 (한국)")
+    array<string> keys = array.from(name, "매도 누적 · 최대 낙폭", "지금", "매수가 · 손절 · 목표", "일정 (한국)", "최근 매도 (한국)")
     array<string> values = array.from(head, uiPct(eq - 1) + " · " + uiPct(dd), nowText, levels, plan, lastText)
     array<color> tones = array.from(color.white, eq >= 1 ? color.lime : color.red, nowColor, color.white, color.white, color.white)
-    array<string> steps = array.from("① 관망", "② 감시", "③ 진입 대기", "④ 보유")
+    array<string> steps = array.from("① 관망", "② 감시", "③ 매수 대기", "④ 보유")
     array<color> fills = array.from(color.gray, color.orange, color.blue, color.green)
-    string ddTip = "청산한 거래만 복리로 누적합니다. 최대 낙폭은 이 누적의 고점 대비 가장 큰 하락입니다. 보유 중 평가는 '지금' 줄에 있습니다."
+    string ddTip = "매도한 거래만 복리로 누적합니다. 최대 낙폭은 이 누적의 고점 대비 가장 큰 하락입니다. 보유 중 손익은 '지금' 줄에 있습니다."
     for r = 0 to 5
         string stepName = ""
         string stepTip = ""
@@ -803,16 +804,16 @@ if showTb and okSym and barstate.islast
     int stage = inPos ? 3 : waiting ? 2 : regOn and hoursOk ? 1 : 0
     string runText = shortSym(sigSym) + " 40분 연속 음봉 " + str.tostring(run) + "/" + str.tostring(kRun)
     string regText = not useReg ? "대전제 끔" : not regKnown ? shortSym(regSym) + " 일봉 자료 없음" : shortSym(regSym) + (regOn ? " < " : " ≥ ") + "EMA" + str.tostring(regLen)
-    string nowText = inPos ? uiHolding(openRet, marked) : waiting ? "후보 · SOXS 5분 시가 대기 (신호 " + uiClock(pendSig) + ")" : not hoursOk ? "한국 00~08시 · 진입 안 함" : stage == 1 ? runText + " · " + regText : regText + " · 신호 꺼짐"
+    string nowText = inPos ? uiHolding(openRet, marked) : waiting ? "후보 · SOXS 5분 시가 대기 (신호 " + uiClock(pendSig) + ")" : not hoursOk ? "한국 00~08시 · 매수 안 함" : stage == 1 ? runText + " · " + regText : regText + " · 신호 꺼짐"
     color nowColor = inPos ? (openRet < 0 ? color.red : color.lime) : useReg and not regKnown ? color.orange : color.white
     string levels = inPos ? uiPx(eRaw) + " · " + uiPx(slPct > 0 ? ePx * (1 - slPct / 100) : na) + " · " + uiPx(tpPct > 0 ? ePx * (1 + tpPct / 100) : na) : uiRule("5분 시가", uiStopPct(slPct), tpPct)
     // 40분 칸은 미국 동부 자정 기준이다. 다음 칸이 닫히는 시각에 음봉 수를 다시 센다
     int nextJudge = timestamp(ET, year(asOf, ET), month(asOf, ET), dayofmonth(asOf, ET), 0, 0) + (math.floor(etMin(asOf) / 40) + 1) * 40 * MIN
     string capText = capN == 0 ? "그날 종가" : capN == 1 ? "다음 날 종가" : str.tostring(capN) + "일째 종가"
-    string plan = inPos ? "진입 " + uiKst(eT) + " → 기한 " + uiKst(dlT) + " 종가" : waiting ? "신호 " + uiKst(pendSig) + " → 15분 안 5분 시가 진입" : "판정 " + uiClock(nextJudge) + " (40분봉 마감) → 5분 시가 → " + capText
+    string plan = inPos ? "매수 " + uiKst(eT) + " → 기한 " + uiKst(dlT) + " 종가" : waiting ? "신호 " + uiKst(pendSig) + " → 15분 안 5분 시가 매수" : "판정 " + uiClock(nextJudge) + " (40분봉 마감) → 5분 시가 → " + capText
     array<string> tips = array.from(
          "신호가 나지 않는 때입니다 · " + (useReg ? shortSym(regSym) + " 일봉 종가가 EMA" + str.tostring(regLen) + " 이상" : "") + (useReg and kstOnly ? " 또는 " : "") + (kstOnly ? "한국 00~08시" : ""),
          "방아쇠 대기 · " + shortSym(sigSym) + " 40분봉이 " + str.tostring(kRun) + "번째 연속 음봉으로 마감하면 신호입니다.",
-         "신호 뒤 15분 안의 첫 SOXS 5분봉 시가에 진입합니다." + (peerMode == OBSERVE ? "" : " " + peerMode + " 조건을 함께 봅니다."),
-         "손절 " + uiStopPct(slPct) + " · 목표 " + (tpPct > 0 ? "+" + str.tostring(tpPct, "0.#") + "%" : "없음") + " · 둘 다 아니면 " + capText + "에 청산합니다.")
+         "신호 뒤 15분 안의 첫 SOXS 5분봉 시가에 매수합니다." + (peerMode == OBSERVE ? "" : " " + peerMode + " 조건을 함께 봅니다."),
+         "손절 " + uiStopPct(slPct) + " · 목표 " + (tpPct > 0 ? "+" + str.tostring(tpPct, "0.#") + "%" : "없음") + " · 둘 다 아니면 " + capText + "에 매도합니다.")
     uiTable(tb, tbSz, "R1 SOXS v2", fromT, nTr, nWin, eq, mdd, stage, tips, nowText, nowColor, levels, plan, uiLast(lastExitT, lastWhy, lastRet))

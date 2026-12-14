@@ -33,7 +33,7 @@ class SoxsPineV2(unittest.TestCase):
         self.assertIn('data-key="b50" data-file="soxs_rest_and_go_v3.pine" aria-pressed="true"',
                       nav.split("</button>", 1)[0])
         self.assertEqual(nav.count('aria-pressed="true"'), 1)
-        for caption in ("진입 시<b>−8%", "3시간 후<b>−6%", "8시간 후<b>−4%"):
+        for caption in ("매수 시<b>−8%", "3시간 후<b>−6%", "8시간 후<b>−4%"):
             self.assertIn(caption, page)
         pine = self.check.sources()["b50"]
         self.assertIn("targetPct = input.float(2.0,", pine)
@@ -46,8 +46,13 @@ class SoxsPineV2(unittest.TestCase):
         for key, text in self.check.sources().items():
             with self.subTest(indicator=key):
                 self.assertNotIn("모의", text)
-                self.assertIn("진입", text)
-                self.assertIn("청산", text)
+                # 12/14 사용자 결정: 라벨·알림 문구는 매수·매도. 입력 이름과 데이터 창 값 이름은 유지
+                self.assertIn('"매수 ', text)
+                self.assertIn('"매도 ', text)
+                for line in text.splitlines():
+                    if "label.new(" in line or " alert(" in line:
+                        self.assertNotIn("진입", line)
+                        self.assertNotIn("청산", line)
         page = self.check.BUNDLE.read_text(encoding="utf8")
         self.assertNotIn("모의", page)
         self.assertIn("증권사 계좌를 읽거나 주문을 보내지 않습니다", page)
@@ -58,13 +63,14 @@ class SoxsPineV2(unittest.TestCase):
         blocks = {self.check.ui_block(text) for text in src.values()}
         self.assertEqual(len(blocks), 1)
         block = blocks.pop()
-        for text in ("청산 누적 · 최대 낙폭", "지금", "매수가 · 손절 · 목표", "일정 (한국)", "최근 청산 (한국)",
-                     "① 관망", "② 감시", "③ 진입 대기", "④ 보유", "이후 ", "건 · 승률 "):
+        for text in ("매도 누적 · 최대 낙폭", "지금", "매수가 · 손절 · 목표", "일정 (한국)", "최근 매도 (한국)",
+                     "① 관망", "② 감시", "③ 매수 대기", "④ 보유", "이후 ", "건 · 승률 ", "지금 팔면 누적"):
             self.assertIn(text, block)
         for key, text in src.items():
             with self.subTest(indicator=key):
                 self.assertIn("var table", text.split(self.check.UI_END, 1)[1])
-                for old in ("확정 누적", "청산 낙폭", "평가 최대낙폭", "비교용 시가 (한국)", "현재 선행 · 기본값", "08~24시 진입", "panelRow("):
+                for old in ("확정 누적", "청산 낙폭", "평가 최대낙폭", "비교용 시가 (한국)", "현재 선행 · 기본값", "08~24시 진입", "panelRow(",
+                            "청산 누적 · ", "최근 청산", "진입 대기", "평가 누적 "):
                     self.assertNotIn(old, text)
 
     def test_stale_minute_and_entry_boundaries(self):
