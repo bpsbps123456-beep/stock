@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>경고·대피·재매수 v2 | Pine 코드 복사</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#122526;--mute:#546867;--line:#dce5df;--leaf:#08624f;--red:#ee5662;--yellow:#face48;--green:#23c38a}
+body{margin:0;background:#f4f6f1;color:var(--ink);font:15px/1.62 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.025em}
+main{max-width:1050px;padding:25px 30px 30px;margin:0 auto}
+.top,.hero,.actions,.row,.path,.key,.brand{display:flex;align-items:center}
+.top,.hero,.row{justify-content:space-between;gap:14px}
+.top{font-size:12px;font-weight:700;color:var(--mute);letter-spacing:.04em}
+.brand{gap:9px}
+.logo{display:flex;align-items:flex-end;gap:3px;height:20px}
+.logo i{width:5px;height:11px;background:var(--red);border-radius:3px}
+.logo i+i{height:16px;background:var(--yellow)}
+.logo i+i+i{height:20px;background:var(--green)}
+.hero{padding:29px 0 21px;flex-wrap:wrap}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(28px,4.5vw,40px);line-height:1.24;letter-spacing:-.06em;font-weight:800}
+h1 span{color:var(--leaf);font-size:.65em;letter-spacing:-.04em}
+h2{font-size:18px;line-height:1.4}
+h3{font-size:17px}
+p{color:var(--mute)}
+.hero p{margin-top:8px}
+.actions{gap:9px;flex-wrap:wrap}
+button,summary{cursor:pointer}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid #ccd9d2;border-radius:10px;padding:12px 17px;background:white;color:var(--ink);font:inherit;font-weight:700;letter-spacing:-.02em;transition:background .15s}
+button svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+button:hover{background:#ebf1eb}
+button:focus-visible,summary:focus-visible,textarea:focus-visible{outline:3px solid #0576b9;outline-offset:3px}
+.primary{background:var(--leaf);color:white;border-color:var(--leaf);box-shadow:0 3px 6px #0a463212}
+.primary:hover{background:#0b4e40}
+#status:not(:empty){background:#e4f5ec;color:#145843;padding:10px 14px;border-radius:10px;margin:0 0 15px;font-weight:700}
+.card,details{padding:22px 24px;border:1px solid var(--line);border-radius:17px;background:white}
+.install{background:#162e30;color:#fff;border-radius:15px;padding:17px 23px;display:flex;gap:10px 22px;align-items:center;flex-wrap:wrap;font-size:14px}
+.install ol{list-style:none;display:flex;gap:8px 20px;padding:0;margin:0;flex-wrap:wrap}
+.install li{display:flex;align-items:center;gap:8px}
+.install b{color:#a6e1cb}
+.install li span{color:#b7e9d6;background:#315250;border-radius:50%;font-size:12px;font-weight:700;height:23px;width:23px;display:grid;place-items:center}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr));margin:16px 0}
+.grid .card{padding:19px 21px}
+.key{gap:9px;margin-bottom:10px}
+.dot{display:inline-block;border-radius:50%;height:13px;width:13px;box-shadow:inset 0 0 0 1px #1112;flex-shrink:0}
+.red{background:var(--red)}
+.yellow{background:var(--yellow)}
+.green{background:var(--green)}
+.grid p,.example p,details p{font-size:14px}
+.grid p strong{color:var(--ink)}
+.tabs{display:flex;gap:4px;background:#eef3ef;padding:4px;border-radius:10px;font-size:13px}
+.tabs button{border:0;padding:5px 14px;color:#4e615e;background:transparent;border-radius:7px;line-height:1.55}
+.tabs button[aria-pressed=true]{background:#fff;color:#0d5447;box-shadow:0 1px 4px #123c3322}
+.tabs button:hover{color:#0d5447}
+.row{flex-wrap:wrap;margin-bottom:14px}
+.path{gap:12px;margin-bottom:13px;flex-wrap:wrap}
+.step{display:flex;gap:10px;align-items:center;padding:12px 15px;flex:1 1 150px;font-size:14px;border-radius:10px;font-weight:bold}
+.step time{letter-spacing:0;font-variant-numeric:tabular-nums}
+.stop{background:#fff0f1;color:#a72b3d}
+.wait{background:#fff6cf;color:#785507}
+.ready{background:#def7eb;color:#095a46}
+.arrow{color:#647a72;font-size:17px}
+.example small{font-size:12px;color:var(--mute);font-weight:400}
+.example strong{color:var(--ink)}
+details{margin-top:16px;padding:0;overflow:hidden}
+summary{font-weight:700;padding:15px 22px}
+summary span{color:var(--mute);font-size:13px;font-weight:400;margin-left:6px}
+.code{padding:0 22px 20px}
+textarea{width:100%;height:320px;color:#eaf6f6;border:0;display:block;resize:vertical;background:#13292a;padding:16px;border-radius:10px;font:13px/1.65 Consolas,monospace;tab-size:4;white-space:pre;overflow:auto;margin:10px 0 14px}
+footer{font-size:13px;color:var(--mute);padding:16px 3px 0}
+footer p+p{margin-top:4px}
+footer b{color:var(--ink)}
+[hidden]{display:none!important}
+@media(max-width:780px){.grid{grid-template-columns:1fr;gap:9px}.grid .card{padding:14px 17px}.key{margin-bottom:4px}.hero{padding:23px 0 18px}.actions{width:100%}.actions button{flex:auto}.path{gap:7px}.step{flex-basis:auto}.card{padding:18px}}
+@media(max-width:580px){main{padding:18px 15px 25px}.top{font-size:11px;letter-spacing:0}.hero p{font-size:14px}.install{padding:14px 17px}.install ol{display:grid;gap:6px}.install b{display:none}.row{gap:11px}.path{flex-direction:column;align-items:stretch}.arrow{display:none}.step{padding:9px 13px}.tabs{width:100%}.tabs button{flex:1}.actions button{padding:12px 10px;font-size:14px}summary{padding:14px 16px}.code{padding:0 12px 14px}}
+</style>
+</head>
+<body>
+<main>
+<header class="top">
+  <div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>미국 롱 종목용</div>
+  <span>TradingView · Pine Script® v6</span>
+</header>
+<section class="hero" aria-labelledby="title">
+  <div>
+    <h1 id="title">경고·대피·재매수 <span>v2</span></h1>
+    <p>대피가 풀린 날과 재매수 조건이 맞은 날을 나눠 봅니다.</p>
+  </div>
+  <div class="actions">
+    <button type="button" class="primary" id="copy"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h1"/></svg>전체 코드 복사</button>
+    <button type="button" id="download"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 16v4h18v-4"/></svg>.pine 저장</button>
+  </div>
+</section>
+<div role="status" id="status" aria-live="polite"></div>
+<section class="install" aria-label="설치 순서">
+  <b>설치 순서</b>
+  <ol>
+    <li><span>1</span>트레이딩뷰 Pine 에디터 열기</li>
+    <li><span>2</span>새 지표에서 기본 코드 전체 교체</li>
+    <li><span>3</span>저장 후 차트에 추가</li>
+  </ol>
+</section>
+<section class="grid" aria-label="기본 설정에서의 색상">
+  <article class="card">
+    <div class="key"><i class="dot red"></i><h3>빨강 · 대피</h3></div>
+    <p>정규장 종가가 EMA10과 EMA20을 <strong>모두 밑돌면</strong> 대피합니다. 노랑에서도 빨강으로 돌아갈 수 있습니다.</p>
+  </article>
+  <article class="card">
+    <div class="key"><i class="dot yellow"></i><h3>노랑 · 대피 해제</h3></div>
+    <p>종가가 두 선을 <strong>모두 넘었지만</strong> 추가 조건이 아직 맞지 않았습니다. 이후 두 선 사이에서는 노랑을 유지합니다.</p>
+  </article>
+  <article class="card">
+    <div class="key"><i class="dot green"></i><h3>초록 · 재매수 조건 충족</h3></div>
+    <p>종가가 두 선 위이고 <strong>EMA10 &gt; EMA20</strong> 또는 <strong>거래량 1.2배 이상</strong>이면 초록입니다. 다음 대피까지 유지합니다.</p>
+  </article>
+</section>
+<section class="card example" aria-labelledby="example">
+  <div class="row">
+    <h2 id="example">차트 표시 예시 <small>2026년 · 미국 정규장 첫 봉</small></h2>
+    <div class="tabs" role="group" aria-label="예시 종목">
+      <button type="button" aria-pressed="true" aria-controls="soxl">SOXL</button>
+      <button type="button" aria-pressed="false" aria-controls="mu">MU</button>
+      <button type="button" aria-pressed="false" aria-controls="koru">KORU</button>
+    </div>
+  </div>
+  <div id="cases" aria-live="polite">
+    <article id="soxl">
+      <div class="path">
+        <div class="step wait"><time>9/21</time> 노랑 · 대피 해제</div><span class="arrow" aria-hidden="true">→</span>
+        <div class="step ready"><time>9/23</time> 초록 · 정배열</div><span class="arrow" aria-hidden="true">→</span>
+        <div class="step stop"><time>10/9</time> 빨강 · 대피</div>
+      </div>
+      <p>9/18 종가에 두 선을 넘었지만 정배열이 아니었고 거래량은 0.81배였습니다. <strong>9/22 종가에 정배열이 돼</strong> 9/23 첫 봉에 초록이 찍혔습니다.</p>
+    </article>
+    <article id="mu" hidden>
+      <div class="path"><div class="step stop"><time>12/8</time> 빨강 · 대피</div><span class="arrow" aria-hidden="true">→</span><div class="step ready"><time>12/10</time> 초록 · 거래량 1.42배</div></div>
+      <p>12/9 종가가 두 선 위였고 거래량 조건도 맞았습니다. 이때는 <strong>바로 초록</strong>으로 바뀝니다. 12/11 거래량이 1.16배로 줄어도 색은 그대로였습니다.</p>
+    </article>
+    <article id="koru" hidden>
+      <div class="path"><div class="step stop"><time>12/8</time> 빨강 · 대피</div><span class="arrow" aria-hidden="true">→</span><div class="step wait"><time>12/10</time> 노랑 · 대피 해제</div><span class="arrow" aria-hidden="true">→</span><div class="step stop"><time>12/11</time> 빨강 · 대피</div></div>
+      <p>12/9 종가는 회복선을 넘었지만 정배열이 아니었고 거래량은 0.99배였습니다. 다음 날 다시 대피선을 밑돌아 <strong>초록 없이 대피</strong>했습니다. 이때는 대피 표시에 손익이 붙지 않습니다.</p>
+    </article>
+  </div>
+</section>
+<details id="source">
+  <summary>Pine 코드 보기 <span>직접 선택해 복사할 수 있습니다</span></summary>
+  <div class="code">
+    <p>첫 줄 <code>//@version=6</code>부터 끝까지 전체를 붙여 넣으세요.</p>
+    <textarea id="pine" readonly spellcheck="false" aria-label="Pine Script 원본">//@version=6
+// This Pine Script® code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
+// 경고·대피·재매수 v2   2026-12-14   미국 롱 종목 관찰용
+// 빨강 = 대피. 노랑 = 대피 해제 후 확인 대기. 초록 = 재매수 조건 충족.
+// 정규장 일봉 마감으로만 판정한다. 상태 표와 알림은 마감 확인 뒤, 전환 표시는 다음 정규장 첫 봉에 보인다.
+// 거래량은 해당 정규장 일봉 값이다. 연구의 일봉 대조군과 같은 방식이며 5분봉 합계와는 다를 수 있다.
+// 초록은 대피 전까지 유지된다. 주황 '주의'와 하단 추세 띠는 색 전환에 관여하지 않는다.
+// 연구와 검증 경로  data/derived/analysis/reentry_20261214/
+indicator("경고·대피·재매수 v2", shorttitle = "경고·대피 v2", overlay = true, max_labels_count = 500)
+
+const int OUT = -1
+const int IDLE = 0
+const int WAIT = 1
+const int READY = 2
+const color RED = #F05260
+const color YELLOW = #FFD44D
+const color GREEN = #20C78C
+const color INK = #101A21
+
+// ---------------------------------------------------------------- 입력
+const string G1 = "대피·재매수 (일봉)"
+lenA     = input.int(10, "이평선 1 (EMA 길이)", minval = 2, group = G1, display = display.none)
+lenB     = input.int(20, "이평선 2 (EMA 길이)", minval = 2, group = G1, display = display.none)
+bandPct  = input.float(0.0, "띠 % (대피선 = 낮은 선 −띠, 회복선 = 높은 선 +띠)", minval = 0.0, maxval = 25.0, step = 0.5, group = G1, display = display.none)
+volLen   = input.int(20, "평균 거래량 기간 (오늘 제외)", minval = 2, maxval = 250, group = G1, display = display.none)
+volMult  = input.float(1.2, "거래량 문턱 (배)", minval = 0.1, step = 0.1, group = G1, tooltip = "정규장 일봉 거래량을 직전 거래일들의 평균과 비교합니다. 종가가 회복선 위이고 정배열 또는 거래량 조건이 맞으면 초록이 됩니다.", display = display.none)
+showBg   = input.bool(true, "빨강·노랑·초록 배경", group = G1, display = display.none)
+showTags = input.bool(true, "첫 정규장 봉에 전환 표시", group = G1, display = display.none)
+const string G2 = "장중 주의선 (정규장 40분봉)"
+showWarn = input.bool(true, "장중 주의 표시", group = G2, tooltip = "닿으면 '주의'만 띄운다(매도 신호 아님). 종가 대피선보다 아래면 끈다", display = display.none)
+warnLen  = input.int(100, "주의선 = 정규장 40분봉 EMA 길이 (100 = 약 10거래일)", minval = 10, group = G2, display = display.none)
+const string G3 = "내 진입"
+showMine = input.bool(false, "내 진입 따라가기", group = G3, display = display.none)
+myTime   = input.time(timestamp("2026-11-20T09:30:00-05:00"), "진입 시각", group = G3, display = display.none)
+myPrice  = input.float(0.0, "진입가 (0이면 그 시각이 든 봉의 종가)", minval = 0.0, group = G3, display = display.none)
+const string G4 = "추세 5단계 (아래 색 띠)"
+showZone = input.bool(false, "추세 5단계 띠", group = G4, tooltip = "아래쪽 사각형은 보조 추세입니다. 대피와 재매수 판정에는 쓰지 않습니다.", display = display.none)
+trendLen = input.int(20, "추세 기간 (거래일)", minval = 10, group = G4, display = display.none)
+trendTh  = input.float(0.5, "상방·하방 문턱 (표준편차 배수)", minval = 0.1, step = 0.1, group = G4, display = display.none)
+const string G5 = "인버스 ETF"
+invList  = input.string("SOXS,SQQQ,TECS,SPXS,SPXU,SDOW,TZA,FNGD,YANG,LABD,FAZ,ERY,TSLQ,NVDQ", "인버스 종목 (쉼표로 구분)", group = G5, tooltip = "목록에 있는 인버스 종목에는 선과 알림을 끕니다.", display = display.none)
+const string G6 = "상태 표"
+showTb   = input.bool(true, "상태 표", group = G6, display = display.none)
+tbPosIn  = input.string("오른쪽 위", "표 위치", options = ["오른쪽 위", "오른쪽 아래", "위 가운데", "아래 가운데", "왼쪽 아래"], group = G6, tooltip = "차트를 가리면 옮긴다. R1 SOXS 지표와 같은 선택지", display = display.none)
+tbSzIn   = input.string("작게", "표 글자", options = ["작게", "아주 작게"], group = G6, display = display.none)
+
+if not chart.is_standard or timeframe.in_seconds() &lt; 300 or timeframe.in_seconds() &gt; 86400
+    runtime.error("경고·대피 v2는 표준 봉(캔들), 5분~1일 차트에서 씁니다.")
+
+// ---------------------------------------------------------------- 시각·달력 (R1 지표와 같다)
+const string ET = "America/New_York"
+const int    P40 = 40 * 60000
+var array&lt;int&gt; HALF = array.from(20240703, 20241129, 20241224, 20250703, 20251128, 20251224, 20261127, 20261224, 20271126)
+bool isUS = syminfo.timezone == ET
+
+etMin(int t) =&gt; hour(t, ET) * 60 + minute(t, ET)
+ymdOf(int t) =&gt; year(t, ET) * 10000 + month(t, ET) * 100 + dayofmonth(t, ET)
+regEndMin(int t) =&gt; array.includes(HALF, ymdOf(t)) ? 780 : 960
+isRegT(int t) =&gt; not isUS or (etMin(t) &gt;= 570 and etMin(t) &lt; regEndMin(t))     // 미국 밖 종목은 하위 봉을 모두 정규장으로 본다
+tdYmd(int td) =&gt; year(td, "UTC") * 10000 + month(td, "UTC") * 100 + dayofmonth(td, "UTC")
+closeOfTd(int td) =&gt;
+    int y = year(td, "UTC")
+    int m = month(td, "UTC")
+    int d = dayofmonth(td, "UTC")
+    timestamp(ET, y, m, d, array.includes(HALF, y * 10000 + m * 100 + d) ? 13 : 16, 0)
+int chartYmd = year(time, syminfo.timezone) * 10000 + month(time, syminfo.timezone) * 100 + dayofmonth(time, syminfo.timezone)
+// 거래일 td의 일봉이 이 차트 봉에서 이미 끝났나(미국: 그날 정규장 종가 시각이 지났나, 그 밖: 차트 날짜가 다음 날인가)
+doneTd(int td) =&gt; not na(td) and (isUS ? time &gt;= closeOfTd(td) : chartYmd &gt; tdYmd(td))
+
+pct(float x) =&gt;
+    (x &gt;= 0 ? "+" : "") + str.tostring(x * 100, "0.0") + "%"
+ratioText(float x) =&gt;
+    string s = str.tostring(volMult, "0.0#") + "배"
+    na(x) ? "미확인" : x &lt; volMult and math.round(x, 2) &gt;= volMult ? s + " 미만" : str.tostring(x, "0.00") + "배"
+dateText(int td) =&gt;
+    na(td) ? "—" : str.format_time(td, "M/d", "UTC")
+stageName(int p) =&gt;
+    p == OUT ? "대피" : p == WAIT ? "대피 해제 · 확인 대기" : p == READY ? "재매수 조건 충족" : "일봉 확인 중"
+stageColor(int p) =&gt;
+    p == OUT ? RED : p == WAIT ? YELLOW : p == READY ? GREEN : color.gray
+causeText(int p, int reason, float x) =&gt;
+    string v = "거래량 " + ratioText(x)
+    switch p
+        OUT   =&gt; "종가가 대피선 아래"
+        WAIT  =&gt; "정배열 미충족 · " + v
+        READY =&gt; reason == 3 ? "정배열 + " + v : reason == 1 ? "정배열" : v
+        =&gt; "—"
+
+// 다음 종가 C가 k × 오늘 갱신될 EMA와 같은 가격을 푼다. 띠 0%이면 직전 EMA 자체다.
+threshold(float e, int len, float k) =&gt;
+    k == 1.0 ? e : e * k * (len - 1.0) / (len + 1.0 - 2.0 * k)
+
+// ---------------------------------------------------------------- 정규장 일봉
+regTk = ticker.modify(syminfo.prefix + ":" + syminfo.ticker, session.regular, adjustment.splits)
+dayData() =&gt;
+    int td = time_tradingday
+    float ea = ta.ema(close, lenA)
+    float eb = ta.ema(close, lenB)
+    float lo = 1.0 - bandPct / 100.0
+    float hi = 1.0 + bandPct / 100.0
+    bool below = close &lt; math.min(ea, eb) * lo
+    bool above = close &gt; math.max(ea, eb) * hi
+    bool aligned = lenA &lt; lenB ? ea &gt; eb : lenA &gt; lenB and eb &gt; ea
+    // ta.sma는 결측치를 건너뛰므로 직전 구간에 거래량이 빠진 날도 따로 검사한다.
+    float avgVol = ta.sma(volume[1], volLen)
+    int badAge = ta.barssince(na(volume[1]) or volume[1] &lt;= 0)
+    bool volKnown = bar_index &gt;= volLen and volume &gt; 0 and avgVol &gt; 0 and (na(badAge) or badAge &gt;= volLen)
+    float ratio = volKnown ? volume / avgVol : na
+    bool surge = volKnown and volume &gt;= avgVol * volMult
+    int reason = (aligned ? 1 : 0) + (surge ? 2 : 0)
+    // 마지막 대피 뒤 회복선 위 종가가 있었으면 노랑, 그중 한 번이라도 조건이 맞았으면 초록.
+    // 선 사이에서는 이전 색 유지. 노랑에서 대피선 아래로 가면 곧바로 빨강이다.
+    int outAge = ta.barssince(below)
+    int upAge = ta.barssince(above)
+    int okAge = ta.barssince(above and (aligned or surge))
+    bool escaped = not na(outAge) and (na(upAge) or outAge &lt; upAge)
+    bool ready = not na(okAge) and (na(outAge) or okAge &lt; outAge)
+    int state = escaped ? OUT : ready ? READY : not na(upAge) ? WAIT : IDLE
+    bool changed = state != IDLE and state != nz(state[1], IDLE)
+    int eventDay = ta.valuewhen(changed, time_tradingday, 0)
+    int why = ta.valuewhen(changed, reason, 0)
+    float eventX = ta.valuewhen(changed, ratio, 0)
+    float w = math.min(threshold(ea, lenA, lo), threshold(eb, lenB, lo))
+    float r = math.max(threshold(ea, lenA, hi), threshold(eb, lenB, hi))
+    float lc = math.log(close)
+    float lr = lc - lc[1]
+    float sd = ta.stdev(lr, trendLen, false)
+    float k  = math.sqrt((trendLen - 1.0) * (2.0 * trendLen - 1.0) / (6.0 * trendLen))
+    float z  = (lc - ta.sma(lc, trendLen)) / (sd * k)
+    float rs = ta.rsi(close, 14)
+    int   zn = na(z) or na(rs) or bar_index &lt; 129 ? na : rs &gt;= 70 ? 2 : rs &lt;= 30 ? -2 : z &gt;= trendTh ? 1 : z &lt;= -trendTh ? -1 : 0
+    [td, state, eventDay, why, eventX, aligned, ratio, w, r, zn, td[1], state[1], eventDay[1], why[1], eventX[1], aligned[1], ratio[1], w[1], r[1], zn[1]]
+
+// d0는 차트 봉보다 늦게 끝나는 일봉일 수 있다. 가격선·배경·시가 표시에는 봉 시작 때 확정된 쪽만 쓴다.
+[t0, p0, e0, q0, x0, a0, v0, w0, r0, z0, t1, p1, e1, q1, x1, a1, v1, w1, r1, z1] = request.security(regTk, "D", dayData(), lookahead = barmerge.lookahead_on)
+// 연장장에 일봉이 비어도 방금 확정된 값만 이어 쓴다. 대기 중인 오늘 종가는 넘기지 않는다.
+var int latestDay = na
+var int latest = IDLE
+var int signalDay = na
+var int whyNow = na
+var float signalX = na
+var bool alignedNow = false
+var float ratioNow = na
+var float wNext = na
+var float rNext = na
+var int zoneNow = na
+bool use0 = doneTd(t0)
+bool use1 = not use0 and doneTd(t1)
+int dayAtOpen = use0 ? t0 : use1 ? t1 : latestDay
+int phase = use0 ? p0 : use1 ? p1 : latest
+int eventAtOpen = use0 ? e0 : use1 ? e1 : signalDay
+int whyAtOpen = use0 ? q0 : use1 ? q1 : whyNow
+float xAtOpen = use0 ? x0 : use1 ? x1 : signalX
+float wLine = use0 ? w0 : use1 ? w1 : wNext
+float rLine = use0 ? r0 : use1 ? r1 : rNext
+int zone = use0 ? z0 : use1 ? z1 : zoneNow
+bool isInverse = str.contains("," + str.upper(str.replace_all(invList, " ", "")) + ",", "," + str.upper(syminfo.ticker) + ",")
+bool live = not isInverse
+
+// 종가를 포함한 차트 봉이 확정되면 표·알림에서만 오늘의 종가 판정을 먼저 보여 준다.
+bool closedNow = not use0 and not na(t0) and barstate.isconfirmed and (isUS ? time_close &gt;= closeOfTd(t0) : timeframe.isdaily)
+latestDay := closedNow ? t0 : dayAtOpen
+latest := closedNow ? p0 : phase
+signalDay := closedNow ? e0 : eventAtOpen
+whyNow := closedNow ? q0 : whyAtOpen
+signalX := closedNow ? x0 : xAtOpen
+alignedNow := use0 or closedNow ? a0 : use1 ? a1 : alignedNow
+ratioNow := use0 or closedNow ? v0 : use1 ? v1 : ratioNow
+wNext := closedNow ? w0 : wLine
+rNext := closedNow ? r0 : rLine
+zoneNow := closedNow ? z0 : zone
+bool flip = live and bar_index &gt; 0 and latest != IDLE and latest[1] != IDLE and latest != latest[1]
+
+// ---------------------------------------------------------------- 정규장 시가와 장중 주의
+// 일봉·정규장 첫 봉에서는 차트 시가를 쓴다. 09:20~10:00처럼 장전과 겹치면 09:30 하위 봉을 찾는다.
+[sT, sTc, sO, sL, sC] = request.security_lower_tf(syminfo.tickerid, "5", [time, time_close, open, low, close], ignore_invalid_timeframe = true)
+bool newDay = bar_index == 0 or chartYmd != chartYmd[1]
+bool atOpen = timeframe.isdaily or (isUS ? etMin(time) == 570 : newDay)
+float dayOpen = atOpen ? open : na
+int openDay = atOpen ? chartYmd : na
+bool inside = isUS and isRegT(time) and time_close &lt;= timestamp(ET, year(time, ET), month(time, ET), dayofmonth(time, ET), regEndMin(time) == 780 ? 13 : 16, 0)
+float lowR = timeframe.isdaily or not isUS or inside ? low : na
+var float ema40   = na      // 끝난 정규장 40분봉 종가의 EMA
+var float wToday  = na      // 오늘 주의선 = 전날 마지막 정규장 40분봉까지의 EMA
+var int   wDay    = 0
+var int   wOpen   = na      // 오늘 40분 칸의 기준 시각
+var int   wSlot   = -1
+var float wClose  = na
+var bool  wPend   = false   // 아직 EMA에 넣지 않은 칸이 있다
+var bool  wDayEnd = false   // 오늘 마지막 정규장 칸까지 넣었다 → 애프터·프리장에는 내일 주의선을 보인다
+float warnLvl = wDayEnd ? ema40 : wToday                  // 이 차트 봉이 시작할 때 이미 아는 주의선(아래 고리는 다음 봉을 위해 상태만 갱신)
+float alpha40 = 2.0 / (warnLen + 1)
+for [i, it] in sT
+    if isRegT(it)
+        int d = isUS ? ymdOf(it) : year(it, syminfo.timezone) * 10000 + month(it, syminfo.timezone) * 100 + dayofmonth(it, syminfo.timezone)
+        lowR := na(lowR) ? array.get(sL, i) : math.min(lowR, array.get(sL, i))
+        if isUS and etMin(it) == 570
+            dayOpen := array.get(sO, i)
+            openDay := d
+        if d != wDay
+            if wPend                                      // 끝 표시 없이 끝난 칸은 다음 날 첫 봉에서 넣는다
+                ema40 := na(ema40) ? wClose : alpha40 * wClose + (1 - alpha40) * ema40
+                wPend := false
+            wToday  := ema40
+            warnLvl := wToday
+            wDay    := d
+            wOpen   := isUS ? timestamp(ET, year(it, ET), month(it, ET), dayofmonth(it, ET), 9, 30) : it
+            wDayEnd := false
+            wSlot   := 0
+        int slot = math.floor((it - wOpen) / P40)
+        if slot != wSlot
+            if wPend
+                ema40 := na(ema40) ? wClose : alpha40 * wClose + (1 - alpha40) * ema40
+                wPend := false
+            wSlot := slot
+        wClose := array.get(sC, i)
+        wPend  := true
+        int  tc     = array.get(sTc, i)
+        bool dayEnd = isUS and etMin(tc) &gt;= regEndMin(it)
+        if (tc - wOpen) % P40 == 0 or dayEnd              // 이 하위 봉이 칸 끝(또는 정규장 끝)에서 닫혔다 → 칸 확정
+            ema40 := na(ema40) ? wClose : alpha40 * wClose + (1 - alpha40) * ema40
+            wPend := false
+            if dayEnd
+                wDayEnd := true
+
+bool firstReg = not na(dayOpen) and not na(openDay)
+var int marked = na
+bool newMark = live and firstReg and phase != IDLE and not na(eventAtOpen) and eventAtOpen == dayAtOpen and tdYmd(dayAtOpen) &lt; openDay and (na(marked) or eventAtOpen != marked)
+var float entryPx = na
+bool didOut = newMark and phase == OUT
+if newMark
+    marked := eventAtOpen
+    string tip = dateText(eventAtOpen) + " 정규장 종가\n" + causeText(phase, whyAtOpen, xAtOpen) + "\n다음 정규장 시가 " + str.tostring(dayOpen, format.mintick)
+    if phase == OUT
+        string result = na(entryPx) ? "" : " " + pct(dayOpen / entryPx - 1)
+        if showTags
+            label.new(bar_index, high, "대피" + result, style = label.style_label_down, color = RED, textcolor = color.white, size = size.small, tooltip = tip)
+        entryPx := na
+    else if phase == WAIT
+        entryPx := na
+        if showTags
+            label.new(bar_index, low, "대피 해제\n확인 대기", style = label.style_label_up, color = YELLOW, textcolor = INK, size = size.small, tooltip = tip)
+    else if phase == READY
+        entryPx := dayOpen
+        string tag = whyAtOpen == 3 ? "정배열 + 거래량" : whyAtOpen == 1 ? "정배열" : "거래량 " + ratioText(xAtOpen)
+        if showTags
+            label.new(bar_index, low, "재매수 조건 충족\n" + tag, style = label.style_label_up, color = GREEN, textcolor = INK, size = size.small, tooltip = tip)
+
+// 주황은 기존의 장중 주의다. 두 가지 회복 상태 모두에서 하루 한 번만 띄운다.
+bool warnOn = live and showWarn and phase &gt; IDLE and not na(warnLvl) and not na(wLine) and warnLvl &gt; wLine
+var int warnedDay = na
+bool warnNow = warnOn and not na(lowR) and lowR &lt;= warnLvl and (na(warnedDay) or warnedDay != chartYmd)
+if warnNow
+    warnedDay := chartYmd
+
+// 내 진입 따라가기
+var bool  myOn   = false
+var bool  myDone = false
+var float myPx   = na
+bool myBar = live and showMine and not myOn and time_close &gt; myTime and (bar_index == 0 ? time &lt;= myTime : time_close[1] &lt;= myTime)   // 진입 시각이 든 봉
+if myBar
+    myOn := true
+    myPx := myPrice &gt; 0 ? myPrice : close
+    label.new(bar_index, low, phase == OUT ? "내 진입 (대피 중)" : phase == WAIT ? "내 진입 (확인 대기)" : "내 진입", style = label.style_label_up, color = color.blue, textcolor = color.white, size = size.small)
+    myDone := phase == OUT
+if showMine and myOn and not myDone and didOut and not myBar
+    label.new(bar_index, high, "내 진입 대피 " + pct(dayOpen / myPx - 1), style = label.style_label_down, color = color.navy, textcolor = color.white, size = size.small)
+    myDone := true
+
+// ---------------------------------------------------------------- 표시와 알림
+plot(live and phase &gt; IDLE ? wLine : na, "종가 대피선", color = RED, linewidth = 2, style = plot.style_steplinebr, display = display.pane)
+plot(live and (phase == OUT or phase == WAIT) ? rLine : na, "종가 회복선", color = YELLOW, linewidth = 2, style = plot.style_steplinebr, display = display.pane)
+plot(warnOn ? warnLvl : na, "장중 주의선", color = color.orange, linewidth = 1, style = plot.style_linebr, display = display.pane)
+plot(live and showMine and myOn and not myDone ? myPx : na, "내 진입가", color = color.new(color.blue, 30), linewidth = 1, style = plot.style_linebr, display = display.pane)
+bgcolor(live and showBg and phase != IDLE ? color.new(stageColor(phase), phase == WAIT ? 86 : phase == OUT ? 89 : 94) : na, title = "대피 · 확인 대기 · 조건 충족")
+plotshape(warnNow, "장중 주의", style = shape.labeldown, location = location.abovebar, color = color.orange, text = "주의", textcolor = INK, size = size.tiny)
+zoneColor(int z) =&gt;
+    switch z
+        2  =&gt; #089981
+        1  =&gt; #8ED1C3
+        0  =&gt; #9E9E9E
+        -1 =&gt; #F7A1A8
+        -2 =&gt; #F23645
+        =&gt; na
+plotshape(live and showZone and not na(zone), "추세 5단계", shape.square, location.bottom, zoneColor(zone), size = size.tiny, display = display.pane)
+alertcondition(flip and latest == OUT, "빨강 · 대피", "{{ticker}} 정규장 종가가 대피선 아래입니다. 빨강으로 전환했습니다.")
+alertcondition(flip and latest == WAIT, "노랑 · 대피 해제", "{{ticker}} 종가가 회복선을 넘었습니다. 정배열 또는 거래량 확인 대기 중입니다.")
+alertcondition(flip and latest == READY, "초록 · 재매수 조건 충족", "{{ticker}} 종가가 회복선 위이고 정배열 또는 거래량 조건을 충족했습니다.")
+alertcondition(warnNow, "주황 · 장중 주의", "{{ticker}} 장중 주의선에 닿았습니다. 대피 여부는 정규장 종가로 확인합니다.")
+
+// ---------------------------------------------------------------- 마지막 확정 일봉과 바뀐 이유
+zoneName(int z) =&gt; z == 2 ? "극상방" : z == 1 ? "상방" : z == 0 ? "애매" : z == -1 ? "하방" : "극하방"
+string tbPos = switch tbPosIn
+    "오른쪽 아래" =&gt; position.bottom_right
+    "위 가운데"   =&gt; position.top_center
+    "아래 가운데" =&gt; position.bottom_center
+    "왼쪽 아래"   =&gt; position.bottom_left
+    =&gt; position.top_right
+string tbSz = tbSzIn == "아주 작게" ? size.tiny : size.small
+var table tb = table.new(isInverse ? position.bottom_right : tbPos, 2, 8, bgcolor = color.new(#101923, 8), border_width = 1)
+rowText(int i, string head, string value, color tint) =&gt;
+    table.cell(tb, 0, i, head, text_color = #B9C8D5, text_size = tbSz, text_halign = text.align_left)
+    table.cell(tb, 1, i, value, text_color = tint, text_size = tbSz, text_halign = text.align_left)
+if showTb and barstate.islast
+    table.clear(tb, 0, 0, 1, 7)
+    if isInverse
+        table.cell(tb, 0, 0, "경고·대피 v2   인버스 종목에는 쓰지 않음", text_color = #B9C8D5, text_size = size.tiny)
+    else
+        color tint = stageColor(latest)
+        bool pending = latest != IDLE and not na(signalDay) and (na(marked) or marked != signalDay) and latestDay == signalDay
+        table.cell(tb, 0, 0, "경고·대피 v2", bgcolor = tint, text_color = INK, text_size = tbSz)
+        table.cell(tb, 1, 0, stageName(latest), bgcolor = tint, text_color = INK, text_size = tbSz)
+        if latest != IDLE
+            rowText(1, dateText(signalDay) + " 전환", causeText(latest, whyNow, signalX), tint)
+            rowText(2, dateText(latestDay) + " 종가", (alignedNow ? "정배열" : "정배열 미충족") + " · 거래량 " + ratioText(ratioNow), color.white)
+            int j = 3
+            if latest != READY
+                rowText(j, "회복선", str.tostring(rNext, format.mintick) + " 초과 + (정배열 또는 거래량 " + str.tostring(volMult, "0.0#") + "배 이상)", YELLOW)
+                j += 1
+            if latest != OUT
+                rowText(j, "대피선", str.tostring(wNext, format.mintick) + " 미만 종가", #FF8D97)
+                j += 1
+            float warnNext = wDayEnd ? ema40 : wToday
+            if showWarn and latest &gt; IDLE and not na(warnNext) and warnNext &gt; wNext
+                rowText(j, "장중 주의", str.tostring(warnNext, format.mintick) + " 닿으면 주의", color.orange)
+                j += 1
+            if showZone and not na(zoneNow)
+                rowText(j, "추세", zoneName(zoneNow), zoneColor(zoneNow))
+                j += 1
+            if showTags and pending
+                rowText(j, "표시 시점", "다음 정규장 첫 봉", color.white)
+</textarea>
+    <div class="actions"><button type="button" id="copy2" class="primary">전체 코드 복사</button><button type="button" id="select">전체 선택</button><button type="button" id="txt">.txt 저장</button></div>
+  </div>
+</details>
+<footer>
+  <p><b>신호 시점</b>　표와 알림은 정규장 종가가 확정되면 바뀝니다. 배경은 다음 차트 봉부터, 전환 표시는 다음 정규장 첫 봉에 나옵니다. 주황은 장중 주의입니다.</p>
+  <p><b>거래량</b>　정규장 일봉을 직전 20거래일 평균과 비교합니다. 당일은 평균에서 뺍니다. 사례는 12/11까지의 SIP 일봉 기준이며 차트 공급사에 따라 차이가 날 수 있습니다.</p>
+  <p><b>사용 범위</b>　표준 봉 5분~1일용입니다. 인버스 제외 목록에 있는 종목에는 표시하지 않습니다. 기존 지표와 알림은 별도로 관리하세요. 과거 사례는 관찰용입니다.</p>
+</footer>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const pine = $("pine");
+const statusBox = $("status");
+const buttons = Array.from(document.querySelectorAll(".tabs button"));
+buttons.forEach(b => b.addEventListener("click", () => {
+  for (const btn of buttons) {
+    const active = b === btn;
+    btn.setAttribute("aria-pressed", String(active));
+    $(btn.getAttribute("aria-controls")).hidden = !active;
+  }
+}));
+function selectSource() {
+  $("source").open = true;
+  pine.focus();
+  pine.select();
+  pine.setSelectionRange(0, pine.value.length);
+}
+function message(s) { statusBox.textContent = s; }
+async function copyCode(e) {
+  const wasOpen = $("source").open;
+  const button = e.currentTarget;
+  try {
+    await navigator.clipboard.writeText(pine.value);
+  } catch {
+    selectSource();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch {}
+    if (!ok) {
+      message("코드를 전체 선택했습니다. Ctrl+C 또는 ⌘C를 누르세요.");
+      return;
+    }
+    $("source").open = wasOpen;
+    button.focus({preventScroll:true});
+  }
+  message("전체 코드를 복사했습니다. 새 지표에 붙여 넣으세요.");
+  const original = button.innerHTML;
+  if (!button.dataset.busy) {
+    button.dataset.busy = "true";
+    button.textContent = "✓ 복사 완료";
+    setTimeout(() => {button.innerHTML = original; delete button.dataset.busy;}, 2000);
+  }
+}
+function save(ext) {
+  const url = URL.createObjectURL(new Blob([pine.value], {type:"text/plain;charset=utf-8"}));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "escape_reentry." + ext;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+$("select").addEventListener("click", selectSource);
+$("copy").addEventListener("click", copyCode);
+$("copy2").addEventListener("click", copyCode);
+$("download").addEventListener("click", () => save("pine"));
+$("txt").addEventListener("click", () => save("txt"));
+</script>
+</body>
+</html>
