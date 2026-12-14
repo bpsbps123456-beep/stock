@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>재매수 조건 비교 · 경고·대피·재매수</title>
+<style>
+*{box-sizing:border-box}html{--bg:#f3f5f5;--paper:#fff;--ink:#152c3a;--muted:#526978;--teal:#007666;--line:#dce4e7;--low:#ae3f1d;--blue:#3f5ca3;background:var(--bg);color:var(--ink);font:15px/1.55 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all}
+body{margin:0}header{background:#123744;color:white}header>div,main{width:min(1100px,94%);margin:auto}header>div{padding:25px 0 31px}header small{color:#abe1d3;letter-spacing:.045em}h1{margin:8px 0;font-size:clamp(24px,4vw,34px);line-height:1.3;letter-spacing:-.04em}h2{font-size:19px;letter-spacing:-.03em;margin:0 0 7px}p{margin:0}header p{color:#dcf0f0;font-size:14px}main{padding:16px 0 42px}
+section,nav{padding:19px 22px;background:var(--paper);border:1px solid var(--line);border-radius:13px;margin:0 0 14px}
+.bar{display:grid;grid-template-columns:1fr 1fr 1.65fr;gap:14px}
+label{display:flex;flex-direction:column;gap:5px;min-width:0;color:var(--muted);font-size:13px;font-weight:600}
+button,select{border:1px solid #bfced4;background:white;color:var(--ink);border-radius:7px;font:inherit;cursor:pointer}
+select{font-size:15px;width:100%;padding:9px 8px}button{font-size:13px;padding:6px 12px;font-weight:600}
+button:hover{background:#edf5f3;border-color:var(--teal)}button:focus-visible,select:focus-visible{outline:3px solid #feaf42;outline-offset:2px}button[aria-pressed="true"]{background:var(--teal);color:white;border-color:var(--teal)}
+#quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;align-items:center}#ruleText{font-size:14px;margin-top:14px;border-left:3px solid var(--teal);padding-left:11px}
+#metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.card{padding:17px 19px;background:var(--paper);border:1px solid var(--line);border-radius:12px}
+.card strong{font-size:clamp(22px,2.65vw,31px);font-weight:700;display:block;line-height:1.4;margin:8px 0 4px;letter-spacing:-.025em}
+.card small,small,.hint,footer{font-size:13px;color:var(--muted)}.card small{display:block}.card em{font-size:13px;font-style:normal;color:var(--muted)}
+hr{height:1px;border:0;background:var(--line);margin:16px 0}.positive{color:var(--teal)}.negative{color:var(--low)}
+#analysis{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+#analysis>div+div{border-left:1px solid var(--line);padding-left:20px}
+.stacked{display:flex;width:100%;height:10px;margin:14px 0 9px;overflow:hidden;border-radius:5px;background:#eee}
+.stacked span:nth-child(1),.d0{background:#157a71}.stacked span:nth-child(2),.d1{background:#d28b20}.stacked span:nth-child(3),.d2{background:#a4afb9}
+.dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}
+.key{display:flex;gap:6px 15px;flex-wrap:wrap;font-size:13px;margin:7px 0 9px}.key b{margin-left:4px}
+#story p{font-size:14px;margin-top:6px}#chart svg{display:block;width:100%;height:auto;overflow:visible}
+#chart text{fill:#526978;font-size:12px}.hbox{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between}.hbox h2{margin:0}
+.wrap{overflow-x:auto;margin:12px -2px 0}table{border-collapse:collapse;white-space:nowrap;width:100%;font-size:14px;text-align:right}
+th{font-size:13px;color:var(--muted);font-weight:600;background:#f4f7f8}th,td{padding:10px;border-bottom:1px solid #e6ecee}
+th:first-child,td:first-child{text-align:left}tbody tr:last-child td{border:0}td button{min-width:74px}
+td:first-child small{display:block}#trades tr.changed{background:#f4faf8}.pill{border-radius:6px;padding:4px 8px;background:#eaf5f1;font-size:12px;color:#145c50}.pill.weak{background:#fff2dc;color:#8b5000}
+.note{background:#eaf2f4;padding:12px 15px;border-radius:8px;font-size:14px;margin-top:14px}.foot{font-size:13px;color:var(--muted);margin-top:9px}.inline{color:var(--teal);padding:5px 10px}.muted{color:var(--muted)}[hidden]{display:none!important}
+footer{padding:4px 10px;line-height:1.8}
+@media(max-width:780px){#metrics{grid-template-columns:1fr 1fr;gap:8px}.bar{grid-template-columns:1fr 1fr;gap:10px}.bar label:last-child{grid-column:1/-1}#analysis{grid-template-columns:1fr;gap:15px}#analysis>div+div{padding:14px 0 0;border-left:none;border-top:1px solid var(--line)}
+section,nav{padding:15px}.card{padding:12px 13px}.card strong{margin:3px 0}header>div{padding:19px 3px 23px}main{padding-top:10px}h2{font-size:17px}#quick button{font-size:12px;padding:6px 10px}td,th{padding:8px}.card small,.card em{font-size:12px}.wrap{margin-inline:-4px}}
+#selection{display:flex;justify-content:space-between;align-items:center;margin:16px 3px 9px;font-size:14px;gap:8px}
+#selection span{color:var(--muted);text-align:right;font-size:13px}
+@media(max-width:620px){.wrap{overflow:visible}.wrap table,.wrap tbody{display:block}.wrap thead{position:absolute;clip-path:inset(100%);height:1px;overflow:hidden}.wrap tr{display:grid;grid-template-columns:repeat(3,1fr);gap:0 4px;border-radius:9px;border:1px solid var(--line);margin:9px 0;padding:6px}
+.wrap td{padding:6px 2px;border:0;font-size:14px;text-align:center}.wrap td[data-h]::before{content:attr(data-h);font-size:11px;color:var(--muted);display:block}.wrap td[colspan]{grid-column:1/-1}.wrap td.pick{grid-column:1/-1;text-align:left}.wrap td.pick::before{display:none}.wrap td.pick button{width:100%;background:var(--bg)}}
+</style>
+</head>
+<body>
+<header><div>
+<small>경고·대피·재매수 &nbsp; / &nbsp; 2026년 7월 1일 ~ 12월 11일</small>
+<h1>재매수를 늦추면 손실이 줄었을까?</h1>
+<p>미국 롱 161종목 · 원본 대피일 고정 · 거래비용 0% · 32가지 조건을 비교했습니다.</p>
+</div></header>
+<main>
+<nav aria-label="비교 설정">
+<div class="bar">
+<label>기간<select id="period"><option value="jul">7/1부터</option><option value="q4" selected>4분기 · 10/1부터</option><option value="nov">11/2부터</option><option value="release">11/23부터</option></select></label>
+<label>종목<select id="symbol"></select></label>
+<label>원본과 비교할 조건<select id="rule"></select></label>
+</div>
+<div id="quick"></div>
+<div id="ruleText"></div>
+</nav>
+<div id="selection"></div>
+<div id="metrics" aria-live="polite"></div>
+<section id="analysis"><div><h2>원래 복귀 기회의 결과</h2><div id="breakdown"></div></div><div id="story"></div></section>
+<section id="stockView" hidden>
+<div class="hbox"><h2 id="chartTitle"></h2><div class="key"><span><i class="dot" style="background:#61799a"></i>원본</span><span><i class="dot d0"></i>비교 조건</span></div></div>
+<div id="chart"></div>
+<p class="hint" id="chartHint"></p>
+</section>
+<section id="rows">
+<div class="hbox"><h2 id="rowTitle"></h2><button id="reset">전체 161종목 보기</button></div>
+<p id="legend" class="foot"></p>
+<div class="wrap" tabindex="0" aria-label="결과 표"><table id="trades"></table></div>
+<div id="detail" class="foot"></div>
+</section>
+<section>
+<h2>기본 지표는 그대로 유지</h2>
+<p>7~9월에 고른 하루 대기와 장 초반 15분 확인은 4분기에 복귀 후 5일 하락 비율이 더 높았습니다. A와 B는 4분기 결과를 보고 만든 추가 조합입니다. 별도 1,533종목에서는 두 조합 모두 4분기 수익률과 최대낙폭의 종목별 개선폭 중앙값이 0%p였습니다.</p>
+<div class="note">참고 표시로 시험할 조건은 <b>초록선 회복 후 EMA10 ≤ EMA20이면서 거래량이 직전 20일 평균의 1.2배 미만</b>인 경우입니다. 이 두 조건이 겹쳐도 반등이 강할 수 있습니다.</div>
+</section>
+<footer>
+원본은 정규장 종가가 EMA10과 EMA20을 모두 넘으면 다음 시가에 복귀하고, 둘 다 밑돌면 다음 시가에 대피합니다. 두 선 사이에서는 상태를 유지합니다. 이 페이지는 정규장 5분봉 거래량 합을 사용합니다. 복귀·대피 시각은 미국 동부 기준입니다. 창 시작 전의 보유분은 다음 대피까지 공통입니다. 수익률은 분할 조정 가격과 현금 수익 0%를 사용했습니다. 전체 수치는 종목별 중앙값과 신호별 빈도이며 실제 계좌와 다릅니다.
+</footer>
+</main>
+<script>
+"use strict";
+const D=/* DATA */;
+// CALC
+const head=(s,v)=>D.events[s].filter(e=>e.start>=v.begin);
+const near=x=>Math.abs(x)<1e-7?0:x;
+const count=(arr,fn)=>arr.filter(fn).length;
+const down=(events,k,matched=false)=>{
+  const valid=events.filter(e=>e.fills[k][2]!==null);
+  const n=valid.length,bad=count(valid,e=>e.fills[matched?0:k][2]<-1e-8);
+  return {n,bad,rate:n?100*bad/n:null};
+};
+function series(s,v,k){
+  const base=v.series[s],entries=head(s,v);
+  let i=0,mul=1,ready=0;
+  return base.map((value,j)=>{
+    const d=v.begin+j;
+    while(i<entries.length && entries[i].start<=d){
+      const e=entries[i],orig=e.fills[0],alt=e.fills[k];
+      if(e.start===d) ready=mul*(j?base[j-1]:100);
+      if(alt[0]===-1||alt[0]>d){
+        if(d<e.end||e.mark) return ready;
+      }
+      mul*=(100+alt[1])/(100+orig[1]);i++;
+    }
+    return value*mul;
+  });
+}
+function split(events,k){
+  const immediate=[],late=[],skip=[];
+  for(const e of events){
+    const date=e.fills[k][0];
+    if(date<0)skip.push(e);
+    else if(date===e.start && (k<25||k>29))immediate.push(e);
+    else late.push(e);
+  }
+  return [immediate,late,skip];
+}
+// UI
+const $=id=>document.getElementById(id);
+const qty=n=>n.toLocaleString('ko-KR');
+const fmt=(x,signed=true,suffix='%')=>x==null?'—':((signed&&near(x)>0?'+':'')+near(x).toFixed(2)+suffix).replace('-','−');
+const per=x=>fmt(x,false);
+const delta=(x,suffix='%p')=>`<b class="${x>1e-7?'positive':x< -1e-7?'negative':''}">${fmt(x,true,suffix)}</b>`;
+const cash=x=>delta(x,'%');
+const md=i=>D.dates[i].replace(/^0/,'').replace('/0','/');
+const opt=(v,k)=>`<option value="${v}">${k}</option>`;
+const all='ALL';
+const names=[all,'SOXL','KORU','MU','SOXX','SPY','QQQ'];
+const title=s=>s===all?'전체 161종목':s;
+$('symbol').innerHTML=[all,...D.stocks].map(s=>opt(s,title(s))).join('');
+$('rule').innerHTML=[30,31,1,26,...D.rules.map((_,i)=>i).filter(k=>![30,31,1,26,0].includes(k))].map(i=>
+  opt(i,D.rules[i]+' · '+D.names[i]+(i>=30?' (추가)':(i===1||i===26)?' (3분기 선정)':''))).join('');
+function select(s,win=null,id=null){
+  $('symbol').value=s;
+  if(win)$('period').value=win;
+  if(id!==null)$('rule').value=String(id);
+  refresh();
+}
+function description(k){
+  const what=D.details[k];
+  const condition=k<3?what:k>=25&&k<30?
+    '전날 종가가 두 EMA 위일 때 다음 날 '+what+' 조건을 확인하고 09:45 시가에 복귀합니다.'
+    :'종가가 두 EMA 위에 있고 다음 조건을 만족하면 다음 시가에 복귀합니다. <b>'+what+'</b>.';
+  return '<b>'+D.rules[k]+' · '+D.names[k]+'</b> &nbsp; '+condition+(k>=30?' <span class="pill weak">4분기 확인 뒤 설계</span>':'');
+}
+function renderMetrics(s,v,ev,k){
+  const many=s===all,arr=many?v.summary:v.accounts[s],r=arr[k],o=arr[0];
+  const a=down(ev,k),b=down(ev,0),opened=count(ev,e=>e.fills[k][0]>=0);
+  const col=(i,label)=>`<div class="card">${label}${many?' 중앙값':''}<strong>${fmt(r[i])}</strong><small>원본 ${fmt(o[i])}</small><em>${many?'종목별 차이 중앙값':'차이'} ${delta(many?r[2+i]:r[i]-o[i])}</em></div>`;
+  $('metrics').innerHTML=col(0,'누적수익률')+col(1,'최대낙폭')+
+    `<div class="card">재매수 횟수<strong>${qty(opened)}<span style="font-size:.55em"> 건</span></strong><small>원본 ${qty(ev.length)}건</small><em>${ev.length?'복귀율 '+per(100*opened/ev.length):'새 신호 없음'}</em></div>
+    <div class="card">5일 후 하락 비율<strong>${per(a.rate)}</strong><small>원본 ${per(b.rate)}</small><em>${a.n?qty(a.bad)+' / '+qty(a.n)+'건 하락':'비교 가능한 건 없음'}</em></div>`;
+  const parts=split(ev,k),[same,late,skip]=parts;
+  const labels=['같은 시가','늦게 복귀','미복귀'];
+  $('breakdown').innerHTML=ev.length?
+    '<div class="stacked">'+parts.map(p=>`<span style="width:${p.length/ev.length*100}%"></span>`).join('')+'</div><div class="key">'+
+    parts.map((p,i)=>`<span><i class="dot d${i}"></i>${labels[i]} <b>${qty(p.length)}</b>건</span>`).join('')+'</div>'+
+    `<p class="hint">미복귀한 기회 중 원본 손실 ${qty(count(skip,e=>e.fills[0][1]<-1e-8))}건, 원본 수익 ${qty(count(skip,e=>e.fills[0][1]>1e-8))}건입니다. 늦게 복귀한 ${qty(late.length)}건 중 ${qty(count(late,e=>e.fills[k][1]<e.fills[0][1]-1e-8))}건은 원래보다 비싸게 복귀했습니다.</p>`:
+    '<p class="hint">기간 중 새 복귀 기회가 없습니다. 기존 보유분의 손익과 현금 상태가 두 조건에 동일하게 반영됩니다.</p>';
+  const x=down(ev,k,true);
+  $('story').innerHTML='<h2>같은 기회끼리 비교하면</h2>'+(a.n?
+    `<p>조건을 통과하고 5일을 채운 ${qty(a.n)}건만 보면, 하락 비율은 원본 <b>${per(x.rate)}</b>, 비교 조건 <b>${per(a.rate)}</b>입니다.</p>`:
+    '<p>조건을 통과한 뒤 5일을 채운 사례가 없습니다.</p>')+
+    '<p class="hint">복귀일을 첫날로 셉니다. 두 방법의 기준일은 각각의 복귀일이며 중간 대피와 무관하게 5일째 종가를 비교합니다.</p>';
+}
+function renderChart(s,v,k){
+  $('stockView').hidden=s===all;
+  if(s===all){$('chart').innerHTML='';return;}
+  const base=[100,...v.series[s]],newer=[100,...series(s,v,k)];
+  const lo=Math.min(...base,...newer),hi=Math.max(...base,...newer);
+  const pad=Math.max(1,(hi-lo)*.12),low=lo-pad,high=hi+pad;
+  const W=Math.max(340,$('chart').clientWidth), H=W<520?210:235;
+  const x=i=>44+(W-58)*i/(base.length-1), y=n=>12+(H-44)*(high-n)/(high-low);
+  const path=a=>a.map((p,i)=>(i?'L':'M')+x(i).toFixed(2)+' '+y(p).toFixed(2)).join(' ');
+  let svg=`<svg role="img" aria-label="원본과 비교 조건의 종가 평가액 추이" viewBox="0 0 ${W} ${H}">`;
+  for(let i=0;i<=4;i++){
+    const val=low+i*(high-low)/4;
+    svg+=`<path d="M44 ${y(val)}H${W-14}" stroke="#dce5e8"/><text x="38" y="${y(val)+4}" text-anchor="end">${val.toFixed(1)}</text>`;
+  }
+  const n=W<520?3:6;
+  for(let i=0;i<=n;i++){
+    const j=1+Math.round(i*(base.length-2)/n);
+    svg+=`<text x="${x(j)}" y="${H-7}" text-anchor="${i===n?'end':i?'middle':'start'}">${md(v.begin+j-1)}</text>`;
+  }
+  svg+=`<path d="M44 ${y(100)}H${W-14}" stroke="#a2b3bc" stroke-dasharray="4 4"/>`;
+  for(const [arr,color,width] of [[base,'#61799a',2],[newer,'#007666',2.6]]){
+    svg+=`<path d="${path(arr)}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linejoin="round"/>`;
+  }
+  for(let i=1;i<base.length;i++){
+    svg+=`<rect x="${x(i)-.5*(x(1)-x(0))}" y="0" width="${x(1)-x(0)}" height="${H-30}" fill="transparent"><title>${md(v.begin+i-1)}  원본 ${base[i].toFixed(2)}  ·  비교 ${newer[i].toFixed(2)}</title></rect>`;
+  }
+  $('chart').innerHTML=svg+'</svg>';
+  $('chartTitle').textContent=s+' · 첫 시가를 100으로 본 평가액';
+  $('chartHint').textContent='정규장 종가 기준입니다. 두 값이 같으면 선이 겹칩니다. '+(base.length-1)+'거래일 동안 원본은 '+base.at(-1).toFixed(2)+', 비교 조건은 '+newer.at(-1).toFixed(2)+'로 마쳤습니다.';
+}
+function renderRows(s,v,k,events){
+  const many=s===all;
+  $('reset').hidden=many;
+  $('rowTitle').textContent=many?'주요 종목별 비교':s+' · 복귀 기회별 결과';
+  let cols,rows;
+  if(many){
+    $('legend').textContent='종목명을 누르면 각 시점과 평가액을 확인할 수 있습니다. 다른 종목은 위에서 선택하세요.';
+    cols=['종목','원본 → 복귀','원본 수익률','조건 수익률','수익 차이','원본 최대낙폭','조건 최대낙폭'];
+    rows=names.slice(1).map(n=>{
+      const items=head(n,v),o=v.accounts[n][0],c=v.accounts[n][k];
+      return `<tr><td><button data-symbol="${n}">${n}</button></td><td>${items.length} → ${count(items,e=>e.fills[k][0]>=0)}</td><td>${fmt(o[0])}</td><td>${cash(c[0])}</td><td>${delta(c[0]-o[0])}</td><td>${fmt(o[1])}</td><td>${fmt(c[1])}</td></tr>`;
+    }).join('');
+    $('detail').innerHTML='<p>4분기 SOXL에는 새 복귀 기회가 없었습니다. 9월 반등을 놓친 사례는 7월부터 확인할 수 있습니다.</p>';
+  }else{
+    $('legend').textContent='돌파 종가를 확인한 날과 실제 복귀일은 다릅니다. 거래량은 신호 당일과 직전 20일 평균의 비율입니다.';
+    cols=['신호일','EMA10 &gt; EMA20','거래량','원본 복귀','조건 복귀','대피·평가','원본 손익','조건 손익','차이'];
+    rows=events.map(e=>{
+      const [day,ret]=e.fills[k],orig=e.fills[0][1],when=day<0?'미복귀':md(day)+(k>=25&&k<30?' 09:45':'');
+      return `<tr class="${Math.abs(ret-orig)>1e-7?'changed':''}"><td>${e.signal}</td><td>${e.trend?'예':'아니요'}</td><td>${e.vol.toFixed(3)}배</td>
+      <td>${md(e.start)}</td><td>${when}</td><td>${md(e.end)}${e.mark?' 평가':''}</td><td>${fmt(orig)}</td><td>${day<0?'현금':cash(ret)}</td><td>${delta(ret-orig)}</td></tr>`;
+    }).join('');
+    if(!events.length)rows='<tr><td colspan="9">새 복귀 기회가 없습니다.</td></tr>';
+    $('detail').textContent='옅은 배경은 수익이 달라진 기회입니다. 시각이 없으면 09:30 시가입니다. 미복귀는 손익 0%로 계산했습니다. 평가는 마지막 12/11 종가 기준이며, 미복귀 상태에서 자료가 끝난 기회는 추후 달라질 수 있습니다.';
+  }
+  $('trades').innerHTML='<thead><tr>'+cols.map(c=>'<th scope="col">'+c+'</th>').join('')+'</tr></thead><tbody>'+rows+'</tbody>';
+  const headings=Array.from($('trades').querySelectorAll('th'),c=>c.textContent);
+  for(const row of $('trades').tBodies[0].rows){
+    if(row.cells.length!==cols.length)continue;
+    for(const td of row.cells)td.dataset.h=headings[td.cellIndex];
+    if(many)row.cells[0].classList.add('pick');
+  }
+}
+function refresh(){
+  const s=$('symbol').value,k=Number($('rule').value),v=D.views[$('period').value];
+  const ev=s===all?D.stocks.flatMap(n=>head(n,v)):head(s,v);
+  $('quick').innerHTML=names.map(n=>`<button data-symbol="${n}" aria-pressed="${n===s}">${title(n)}</button>`).join('')+
+    '<button class="inline" data-symbol="SOXL" data-case="jul">9월 SOXL 반등</button><button class="inline" data-symbol="KORU" data-case="nov">12월 KORU 대피</button><button class="inline" data-symbol="MU" data-case="nov">12월 MU 복귀</button>';
+  $('ruleText').innerHTML=description(k);
+  $('selection').innerHTML='<b>'+title(s)+' · '+md(v.begin)+'~12/11</b><span>'+D.rules[k]+' · '+D.names[k]+'</span>';
+  renderMetrics(s,v,ev,k);renderRows(s,v,k,ev);renderChart(s,v,k);
+}
+for(const id of ['period','symbol','rule']) $(id).addEventListener('change',refresh);
+$('reset').addEventListener('click',()=>select(all));
+document.addEventListener('click',e=>{
+  const btn=e.target.closest('[data-symbol]');
+  if(!btn)return;
+  const win=btn.dataset.case;
+  select(btn.dataset.symbol,win,win?30:null);
+  if(win||btn.closest('table')||btn.parentElement?.tagName==='TD')$('selection').scrollIntoView({block:'start'});
+});
+window.addEventListener('resize',()=>renderChart($('symbol').value,D.views[$('period').value],Number($('rule').value)));
+refresh();
+</script>
+</body>
+</html>
