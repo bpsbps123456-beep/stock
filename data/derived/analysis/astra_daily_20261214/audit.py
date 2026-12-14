@@ -19,10 +19,12 @@ from market import (
     prior,
     read,
     write_json,
+    save,
     chart,
     extend,
     tradable,
     kst,
+    et,
 )
 from rules import Engine, BASE, metrics
 from blind import snapshots, row_at
@@ -30,8 +32,9 @@ from forecasts import predictions, locked
 from warning import observations, facts
 from danger import review_inputs
 from grid import read_picks, trial_sets, stream
-from stops import alternatives, score
-from holdout import CUT, OPEN, register
+from stops import alternatives, score, parts, STOPS
+from holdout import CUT, OPEN, CLOSE, LAST, register, get_tape
+from forecasts import MODELS, classify
 from gbrc import manifest
 
 
@@ -298,26 +301,124 @@ def verify_bids(m):
     )
 
 
+def verify_prices(data, rows, forecasts, ends):
+    """Compare the saved predictions with raw boundary prices independently of the engine."""
+    px = data.set_index("t").o
+    starts = [MONDAY + 5 * MIN, CUT]
+    assert rows.shape[0] == len(starts) * len(ends) * len(MODELS)
+    table = rows.set_index(["model", "start", "end"], verify_integrity=True)
+    for start in starts:
+        for end in ends:
+            move = px[end] / px[start] - 1
+            for model in MODELS:
+                y = table.loc[(model, kst(start), kst(end))]
+                up = forecasts[model]
+                decision = classify(up)
+                hit = float(np.sign(move) == decision) if decision and move else np.nan
+                assert bool(y.prospective) == (start == CUT)
+                np.testing.assert_allclose(
+                    [y.paid, y.sold, y.up, y.decision, y.correct, y.actual, y.account],
+                    [px[start], px[end], up, decision, hit, move, move if decision == 1 else 0],
+                    rtol=1e-9,
+                    atol=1e-11,
+                    equal_nan=True,
+                )
+
+
+def scan(e, event, sl):
+    """Independent chronological stop checker. Includes only minutes before an opposite sale."""
+    m = e.m
+    px = m.o[event.i]
+    floor = px - sl * event.risk if sl else -np.inf
+    limit = px + BASE.tp * event.risk
+    for j in range(event.i + 1, event.j):
+        if m.t[j] >= e.end:
+            break
+        o = m.o[j]
+        if o <= floor or o >= limit * 1.0002:
+            return m.ends[j], o, "stop" if o <= floor else "target"
+        if m.l[j] <= floor:
+            return m.ends[j], floor, "stop"
+        if m.h[j] >= limit * 1.0002:
+            return m.ends[j], limit, "target"
+    if event.j < m.n and m.t[event.j] < e.end:
+        return m.t[event.j], m.o[event.j], "opposite"
+    return None, m.mark(e.end), "open"
+
+
+def contrast(e, lo, *, prefix=False):
+    """Pair each original entry, not just the trades that we know have been stopped."""
+    events = {a.t: a for a in e.candidates(BASE) if a.t >= lo}
+    details = []
+    for tx in e.simulate(BASE, lo=lo):
+        v = events[tx.plan]
+        if prefix:
+            # Reconstruct the indicator using nothing later than the decision itself.
+            known = chart(clip(e.m, tx.plan)).loc[tx.plan]
+            assert known.buy and np.isclose(known.atr, v.risk)
+        row = parts(e, tx, v)
+        for key, width in STOPS.items():
+            end, price, reason = scan(e, v, width)
+            start = "" if key == "base" else key + "_"
+            assert row[start + "why"] == reason
+            captured = row[start + "exit"]
+            if end is None:
+                assert captured > e.end
+            else:
+                assert captured == end
+            field = "actual" if key == "base" else key
+            assert abs(row[field] - (price / tx.paid - 1)) < 1e-10
+        details.append(row)
+    return pd.DataFrame(details, columns=alternatives_columns()), len(events)
+
+
+def alternatives_columns():
+    # If there were no entries, still publish a valid table with the same definitions.
+    cols = read("stop_decisions.csv").columns.tolist()
+    return cols[: cols.index("chat")]
+
+
 def verify_day():
     day, plan = register()
     assert plan["after"] == CUT and plan["horizon"] == OPEN
     if not (HERE / "extra_open.csv").is_file():
         return {"graded": False}
     early = read("extra_open.csv")
-    assert set(early.end_et) == {"2026-12-14 09:30"}
-    assert (early[early.prospective].start_et == "2026-12-14 03:00").all()
+    today = day[day.cutoff == MONDAY].iloc[0]
+    px = read("open_prices.csv")
+    verify_prices(px, early, today, [OPEN])
+    assert set(early.end_et) == {et(OPEN)}
+    assert (early[early.prospective].start_et == et(CUT)).all()
     if not (HERE / "extra_direction.csv").exists():
         return {"graded": "open"}
     y = read("extra_direction.csv")
-    pd.testing.assert_frame_equal(early, y[y.end_et == "2026-12-14 09:30"].reset_index(drop=True))
+    verify_prices(pd.concat([px, read("finish_prices.csv")]), y, today, [OPEN, CLOSE])
+    pd.testing.assert_frame_equal(
+        early, y[y.end_et == et(OPEN)].reset_index(drop=True), check_exact=True, check_dtype=False
+    )
     assert (read("open_prices.csv").t < read("finish_prices.csv").t.iloc[0]).all()
     explicit = read("extra_ledger.csv")
     expected = read("extra_day.csv")
+    assert expected.rule.is_unique and len(expected) == len(plan["rules"]) + 12
     for u in expected.itertuples():
         z = explicit[explicit.rule == u.rule]
-        assert len(z) == u.n and abs(np.prod(1 + z.ret) - 1 - u.cum) < 1e-9
+        assert len(z) == u.n and abs(np.prod(1 + z.ret.to_numpy(float)) - 1 - u.cum) < 1e-9
+    m = get_tape(True)
+    e = Engine(m, peers=False, end=LAST)
+    matched, eligible = contrast(e, CUT, prefix=True)
+    original = explicit[explicit.rule == "base"]
+    assert original.entry.tolist() == matched.start.tolist()
+    np.testing.assert_allclose(
+        original.ret.to_numpy(float), matched.actual.to_numpy(float), atol=1e-10
+    )
+    save(matched, "extra_pairs.csv")
     return {
         "graded": "complete",
+        "eligible": eligible,
+        "entries": len(matched),
+        "stops": int((matched.why == "stop").sum()),
+        "comparisons": len(matched) * len(STOPS),
+        "rule_accounts": len(expected),
         "bars": len(read("open_prices.csv")) + len(read("finish_prices.csv")),
     }
 
@@ -328,6 +429,9 @@ def run(complete):
     m = prior.tape("SOXS")
     e = Engine(m)
     rec["market"] = indicators(e)
+    pairs, signals = contrast(e, WIN["H2"][0])
+    assert len(pairs) == 158 and signals == 309
+    rec["market"]["single_entry_variants"] = len(pairs) * len(STOPS)
     rec["timing"] = check_calls(e, snap)
     rec["drop_one"] = day_sensitivity()
     if (HERE / "bid_manifest.json").exists():

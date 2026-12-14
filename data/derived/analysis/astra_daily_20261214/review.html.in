@@ -40,11 +40,12 @@ nav{background:white;box-shadow:0 1px 0 var(--line)}.tabs{gap:28px;overflow:auto
 <div class="row rest"><h3>손절 이후 가격 경로</h3><select id="stopPick" aria-label="진입일과 시각"></select></div>
 <div class="chart" id="path"></div><div class="small" id="pathInfo"></div><p class="hint">표의 진입 시각을 누르면 해당 거래의 경로가 표시됩니다. 가로축은 실제 경과 시간이며 휴장 구간은 마지막 관측값과 다음 값을 연결했습니다.</p><div class="scroll limit" id="stopRows"></div><p class="hint">손절 해제 열은 반대 신호 또는 목표까지 한 거래만 추적합니다. 이후 새 진입이 겹칠 수 있어 이 열의 수익을 복리로 곱하면 안 됩니다.</p></div></section>
 <section class="area" hidden id="days">
+<div id="extra" class="card" hidden></div>
 <div class="card"><div class="row"><h2>그날 어느 방향을 예상했나</h2><div class="flex"><select id="dayPeriod" aria-label="예측 기간"><option value="Q4">4분기</option><option value="Q3">3분기</option><option value="M12">12월</option><option value="H2">전체</option></select><select id="dayModel" aria-label="모델"></select></div></div>
 <p class="sub">미국 동부 0시까지의 확정 자료를 읽고 5분 뒤부터 09시 30분까지의 방향을 예측했습니다. 한국 기준 오후 1시 또는 2시에 한 번 판단합니다.</p>
 <div class="values" id="dayStats"></div><div id="dayVerdict" class="note"></div>
 <div id="dayRows" class="scroll limit"></div><div class="hint">55% 이상 상승, 45% 이하 하락, 그 사이는 대기입니다. 직접 보유 계좌는 상승일에만 보유합니다. 하락일에는 현금으로 둡니다. 방향 적중률의 분모에는 대기가 빠집니다.</div>
-</div><div id="extra" class="card" hidden></div></section>
+</div></section>
 <section class="area" hidden id="tests">
 <div class="card"><h2>앞 기간에 선발한 설정이 다음 기간에도 통했나</h2><p class="sub">설정 6,126개를 중복 없이 시험했습니다. 3분기 수익률로 1위를 골라 다음 구간인 4분기에 적용했습니다.</p><div class="scroll" id="pool"></div><div class="note">사후 최고는 실제 결과를 다 본 뒤에 고른 값입니다. 당시 고를 수 있었던 결과는 ‘고정’과 ‘매월’ 열입니다. 15분 70점이라는 출발점은 앞 연구에서 같은 기간의 결과를 이미 확인했습니다.</div></div>
 <div class="card"><h2>어떻게 읽을까요?</h2>
@@ -220,11 +221,15 @@ function dayTable(){
 $('dayPeriod').onchange=$('dayModel').onchange=dayTable;
 if(db.extra){
  const t=db.extra.filter(x=>x.prospective&&x.end_et.endsWith('09:30')&&Object.keys(labels).includes(x.model));
- $('extra').hidden=false;$('extra').innerHTML='<h2>12월 14일 별도 확인</h2><p class="sub">오후 2시에 잘라 본 정보로 예측을 저장한 뒤, 오후 5시부터 밤 11시 30분까지 처음 나온 가격을 확인했습니다. 위 과거 표에 합치지 않았습니다.</p><div class="scroll">'+table(['방법','예상','실제 등락','결과'],t.map(x=>[labels[x.model],decision(x.up),val(x.actual),x.correct===null?'대기':x.correct?'적중':'빗나감']))+'</div>';
+ $('extra').hidden=false;$('extra').innerHTML='<h2>12월 14일 별도 확인</h2><p class="sub">한국시간 14시까지의 정보로 판단한 뒤 16시 31분에 평가 기준을 고정했습니다. 17시 가격은 '+t[0].paid.toFixed(3)+'달러, 23시 30분 가격은 '+t[0].sold.toFixed(3)+'달러였습니다. 아래 과거 표에 합치지 않은 하루입니다.</p><div class="scroll">'+table(['방법','예상','상승 전망치','실제 등락','결과'],t.map(x=>[labels[x.model],decision(x.up),Math.round(x.up)+'%',val(x.actual),x.correct===null?(x.decision===0?'대기':'보합'):x.correct?'적중':'빗나감']))+'</div>';
  if(db.overview){
   const refs={base:'원본',wide:'3 ATR 고정',fixed:'3분기 1위',rolling:'12월 선발',day20:'최근 20일 선택',day40:'최근 40일 선택',day60:'최근 60일 선택',chat_review:'대화 모델 · 진입과 청산',chat_stop:'대화 모델 · 손절만 조절',gemma_stop:'Gemma · 손절만 조절',logit_stop:'회귀 · 손절만 조절'};
   const paths=db.overview.filter(row=>refs[row.rule]);
   $('extra').innerHTML+='<h3>처음부터 현금으로 시작한 별도 하루</h3><p class="hint">한국 12월 14일 17시부터 15일 10시까지입니다. 전날 포지션은 없고 새로 뜬 신호만 받았습니다. 미청산 거래는 마지막 가격으로 평가했습니다.</p><div class="scroll">'+table(['규칙','진입','미청산','평가 수익률','낙폭'],paths.map(x=>[refs[x.rule],x.n,x.pending,val(x.cum),fmt(x.mdd)]))+'</div>';
+  if(db.pairings.length){
+   const result=(r,k)=>val(r)+' · '+reasons[k];
+   $('extra').innerHTML+='<h3>같은 진입에서 손절만 달랐다면</h3><div class="scroll">'+table(['진입','가정가','원본 1.5 ATR','0.75 ATR','3 ATR','해제','원본 손절 후 본전 회복'],db.pairings.map(x=>[x.start,x.paid.toFixed(3)+'달러',result(x.actual,x.why),result(x.tight,x.tight_why),result(x.wide,x.wide_why),result(x.off,x.off_why),x.why==='stop'?(x.first_recovery||'관찰 중 미회복'):'해당 없음']))+'</div><div class="fine">평가는 15일 오전 10시의 미청산 손익입니다. 진입을 고정한 비교이므로 행별 결과를 이어 곱할 수 없습니다.</div>';
+  }else{$('extra').innerHTML+='<p class="note">원본에 새 진입이 없어 손절을 비교할 거래도 없었습니다.</p>'}
  }
 }
 const categories={weight:'① 다섯 항목 배점',threshold:'② 돌파 기준점',atr:'③ 손절과 목표',overlap:'④ 기존 지표와 동시성',candle:'⑤ 저항·캔들',joint:'여러 요소의 조합',all:'전체 중복 제거'};

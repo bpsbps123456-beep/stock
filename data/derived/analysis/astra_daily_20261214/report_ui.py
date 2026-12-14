@@ -284,6 +284,15 @@ def payload():
         .to_dict(),
         extra=extra,
         overview=overview,
+        pairings=(
+            records(
+                read("extra_pairs.csv")[
+                    "start paid actual why tight tight_why wide wide_why off off_why first_recovery".split()
+                ]
+            )
+            if (HERE / "extra_pairs.csv").exists()
+            else []
+        ),
         inputs=verify["inputs_manifest.json"],
     )
     return obj

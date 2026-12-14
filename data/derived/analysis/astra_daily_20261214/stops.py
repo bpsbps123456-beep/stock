@@ -30,7 +30,7 @@ def parts(e, x, evt):
         finish=kst(x.exit),
         paid=x.paid,
         sold=x.sold,
-        actual=x.ret(m),
+        actual=x.ret(m, e.end),
         why=x.why,
         atr=evt.risk,
         tie=x.tie,
@@ -42,16 +42,16 @@ def parts(e, x, evt):
                 x.exit == y.exit
                 and x.why == y.why
                 and x.paid == y.paid
-                and np.isclose(x.ret(m), y.ret(m))
+                and np.isclose(x.ret(m, e.end), y.ret(m, e.end))
             )
             continue
         row.update(
             {
-                name: y.ret(m),
+                name: y.ret(m, e.end),
                 name + "_exit": y.exit,
                 name + "_end": kst(y.exit),
                 name + "_why": y.why,
-                name + "_delta": y.ret(m) - x.ret(m),
+                name + "_delta": y.ret(m, e.end) - x.ret(m, e.end),
                 name + "_sold": y.sold,
             }
         )
@@ -59,7 +59,7 @@ def parts(e, x, evt):
         return row
     assert row["off_exit"] >= x.exit
     # Do not count any high or low in the minute the actual stop executed.
-    end = min(END, row["off_exit"])
+    end = min(e.end, row["off_exit"])
     i, j = m.t.searchsorted([x.exit, end])
     high = np.r_[m.h[i:j], x.paid * (1 + row["off"])]
     low = np.r_[m.l[i:j], x.paid * (1 + row["off"])]
@@ -72,7 +72,7 @@ def parts(e, x, evt):
     for n in HORIZONS:
         to = x.exit + n * MIN
         ix = m.ends.searchsorted(to, "right") - 1
-        if to <= END and to - m.ends[ix] <= 5 * MIN:
+        if to <= e.end and to - m.ends[ix] <= 5 * MIN:
             row[f"after{n}"] = m.c[ix] / x.paid - 1
             row[f"bounce{n}"] = m.c[ix] / x.sold - 1
     return row
