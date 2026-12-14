@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>경고·대피선 검증 | 161종목 비교</title>
+<style>
+:root{color-scheme:light;--ink:#152e39;--muted:#536b78;--rule:#d7e2e6;--base:#006952;--hold:#485d96;--warn:#c35a05;--gain:#006952;--loss:#a33b32;--cash:#e7f1ef}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);font:15px/1.55 system-ui,"Malgun Gothic",sans-serif;background:#f4f7f8;word-break:keep-all;font-variant-numeric:tabular-nums}
+main{max-width:1080px;margin:auto;padding:24px 24px 42px}h1{font-size:clamp(24px,3.7vw,34px);margin:.15em 0;letter-spacing:-.04em;line-height:1.3}p,h2{margin:0}h2{font-size:18px}header{margin:0 0 18px}.muted,small,footer{color:var(--muted);font-size:13px}.eyebrow{font-weight:750;color:var(--base);font-size:13px;letter-spacing:.03em}.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.between{justify-content:space-between}
+button,select{font:inherit;font-size:14px;font-weight:630;color:var(--ink);cursor:pointer;background:white;border:1px solid var(--rule);border-radius:8px;padding:7px 12px;min-height:39px}button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}button:hover,select:hover{border-color:var(--base)}:focus-visible{outline:3px solid #ca760c;outline-offset:2px}
+select{font-weight:800;font-size:17px;min-width:113px}.picker{margin-bottom:12px}.ticker{display:flex;gap:8px;align-items:center}.ticker label{font-weight:600}.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:12px}
+section,article{border:1px solid var(--rule);border-radius:14px;padding:18px 20px;background:white;min-width:0}article{padding:13px 18px}article strong{display:block;font-size:clamp(22px,3.2vw,30px);letter-spacing:-.04em;line-height:1.4}article span{font-weight:600;font-size:14px}article small{display:block}article:first-child strong{color:var(--base)}.gain{color:var(--gain)}.loss{color:var(--loss)}
+.legend{font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:5px 14px}.legend span{display:inline-flex;align-items:center;gap:6px}.legend span:before{content:"";width:18px;border-top:3px solid var(--base)}.legend .hold:before{border-color:var(--hold);border-top-style:dashed}.legend .warn:before{width:9px;height:9px;background:var(--warn);border:none;border-radius:100%}.legend .cash:before{border:1px solid #c6dcd7;background:var(--cash);width:13px;height:11px}
+#plot{width:100%;display:block;height:clamp(235px,31vw,305px);touch-action:pan-y;cursor:crosshair;margin-top:6px;overflow:visible}svg text{font-size:12px;fill:var(--muted);font-family:inherit}
+#point{font-size:14px;min-height:39px;background:#f2f6f7;border-radius:8px;padding:9px 12px;display:flex;align-items:center;gap:4px 14px;flex-wrap:wrap}#point b{color:var(--base)}#point i{color:var(--hold);font-style:normal}#point em{color:var(--warn);font-style:normal;font-weight:650}
+#takeaway{font-weight:600;margin:9px 0 4px}#timeNote{margin-top:3px}.lower{display:grid;grid-template-columns:1.18fr 1fr;gap:12px;margin:12px 0}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}th,td{padding:8px 3px;border-bottom:1px solid var(--rule);text-align:right}th{font-size:13px;color:var(--muted);font-weight:550}td:first-child,th:first-child{text-align:left}td:last-child{font-weight:650}#other tr:first-child td{color:var(--base);font-weight:700}.scroll{max-height:291px;overflow:auto}.scroll th{position:sticky;top:0;background:white}footer{padding:3px 2px}footer p{margin:3px 0}.tag{color:var(--muted);font-weight:500;font-size:13px}
+@media(max-width:760px){main{padding:16px 12px 28px}.lower{grid-template-columns:1fr;gap:10px}section{padding:14px}header{margin-bottom:12px}.row{gap:6px}.strip{gap:6px}article{padding:9px}.strip small{font-size:12px}.strip span{font-size:13px}.strip strong{font-size:clamp(17px,4.75vw,24px)}#periods{width:100%;display:grid;grid-template-columns:repeat(4,1fr)}#periods button{padding:6px 1px;font-size:13px}.legend{gap:4px 9px;font-size:12px}#point{font-size:13px;padding:8px;gap:3px 10px}.muted,footer{font-size:12px}.tag{font-size:12px}td,th{font-size:13px}select{font-size:16px}}
+@media(max-width:370px){.strip small{font-size:11px}.strip span{font-size:12px}.strip strong{font-size:16px}article{padding:7px 5px}#periods button{font-size:12px}}
+</style></head>
+<body><main>
+<header>
+<div class="row between eyebrow"><span>GBRC　/　경고·대피·재매수 검증</span><span>2026.12.11 미국장까지</span></div>
+<h1>대피선이 피한 하락과 놓친 반등</h1>
+<p class="muted">종가로 판단하고 다음 정규장 시가에 전환한 과거 계산입니다. <b>11월 23일 이전 결과는 현재 조합을 과거에 적용한 값입니다.</b></p></header>
+<div class="row between picker"><div class="ticker"><label for="symbol">종목</label><select id="symbol" aria-label="종목 선택"></select><small id="count"></small></div>
+<nav class="row" id="periods" aria-label="평가 기간"></nav></div>
+<div id="metrics" class="strip" aria-live="polite"></div>
+<section>
+<div class="row between"><h2 id="chartTitle"></h2><div class="legend"><span>지표 적용</span><span class="hold">계속 보유</span><span class="cash">대피 중</span><span class="warn">주의</span></div></div>
+<svg id="plot" role="slider" tabindex="0" aria-label="날짜별 평가액. 좌우 방향키로 날짜를 옮깁니다." aria-valuemin="0"></svg>
+<div id="point"></div>
+<p id="takeaway"></p>
+<p class="muted" id="timeNote"></p>
+</section>
+<div class="lower"><section>
+<div class="row between"><div class="row" role="group" aria-label="구간 선택"><button id="cashBtn" aria-pressed="true">대피 구간</button><button id="holdBtn" aria-pressed="false">보유 구간</button></div><span class="tag" id="missed"></span></div>
+<div class="scroll"><table><thead><tr><th id="range"></th><th>거래일</th><th>종목 등락률</th></tr></thead><tbody id="cash"></tbody></table></div>
+<p class="muted" id="explain"></p><p class="muted">이월 구간은 첫날 시가부터, 마지막 미완료 구간은 마지막 종가까지 계산했습니다.</p>
+</section><section>
+<h2>같은 종목에서 조건을 바꾸면</h2>
+<table><thead><tr><th>적용 방식</th><th>누적 수익률</th><th>최대낙폭</th></tr></thead><tbody id="other"></tbody></table>
+<p class="muted" id="delay"></p>
+</section></div>
+<footer><p><b>해석할 때</b>　11월 22일에 EMA10·20과 40분 주의선을 조합했습니다. 11월 23일 이후도 14거래일에 불과합니다. 주의선을 대피선보다 위일 때만 켜는 개정 뒤의 온전한 거래일은 12월 11일 하루입니다.</p>
+<p>기간 첫 시가를 100으로 두고 종가로 평가합니다. 현금 이자와 비용은 0%이며 배당은 제외했습니다. 최대낙폭은 시작값 또는 그때까지의 종가 고점에서 이후 종가까지 가장 크게 내린 비율입니다. 주의 시각은 미국 동부 5분봉 시작 시각입니다.</p>
+<p>Alpaca SIP 분할 조정 자료 · 입력 INPUT_HASH · 연구용 과거 비교</p></footer>
+</main>
+<script>
+"use strict";
+const D=/* AUDIT_DATA */;
+const by=id=>document.getElementById(id), select=by("symbol"), svg=by("plot");
+const pct=x=>x==null?"자료 없음":(x>.004999?"+":x<-.004999?"−":"")+Math.abs(x).toFixed(2)+"%";
+const clock=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
+const priority=["SOXL","KORU","MU","SOXX","SPY","QQQ","TQQQ","NVDA"];
+const names=[...new Set([...priority,...Object.keys(D.names)])].filter(s=>D.names[s]);
+names.forEach(s=>select.add(new Option(s,s)));
+by("count").textContent=names.length+"종목";
+let view="h2", current, mark, cashMode=true;
+Object.entries(D.views).forEach(([key,label])=>{
+ const btn=document.createElement("button");btn.textContent=label;btn.dataset.period=key;
+ btn.onclick=()=>{view=key;render()};by("periods").appendChild(btn);
+});
+function render(){
+ const s=select.value, data=D.names[s], v=data[view], m=v.m,n=v.curves[0].length;
+ const dates=D.dates.slice(-n), days=data.days.slice(-n);
+ current={s,v,n,dates,days};mark=n;
+ for(const b of by("periods").children)b.setAttribute("aria-pressed",String(view===b.dataset.period));
+ const gap=m.base_dd-m.hold_dd;
+ const lead=Math.abs(gap)<.005?"낙폭 차이 없음":"낙폭 "+(gap>0?"감소":"증가");
+ const card=(title,val,sub,cl="")=>'<article><span>'+title+'</span><strong class="'+cl+'">'+val+'</strong><small>'+sub+'</small></article>';
+ by("metrics").innerHTML=card("지표 수익률",pct(m.base_ret),"보유 "+pct(m.hold_ret))+card("최대낙폭",pct(m.base_dd),"보유 "+pct(m.hold_dd))+card(lead,Math.abs(gap).toFixed(2)+"%p",n+"일 중 "+v.held+"일 보유",gap>.005?"gain":gap<-.005?"loss":"");
+ by("chartTitle").textContent=s+"  ·  "+dates[0]+" – "+dates[n-1]+"  /  시작 100";
+ const warnings=days.filter(x=>x[1]>=0), same=warnings.filter(x=>x[2]<0).length;
+ by("takeaway").textContent="장중 주의 "+warnings.length+"번 중 당일 종가 대피 "+same+"번. 이 기간의 종가 대피 신호는 총 "+days.filter(x=>x[2]===-1).length+"번입니다.";
+ by("timeNote").textContent=(days[0][0]===0&&days[0][3]===0?"이 기간이 시작되기 전부터 대피 중이었습니다. ":"")+"차트에서 날짜를 짚거나 좌우 방향키로 확인할 수 있습니다.";
+ periodsTable();
+ by("other").innerHTML=[["EMA10·20","base"],["계속 보유","hold"],["EMA20 한 줄","ema20"],["주의 뒤 하루 대피","pause"]].map(([title,k])=>'<tr><td>'+title+'</td><td>'+pct(m[k+"_ret"])+'</td><td>'+pct(m[k+"_dd"])+'</td></tr>').join("");
+ by("delay").textContent="기간 중 전환 시각만 늦추면 누적 수익률은 뉴욕 09:35 기준 "+pct(m.delay0935_ret)+", 09:55 기준 "+pct(m.delay0955_ret)+"입니다. 주의 뒤 하루 대피는 다음 시가부터 한 거래일을 비우는 비교 조건입니다.";
+ draw();
+}
+function periodsTable(){
+ const rows=cashMode?current.v.cash:current.v.holds;
+ by("cashBtn").setAttribute("aria-pressed",String(cashMode));by("holdBtn").setAttribute("aria-pressed",String(!cashMode));
+ by("range").textContent=cashMode?"대피부터 복귀까지":"보유 시작부터 대피까지";
+ by("cash").innerHTML=rows.map(([a,b,len,ret,active,end])=>'<tr><td>'+a+(active?"":" (이월)")+' → '+b+(end?" (종가)":"")+'</td><td>'+len+'일</td><td class="'+(!ret?"":(ret<0)===cashMode?"gain":"loss")+'">'+pct(ret)+'</td></tr>').join("")||'<tr><td colspan="3">해당 구간이 없습니다.</td></tr>';
+ by("cash").closest(".scroll").scrollTop=0;
+ by("missed").textContent="하락 "+rows.filter(x=>x[3]<0).length+"회 · 상승 "+rows.filter(x=>x[3]>0).length+"회";
+ by("explain").textContent=cashMode?"대피 중 내리면 하락을 피했고, 오르면 반등을 놓쳤습니다.":"보유 구간은 시가부터 다음 대피 시가까지의 종목 수익률입니다. 보유 중 주의가 떠도 이 계산에서는 따로 대피하지 않습니다.";
+}
+by("cashBtn").onclick=()=>{cashMode=true;periodsTable()};by("holdBtn").onclick=()=>{cashMode=false;periodsTable()};
+function draw(){
+ const {v,n,dates,days}=current, W=svg.clientWidth,H=svg.clientHeight, L=40,R=W-15, T=16,B=H-27;
+ const a=[100,...v.curves[0]],b=[100,...v.curves[1]],all=a.concat(b);
+ const lo=Math.min(...all),hi=Math.max(...all),target=Math.max(.25,(hi-lo)/4.5);
+ const scale=10**Math.floor(Math.log10(target));
+ const step=scale*[1,1.5,2,2.5,3,4,5,6,8,10].find(k=>k*scale>=target);
+ const floor=Math.max(0,100-step*Math.ceil((100-lo)/step+.1)),ceil=100+step*Math.ceil((hi-100)/step+.1);
+ const x=i=>L+(R-L)*i/n,y=m=>B-(m-floor)*(B-T)/(ceil-floor);
+ Object.assign(current,{a,b,x,y,W,L,R});
+ const line=(p,q,u,v,style)=>'<line x1="'+p+'" y1="'+q+'" x2="'+u+'" y2="'+v+'" '+style+'/>';
+ const txt=(u,v,label,anchor="end")=>'<text x="'+u+'" y="'+v+'" text-anchor="'+anchor+'">'+label+'</text>';
+ const points=arr=>arr.map((k,i)=>x(i)+","+y(k)).join(" ");
+ let out="";
+ days.forEach((d,i)=>{if(!d[0])out+='<rect x="'+x(i)+'" y="'+T+'" width="'+(x(1)-L+.15)+'" height="'+(B-T)+'" fill="var(--cash)"/>'});
+ for(let i=0;i<=Math.round((ceil-100)/step)+Math.floor((100-floor)/step+.00001);i++){
+ const f=ceil-step*i,ref=Math.abs(f-100)<.00001;
+ out+=line(L,y(f),R,y(f),ref?'stroke="#89a39e"':'stroke="#d3dfe4" stroke-dasharray="2 3"')+txt(L-7,y(f)+4,f.toFixed(step<1?2:step%1?1:0))}
+ const ticks=W<530?3:6;
+ for(let k=0;k<=ticks;k++){let i=1+Math.round((n-1)*k/ticks);out+=txt(x(i),B+21,dates[i-1],k===ticks?"end":k===0?"start":"middle")}
+ out+='<polyline fill="none" stroke="var(--hold)" stroke-width="2.2" stroke-dasharray="6 4" points="'+points(b)+'"/><polyline fill="none" stroke="var(--base)" stroke-width="2.8" stroke-linejoin="round" points="'+points(a)+'"/>';
+ days.forEach((d,i)=>{if(d[1]>=0)out+='<circle cx="'+x(i+1)+'" cy="'+y(a[i+1])+'" r="4.1" fill="var(--warn)" stroke="white" stroke-width="1.2"/>'});
+ svg.setAttribute("viewBox","0 0 "+W+" "+H);svg.setAttribute("aria-valuemax",n);
+ svg.innerHTML=out+'<g id="probe" pointer-events="none"></g>';show(mark);
+}
+function show(i){
+ const {x,y,a,b,days,dates,n}=current;
+ i=mark=Math.max(0,Math.min(i,n));
+ const d=days[i-1],when=i?dates[i-1]:"첫 시가";
+ by("probe").innerHTML='<path stroke="#708790" stroke-dasharray="3 3" d="M'+x(i)+' 8 V'+(svg.clientHeight-24)+'"/>'+[a,b].map((p,j)=>'<circle cx="'+x(i)+'" cy="'+y(p[i])+'" r="4" fill="'+(j?"var(--hold)":"var(--base)")+'" stroke="white"/>').join("");
+ const pos=!d?"":d[3]===1?"시가 복귀":d[3]===-1?"시가 대피":d[0]?"보유 중":"대피 중";
+ const sig=!d||d[2]===0?"":d[2]===1?"종가로 금지 해제":"종가 대피 신호";
+ const warn=d&&d[1]>=0?'<em>'+clock(d[1])+' 주의</em>':"";
+ by("point").innerHTML='<span>'+when+'　'+pos+'</span><b>지표 '+a[i].toFixed(2)+'</b><i>보유 '+b[i].toFixed(2)+'</i>'+warn+'<span>'+sig+'</span>';
+ svg.setAttribute("aria-valuenow",i);svg.setAttribute("aria-valuetext",by("point").innerText);
+}
+function move(e){const {L,R,n}=current;show(Math.round((e.clientX-svg.getBoundingClientRect().left-L)/(R-L)*n))}
+svg.onpointermove=move;svg.onpointerdown=move;
+svg.onkeydown=e=>{const actions={ArrowRight:mark+1,ArrowLeft:mark-1,Home:0,End:current.n};if(Object.hasOwn(actions,e.key)){e.preventDefault();show(actions[e.key])}};
+window.addEventListener("resize",draw);select.onchange=render;render();
+</script></body></html>
