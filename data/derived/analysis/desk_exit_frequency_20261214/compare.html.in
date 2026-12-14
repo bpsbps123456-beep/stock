@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>5개 종목의 익절과 교체 주기 | GBRC</title>
+<style>
+:root{--bg:#f3f5f4;--panel:#fff;--text:#152d35;--muted:#52676c;--green:#006c60;--greenlite:#e1f4ed;--blue:#3457ad;--line:#dbe4e2;--orange:#aa5019;--warm:#fcf3df;--red:#983d35}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.65 system-ui,"Malgun Gothic",sans-serif;word-break:keep-all;font-variant-numeric:tabular-nums;letter-spacing:-.015em}
+main{max-width:1216px;margin:auto;padding:30px 34px 56px}header{display:flex;justify-content:space-between;align-items:center;gap:18px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(25px,3.1vw,38px);letter-spacing:-.055em;line-height:1.28;margin:9px 0}h2{font-size:19px;letter-spacing:-.035em}h3{font-size:15px}
+small,.minor{font-size:13px;color:var(--muted)}.over{font-size:12px;letter-spacing:.05em;font-weight:750;color:var(--green)}
+.pill{background:var(--greenlite);color:var(--green);padding:5px 13px;border-radius:24px;font-size:13px;font-weight:750;white-space:nowrap}
+nav{display:flex;gap:22px;margin-top:22px;border-bottom:1px solid #cddad7}button,select{font:inherit;color:inherit;cursor:pointer}button{background:none;border:0}
+nav button{padding:8px 1px 10px;border-bottom:3px solid transparent;font-weight:660;color:var(--muted)}
+nav button[aria-pressed=true]{color:var(--green);border-color:var(--green)}button:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid #548fd6;outline-offset:2px}
+.controls{display:grid;grid-template-columns:minmax(240px,1.45fr) minmax(200px,1fr) minmax(160px,.75fr);gap:18px;margin:17px 0}
+label{display:block;font-size:12px;color:var(--muted);font-weight:650}select{display:block;margin-top:4px;width:100%;font-size:15px;min-height:44px;border:1px solid #cbd7d5;border-radius:9px;padding:8px 12px;background:white;color:var(--text);font-weight:600}
+.readout{background:#12373c;color:white;padding:22px 26px;border-radius:16px;display:grid;grid-template-columns:1.45fr 1fr 1fr;gap:12px}
+.metric{padding-left:20px;border-left:1px solid #426367}.metric:first-child{border:0;padding-left:0}.metric p{color:#d5ece9;font-size:13px;font-weight:600}.metric b{display:block;font-size:clamp(26px,3vw,38px);line-height:1.4;letter-spacing:-.03em}.metric:first-child b{color:#91ecd0}.metric small{display:block;color:#c5dad9}
+.card{padding:21px 23px;border:1px solid var(--line);border-radius:15px;background:var(--panel);min-width:0;margin-top:16px}
+.note{font-size:14px;color:#325357;margin-top:12px}.summary{margin-top:13px;padding:0 2px;font-size:15px;font-weight:560}
+.title{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}.two{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:16px}.two .card{display:flex;flex-direction:column}
+#plot{width:100%;height:246px;position:relative;margin-top:4px;touch-action:pan-y}
+svg{display:block;height:100%;width:100%;overflow:visible}svg text{font-family:inherit;font-size:12px;fill:var(--muted)}
+#legend{display:flex;gap:7px 15px;flex-wrap:wrap;font-size:13px;margin:12px 0 0}.key{display:inline-flex;align-items:center;gap:6px}
+.dot{display:inline-block;width:16px;border-top:3px solid var(--k);border-radius:4px}.dashed{border-top-style:dashed}
+#hover{min-height:27px;padding:4px 9px;font-size:13px;line-height:1.6;background:#f2f7f6;border-radius:6px;display:flex;gap:3px 12px;flex-wrap:wrap}
+.val{font-weight:700}#detailBody{margin-top:6px}.pairline{display:flex;align-items:center;justify-content:space-between;gap:13px;font-size:14px;margin:8px 0}.pairline strong{white-space:nowrap}.range{height:9px;background:#f1f4f4;border-radius:6px;position:relative;margin-bottom:13px}
+.range span{position:absolute;height:9px;background:var(--k);opacity:.7;border-radius:7px;min-width:2px}.range i{position:absolute;width:4px;top:-3px;height:15px;background:var(--k);border-radius:2px}
+.rule{border-top:1px solid var(--line);margin:14px 0 10px}.box{padding:12px 14px;background:var(--greenlite);border-radius:9px;color:#174f4b;font-size:14px;margin-top:auto}
+.scroll{overflow-x:auto;margin:10px -3px 0}table{border-collapse:separate;border-spacing:0;min-width:100%;white-space:nowrap;font-size:14px;text-align:right}th,td{padding:10px 13px;border-bottom:1px solid #e5ebe9}thead th{font-size:12px;color:var(--muted);font-weight:650;background:#f6f8f7}tbody tr{background:white}tbody tr.focus{background:#ebf6f2}tbody tr.alt{background:#f1f4fb}tbody td:nth-child(2){font-weight:750}th:first-child{text-align:left;position:sticky;left:0;z-index:1;background:inherit}thead th:first-child{background:#f6f8f7}td.bad{color:var(--red)}td.good{color:var(--green)}
+#trace{margin-top:10px;display:flex;gap:4px;flex-wrap:wrap}.segment{min-width:90px;background:#eff3f5;padding:9px 12px;border-radius:8px}.segment b{display:block;font-size:14px}.segment small{font-size:12px}.segment.a{background:var(--greenlite)}.segment.b{background:#e7edfa}.chip{padding:4px 8px;border:1px solid var(--line);color:#3b5359;font-size:13px;border-radius:5px;display:inline-block;margin:0 5px 4px 0}
+#traceNote{margin-top:10px}.note b{color:var(--text)}.soft{padding:13px 15px;background:var(--warm);color:#634b23;border-radius:10px;margin-top:15px;font-size:14px}
+details summary{font-weight:700;cursor:pointer}details p{margin-top:10px}footer{margin-top:22px;font-size:12px;color:var(--muted);overflow-wrap:anywhere}a{color:var(--green)}
+[hidden]{display:none!important}
+@media(max-width:900px){.two{grid-template-columns:1fr;gap:0}.controls{grid-template-columns:1fr 1fr;gap:9px}.controls label:first-child{grid-column:1/-1}main{padding:20px}.readout{padding:18px;grid-template-columns:1.2fr 1fr 1fr}.card{padding:18px}}
+@media(max-width:580px){body{font-size:14px}main{padding:16px 12px 28px}.pill{display:none}nav{gap:12px;margin-top:14px}nav button{font-size:13px}select{font-size:13px;padding:7px}.controls{grid-template-columns:1.15fr 1fr;gap:7px;margin:12px 0}.readout{grid-template-columns:1fr 1fr;padding:15px;gap:12px}.metric:first-child{grid-column:1/-1;border-bottom:1px solid #426367;padding-bottom:10px}.metric:nth-child(2){border:0;padding:0}.metric{padding-left:11px}.metric small{font-size:12px}.metric b{font-size:25px}.card{padding:14px;margin-top:12px}.title{align-items:flex-start}#plot{height:214px}table{font-size:13px}th,td{padding:8px 10px}h2{font-size:17px}.summary{font-size:14px}.pairline strong{font-size:13px}#legend{gap:6px 12px}}
+@media print{body{background:white}main{padding:0;max-width:none}.readout{background:#eee;color:#111}.readout *{color:#111!important}nav button[aria-pressed=false],.soft{display:none}.card{break-inside:avoid}.scroll{overflow:visible}table{font-size:10px}th,td{padding:6px}thead th{font-size:10px}.two{grid-template-columns:1.35fr 1fr;gap:6px}}
+</style></head><body>
+<main>
+<header><div><div class="over">GBRC &nbsp; / &nbsp; 2026 하반기 연구</div><h1>익절과 종목 교체, 얼마나 자주 할까?</h1>
+<p class="minor">미국 대형주 5개 · 원화 복리 · 거래비용 0% · 미국 2026년 12월 11일 마감 기준</p></div><span class="pill">모의 계좌 비교</span></header>
+<nav aria-label="재검토 대상"><button data-view="rule" aria-pressed="true">익절 규칙</button><button data-view="names" aria-pressed="false">종목 명단</button><button data-view="model" aria-pressed="false">모델과 익절</button></nav>
+<section class="controls" aria-label="비교 조건">
+<label>비교할 후보<select id="pool"></select></label>
+<label>미국 거래일<select id="period"><option value="Nov+">11/02~12/11 · 29일</option><option value="Nov">11월 · 20일</option><option value="Dec">12월 · 9일</option><option value="Q4">4분기 · 51일</option></select></label>
+<label>명단 교체 가격<select id="mode"><option value="quote">개장 후 호가</option><option value="open">정규장 시가</option></select></label>
+</section>
+<section class="readout" aria-live="polite" id="mainNumbers"></section><p id="interpret" class="summary"></p>
+<div class="two">
+<section class="card"><div class="title"><h2>누적 수익률</h2><small id="cap"></small></div>
+<div id="legend"></div><div id="plot" tabindex="0" role="group" aria-label="전체 검토일 평균 추이. 화살표로 거래일 선택"></div><div id="hover"></div></section>
+<section class="card"><div class="title"><h2>검토일을 바꾸면</h2><small>최저 ~ 최고</small></div>
+<div id="detailBody"></div><p id="conclusion" class="box"></p></section></div>
+<section class="card"><div class="title"><h2 id="tableTitle">방식별 비교</h2><small>주간과 월간은 검토일 전체의 평균</small></div><div class="scroll" tabindex="0"><table id="comparison"></table></div><p class="minor" id="tableNote"></p></section>
+<section class="card" id="signal"><div class="title"><h2>직전 두 달의 점수로 본 1위</h2><small>적용일의 전 거래일까지 반영</small></div><div id="trace"></div><p class="note" id="traceNote"></p></section>
+<section class="card"><div class="title"><h2 id="robustTitle"></h2><small id="robustCap"></small></div><div class="scroll" tabindex="0"><table id="check"></table></div><p class="note" id="extra"></p></section>
+<section class="card" id="windowCard"><div class="title"><h2>매주 점검하면 최근 5일만 봐도 될까?</h2><small>숫자는 수익률과 규칙 변경 횟수</small></div>
+<div class="scroll" tabindex="0"><table id="lookbacks"></table></div>
+<p class="note" id="windowNote"></p></section>
+<aside class="soft" id="caution"></aside>
+<details class="card"><summary>어떻게 계산했나</summary>
+<p><b>선발</b>　업종 보정은 업종 안에서 당일 상대거래량을 보정한다. 결합은 하루와 3일 상대거래량 순위를 합친다. 기존 명단은 매일 순위를 점검하고, 순위 이탈 조건을 충족할 때 교체한다. SOXX 100일선으로 정한 방어일에만 익절한다.</p>
+<p><b>익절</b>　+8%는 평균 매입단가의 108%에 전량을 팔고 원래 명단에서 빠질 때까지 재매수를 제한한다. 변동성은 전일까지 일간 수익률 20개의 표준편차에 1배 또는 2배를 곱해 1~12%로 제한한다. 전일 반영 +2%는 평균 매입가와 전일 종가 중 높은 가격에서 2%를 더한다. 매도 대금은 다음 명단 변경까지 달러로 보유한다.</p>
+<p><b>판단일</b>　9월 첫 장부터 익절 규칙을 재검토한다. 시가 모의 계좌의 직전 두 달 원화 수익률에 음수 최대낙폭을 더하고, 주문 시각 세 가지의 평균과 최저를 반씩 반영했다. 매주 5개 요일, 격주 10개 일정, 매월 1~28일을 모두 평균했다. 휴일은 다음 장에 반영한다. 주간 2회 확인은 같은 새 후보가 2주 연달아 앞설 때 바꾼다.</p>
+<p><b>가격</b>　시가 계좌는 개장 5·15·25분 뒤 익절을 시작한다. 호가 계좌는 같은 시각부터 240초 이내의 첫 유효 매도호가로 사고 매수호가로 팔며, 9·19·29분 뒤 익절을 시작한다. 가동 뒤 1분봉 고가가 주문가를 1센트 이상 넘으면 지정가 체결로 계산했다. 호가 차이는 이미 반영된다. 주문 대기열·체결 수량·배당·세금·이자는 미반영이다.</p>
+<p><b>비교 범위</b>　기준일 이전 보유분을 이어서 계산했다. 각 시각·일정별 복리와 최대낙폭을 계산한 뒤 평균했다. 종목 명단 탭에서는 방어로 전환할 때 항상 종목을 고른다. 검토일에만 기존 순위 규칙으로 재선정하거나, 새 순위 상위 5개를 다시 뽑았다. 두 경우 모두 명단이 바뀔 때만 비중을 맞췄다.</p>
+</details>
+<footer>연구용 재현 자료 · 기본 데스크와 주문은 변경하지 않았습니다.<br>입력 해시 <span id="hash"></span> · <a href="report.md">연구 보고서</a> · <a href="details.md">검증 근거</a></footer>
+<noscript>화면을 보려면 자바스크립트를 켜세요. 같은 결과는 연구 보고서에도 있습니다.</noscript>
+</main><script type="application/json" id="dataset">{{PAYLOAD}}</script>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id), D=JSON.parse($('dataset').textContent);
+const names={sector5:'업종 보정 5개',pair5:'결합 5개',joint:'두 모델'};
+const rules={...D.labels,hold:'익절 없음',K8:'+8% 재매수 제한',L8:'+8% 재매수 허용',V2:'변동성 2배',V1:'변동성 1배',R2:'전일 반영 +2%'};
+const opts={
+ rule:[['sector5.dual','업종 보정 5개 · +8%와 변동성 2배'],['pair5.dual','결합 5개 · +8%와 변동성 2배'],['pair5.special','결합 5개 · 전일 반영 +2%와 변동성 1배'],['sector5.six','업종 보정 5개 · 6개 규칙'],['pair5.six','결합 5개 · 6개 규칙'],['sector5.all','업종 보정 5개 · 149개 규칙'],['pair5.all','결합 5개 · 149개 규칙']],
+ names:['sector5.K8','sector5.V2','sector5.hold','pair5.K8','pair5.V2','pair5.R2','pair5.V1','pair5.hold'].map(s=>{const [m,k]=s.split('.');return [s,names[m]+' · '+rules[k]]}),
+ model:[['joint.common','두 모델 공통 · +8%와 변동성 2배'],['joint.native','모델별 후보 두 개씩 · 총 4개']]
+};
+const green='#006c60',blue='#3457ad',ochre='#a3531a',gray='#718085';
+const intervals={week:'매주',fortnight:'격주',month:'매월',confirm:'주간 2회 확인'};
+const format=(x,unit='%',n=2)=>x==null?'—':(Math.abs(x)<0.5*10**(-n-2)?'':x>0?'+':'−')+(Math.abs(x)*100).toFixed(n)+unit;
+const pct=x=>format(x),pp=x=>format(x,'%p'),frac=x=>(100*x).toFixed(1)+'%',qty=x=>x==null?'—':Number(x.toFixed(1))+'회';
+
+const dname=s=>s.slice(5).replace('-','/');
+const ruleName=k=>k.includes('__')?names[k.split('__')[0]]+' · '+ruleName(k.split('__')[1]):(rules[k]||k);
+const metric=(s,v,t)=>'<div class="metric"><p>'+s+'</p><b>'+v+'</b><small>'+t+'</small></div>';
+let view='rule',curves=[],days=[],mark=0;
+function populate(v){
+ const prev=$('pool').value;
+ view=v;
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===v)));
+ $('pool').innerHTML=opts[v].map(([k,s])=>'<option value="'+k+'">'+s+'</option>').join('');
+ if(v==='names' && prev.startsWith('pair5')) $('pool').value=prev.endsWith('special')?'pair5.R2':'pair5.K8';
+ if(v==='rule' && prev.startsWith('pair5')) $('pool').value=/R2|V1/.test(prev)?'pair5.special':'pair5.dual';
+ refresh();
+}
+function grid(id,labels,body){
+ $(id).innerHTML='<thead><tr>'+labels.map(x=>'<th scope="col">'+x+'</th>').join('')+'</tr></thead><tbody>'+body.map(([name,c,list])=>'<tr class="'+c+'"><th scope="row">'+name+'</th>'+list.map(s=>'<td class="'+(String(s).startsWith('−')?'bad':'')+'">'+s+'</td>').join('')+'</tr>').join('')+'</tbody>';
+}
+function bar(k,z,c,lo,hi){
+ const p=x=>(100*(x-lo)/(hi-lo)).toFixed(3)+'%';
+ return '<div class="pairline"><span>'+k+' · '+z.n+'개</span><strong>'+pct(z.low)+' ~ '+pct(z.high)+'</strong></div><div class="range" style="--k:'+c+'"><span style="left:'+p(z.low)+';width:'+p(z.high-z.low+lo)+'"></span><i style="left:'+p(z.ret)+'"></i></div>';
+}
+function drawing(){
+ const el=$('plot'),w=el.clientWidth,h=el.clientHeight;
+ if(w<50||!curves.length)return;
+ const vals=curves.flatMap(v=>v.path),min=Math.min(0,...vals),max=Math.max(0,...vals),gap=(max-min)/4.3;
+ const step=[.005,.01,.02,.025,.05,.075,.10,.15,.2,.25,.5,1].find(t=>t>=gap)||1;
+ const lo=Math.floor(min/step)*step,hi=Math.ceil(max/step)*step||step;
+ const L=43,R=w-13,T=11,B=h-26,n=days.length;
+ const xp=i=>L+(R-L)*i/n,yp=v=>T+(B-T)*(hi-v)/(hi-lo);
+ let svg='<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="선택한 구간의 누적 수익률 비교">';
+ for(let v=lo;v<=hi+1e-7;v+=step){
+  let y=yp(v);svg+='<path d="M'+L+','+y+'H'+R+'" stroke="'+(Math.abs(v)<1e-8?'#a7b8bb':'#e6ecec')+'"/><text x="'+(L-6)+'" y="'+(y+4)+'" text-anchor="end">'+(Number((100*v).toFixed(1)))+'%</text>';
+ }
+ const nt=w<400?3:5;
+ for(let j=0;j<nt;j++){let i=Math.round(j*(n-1)/(nt-1));svg+='<text x="'+xp(i+1)+'" y="'+(h-3)+'" text-anchor="'+(j===nt-1?'end':'middle')+'">'+dname(days[i])+'</text>'}
+ for(const z of [...curves].reverse()){
+   const path=[0,...z.path].map((v,i)=>(i?'L':'M')+xp(i).toFixed(2)+','+yp(v).toFixed(2)).join(' ');
+   svg+='<path d="'+path+'" fill="none" stroke="'+z.c+'" stroke-width="'+(z.dash?1.8:2.7)+'" '+(z.dash?'stroke-dasharray="5 4"':'')+' stroke-linejoin="round" stroke-linecap="round"/>';
+ }
+ svg+='<g id="pointer"></g></svg>';el.innerHTML=svg;
+ function show(i){
+   mark=Math.max(0,Math.min(n-1,i));const x=xp(mark+1);
+   $('pointer').innerHTML='<path d="M'+x+','+T+'V'+B+'" stroke="#a9bcb9" stroke-dasharray="3 4"/>'+curves.map(z=>'<circle cx="'+x+'" cy="'+yp(z.path[mark])+'" fill="'+z.c+'" stroke="white" stroke-width="1.3" r="4"/>').join('');
+   $('hover').innerHTML='<b>'+dname(days[mark])+'</b>'+curves.map(z=>'<span style="color:'+z.c+'">'+z.label+' <b>'+pct(z.path[mark])+'</b></span>').join('');
+ }
+ el.onpointermove=el.onpointerdown=e=>show(Math.round(n*(e.clientX-el.getBoundingClientRect().left-L)/(R-L))-1);
+ el.onpointerleave=()=>show(n-1);
+ el.onkeydown=e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();show(e.key==='Home'?0:e.key==='End'?n-1:mark+(e.key==='ArrowLeft'?-1:1))}};
+ show(mark);
+}
+function timeline(key){
+ const groups=[];
+ for(const day of days){
+  const pick=D.picks[key][day],prev=groups.at(-1);
+  if(prev && pick===prev.v){prev.to=day;prev.n++}
+  else groups.push({v:pick,from:day,to:day,n:1});
+ }
+ $('trace').innerHTML=groups.map(s=>'<div class="segment '+(s.v.endsWith('K8')||s.v.endsWith('R2')?'a':s.v.endsWith('V2')||s.v.endsWith('V1')?'b':'')+'" style="flex:'+s.n+' 1 auto"><small>'+dname(s.from)+(s.n>1?'~'+dname(s.to):'')+' · '+s.n+'일</small><b>'+ruleName(s.v)+'</b></div>').join('');
+ const events=Object.entries(D.calendar[key+'.cal.month']).filter(([d])=>days.includes(d)).map(([d,r])=>'<span class="chip">'+dname(d)+'　'+ruleName(r)+'</span>').join('');
+ $('traceNote').innerHTML='<b>월 첫 거래일에만 결정하면　</b>'+events+'<br>점수는 매일 달라질 수 있습니다. 실제 규칙은 각 계좌의 검토일에만 바뀝니다.';
+}
+
+function refresh(){
+ const key=$('pool').value,period=$('period').value,mode=$('mode').value;
+ const [m,g]=key.split('.'),isList=view==='names',both=view==='model',two=['dual','special'].includes(g)&&!isList;
+ const db=D.results[mode+'_'+period],fixed=r=>db[m+'.fixed.fixed.'+r],freq=(step,method='retain')=>db[(isList?m+'.'+method+'.'+g:key+'.cal')+'.'+step];
+ days=D.days[period];mark=days.length-1;
+ const A=freq('week'),B=freq('month'),base=isList?fixed(g):both?db['joint.'+g+'.mix.week']:fixed('hold');
+ const ref=isList?'매일 점검':both?'두 모델 반반':'익절 없음',baseline=[ref,base];
+ const gridA=[['매주',A,'focus'],['격주',freq('fortnight'),''],['매월',B,'alt']];
+ if(!isList)gridA.push(['주간 2회 확인',freq('confirm'),'']);
+ const table=[...gridA];
+ if(isList)table.unshift(baseline);
+ else if(both)table.push(['반반 운용 · 매주',base],['반반 운용 · 매월',db['joint.'+g+'.mix.month']]);
+ else{
+  table.push(baseline);
+  for(const r of (g==='dual'?['K8','V2']:g==='special'?['R2','V1']:['K8','V2','L8','V1','R2']))table.push([rules[r]+' 고정',fixed(r)]);
+  if(two)table.push(['두 규칙 반반',db[key+'.mix.split']]);
+ }
+ const d=A.ret-B.ret,first=A.first-B.first;
+ const count=z=>isList?'명단 변경 '+qty(z.targets):both?'모델 변경 '+qty(z.swaps):'규칙 변경 '+qty(z.changes);
+ $('mainNumbers').innerHTML=metric('주간 − 월간',pp(d),isList?'매일 순위 점검 '+pct(base.ret):'모든 검토일 평균')+metric('매주 검토',pct(A.ret),count(A))+metric('매월 검토',pct(B.ret),count(B));
+ const msg=isList?'익절 기준을 유지하고 명단을 검토하는 날만 바꿨습니다. 재매수까지 걸리는 시간도 달라집니다.':both?(g==='common'?'두 모델의 +8%와 변동성 2배를 함께 평가했습니다.':'업종 보정의 +8%·변동성 2배, 결합의 전일 반영 +2%·변동성 1배를 함께 평가했습니다.'):'종목 순위는 매일 확인합니다. 직전 두 달의 점수로 익절 규칙을 다시 고르는 간격만 달리했습니다.';
+ $('interpret').textContent=msg;
+ $('cap').textContent=days.length+'거래일 · '+(mode==='open'?'시가':'개장 후 호가')+' 기준';
+ curves=[{label:'매주',path:A.path,c:green},{label:'매월',path:B.path,c:blue},{label:ref,path:base.path,c:gray,dash:true}];
+ if(two){const rule=g==='dual'?'K8':'R2';curves.push({label:g==='dual'?'+8% 고정':'전일 반영 +2% 고정',path:fixed(rule).path,c:ochre,dash:true})}
+ $('legend').innerHTML=curves.map(v=>'<span class="key"><span class="dot '+(v.dash?'dashed':'')+'" style="--k:'+v.c+'"></span>'+v.label+'</span>').join('');
+ drawing();
+ const lo=Math.min(A.low,B.low)-.001,hi=Math.max(A.high,B.high)+.001;
+ $('detailBody').innerHTML=bar('매주',A,green,lo,hi)+bar('매월',B,blue,lo,hi)+'<small>막대는 검토일별 범위, 진한 선은 평균입니다.</small><div class="rule"></div><div class="pairline">매주 월요일에 검토<strong>'+pct(A.first)+'</strong></div><div class="pairline">매월 첫 거래일에 검토<strong>'+pct(B.first)+'</strong></div><div class="pairline">월요일 − 월 첫 거래일<strong>'+pp(first)+'</strong></div>';
+ const b=D.blocks[key+'_'+mode+'_'+period];
+ $('conclusion').textContent=b?'같은 날짜를 5거래일씩 묶어 재표집한 주간−월간 차이의 가운데 90%는 '+pp(b[0])+' ~ '+pp(b[1])+'입니다.':'검토일은 월~금과 매월 1~28일입니다. 휴장이면 다음 장을 씁니다. 일부 결과는 일정이 겹칩니다.';
+ $('tableTitle').textContent=isList?'기존 순위 이탈 기준으로 교체':both?'모델 사이를 옮길 때와 반반 운용할 때':'규칙을 바꿀 때와 고정할 때';
+ grid('comparison',['방법','수익률','최대낙폭',isList?'명단 변경':both?'모델 변경':'규칙 변경','익절','주식 비중','편도 0.10%','편도 0.25%'],table.map(([label,v,c])=>[label,c||'',[pct(v.ret),pct(v.dd),qty(isList?(v.targets??D.targets[m+'_'+period].rot):both?v.swaps:v.changes),qty(v.exits),v.exposure==null?'—':frac(v.exposure),pct(v.fee10),pct(v.fee25)]]));
+ $('tableNote').textContent='횟수는 일정별·시각별 평균입니다. 비용 열은 별도 민감도입니다. '+(isList?'매일 점검의 명단 변경은 방어일에 집계했습니다.':'반반 운용은 처음에만 절반씩 배분합니다. 산출하지 않은 값은 —로 표시합니다.');
+ $('signal').hidden=isList;
+ if(!isList)timeline(key);
+ const t=D.targets[m+'_'+period];
+ let text='';
+ if(isList){
+    $('robustTitle').textContent='기존 종목의 잔류 조건 없이 새로 선정하면';
+    $('robustCap').textContent='당시 순위와 업종별 한도 적용';
+    grid('check',['검토 주기','기존 순위 규칙','새로 뽑기','차이','새 명단 최대낙폭','주식 비중'],['week','fortnight','month'].map(s=>{
+     const x=freq(s,'renew');return [intervals[s],'',[pct(freq(s).ret),pct(x.ret),pp(x.ret-freq(s).ret),pct(x.dd),frac(x.exposure)]]}));
+    text='기존 방식으로 방어 중에 명단이 바뀐 횟수는 '+t.rot+'회입니다. 매일 순위를 확인해도 매일 다섯 종목을 전부 교체하지는 않습니다.';
+ }else if(both){
+    $('robustTitle').textContent='모델을 골라 옮길 필요가 있었나';
+    $('robustCap').textContent='같은 날짜에 모델별 익절을 선택';
+    grid('check',['시점','모델도 교체','두 계좌 반반','수익 차이','업종 보정 5개','결합 5개'],Object.keys(intervals).map(s=>{
+        const v=db['joint.'+g+'.mix.'+s];return [intervals[s],'',[pct(freq(s).ret),pct(v.ret),pp(freq(s).ret-v.ret),pct(db['sector5.dual.cal.'+s].ret),pct(db['pair5.'+(g==='common'?'dual':'special')+'.cal.'+s].ret)]]}));
+    text='모델을 교체하는 계좌는 그날까지 나온 새 모델의 목표 명단으로 실제 비중을 다시 맞춥니다. 반반 계좌는 7월에 같은 금액으로 출발해 각자 운용합니다.';
+ }else{
+    const bid=period==='Nov+'&&two;
+    $('robustTitle').textContent=bid?'매수호가로 익절을 한 번 더 확인하면':'같은 규칙의 시가와 호가 비교';
+    $('robustCap').textContent=bid?'지정가를 처음 넘긴 1분 동안 확인':'비용 0% 기준';
+    const keys=[...Object.keys(intervals).map(s=>[intervals[s],key+'.cal.'+s]),...((g==='special'?['R2','V1']:['K8','V2']).map(k=>[rules[k]+' 고정',m+'.fixed.fixed.'+k]))];
+    grid('check',bid?['방식','기본 체결','매수호가 확인','차이']:['방식','시가 수익','호가 수익','시가 낙폭','호가 낙폭'],keys.map(([label,code])=>{
+      const z=db[code],op=D.results['open_'+period][code],qt=D.results['quote_'+period][code];
+      return [label,'',bid?[pct(z.ret),pct(z.bid),pp(z.bid-z.ret)]:[pct(op.ret),pct(qt.ret),pct(op.dd),pct(qt.dd)]]}));
+    text='변동성 2배 목표의 중앙값은 '+(100*t.median).toFixed(2)+'%입니다. 방어 명단의 '+t.n+'개 종목·거래일 중 '+t.under+'개에서 8%보다 낮았습니다.'+(bid?' 첫 돌파 분에 지정가 이상으로 살 호가가 없으면 그날의 익절을 보류해 계좌를 다시 계산했습니다.':'');
+ }
+ $('extra').textContent=text;
+ $('windowCard').hidden=view!=='rule';
+ if(view==='rule'){
+   const cell=(n,j)=>db[key+'.d'+n+'.s'+j];
+   grid('lookbacks',['평가에 쓴 과거','5거래일마다','10거래일마다','20거래일마다'],[5,10,21,42,63].map(n=>[n+'거래일',n===42?'focus':'',[5,10,20].map(j=>pct(cell(n,j).ret)+' · '+qty(cell(n,j).changes))]));
+   $('windowNote').textContent='10월 첫 거래일에 함께 시작해 검토 간격과 무관하게 과거를 보는 기간을 바꿨습니다. 모든 시작 위치를 평균했습니다. 42거래일은 두 달과 가까운 기간이며 달력상 두 달과는 차이가 있습니다.';
+ }
+ $('caution').textContent=((period==='Nov+'||period==='Dec')?'12월 11일까지 월간 검토일 28개 중 17개는 12월 차례가 오지 않았습니다. ':'')+'같은 하반기 자료에서 선발과 익절을 반복 비교했습니다. 검토 요일과 시작일은 독립 표본이 아니며 시뮬레이션은 실제 체결이나 향후 수익을 보장하지 않습니다.';
+}
+for(const b of document.querySelectorAll('nav button'))b.addEventListener('click',()=>populate(b.dataset.view));
+for(const k of ['pool','mode','period'])$(k).addEventListener('change',refresh);
+$('hash').textContent=D.hash.join(' · ');
+populate('rule');
+new ResizeObserver(drawing).observe($('plot'));
+</script></body></html>
