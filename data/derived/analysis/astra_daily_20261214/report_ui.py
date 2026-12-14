@@ -7,6 +7,9 @@ from market import HERE, END, OCT, WIN, MIN, ET, prior, read, Trade, dates, lock
 from rules import Engine, metrics, join, Spec
 from account import Clock
 from audit import locks
+from danger import opportunities, review_inputs
+from stops import pair
+from rules import BASE
 
 
 def ledger(name):
@@ -24,6 +27,7 @@ def curves(e):
     c = Clock(e.m)
     st = ledger("stress_ledger")
     warn = ledger("warning_ledger")
+    learned = ledger("learn_ledger")
     ai = ledger("ai_ledger")
     a = ledger("adapt_ledger")
     o = ledger("forward_ledger")
@@ -39,6 +43,8 @@ def curves(e):
         "combine": [st["base_b50_lag1"]],
         "top": [st["wide_b50_lag1"]],
         "risk": [warn["chat_1"]],
+        "ridge": [learned["ridge_1"]],
+        "mean": [learned["average_1"]],
         "atRisk": [warn["WIDEN_1"]],
         "gem": [ai["gemma_stop"]],
         "chat": [ai["chat_stop"]],
@@ -134,6 +140,55 @@ def quiz(e):
     return cards
 
 
+def interactive_book(e):
+    """One account for any combination of the user's choices. Keep new entries and skipped signals."""
+    votes = review_inputs()
+    _, opts = opportunities(e, votes, 1)
+    raw = read("warning_inputs.csv")
+    pos = {plan: i for i, plan in enumerate(raw.plan)}
+    events = e.candidates(BASE)
+    ts = np.array([s.t for s in events])
+    assert np.all(np.diff(ts) > 0)
+    menu = ("EXIT", "KEEP", "WIDEN")
+    rows = []
+    for i, s in enumerate(events):
+        x = pair(e, s, BASE.sl)
+        alternatives = [opts[s.t][k] for k in menu] if s.t in opts else [x]
+        items = []
+        for y in alternatives:
+            next_idx = int(ts.searchsorted(y.exit))
+            assert next_idx > i
+            items.append([next_idx, y.ret(e.m), y.ret(e.m, OCT) if y.entry < OCT else None])
+        rows.append(
+            [
+                pos[s.t] if s.t in opts else -1,
+                0 if x.entry < OCT else 1 if x.entry < WIN["M12"][0] else 2,
+                items,
+            ]
+        )
+    summary = read("learn_accounts.csv").query("delay==1")
+    known = read("learn_votes.csv").set_index("plan")
+    for k in ("chat", "gemma", "EXIT", "KEEP", "WIDEN", "average", "ridge"):
+        if k in menu:
+            choices = [menu.index(k)] * len(raw)
+        else:
+            table = known if k in ("average", "ridge") else votes.set_index("plan")
+            choices = [menu.index(act) for act in table.loc[raw.plan, k]]
+        for win, usable in {"Q3": (0,), "Q4": (1, 2), "M12": (2,), "H2": (0, 1, 2)}.items():
+            start = 0
+            total = 1
+            n = 0
+            while start < len(rows):
+                card, group, acts = rows[start]
+                start, r, q3 = acts[choices[card] if card >= 0 else 0]
+                if group in usable:
+                    n += 1
+                    total *= 1 + (q3 if win == "Q3" else r)
+            ref = summary[(summary.group == k) & (summary.window == win)].iloc[0]
+            assert n == ref.n and abs(total - 1 - ref["cum"]) < 1e-9
+    return rows
+
+
 def records(df):
     return json.loads(df.to_json(orient="records", double_precision=9))
 
@@ -168,12 +223,20 @@ def payload():
     avg["n"] = None
     scores = read("directions.csv").query("horizon=='open' and window in ('H2','Q3','Q4','M12')")
     day["period"] = np.where(day.cutoff >= OCT, "Q4", "Q3")
-    extra = None
+    extra = overview = None
     if (HERE / "extra_direction.csv").exists():
         extra = records(read("extra_direction.csv"))
+        overview = records(read("extra_day.csv"))
+    elif (HERE / "extra_open.csv").exists():
+        extra = records(read("extra_open.csv"))
+    bids = pd.DataFrame(columns=cols)
+    if (HERE / "bid_accounts.csv").exists():
+        bids = read("bid_accounts.csv").query("window=='Q4'").rename(columns={"case": "rule"})
+    review = read("learn_accounts.csv").query("window in ('Q4','M12','H2','Q3') and delay == 1")
     obj = dict(
         curves=w,
         cards=quiz(e),
+        events=interactive_book(e),
         daily=records(
             day["id period start end paid sold chat gemma logit score hour ret rth".split()]
         ),
@@ -182,7 +245,8 @@ def payload():
                 "period start finish paid actual wide wide_end off off_why off_end recovered first_recovery after240 peak trough history duration elapsed wtime".split()
             ]
         ),
-        costs=records(pd.concat([d[cols], avg[cols]])),
+        costs=records(pd.concat([d[cols], avg[cols], bids[cols]])),
+        warnings=records(review),
         direction=records(scores),
         groups=records(read("selection.csv")),
         moving=read("forward.csv")
@@ -190,6 +254,7 @@ def payload():
         .set_index("group")["cum"]
         .to_dict(),
         extra=extra,
+        overview=overview,
         inputs=verify["inputs_manifest.json"],
     )
     return obj

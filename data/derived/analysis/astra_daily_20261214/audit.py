@@ -220,6 +220,84 @@ def check_calls(e, snap):
     return dict(graded=len(truth), forecast_signals=len(signals), predictions=len(daily))
 
 
+def day_sensitivity():
+    """Hold every forecast fixed. Drop one grading day at a time without retraining."""
+    day = read("daily_outcomes.csv")
+    z = day[day.cutoff >= OCT].reset_index(drop=True)
+    q = (1 + z.ret).to_numpy()
+    omit = int(q.argmin())
+    daily = q.prod() / q - 1
+    y = read("ai_accounts.csv").query("window=='Q4' and rule=='direct'").set_index("group")
+    found = {}
+    for key in ("chat", "gemma", "logit", "hour", "score", "always"):
+        wealth = np.where(z[key] >= 55, q, 1)
+        no_one = wealth.prod() / wealth - 1
+        assert abs(wealth.prod() - 1 - y.loc[key, "cum"]) < 1e-9
+        found[key] = dict(
+            ex_worst=float(no_one[omit]),
+            better=int((no_one > daily + 1e-10).sum()),
+            min_gap=float((no_one - daily).min()),
+            max_gap=float((no_one - daily).max()),
+        )
+    return dict(
+        n=len(z), worst=z.start.iloc[omit], worst_return=float(z.ret.iloc[omit]), results=found
+    )
+
+
+def verify_bids(m):
+    """Reconstruct stop/limit eligibility from quote summaries, independently of the candidate builder."""
+    from quotes import scale_at
+
+    columns = read("bid_minutes.csv")
+    bars = columns.set_index("t")
+    factors = dict(zip(columns.t, scale_at(HERE / "splits.csv", columns.t.to_numpy())))
+    trials = read("bid_candidates.csv")
+    assert set(trials["case"]) == {"confirmed", "next"} and not trials.fallback.sum()
+    assert not trials.duplicated(["case", "sl", "plan"]).any()
+    for d in trials.itertuples():
+        if d.why in ("open", "close"):
+            continue
+        t = d.minute
+        i = m.t.searchsorted(t)
+        assert m.t[i] == t and t > d.entry
+        q = bars.loc[t]
+        assert q.n > 0 and q.feed == m.feed[i]
+        f = factors[t]
+        if d.why == "target":
+            assert t + MIN == d.exit and q.high * f >= d.goal - 1e-8
+            assert m.h[i] >= d.goal * 1.0002 - 1e-8 and abs(d.sold - d.goal) < 1e-7
+        elif d.why == "stop" and d.case == "confirmed":
+            levels = np.array(json.loads(q.lows)) * f
+            hit = np.flatnonzero(levels <= d.stop + 1e-8)
+            assert t + MIN == d.exit and len(hit) and m.l[i] <= d.stop + 1e-8
+            assert abs(min(d.stop, m.o[i], levels[hit[0]]) - d.sold) < 1e-7
+        else:
+            assert t == d.exit and d.why in ("opposite", "stop") and abs(q.bid * f - d.sold) < 1e-7
+            if d.why == "stop":
+                assert m.ends[i - 1] == t and m.l[i - 1] <= d.stop + 1e-8
+    result = read("bid_accounts.csv")
+    practical = read("bid_ledger.csv")
+    for z in result.itertuples():
+        if pd.isna(z.n):
+            continue
+        a, b = WIN[z.window]
+        g = practical[
+            (practical.book == z.case + "_" + z.group)
+            & practical.entry.between(a, b, inclusive="left")
+        ]
+        assert len(g) == z.n
+        prices = np.where(g.exit > b, m.mark(b), g.sold)
+        assert abs(np.prod(prices / g.paid.to_numpy()) - 1 - z.cum) < 1e-7
+    return dict(
+        minutes=len(columns),
+        with_quotes=int((columns.n > 0).sum()),
+        valid=int(columns.n.sum()),
+        candidates=len(trials),
+        realizations=len(practical),
+        fallback=int(trials.fallback.sum()),
+    )
+
+
 def verify_day():
     day, plan = register()
     assert plan["after"] == CUT and plan["horizon"] == OPEN
@@ -251,6 +329,9 @@ def run(complete):
     e = Engine(m)
     rec["market"] = indicators(e)
     rec["timing"] = check_calls(e, snap)
+    rec["drop_one"] = day_sensitivity()
+    if (HERE / "bid_manifest.json").exists():
+        rec["bids"] = verify_bids(m)
     rec["search"] = select_tests(e)
     rec["ledger"] = audit_ledger(m)
     warning = review_inputs()
