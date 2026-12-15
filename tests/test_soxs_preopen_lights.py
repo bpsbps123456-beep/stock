@@ -42,7 +42,7 @@ def color(day, pre):
 class PreopenLights(unittest.TestCase):
     def test_display_only(self):
         # Match all three studies byte for byte except the heading and table.
-        core = read(PINE / "verify/soxl_open.pine.inc").strip()
+        core = read(PINE / "verify/soxl_early.pine.inc").strip()
         for key, old in OLD.items():
             with self.subTest(key):
                 before = read(old)
@@ -77,11 +77,20 @@ class PreopenLights(unittest.TestCase):
                          "a012b50f6b8eb4fa2443948b47491d53e493e7e148065b70b6ca2d093810e9b9")
 
     def test_classification_and_causality(self):
-        core = read(PINE / "verify/soxl_open.pine.inc")
+        core = read(PINE / "verify/soxl_early.pine.inc")
         self.assertIn("barmerge.lookahead_off", core)
         self.assertNotIn("lookahead_on", core)
         self.assertIn("math.min(timenow", core)
         self.assertIn("flDate == flCheck", core)
+        self.assertIn("flEarly = flCheck - 600000", core)
+        self.assertIn("flReady = flClock >= flEarly", core)
+        self.assertIn("wall == 550 and time_close == check - 600000", core)
+        self.assertIn("wall == 560 and time_close == check", core)
+        self.assertIn("flClock >= flCheck and flSecond != flCode and flSecond > 0", core)
+        self.assertIn("eT < flCheck", read(CURRENT["r1"]))
+        self.assertIn("target == flCheck + 5 * 60000", read(CURRENT["day"]))
+        for path in CURRENT.values():
+            self.assertIn("flName +" if path == CURRENT["astra"] else "flUsable ? flName", read(path))
         self.assertIn("flSame and flReady ? flEnd / flStart - 1", core)
         self.assertIn("flCheck >= timestamp(FL_ET, 2026, 12, 15, 9, 25)", core)
         self.assertIn("na(flPre) ? 0 : flPre < 0 ? 1 : na(flDay) ? 0 : flDay < 0 ? 3 : 2", core)
@@ -99,13 +108,14 @@ class PreopenLights(unittest.TestCase):
     def test_historical_counts_from_trades(self):
         # Independent of groups.csv. R1 uses open_stop, not the whole trade's result.
         events = defaultdict(list)
+        early = {r["date"]: r["color15"] for r in records(LIGHTS / "earlier/days.csv")}
         for r in records(A / "r1_entry_20261215/flow/events.csv"):
             if r["period"] in ("Q3", "Q4"):
-                events["r1", "held", r["period"], color(r["day"], r["pre"])].append(int(r["open_stop"]))
+                events["r1", "held", r["period"], early[r["session"]]].append(int(r["open_stop"]))
         for r in records(LIGHTS / "opportunities.csv"):
             if r["rule"] in ("gap", "day", "astra"):
                 outcome = r["stop30"] == "True" if r["rule"] == "astra" else float(r["remaining"]) < 0
-                events[r["rule"], r["kind"], r["window"], r["color"]].append(outcome)
+                events[r["rule"], r["kind"], r["window"], early[r["date"]]].append(outcome)
 
         def rate(key, side, quarter, light):
             values = events[key, side, quarter, light]

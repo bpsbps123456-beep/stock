@@ -22,7 +22,7 @@ FILES = {
 }
 ASTRA = ANALYSIS / "astra_20261214/gpt-6.3-astra-indicator-soxs.pine"
 LIGHT_FILES = {**{k: FILES[k] for k in ("r1", "day", "gap")}, "astra": ASTRA}
-CORE = HERE / "soxl_open.pine.inc"
+CORE = HERE / "soxl_early.pine.inc"
 BUNDLE = PINE / "SOXS-v2.html"
 UI_START = "// ───── 공통 상태 표 ·"
 UI_END = "// ───── 공통 상태 표 끝"
