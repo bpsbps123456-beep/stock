@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SOXS · 개장 전 신호등 비교</title>
+<style>
+:root{--ink:#142e37;--muted:#526973;--line:#d9e4e6;--teal:#006b60;--neg:#ae4338;--light:#ecf7f3;--pale:#f4f7f8}
+*{box-sizing:border-box}body{margin:0;background:var(--pale);color:var(--ink);font:15px/1.58 system-ui,"Malgun Gothic",sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all}
+main{max-width:1150px;margin:auto;padding:24px 30px 50px}header{border-top:4px solid var(--teal);padding:24px 0 14px}h1,h2,p{margin:0}h1{font-size:clamp(25px,4vw,38px);letter-spacing:-.045em;line-height:1.24;margin:6px 0 12px}h2{font-size:20px;letter-spacing:-.03em}strong,b{font-weight:700}small,.minor{font-size:13px;color:var(--muted)}header .kicker{color:var(--teal);font-size:13px;font-weight:750;letter-spacing:.05em}.intro{max-width:810px;color:#344f59}.states,.flex,.bar,.options,header .kicker{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.bar,header .kicker{justify-content:space-between}.states{gap:9px 24px;margin:18px 0 3px;font-size:14px}.state{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.dot{display:inline-block;width:10px;height:10px;background:#7e8e97;border-radius:50%;flex-shrink:0}.red{background:#c24743}.yellow{background:#d18c06}.green{background:#087d61}
+section{background:#fff;border:1px solid var(--line);border-radius:15px;padding:21px 24px;margin:14px 0 0}.box{overflow:auto;margin-top:10px}table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:right;font-size:14px}
+th,td{padding:10px 12px;border-bottom:1px solid #e5ecee}th{font-weight:600;color:#435d67;font-size:13px}th:first-child,td:first-child{text-align:left}tr:last-child td{border-bottom:0}tr.current td{background:var(--light);font-weight:700}tr.current td:first-child{box-shadow:inset 3px 0 var(--teal)}button,select,input{font:inherit;color:inherit;accent-color:var(--teal)}button,select{cursor:pointer;background:white;border:1px solid #c8d7da;border-radius:8px;padding:8px 12px;font-weight:650}button:hover,select:hover{border-color:var(--teal)}button:focus-visible,select:focus-visible,tr:focus-visible{outline:3px solid #388aaf;outline-offset:-2px}button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}.switch{display:flex;gap:5px;font-size:13px}.options{gap:6px}
+#ranking tr{cursor:pointer}#ranking tr:hover td{background:#eff5f7}#ranking button{padding:3px 0;color:var(--teal);background:none;border:none;text-decoration:underline;text-underline-offset:4px}
+#ranking td{padding-block:8px}.pos{color:var(--teal)}.neg{color:var(--neg)}.stat{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:15px 0}.stat div{border-left:2px solid var(--line);padding-left:15px}.stat b{display:block;font-size:24px;letter-spacing:-.04em;line-height:1.3;margin-top:5px}.stat small{display:block}.stat div:nth-child(2){border-color:var(--teal)}.note{background:var(--pale);border-radius:9px;padding:12px 16px;font-size:14px;margin-top:12px}.key{display:inline-block;width:21px;border-top:3px solid #008273;vertical-align:middle;margin-right:6px}.key.base{border-top:2px dashed #788b97}
+#curve svg{display:block;width:100%;height:auto}#curve{margin:6px 0}#curve text{font-family:inherit;fill:var(--muted)}#trace tbody tr:hover,#trace tbody tr:focus{background:#f4f8f9}#trace td{padding:11px 8px}#trace td small{display:block}.foot{padding:20px 2px 0;font-size:13px;color:var(--muted)}a{color:var(--teal)}summary{cursor:pointer;font-weight:650}details{margin-top:16px}details p{margin-top:7px}.fine{margin-top:8px}noscript{color:#ac492e}
+@media(max-width:740px){main{padding:12px 10px 26px}section{padding:15px 12px}header{padding:16px 4px 6px}header .kicker{font-size:11px}body{font-size:14px}.states{font-size:13px;gap:6px 14px}.stat{grid-template-columns:1fr 1fr}.stat b{font-size:21px}.stat div{padding-left:9px}.options{width:100%;font-size:14px}.bar{gap:10px}td,th{padding:9px 7px}#ranking td:first-child,#ranking th:first-child{position:sticky;left:0;background:#fff;z-index:1}#ranking tr.current td:first-child{background:var(--light)}.box{scrollbar-width:thin}h2{font-size:18px}.switch{font-size:12px}.switch button{padding:7px 9px}#trace thead{display:none}#trace,#trace tbody{display:block}#trace tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;white-space:normal;padding:12px 4px;border-bottom:1px solid var(--line);text-align:left}#trace td{display:block;border:0;padding:0}#trace td:before{content:attr(data-key);display:block;font-size:12px;color:var(--muted)}#trace td small{display:inline;margin-left:6px}#trace td:last-child{font-weight:bold}.note{padding:10px 12px}#policy{max-width:100%}}
+@media print{body{background:white}main{padding:0}section{break-inside:avoid}.box{overflow:visible}td,th{font-size:11px;padding:4px}}
+</style>
+</head>
+<body><main>
+<header>
+<div class="kicker"><span>SOXS &nbsp; / &nbsp; 개장 전 점검</span><span>2026.12.15 &nbsp; · &nbsp; 과거 모의 분석</span></div>
+<h1>개장 5분 전, 신호를 다시 보면?</h1>
+<p class="intro">속지마는 빨강일 때 일찍 정리한 결과가 두 분기 모두 좋았습니다. 오늘도 간다는 분기에 따라 효과가 뒤집혔고, 쉬었다 간다는 두 분기 모두 원래 규칙이 유리했습니다.</p>
+<div class="states"><span class="state"><i class="dot red"></i><b>빨강</b> 데이장 하락 → 프리장 반등</span><span class="state"><i class="dot yellow"></i><b>노랑</b> 두 구간 모두 상승</span><span class="state"><i class="dot green"></i><b>초록</b> 프리장 하락</span></div>
+<p class="minor fine">방향은 SOXL 기준이며 상승에 보합을 포함합니다. 미국 동부 09:25에 한 번 판정합니다. 회색은 자료 부족입니다.</p>
+</header>
+<noscript>브라우저에서 자바스크립트를 켜면 날짜별 결과를 볼 수 있습니다.</noscript>
+<section aria-labelledby="all">
+<div class="bar"><h2 id="all">지표별 누적 수익률</h2><div class="switch"><button type="button" id="q3" aria-pressed="false">3분기 · 7/1~9/30</button><button type="button" id="q4" aria-pressed="true">4분기 · 10/1~12/11</button></div></div>
+<div class="box" tabindex="0"><table id="ranking" aria-label="다섯 지표 원본과 신호등 적용 비교"><thead><tr><th>지표 선택</th><th>원본</th><th>빨강만 회피</th><th>빨강 회피 + 노랑 절반</th><th>프리장 상승 모두 회피</th><th>원본 거래</th></tr></thead><tbody></tbody></table></div>
+<p class="minor fine">지표 이름을 누르면 아래의 수익 곡선과 날짜별 내역이 바뀝니다. 한국 08~24시 신규 진입, 1분 지연, 비용 0%로 각 지표를 따로 계산했습니다.</p></section>
+<section aria-labelledby="detail">
+<div class="bar"><h2 id="detail"></h2><div class="options"><label for="policy" class="minor">비교 방식</label><select id="policy">
+<option value="red">빨강만 회피</option><option value="grade">빨강 회피 + 노랑 절반</option><option value="pre">프리장 상승 모두 회피</option><option value="fixed">3분기 성적으로 고정</option><option value="moving">직전 두 달로 매달 선택</option>
+</select></div></div>
+<div class="stat" id="stats" aria-live="polite"></div>
+<div class="bar minor"><span><i class="key base"></i>원본　<i class="key"></i>비교 방식</span><span id="chartnote"></span></div>
+<div id="curve"></div><p class="minor">미국 동부 20시 평가 기준 누적 수익률입니다. 색 점은 판단이 달라진 날입니다. 최대낙폭은 보유 중 1분 평가액으로 계산했습니다.</p>
+<p id="note" class="note"></p>
+</section>
+<section aria-labelledby="review">
+<div class="bar"><h2 id="review">판단이 달라진 거래</h2><span class="minor" id="count"></span></div>
+<p class="minor fine" id="how"></p>
+<div class="box"><table id="trace" aria-label="신호등을 적용한 시점과 성적"><thead><tr><th>미국 날짜</th><th>SOXL 데이장</th><th>프리장</th><th>한국 시각과 변경</th><th class="prob">사전 손실 추정</th><th>원래 남은 손익</th><th>거래 수익 차이</th></tr></thead><tbody></tbody></table></div>
+<p id="none" class="note" hidden>이 조건에서 바뀐 거래가 없습니다.</p>
+<p class="minor fine" id="meaning"></p>
+<details><summary>신호등과 수익률 계산 방법</summary>
+<p>SOXL 데이장은 전날 야간 첫 5분봉 종가에서 04:00까지, 프리장은 04:05부터 09:25까지입니다. 미국 서머타임에는 한국 22:25, 표준시에는 23:25에 판정합니다. 초록은 기존 규칙을 유지합니다. 데이장 자료가 부족할 때 프리장만 보는 방식은 프리장 방향을 그대로 씁니다.</p>
+<p>회피할 때 이미 보유했다면 09:26에 정리하고 이후 정규장 마감 전 새 신호는 건너뛰었습니다. 노랑 절반은 남는 수량을 최초 수량의 절반까지로 제한했습니다. 일찍 정리한 뒤 원래 지표에 없던 신호를 만들지 않았습니다.</p>
+<p>3분기 고정과 직전 두 달 방식은 각 지표별로 원본을 포함한 네 방식 중 누적 수익이 높은 방식을 고릅니다. 원본 이외에는 변경이 5건 이상이고 낙폭이 원본보다 작거나 같아야 합니다. 월별 선발은 매월 1일 전에 관측한 값으로만 계산했습니다.</p>
+<p>2026년 자료를 여러 연구에서 다시 사용했습니다. 적은 사례로 얻은 과거 빈도와 수익률은 미래 성과를 보장하지 않습니다. 호가 차이, 미체결, 세금과 환율은 본표에서 제외했습니다.</p>
+</details></section>
+<div class="foot">GBRC · SOXS &nbsp; / &nbsp; <a href="report.md">상세 보고서</a>　<a href="results.csv">전체 성적 CSV</a>　<a href="changes.csv">변경 내역 CSV</a>　<a href="probabilities.csv">사전 추정 CSV</a></div>
+</main>
+<script>
+const db=__DATA__;
+const $=s=>document.querySelector(s);
+const names={gap:'속지마',day:'오늘도 간다',astra:'아스트라',v3:'쉬었다 간다',low:'안죽었다'};
+const labels={base:'원본',red:'빨강만',grade:'빨강 회피와 노랑 절반',pre:'프리장 상승 회피'};
+const notes={
+gap:'09:02에 이미 진입한 상태입니다. 조기 정리 효과는 09:26부터 원래 청산 시각인 09:45까지의 SOXS 움직임에서 나옵니다.',
+day:'09:31 신규 진입을 건너뛴 결과입니다. 4분기 빨강 6건 중 5건은 손실이었지만 3분기에는 8건 중 6건이 수익이었습니다.',
+astra:'4분기 빨강에서 신규 3건은 모두 장초 손절이었습니다. 11/20에 이미 보유하던 거래는 09:26 이후에도 7.74% 올라 목표가에 닿았습니다.',
+v3:'4분기에 빨강으로 줄인 보유 3건 모두 장초에 목표가에 닿았습니다. 노랑까지 줄인 8건 모두 원래 규칙이 유리했습니다.',
+low:'4분기 주문 가능 시간에 나온 8건이 모두 목표가에 닿았습니다. 차트에서 보이는 자정 이후 신호를 포함하면 결과가 달라집니다.'};
+const why={target:'목표 도달',stop:'손절',close:'종가 청산',time:'시간 청산',opposite:'반대 신호',mark:'기말 평가'};
+const color={red:'빨강',yellow:'노랑',gray:'회색',green:'초록'};
+let win='Q4',rule='gap';
+function pct(n,u='%'){return n==null?'—':(n>1e-9?'+':n< -1e-9?'−':'')+(Math.abs(n)*100).toFixed(2)+u}
+function diff(n){return '<span class="'+(n>1e-9?'pos':n< -1e-9?'neg':'')+'">'+pct(n,'%p')+'</span>'}
+function rank(){
+  $('#ranking tbody').innerHTML=Object.entries(names).map(([id,name])=>{
+    const r=db.result[win][id];
+    return '<tr data-id="'+id+'" class="'+(id===rule?'current':'')+'"><td><button type="button" aria-pressed="'+(id===rule)+'">'+name+'</button></td>'+
+    ['base','red','grade','pre'].map(key=>'<td>'+pct(r[key].cum)+'</td>').join('')+'<td>'+r.base.n+'건</td></tr>';
+  }).join('');
+  $('#q3').setAttribute('aria-pressed',win==='Q3');$('#q4').setAttribute('aria-pressed',win==='Q4');
+  for(const o of $('#policy').options)o.disabled=!db.result[win][rule][o.value];
+  if($('#policy').selectedOptions[0].disabled)$('#policy').value='red';
+  detail();
+}
+function draw(){
+  const r=db.result[win][rule],sel=r[$('#policy').value],width=Math.max(285,$('#curve').clientWidth),height=width<550?202:236;
+  const dates=r.base.series.map(a=>a[0]);
+  const series=s=>s.series.reduce((a,e)=>{a.push((1+a[a.length-1])*(1+e[1])-1);return a},[0]);
+  const a=series(r.base),b=series(sel);
+  const min=Math.floor(Math.min(...a,...b)*10)/10,max=Math.max(.1,Math.ceil(Math.max(...a,...b)*10)/10);
+  const x=i=>49+(width-70)*i/dates.length,y=v=>13+(max-v)/(max-min)*(height-44);
+  let s='<svg role="img" aria-label="일별 누적 수익 곡선" viewBox="0 0 '+width+' '+height+'" xmlns="http://www.w3.org/2000/svg">';
+  const tick=Math.max(.05,Math.ceil((max-min)*100/4/5)*.05);
+  for(let i=Math.ceil(min/tick);i<=Math.floor(max/tick);i++){
+    const h=y(i*tick);
+    s+='<path d="M49 '+h+' H'+(width-21)+'" stroke="'+(i===0?'#a9bec3':'#e4ebed')+'"/><text x="40" y="'+(h+4)+'" font-size="11" text-anchor="end">'+Math.round(i*tick*100)+'%</text>';
+  }
+  const steps=width<550?3:6;
+  for(let i=0;i<=steps;i++){
+    const j=Math.round((dates.length-1)*i/steps);
+    s+='<text x="'+x(j+1)+'" y="'+(height-8)+'" font-size="11" text-anchor="middle">'+dates[j]+'</text>';
+  }
+  const line=(v,c,dash)=>'<polyline fill="none" stroke="'+c+'" stroke-width="2.25" stroke-linejoin="round" stroke-dasharray="'+dash+'" points="'+v.map((v,i)=>x(i)+','+y(v)).join(' ')+'"/>';
+  s+=line(b,'#008273','none')+line(a,'#738896','5 4');
+  for(const e of sel.events){
+    const k=dates.indexOf(e.date)+1;
+    s+='<circle cx="'+x(k)+'" cy="'+y(b[k])+'" r="4.6" stroke="white" stroke-width="1.3" fill="'+({red:'#c24743',yellow:'#d18c06',gray:'#7e8e97'}[e.c])+'"><title>'+e.date+' · '+color[e.c]+' · 누적 '+pct(b[k])+'</title></circle>';
+  }
+  $('#curve').innerHTML=s+'</svg>';
+}
+function detail(){
+ const p=$('#policy').value,r=db.result[win][rule],s=r[p],o=r.base;
+ $('#detail').textContent=names[rule]+' · '+(win==='Q4'?'4분기':'3분기');
+ const stat=(a,b,c)=>'<div><small>'+a+'</small><b>'+b+'</b><small>'+c+'</small></div>';
+ $('#stats').innerHTML=stat('원본 수익률',pct(o.cum),o.n+'건 진입')+stat('비교 수익률',pct(s.cum),s.n+'건 진입')+stat('원본 대비',diff(s.cum-o.cum),s.better+'건 개선 · '+s.worse+'건 악화')+stat('비교 최대낙폭',pct(s.mdd),'원본 '+pct(o.mdd));
+ $('#chartnote').textContent=o.series.length+'거래일 · '+s.changed+'건 변경';
+ const choice=p==='fixed'?'3분기 선발은 '+labels[db.choices[rule].fixed[0]]+'입니다. ':p==='moving'?db.choices[rule].rolling.map((k,i)=>(10+i)+'월 '+labels[k]).join(' · ')+'. ':'';
+ $('#note').textContent=choice+notes[rule];
+ $('#count').textContent=new Set(s.events.map(e=>e.date)).size+'일 · '+s.events.length+'회';
+ $('#how').textContent='원래 남은 손익은 개입 시점부터 원래 청산까지입니다. 거래 수익 차이는 최초 진입 원금 기준이며, 양수일수록 개선됐습니다.';
+ $('.prob').hidden=win==='Q3';
+ const cell=(key,html)=>'<td data-key="'+key+'">'+html+'</td>';
+ $('#trace tbody').innerHTML=s.events.map(e=>{
+   let action=e.kind==='new'?(e.weight===1?'신규 건너뜀':'절반 진입'):(e.weight===1?'조기 정리':'절반 정리');
+   return '<tr>'+cell('미국 날짜',e.date+' <small class="state"><i class="dot '+e.c+'"></i>'+color[e.c]+'</small>')+
+     cell('SOXL 데이장',pct(e.day))+cell('프리장',pct(e.pre))+cell('한국 시각과 변경',action+'<small>'+e.at+'</small>')+
+     (e.risk?cell('사전 손실 추정',(e.risk[2]*100).toFixed(1)+'%<small>'+({light:'같은 색',pre:'프리장 방향',all:'전체'}[e.risk[3]])+' '+e.risk[0]+'/'+e.risk[1]+'건</small>'):'')+
+     cell('원래 남은 손익',pct(e.remaining)+'<small>'+(why[e.reason]||e.reason)+'</small>')+cell('거래 수익 차이',diff(e.avoided))+'</tr>';
+ }).join('');
+ $('#none').hidden=!!s.events.length;$('#trace').hidden=!s.events.length;
+ $('#meaning').textContent=win==='Q3'?'3분기는 첫 학습 구간입니다. 이전 두 달 기준의 사전 추정은 4분기부터 보여 줍니다.':'사전 손실 추정은 그달 시작 전 두 달에 청산이 끝난 같은 지표·보유 상태·색을 기준으로 계산했습니다. 남은 손익이 음수였던 횟수에 1, 전체 횟수에 2를 더해 보정했습니다. 사례가 없으면 프리장 방향, 그다음 전체 사례로 넓혔습니다.';
+ draw();
+}
+$('#ranking').addEventListener('click',e=>{const row=e.target.closest('tr[data-id]');if(!row)return;rule=row.dataset.id;rank();$('#ranking .current button').focus({preventScroll:true})});
+$('#policy').addEventListener('change',detail);
+$('#q3').onclick=()=>{win='Q3';rank()};$('#q4').onclick=()=>{win='Q4';rank()};
+window.addEventListener('resize',draw);rank();
+</script></body></html>
