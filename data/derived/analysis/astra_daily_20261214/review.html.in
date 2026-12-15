@@ -249,7 +249,7 @@ function drawSession(){
  });
  node.innerHTML=svg(w,h,path+'<line id="sessionCursor" y1="24" y2="'+(h-32)+'" stroke="#375367" opacity="0"/>','한국 시각별 SOXS 1분 종가와 기준 가격')+'<div id="sessionTip" class="tip" hidden></div>';
  $('sessionKeys').innerHTML=z.marks.map(([t,p,n])=>'<span>'+n+' '+time(t)+' · '+p+'달러</span>').join('')+z.levels.map((p,i)=>'<span style="color:'+hues[i]+'">'+levelNames[i]+' '+p.toFixed(3)+'달러</span>').join('');
- $('sessionNote').textContent=['선은 첫 시가와 이후 1분 종가, 점은 각 시각의 첫 가격입니다. SOXS 개장까지의 상승률과 첫 진입 뒤 수익률은 서로 다른 구간입니다.','분봉 저가가 손절선에 닿으면 1분 종가가 그 위에 있어도 손절될 수 있습니다. 09시 25분에 좁은 손절이 발동했습니다.','11시 이후의 첫 시가와 1분 종가입니다. 같은 분에 발생한 고가·저가와 최종 체결가는 아래 표에서 구분했습니다.'][sessionChoice];
+ $('sessionNote').textContent=['선은 첫 시가와 이후 1분 종가, 점은 각 시각의 첫 가격입니다. SOXS 개장까지의 상승률과 첫 진입 뒤 수익률은 서로 다른 구간입니다.','분봉 저가가 손절선에 닿으면 1분 종가가 그 위에 있어도 손절될 수 있습니다. 09시 25분에 좁은 손절이 발동했습니다.','11시 이후 첫 시가와 1분 종가입니다. 원본은 16시 25분에 손절됐고 18시 41분 종가는 다시 진입가를 넘었습니다. 다른 조건의 승패는 마지막 청산 또는 평가액으로 비교합니다.'][sessionChoice];
  node.onpointerleave=()=>{$('sessionTip').hidden=true;$('sessionCursor').setAttribute('opacity','0')};
  node.onpointermove=ev=>{
   const t=Math.round((ev.clientX-node.getBoundingClientRect().left-pad)*xmax/(right-pad));
@@ -283,7 +283,7 @@ if(db.extra){
    return [n,(z.when||x.when).slice(5),k==='early'?'시가':reasons[z.reason],z.price.toFixed(3),val(z.ret),q?val(q.ret)+(q.reason==='open'?' · 평가':''):'—'];
   });
   const edge=fmt(x.edge_vs_open).replace('%','%p');
-  $('extra').innerHTML+='<h3>그 한 건을 계속 관찰했을 때</h3><p class="hint">15일 오전 10시까지의 정보로 10시 18분에 다시 한 번 판단을 저장했습니다. 대화 모델은 '+act[x.chat]+', Gemma는 '+act[x.gemma]+'를 선택했습니다. 11시부터 검산했으며 첫날 평가액은 바꾸지 않았습니다.</p><div class="note">원본과 다음 시가 종료의 손익 차이 <strong>'+edge+'</strong> · 본전 첫 도달 '+(x.first_touch?x.first_touch.slice(5):'없음')+' · 본전 이상인 첫 1분 종가 '+(x.first_close?x.first_close.slice(5):'없음')+'</div><div class="scroll">'+table(['첫 진입 한 건','한국 시각','결과','단가(달러)','분봉 손익','호가 손익'],rows)+'</div><div class="fine">시각은 1분봉 기준이며 원본 보유 중의 본전 회복만 셌습니다. 분봉 진입은 '+x.paid.toFixed(2)+'달러입니다. 호가는 진입 때 첫 매도호가와 청산 때 매수호가를 반영한 별도 모의 결과입니다. 미청산은 '+x.when.slice(5)+' 시점에 평가했습니다.</div>';
+  $('extra').innerHTML+='<h3>그 한 건을 계속 관찰했을 때</h3><p class="hint">15일 오전 10시까지의 정보로 10시 18분에 다시 한 번 판단을 저장했습니다. 대화 모델은 '+act[x.chat]+', Gemma는 '+act[x.gemma]+'를 선택했습니다. 11시부터 검산했으며 첫날 평가액은 바꾸지 않았습니다.</p><div class="note">원본과 다음 시가 종료의 손익 차이 <strong>'+edge+'</strong> · 본전 첫 도달 '+(x.first_touch?x.first_touch.slice(5):'없음')+' · 본전 이상인 첫 1분 종가 '+(x.first_close?x.first_close.slice(5):'없음')+'</div><div class="scroll">'+table(['첫 진입 한 건','한국 시각','결과','단가(달러)','분봉 손익','호가 손익'],rows)+'</div><div class="fine">시각은 1분봉 기준이며 원본 보유 중의 본전 회복만 셌습니다. 분봉 진입은 '+x.paid.toFixed(2)+'달러입니다. 호가는 진입 때 첫 매도호가와 청산 때 매수호가를 반영한 별도 모의 결과입니다. '+(x.closed?'분봉 기준으로 모든 경로가 종료됐습니다.':'미청산은 '+x.when.slice(5)+' 시점에 평가했습니다.')+'</div>';
  }
 }
 if($('sessionTabs'))$('sessionTabs').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{sessionChoice=i;drawSession()});

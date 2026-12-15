@@ -70,6 +70,7 @@ py -m unittest
 | [holdout_plan](holdout_plan.json) · [extra_open](extra_open.csv) | 과거 검증과 섞지 않은 하루의 시작·종료, 계획 고정 이후의 개장 채점 |
 | [extra_day](extra_day.csv) · [extra_pairs](extra_pairs.csv) · [extra_ledger](extra_ledger.csv) | 마감 때의 실현·평가수익, 같은 진입의 가상 손절 비교, 재진입 포함 19개 계좌 |
 | [CARRY](CARRY.md) · [carry_prediction](carry_prediction.json) · [case_start](case_start.csv) | 이미 열려 있던 첫 거래의 추가 판단과 당시까지의 호가별 비교 |
+| [carry_results](carry_results.json) · [case_end](case_end.csv) · [case_end_quotes](case_end_quotes.csv) | 열린 거래의 5개 비교 결과와 가격 수집 구간별 해시, 첫 본전 회복과 원본 청산을 구별한 기록 |
 
 - `t`, `entry`, `exit`, `plan`, `cutoff`, `last_label`은 UTC 나노초다. `plan`은 신호가 알려진 시각, `entry`는 체결 가정 시각이다. 문자열 시각은 `_et`·`et` 또는 선발표의 `when`·`asof` 등을 제외하면 한국시간으로 기재했다. 일별 `up`과 모델별 예측값은 0~100점이다.
 - `H2`는 7월 1일~12월 11일, `Q3`는 7~9월, `Q4`는 10월 1일 이후, `Nov+`는 11월 이후, `recent`는 동부 11월 20일 16시 이후, `M12`는 12월이다. `cum`과 `mdd`는 1이 100%인 수익률과 최대낙폭이다. `pending`은 기간 말 열린 거래 수다.
