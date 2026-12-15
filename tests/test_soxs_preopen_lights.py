@@ -48,10 +48,13 @@ class PreopenLights(unittest.TestCase):
                 before = read(old)
                 after = read(CURRENT[key])
                 self.assertEqual(after.count(core), 1)
-                self.assertIn("flShow ? 8 : 6", after)
+                self.assertNotIn("flShow ? 8 : 6", after)
+                self.assertIn(", 2, 4, flBadge,", after)
+                self.assertIn(", 2, 5, flInfo,", after)
+                self.assertIn("tooltip=flStats", after)
                 self.assertEqual(after.count("if flShow\n"), 1)
                 after = after.split("    if flShow\n")[0]
-                after = after.replace(core + "\n\n", "").replace("flShow ? 8 : 6", "6")
+                after = after.replace(core + "\n\n", "")
                 after = after.replace('// v3 · 매매와 알림은 v2 그대로, 개장 전 관찰 행만 추가.\n', "")
                 after = after.replace(' v3",', ' v2",')
                 clean = lambda s: re.sub(r"(?m)^indicator\(.*$", "", s).rstrip()
@@ -66,6 +69,16 @@ class PreopenLights(unittest.TestCase):
         self.assertIn(license_text, source)
         self.assertIn('timeframe.multiplier == 15', source)
         self.assertIn('if flPanel', source)
+        # 사용자 요청(2026-12-15): 원·세모 기본 숨김, 1차 익절 점선 강조. 표시만 되돌려 원본과 비교한다.
+        for ours, upstream in (
+            ('input.bool(false, "Show swing points and breaks"', 'input.bool(true, "Show swing points and breaks"'),
+            ("color C_T1     = #00873E\n", ""),
+            ("tT1, color = C_T1, style = line.style_dashed, width = 3)",
+             "tT1, color = color.new(C_BULL, 30), style = line.style_dashed, width = 1)"),
+            ("format.mintick), C_T1, color.white)", "format.mintick), color.new(C_BULL, 45), #0B0E14)"),
+        ):
+            self.assertEqual(source.count(ours), 1, ours)
+            source = source.replace(ours, upstream)
         # Restore just the upstream text and compare to the pinned MIT revision.
         source = source[:source.index(license_text)] + source[source.index("//@version=6"):]
         source = source.replace('Indicator · SOXS 개장 전 신호등", shorttitle = "Astra SOXS"',
@@ -90,7 +103,7 @@ class PreopenLights(unittest.TestCase):
         self.assertIn("eT < flCheck", read(CURRENT["r1"]))
         self.assertIn("target == flCheck + 5 * 60000", read(CURRENT["day"]))
         for path in CURRENT.values():
-            self.assertIn("flName +" if path == CURRENT["astra"] else "flUsable ? flName", read(path))
+            self.assertIn("flName +" if path == CURRENT["astra"] else "flBadge =", read(path))
         self.assertIn("flSame and flReady ? flEnd / flStart - 1", core)
         self.assertIn("flCheck >= timestamp(FL_ET, 2026, 12, 15, 9, 25)", core)
         self.assertIn("na(flPre) ? 0 : flPre < 0 ? 1 : na(flDay) ? 0 : flDay < 0 ? 3 : 2", core)

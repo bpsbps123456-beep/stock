@@ -90,7 +90,7 @@ bool   showMarkers    = input.bool(true, "Show setup labels", group = G_VIS, dis
 bool   showTrade      = input.bool(true, "Show position boxes (entry, stop, targets)", group = G_VIS, display = display.none)
 bool   showEmas       = input.bool(true, "Show EMA ribbon", group = G_VIS, display = display.none)
 bool   showLevels     = input.bool(true, "Show key levels (previous day, VWAP)", group = G_VIS, display = display.none)
-bool   showStructure  = input.bool(true, "Show swing points and breaks", group = G_VIS, display = display.none)
+bool   showStructure  = input.bool(false, "Show swing points and breaks", group = G_VIS, display = display.none)
 bool   colorCandles   = input.bool(false, "Color candles by score", group = G_VIS, display = display.none)
 bool   showRegimeBg   = input.bool(false, "Shade background by regime", group = G_VIS, display = display.none)
 
@@ -107,6 +107,7 @@ color C_BG     = #0B0E14
 color C_HEAD   = #161B26
 color C_SECT   = #121621
 color C_TEXT   = #E0E3EB
+color C_T1     = #00873E
 
 // ═════════════════════════════════════════════════════════════════════════════
 // CORE CALCULATIONS
@@ -449,7 +450,7 @@ if showTrade and barstate.isconfirmed
         float gBot = tSide == 1 ? tEntry : tT2
         riskBox   := box.new(bar_index, rTop, bar_index + 1, rBot, border_color = color.new(C_BEAR, 55), bgcolor = color.new(C_BEAR, 84), text = "RISK 1R", text_color = color.new(C_BEAR, 20), text_size = size.tiny, text_halign = text.align_left, text_valign = text.align_center)
         rewardBox := box.new(bar_index, gTop, bar_index + 1, gBot, border_color = color.new(C_BULL, 55), bgcolor = color.new(C_BULL, 86), text = "REWARD " + str.tostring(t2R, "#.#") + "R", text_color = color.new(C_BULL, 20), text_size = size.tiny, text_halign = text.align_left, text_valign = text.align_center)
-        t1Line    := line.new(bar_index, tT1, bar_index + 1, tT1, color = color.new(C_BULL, 30), style = line.style_dashed, width = 1)
+        t1Line    := line.new(bar_index, tT1, bar_index + 1, tT1, color = C_T1, style = line.style_dashed, width = 3)
     else if tradeUpdate and tSide == 0
         box.set_right(riskBox, bar_index)
         box.set_right(rewardBox, bar_index)
@@ -483,7 +484,7 @@ if barstate.islast
         line.set_x2(t1Line, bar_index + 4)
         tagEntry := f_tag(tEntry, "ENTRY  " + str.tostring(tEntry, format.mintick), color.new(C_HEAD, 0), C_TEXT)
         tagStop  := f_tag(tStop, "STOP  " + str.tostring(tStop, format.mintick), color.new(C_BEAR, 10), color.white)
-        tagT1    := f_tag(tT1, "T1  " + str.tostring(tT1, format.mintick), color.new(C_BULL, 45), #0B0E14)
+        tagT1    := f_tag(tT1, "T1  " + str.tostring(tT1, format.mintick), C_T1, color.white)
         tagT2    := f_tag(tT2, "T2  " + str.tostring(tT2, format.mintick), color.new(C_BULL, 10), #0B0E14)
     if showLevels
         tagPdh := label.new(bar_index + 1, pdh, "PDH", style = label.style_none, textcolor = color.new(C_NEUT, 0), size = size.tiny)
@@ -668,20 +669,20 @@ if showPanel and barstate.islast
         string flNew = flCounts("1/10 → 2/10", "표본 없음", "1/5 → 3/3")
         string flReason = not flUsable ? "SOXS 표준 15분봉 필요" : flCode == 0 ? flState : not flDefault ? "사용자 설정 · 통계 제외" : not flStudy ? flState : ""
         string flDetail = FL_SAMPLE + "\n3분기 → 4분기 순서입니다. 미국 동부 09:25 SOXS 매수 보유분과 그 뒤 신규 매수를 나눠 09:30~10:00 손절을 셌습니다. SHORT에는 적용하지 않습니다."
-        f_cell(0, r, "SOXL · " + flTime, color.white, flUsable ? flBg : #475569, PANEL_SIZE, text.align_left)
-        f_cell(1, r, flReason != "" ? flReason : flName + " · 매수 3→4분기", color.white, flUsable ? flBg : #475569, PANEL_SIZE, text.align_right)
+        f_cell(0, r, "SOXL · " + str.format_time(flEarly, "HH:mm", FL_KR), color.white, flUsable ? flBg : #475569, PANEL_SIZE, text.align_left)
+        f_cell(1, r, flReason != "" ? flReason : flName + " · 3→4분기", color.white, flUsable ? flBg : #475569, PANEL_SIZE, text.align_right)
         table.cell_set_tooltip(panel, 0, r, flTip)
         table.cell_set_tooltip(panel, 1, r, flTip)
         r += 1
         if flUsable
-            f_row(r, "데이 / 프리", flPct(flDay) + "  /  " + flPreText, P_VAL)
+            f_row(r, "데이 · 프리", flPct(flDay) + "  /  " + flPreText, P_VAL)
             r += 1
             if flReason == ""
-                f_row(r, "보유 장초 손절", flHeld, P_VAL)
+                f_row(r, "보유 · 장초 손절", flHeld, P_VAL)
                 table.cell_set_tooltip(panel, 0, r, flDetail)
                 table.cell_set_tooltip(panel, 1, r, flDetail)
                 r += 1
-                f_row(r, "신규 장초 손절", flNew, flCode == 3 ? #FF9B92 : P_VAL)
+                f_row(r, "신규 · 장초 손절", flNew, (flCode == 3 or flSecond == 3) ? #FF9B92 : P_VAL)
                 table.cell_set_tooltip(panel, 0, r, flDetail)
                 table.cell_set_tooltip(panel, 1, r, flDetail)
                 r += 1

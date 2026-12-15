@@ -425,7 +425,7 @@ string flPreText = flReady ? flPct(flPre) : na(flLive) ? "—" : flPct(flLive) +
 string flMove = "데이 " + flPct(flDay) + " · 프리 " + flPreText
 // ─── 개장 전 신호등 끝 ───
 
-var table panel = table.new(panelPosition, 3, flShow ? 8 : 6, bgcolor=color.new(color.black, 20), border_width=1)
+var table panel = table.new(panelPosition, 3, 6, bgcolor=color.new(color.black, 20), border_width=1)
 if showTable and barstate.islast
     float liveGap = baseOk and not na(latestClose) ? latestClose / baseClose - 1 : na
     bool holding = not na(entryPx)
@@ -459,9 +459,11 @@ if showTable and barstate.islast
         string flOlder = flCounts("1/5", "6/12", "4/7")
         string flResult = not flUsable ? "SOXS 1분·연장 이상 필요" : flCode == 0 ? flState : not flDefault ? "사용자 설정 · 통계 제외" : not flStudy ? flState : "3분기 " + flOlder + "  ·  4분기 " + flRecent
         string flDetail = FL_SAMPLE + "\n09:25 보유분 중 09:26 시가부터 09:45 매도까지 하락한 건수입니다. 매수가 대비 손실과 다릅니다. 원래 09:00 갭 판정은 그대로입니다."
-        table.cell(panel, 0, 6, "SOXL · " + flTime, text_color=color.white, text_size=panelTextSize, text_halign=text.align_left, tooltip=flTip)
-        table.cell(panel, 1, 6, flUsable ? flMove : "—", text_color=color.white, text_size=panelTextSize, text_halign=text.align_left, tooltip=flTip)
-        table.cell(panel, 2, 6, flUsable ? flName : "회색", text_color=color.white, text_size=panelTextSize, bgcolor=flUsable ? flBg : #475569, tooltip=flTip)
-        table.cell(panel, 0, 7, "보유 · 잔여 손실", text_color=color.white, text_size=panelTextSize, text_halign=text.align_left, tooltip=flDetail)
-        table.cell(panel, 1, 7, flResult, text_color=color.white, text_size=panelTextSize, text_halign=text.align_left, tooltip=flDetail)
-        table.cell(panel, 2, 7, not flUsable or not flDefault or flCode == 0 ? "—" : flScope, text_color=flUsable and flDefault and flRelevant and (flSecond == 3 or flCode == 3) ? #FF9B92 : color.silver, text_size=panelTextSize, tooltip=flDetail)
+        string flFirstName = flCode == 3 ? "빨강" : flCode == 2 ? "노랑" : flCode == 1 ? "초록" : "회색"
+        string flBadge = not flUsable ? "확인 필요" : not flReady ? str.format_time(flEarly, "HH:mm", FL_KR) + " 대기" : flChanged ? flFirstName + " → " + (flSecond == 3 ? "빨강" : flSecond == 2 ? "노랑" : "초록") : flCode == 0 ? "자료 부족" : flClock >= flCheck and flSecond == 0 ? flFirstName + " · 미확인" : "SOXL " + flFirstName
+        bool flWarn = flUsable and flDefault and flRelevant and (flSecond == 3 or flCode == 3)
+        string flInfo = not flUsable ? "—" : not flReady ? (na(flLive) ? "—" : flPct(flLive)) : flCode == 0 ? "—" : not flDefault ? "사용자 설정" : not flStudy ? "—" : (flWarn ? "주의 " : "4분기 ") + flRecent
+        string flHover = flMove + "\n" + flName + " · " + flState + "\n" + flTip
+        string flStats = "보유 · 잔여 손실" + " · " + flScope + "\n" + flResult + "\n" + flDetail
+        table.cell(panel, 2, 4, flBadge, text_color=color.white, text_size=panelTextSize, bgcolor=flUsable ? flBg : #475569, tooltip=flHover)
+        table.cell(panel, 2, 5, flInfo, text_color=flWarn ? color.white : color.silver, text_size=panelTextSize, bgcolor=flWarn ? #A8253A : na, tooltip=flStats)
