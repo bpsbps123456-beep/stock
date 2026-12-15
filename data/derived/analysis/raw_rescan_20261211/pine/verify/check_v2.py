@@ -1,4 +1,4 @@
-"""배포본 5개의 동기화와 R1에 내장된 v2 기준의 원장 대조. v3 손절은 replay_v3.cjs에서 확인한다."""
+"""배포본 6개의 동기화와 R1에 내장된 v2 기준의 원장 대조. v3 손절은 replay_v3.cjs에서 확인한다."""
 
 import argparse
 from collections import deque
@@ -15,11 +15,14 @@ STUDY = ANALYSIS / "soxs_execution_20261212"
 RESULTS = STUDY / "results"
 FILES = {
     "b50": PINE / "soxs_rest_and_go_v3.pine",
-    "r1": ANALYSIS / "red_run_short_20261207/r1_soxs.pine",
-    "day": PINE / "soxs_keeps_going.pine",
-    "gap": PINE / "soxl_kimchi_gap.pine",
+    "r1": ANALYSIS / "red_run_short_20261207/r1_soxs_v3.pine",
+    "day": PINE / "soxs_keeps_going_v3.pine",
+    "gap": PINE / "soxl_kimchi_gap_v3.pine",
     "low": ANALYSIS / "soxs_early_low_hold_20261211/soxs_low_rebound.pine",
 }
+ASTRA = ANALYSIS / "astra_20261214/gpt-6.3-astra-indicator-soxs.pine"
+LIGHT_FILES = {**{k: FILES[k] for k in ("r1", "day", "gap")}, "astra": ASTRA}
+CORE = HERE / "soxl_open.pine.inc"
 BUNDLE = PINE / "SOXS-v2.html"
 UI_START = "// ───── 공통 상태 표 ·"
 UI_END = "// ───── 공통 상태 표 끝"
@@ -71,8 +74,25 @@ def sources(parse=False):
     return src
 
 
+def check_lights(*, update=False):
+    """네 배포본은 같은 SOXL 5분 판정식을 써야 한다. 표와 표본은 각자 다르다."""
+    core = CORE.read_text(encoding="utf8").strip()
+    start, end = core.splitlines()[0], core.splitlines()[-1]
+    for key, path in LIGHT_FILES.items():
+        text = path.read_text(encoding="utf8")
+        assert text.count(start) == text.count(end) == 1, key
+        i, j = text.index(start), text.index(end) + len(end)
+        if update and text[i:j] != core:
+            path.write_text(text[:i] + core + text[j:], encoding="utf8", newline="\n")
+        else:
+            assert text[i:j] == core, key
+
+
 def check_bundle(scripts, *, update=False):
-    """HTML에는 정본 소스 5개만 포함한다. 파일을 바꾸면 --sync로 갱신한다."""
+    """공통 표 5개와 별도 패널인 아스트라의 복사 페이지를 한 번에 확인한다."""
+    check_lights()
+    scripts = {**scripts, "astra": ASTRA.read_text(encoding="utf8")}
+    files = {**FILES, "astra": ASTRA}
     page = BUNDLE.read_text(encoding="utf8")
     assert page.count('<script type="text/plain" id="source-') == len(scripts)
     for key, code in scripts.items():
@@ -81,7 +101,7 @@ def check_bundle(scripts, *, update=False):
         assert page.count(tag) == 1, key
         before, _, rest = page.partition(tag)
         embedded, end, after = rest.partition("</script>")
-        button = f'data-key="{key}" data-file="{FILES[key].name}"'
+        button = f'data-key="{key}" data-file="{files[key].name}"'
         assert end and page.count(button) == 1, key
         if update:
             page = before + tag + code + end + after
@@ -332,11 +352,17 @@ def raw_test(folder, base, raw, expected):
 
 if __name__ == "__main__":
     args = argparse.ArgumentParser(description=__doc__)
-    args.add_argument("--parse", action="store_true", help="pynescript로 다섯 소스 구문 확인")
-    args.add_argument("--sync", action="store_true", help="복사 페이지에 다섯 소스 원문 반영")
+    args.add_argument("--parse", action="store_true", help="pynescript로 여섯 소스 구문 확인")
+    args.add_argument("--sync", action="store_true", help="복사 페이지에 여섯 소스 원문 반영")
     args.add_argument("--raw", type=Path, help="기존 soxs_execution 연구의 작업 트리 밖 입력 폴더")
     options = args.parse_args()
+    check_lights(update=options.sync)
     scripts = sources(options.parse)
+    if options.parse:
+        from pynescript.ast import parse as parse_pine
+
+        parse_pine(ASTRA.read_text(encoding="utf8"))
+        print("astra 구문 확인", flush=True)
     check_bundle(scripts, update=options.sync)
     edges()
     records = check_ledger()

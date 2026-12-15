@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
-<title>SOXS 지표 5개 · TradingView용 Pine v6</title>
+<title>SOXS 지표 6개 · TradingView용 Pine v6</title>
 <style>
 :root{--ink:#162937;--sub:#506574;--rule:#d9e2e4;--green:#086653;--faint:#e6f5ef;--paper:#fff;--slate:#f4f7f7}
 *{box-sizing:border-box}
@@ -81,17 +81,18 @@ footer{margin-top:22px;font-size:13px;color:var(--sub)}
     <span>TradingView · Pine v6</span>
   </header>
   <div class="head">
-    <div><h1>SOXS 지표 5개</h1><p class="intro">지표를 고른 뒤 코드를 복사해 Pine 편집기에 하나씩 붙여 넣으세요. 다섯 표는 같은 줄 순서와 ① 관망 ② 감시 ③ 매수 대기 ④ 보유 단계를 씁니다.</p></div>
-    <div class="tagrow" aria-label="공통 차트 설정"><span>SOXS 표준 캔들</span><span>1분봉</span><span>23시간 세션</span></div>
+    <div><h1>SOXS 지표 6개</h1><p class="intro">지표를 고른 뒤 코드를 복사해 Pine 편집기에 하나씩 붙여 넣으세요. R1·오늘도 간다·속지마·아스트라는 개장 5분 전 SOXL 흐름과 과거 결과를 표시합니다. 매매 신호와 알림은 그대로입니다.</p></div>
+    <div class="tagrow" aria-label="공통 차트 설정"><span>SOXS 표준 캔들</span><span>기본 1분 · 아스트라 15분</span><span>23시간 세션</span></div>
   </div>
   <noscript><p class="noscript">이 페이지의 복사 기능은 자바스크립트가 필요합니다. 같은 폴더의 README.md에서 원본 파일도 열 수 있습니다.</p></noscript>
   <div class="layout">
     <nav aria-label="지표 선택">
       <button data-key="b50" data-file="soxs_rest_and_go_v3.pine" aria-pressed="true"><b>01</b><span>쉬었다 간다 v3<small>시간별 손절 8 → 6 → 4%</small></span></button>
-      <button data-key="r1" data-file="r1_soxs.pine" aria-pressed="false"><b>02</b><span>R1 SOXS<small>먼저 매수한 지표</small></span></button>
-      <button data-key="day" data-file="soxs_keeps_going.pine" aria-pressed="false"><b>03</b><span>오늘도 간다<small>시가 → 그날 종가</small></span></button>
-      <button data-key="gap" data-file="soxl_kimchi_gap.pine" aria-pressed="false"><b>04</b><span>프리장에 속지마<small>매수·매도 예고</small></span></button>
+      <button data-key="r1" data-file="r1_soxs_v3.pine" aria-pressed="false"><b>02</b><span>R1 SOXS v3<small>보유 · 장초 손절</small></span></button>
+      <button data-key="day" data-file="soxs_keeps_going_v3.pine" aria-pressed="false"><b>03</b><span>오늘도 간다 v3<small>신규 · 종가 손실</small></span></button>
+      <button data-key="gap" data-file="soxl_kimchi_gap_v3.pine" aria-pressed="false"><b>04</b><span>프리장에 속지마 v3<small>보유 · 잔여 손실</small></span></button>
       <button data-key="low" data-file="soxs_low_rebound.pine" aria-pressed="false"><b>05</b><span>안죽었다<small>저점 +7% 반등</small></span></button>
+      <button data-key="astra" data-file="gpt-6.3-astra-indicator-soxs.pine" aria-pressed="false"><b>06</b><span>아스트라 SOXS<small>15분 · 보유와 신규 분리</small></span></button>
     </nav>
     <article aria-labelledby="heading">
       <div aria-live="polite"><p class="eyebrow" id="subtitle"></p><h2 id="heading"></h2></div>
@@ -111,11 +112,11 @@ footer{margin-top:22px;font-size:13px;color:var(--sub)}
     </article>
   </div>
   <section class="instructions" aria-label="설치 방법">
-    <div><h3><em>1</em>차트 열기</h3>다섯 지표 모두 SOXS에 올립니다. 23시간 세션을 쓸 수 없으면 야간 신호가 빠져 결과가 달라집니다.</div>
+    <div><h3><em>1</em>차트 열기</h3>SOXS 표준 봉에서 아스트라는 15분, 그 외 지표는 1분을 씁니다. 23시간 세션을 쓸 수 없으면 야간 신호가 빠져 결과가 달라집니다.</div>
     <div><h3><em>2</em>새 지표로 저장</h3>Pine 편집기에서 새 지표를 열고 기본 문구 전체를 지운 뒤 붙여 넣으세요. 저장하고 차트에 추가한 뒤 이전 버전은 숨기세요.</div>
-    <div><h3><em>3</em>알림 확인</h3>알림이 필요하면 새 지표에서 <b>모든 alert() 함수 호출</b>을 선택하세요. 중복을 피하려면 기존 알림은 따로 중지하세요.</div>
+    <div><h3><em>3</em>알림 확인</h3>신호등은 표에만 나옵니다. 별도 알림이나 웹훅을 켤 필요가 없습니다. 기존 매수·매도 알림은 이전 버전 설정을 따릅니다.</div>
   </section>
-  <footer>2026.12.14 · 기본 집계는 미국 동부 2026년 7월 1일 이후 차트에 실린 자료 기준입니다. 한국 시간 안은 08:00 이상 24:00 미만입니다. 매수·매도는 차트 가격으로 계산합니다. 증권사 계좌를 읽거나 주문을 보내지 않습니다.</footer>
+  <footer>2026.12.15 · 기본 집계는 미국 동부 2026년 7월 1일 이후 차트에 실린 자료 기준입니다. 신호등 과거 표본은 7~9월과 10/1~12/11입니다. 한국 시간 안은 08:00 이상 24:00 미만입니다. 매수·매도는 차트 가격으로 계산합니다. 증권사 계좌를 읽거나 주문을 보내지 않습니다.</footer>
 </main>
 <!-- 아래 원문은 verify/check_v2.py --sync 를 실행하면 각 .pine 정본으로 갱신된다. -->
 <script type="text/plain" id="source-b50">//@version=6
@@ -715,7 +716,8 @@ if showTable and barstate.islast
 //  손절·목표 알림은 5분봉 마감 뒤에 나온다. 차트의 장외 가격 도달은 체결 확인과 구분한다.
 // 휴장·반일장 목록은 2024~2027 NYSE(exchange_calendars XNYS). 2028년부터는 주말만 거른다.
 // v2 · 선행 보유는 네 지표의 기본값을 1분 자료로 계산한다. 다른 지표의 설정이나 계정 보유는 읽지 않는다.
-indicator("R1 SOXS v2 · 선행 보유", shorttitle = "R1 SOXS v2", overlay = true, max_labels_count = 500)
+// v3 · 매매와 알림은 v2 그대로, 개장 전 관찰 행만 추가.
+indicator("R1 SOXS v3 · 선행 보유와 개장 전 신호등", shorttitle="R1 SOXS v3", overlay=true, max_labels_count=500)
 
 // ---------------------------------------------------------------- 입력
 const string OBSERVE = "표시만"
@@ -1487,7 +1489,79 @@ uiTable(table tb, string sz, string name, int fromT, int n, int w, float eq, flo
         table.cell(tb, 2, r, stepName, text_color=color.white, text_size=sz, text_halign=text.align_left, bgcolor=fill, tooltip=stepTip)
 // ───── 공통 상태 표 끝 ─────
 
-var table tb = table.new(tbPos, 3, 6, bgcolor = color.new(color.black, 20), border_width = 1)
+// ─── 개장 전 신호등 시작 · SOXS 매수 쪽 관찰 전용 (2026-12-15) ───
+const string FL_ET = "America/New_York"
+const string FL_KR = "Asia/Seoul"
+const string FL_NOTE = "SOXL 데이장 첫 5분 종가→04:00, 프리장 04:05→09:25 (미국 동부).\n프리 하락은 초록, 데이 하락 후 프리 상승·보합은 빨강, 둘 다 상승·보합은 노랑입니다.\n회색은 대기 또는 자료 부족입니다. 매수·매도와 알림은 바꾸지 않습니다."
+bool flShow = input.bool(true, "개장 전 신호등", group="SOXS · 관찰", tooltip=FL_NOTE, display=display.none)
+
+flCheckpoint(int t) =>
+    timestamp(FL_ET, year(t, FL_ET), month(t, FL_ET), dayofmonth(t, FL_ET) + (hour(t, FL_ET) >= 20 ? 1 : 0), 9, 25)
+
+// SOXL 5분봉 안에서 네 시점의 종가를 모은다. 서로 다른 거래일의 값을 섞지 않는다.
+flSamples() =>
+    var int sampleDate = na
+    var float firstPx = na
+    var float dayEnd = na
+    var float preStart = na
+    var float preEnd = na
+    int check = flCheckpoint(time)
+    bool isFirst = na(sampleDate) or sampleDate != check
+    if isFirst
+        sampleDate := check
+        firstPx := na
+        dayEnd := na
+        preStart := na
+        preEnd := na
+    int startMinute = check >= timestamp(FL_ET, 2026, 12, 7, 9, 25) ? 1260 : 1200
+    int wall = hour(time, FL_ET) * 60 + minute(time, FL_ET)
+    if time_close - time == 300000 and close > 0 and volume > 0
+        if isFirst and wall == startMinute
+            firstPx := close
+        if wall == 235
+            dayEnd := close
+        if wall == 240
+            preStart := close
+        if wall == 560 and time_close == check
+            preEnd := close
+    float markPx = time_close - time == 300000 and close > 0 and volume > 0 ? close : na
+    [sampleDate, firstPx, dayEnd, preStart, preEnd, time_close[0], markPx, time_close[1], markPx[1]]
+
+[flDate, flFirst, flNight, flStart, flEnd, flBarEnd, flPrice, flPrevEnd, flPrevPrice] = request.security(ticker.inherit(syminfo.tickerid, "AMEX:SOXL"), "5", flSamples(), gaps=barmerge.gaps_off, lookahead=barmerge.lookahead_off, ignore_invalid_symbol=true)
+// 실시간 큰 차트 봉의 종료 예정 시각으로 09:25를 앞당기지 않는다. 과거 봉은 해당 봉이 닫힐 때까지의 값만 쓴다.
+int flClock = barstate.isrealtime ? math.min(timenow, nz(time_close, timenow)) : nz(time_close, time)
+int flCheck = flCheckpoint(flClock)
+bool flSame = not na(flDate) and flDate == flCheck
+bool flReady = flClock >= flCheck
+bool flChart = syminfo.ticker == "SOXS" and chart.is_standard
+float flDay = flChart and flSame and flClock >= flCheck - 325 * 60000 ? flNight / flFirst - 1 : na
+float flPre = flChart and flSame and flReady ? flEnd / flStart - 1 : na
+// 09:25 전에는 마지막으로 닫힌 5분봉만 보여 준다. 이 진행값은 색과 표본에 쓰지 않는다.
+int flMarkAt = flBarEnd <= flClock ? flBarEnd : flPrevEnd
+float flMark = flBarEnd <= flClock ? flPrice : flPrevPrice
+bool flFresh = flSame and flMarkAt >= flCheck - 320 * 60000 and flMarkAt <= flClock and flClock - flMarkAt < 300000
+float flLive = flChart and not flReady and flFresh ? flMark / flStart - 1 : na
+// 초록은 프리만 있으면 확정할 수 있다. 나머지 두 색은 데이장 값까지 필요하다.
+int flCode = na(flPre) ? 0 : flPre < 0 ? 1 : na(flDay) ? 0 : flDay < 0 ? 3 : 2
+string flName = flCode == 3 ? "빨강" : flCode == 2 ? "노랑" : flCode == 1 ? "초록" : "회색"
+color flBg = flCode == 3 ? #A8253A : flCode == 2 ? #805700 : flCode == 1 ? #086751 : #475569
+string flTime = str.format_time(flCheck, "MM/dd HH:mm", FL_KR)
+string flState = not flChart ? "SOXS 표준 봉 필요" : not flReady ? "판정 대기" : na(flPre) ? "프리 자료 부족" : flCode == 0 ? "데이 자료 부족" : flCode == 3 ? "데이 하락 후 반전·보합" : flCode == 2 ? "두 구간 상승·보합" : "프리 하락"
+bool flStudy = flCheck >= timestamp(FL_ET, 2026, 12, 15, 9, 25) and flCode > 0
+string flTip = FL_NOTE + "\n판정 " + flTime + " 한국 시각. 진행값은 최근 마감한 5분봉입니다. 야간 자료는 23시간 세션이 필요합니다."
+const string FL_SAMPLE = "2026년 기본 설정의 과거 발생 건수 / 관측 건수입니다. 3분기는 7~9월, 4분기는 10/1~12/11입니다.\n소표본이며 현재 확률이나 실제 계좌 기록이 아닙니다. 분모가 없으면 표본 없음으로 표시합니다."
+
+flPct(float x) =>
+    na(x) ? "—" : (x > 0 ? "+" : "") + str.tostring(x * 100, "0.00") + "%"
+
+flCounts(string green, string yellow, string red) =>
+    flCode == 1 ? green : flCode == 2 ? yellow : flCode == 3 ? red : "—"
+
+string flPreText = flReady ? flPct(flPre) : na(flLive) ? "—" : flPct(flLive) + " (진행)"
+string flMove = "데이 " + flPct(flDay) + " · 프리 " + flPreText
+// ─── 개장 전 신호등 끝 ───
+
+var table tb = table.new(tbPos, 3, flShow ? 8 : 6, bgcolor = color.new(color.black, 20), border_width = 1)
 if showTb and okSym and barstate.islast
     [pc, pe] = dailyAt(asOf)
     bool regKnown = not na(pe) and not na(pc)
@@ -1510,7 +1584,22 @@ if showTb and okSym and barstate.islast
          "방아쇠 대기 · " + shortSym(sigSym) + " 40분봉이 " + str.tostring(kRun) + "번째 연속 음봉으로 마감하면 신호입니다.",
          "신호 뒤 15분 안의 첫 SOXS 5분봉 시가에 매수합니다." + (peerMode == OBSERVE ? "" : " " + peerMode + " 조건을 함께 봅니다."),
          "손절 " + uiStopPct(slPct) + " · 목표 " + (tpPct > 0 ? "+" + str.tostring(tpPct, "0.#") + "%" : "없음") + " · 둘 다 아니면 " + capText + "에 매도합니다.")
-    uiTable(tb, tbSz, "R1 SOXS v2", fromT, nTr, nWin, eq, mdd, stage, tips, nowText, nowColor, levels, plan, uiLast(lastExitT, lastWhy, lastRet))
+    uiTable(tb, tbSz, "R1 SOXS v3", fromT, nTr, nWin, eq, mdd, stage, tips, nowText, nowColor, levels, plan, uiLast(lastExitT, lastWhy, lastRet))
+    if flShow
+        bool flUsable = flChart and timeframe.isintraday
+        bool flDefault = sigSym == "AMEX:SOXL" and kRun == 2 and useReg and regSym == "NASDAQ:SOXX" and regLen == 20 and kstOnly and slPct == 5 and tpPct == 5 and capN == 1 and costPct == 0 and peerMode == OBSERVE and not rthOnly
+        bool flRelevant = inPos and eT < flCheck and flClock < flCheck + 35 * 60000
+        string flScope = flRelevant ? (flCode == 3 ? "보유 주의" : "보유 점검") : flClock >= flCheck + 35 * 60000 ? "장초 종료" : "해당 없음"
+        string flRecent = flCounts("0/20", "0/4", "3/7")
+        string flOlder = flCounts("0/13", "0/2", "1/6")
+        string flResult = not flUsable ? "SOXS 분봉 필요" : flCode == 0 ? flState : not flDefault ? "사용자 설정 · 통계 제외" : not flStudy ? flState : "3분기 " + flOlder + "  ·  4분기 " + flRecent
+        string flDetail = FL_SAMPLE + "\n09:25 전에 매수해 그때도 보유한 R1 중 09:30~10:00에 손절된 건수입니다. 신규 매수에는 적용하지 않습니다."
+        table.cell(tb, 0, 6, "SOXL · " + flTime, text_color=color.white, text_size=tbSz, text_halign=text.align_left, tooltip=flTip)
+        table.cell(tb, 1, 6, flUsable ? flMove : "—", text_color=color.white, text_size=tbSz, text_halign=text.align_left, tooltip=flTip)
+        table.cell(tb, 2, 6, flUsable ? flName : "회색", text_color=color.white, text_size=tbSz, bgcolor=flUsable ? flBg : #475569, tooltip=flTip)
+        table.cell(tb, 0, 7, "보유 · 장초 손절", text_color=color.white, text_size=tbSz, text_halign=text.align_left, tooltip=flDetail)
+        table.cell(tb, 1, 7, flResult, text_color=color.white, text_size=tbSz, text_halign=text.align_left, tooltip=flDetail)
+        table.cell(tb, 2, 7, not flUsable or not flDefault or flCode == 0 ? "—" : flScope, text_color=flUsable and flDefault and flRelevant and flCode == 3 ? #FF9B92 : color.silver, text_size=tbSz, tooltip=flDetail)
 </script>
 <script type="text/plain" id="source-day">//@version=6
 // SOXS 오늘도 간다 · 전일 강세가 이어지는 날을 보는 지표.
@@ -1522,7 +1611,8 @@ if showTb and okSym and barstate.islast
 // 봉이 확정된 뒤 알린다. 표와 성적은 차트와 내부 1분 자료에 실린 기간만 집계한다.
 // 개장 전 재확인은 09:25~09:30 ET 미만에 닫히는 연장 분봉이 있어야 한다. 시가 알림은 사후 기록이다.
 // v2 · 같은 종가 청산 거래의 다음 한국 주문창 첫 1분봉 시가도 비교한다. 표준 원장에 섞지 않는다.
-indicator("SOXS 오늘도 간다 v2 · 종가와 다음 주문창", shorttitle="오늘도 간다 v2", overlay=true, max_labels_count=500)
+// v3 · 매매와 알림은 v2 그대로, 개장 전 관찰 행만 추가.
+indicator("SOXS 오늘도 간다 v3 · 종가와 개장 전 신호등", shorttitle="오늘도 간다 v3", overlay=true, max_labels_count=500)
 
 const string ET = "America/New_York"
 const string KST = "Asia/Seoul"
@@ -1889,7 +1979,79 @@ uiTable(table tb, string sz, string name, int fromT, int n, int w, float eq, flo
         table.cell(tb, 2, r, stepName, text_color=color.white, text_size=sz, text_halign=text.align_left, bgcolor=fill, tooltip=stepTip)
 // ───── 공통 상태 표 끝 ─────
 
-var table panel = table.new(panelPosition, 3, 6, bgcolor=color.new(color.black, 20), border_width=1)
+// ─── 개장 전 신호등 시작 · SOXS 매수 쪽 관찰 전용 (2026-12-15) ───
+const string FL_ET = "America/New_York"
+const string FL_KR = "Asia/Seoul"
+const string FL_NOTE = "SOXL 데이장 첫 5분 종가→04:00, 프리장 04:05→09:25 (미국 동부).\n프리 하락은 초록, 데이 하락 후 프리 상승·보합은 빨강, 둘 다 상승·보합은 노랑입니다.\n회색은 대기 또는 자료 부족입니다. 매수·매도와 알림은 바꾸지 않습니다."
+bool flShow = input.bool(true, "개장 전 신호등", group="SOXS · 관찰", tooltip=FL_NOTE, display=display.none)
+
+flCheckpoint(int t) =>
+    timestamp(FL_ET, year(t, FL_ET), month(t, FL_ET), dayofmonth(t, FL_ET) + (hour(t, FL_ET) >= 20 ? 1 : 0), 9, 25)
+
+// SOXL 5분봉 안에서 네 시점의 종가를 모은다. 서로 다른 거래일의 값을 섞지 않는다.
+flSamples() =>
+    var int sampleDate = na
+    var float firstPx = na
+    var float dayEnd = na
+    var float preStart = na
+    var float preEnd = na
+    int check = flCheckpoint(time)
+    bool isFirst = na(sampleDate) or sampleDate != check
+    if isFirst
+        sampleDate := check
+        firstPx := na
+        dayEnd := na
+        preStart := na
+        preEnd := na
+    int startMinute = check >= timestamp(FL_ET, 2026, 12, 7, 9, 25) ? 1260 : 1200
+    int wall = hour(time, FL_ET) * 60 + minute(time, FL_ET)
+    if time_close - time == 300000 and close > 0 and volume > 0
+        if isFirst and wall == startMinute
+            firstPx := close
+        if wall == 235
+            dayEnd := close
+        if wall == 240
+            preStart := close
+        if wall == 560 and time_close == check
+            preEnd := close
+    float markPx = time_close - time == 300000 and close > 0 and volume > 0 ? close : na
+    [sampleDate, firstPx, dayEnd, preStart, preEnd, time_close[0], markPx, time_close[1], markPx[1]]
+
+[flDate, flFirst, flNight, flStart, flEnd, flBarEnd, flPrice, flPrevEnd, flPrevPrice] = request.security(ticker.inherit(syminfo.tickerid, "AMEX:SOXL"), "5", flSamples(), gaps=barmerge.gaps_off, lookahead=barmerge.lookahead_off, ignore_invalid_symbol=true)
+// 실시간 큰 차트 봉의 종료 예정 시각으로 09:25를 앞당기지 않는다. 과거 봉은 해당 봉이 닫힐 때까지의 값만 쓴다.
+int flClock = barstate.isrealtime ? math.min(timenow, nz(time_close, timenow)) : nz(time_close, time)
+int flCheck = flCheckpoint(flClock)
+bool flSame = not na(flDate) and flDate == flCheck
+bool flReady = flClock >= flCheck
+bool flChart = syminfo.ticker == "SOXS" and chart.is_standard
+float flDay = flChart and flSame and flClock >= flCheck - 325 * 60000 ? flNight / flFirst - 1 : na
+float flPre = flChart and flSame and flReady ? flEnd / flStart - 1 : na
+// 09:25 전에는 마지막으로 닫힌 5분봉만 보여 준다. 이 진행값은 색과 표본에 쓰지 않는다.
+int flMarkAt = flBarEnd <= flClock ? flBarEnd : flPrevEnd
+float flMark = flBarEnd <= flClock ? flPrice : flPrevPrice
+bool flFresh = flSame and flMarkAt >= flCheck - 320 * 60000 and flMarkAt <= flClock and flClock - flMarkAt < 300000
+float flLive = flChart and not flReady and flFresh ? flMark / flStart - 1 : na
+// 초록은 프리만 있으면 확정할 수 있다. 나머지 두 색은 데이장 값까지 필요하다.
+int flCode = na(flPre) ? 0 : flPre < 0 ? 1 : na(flDay) ? 0 : flDay < 0 ? 3 : 2
+string flName = flCode == 3 ? "빨강" : flCode == 2 ? "노랑" : flCode == 1 ? "초록" : "회색"
+color flBg = flCode == 3 ? #A8253A : flCode == 2 ? #805700 : flCode == 1 ? #086751 : #475569
+string flTime = str.format_time(flCheck, "MM/dd HH:mm", FL_KR)
+string flState = not flChart ? "SOXS 표준 봉 필요" : not flReady ? "판정 대기" : na(flPre) ? "프리 자료 부족" : flCode == 0 ? "데이 자료 부족" : flCode == 3 ? "데이 하락 후 반전·보합" : flCode == 2 ? "두 구간 상승·보합" : "프리 하락"
+bool flStudy = flCheck >= timestamp(FL_ET, 2026, 12, 15, 9, 25) and flCode > 0
+string flTip = FL_NOTE + "\n판정 " + flTime + " 한국 시각. 진행값은 최근 마감한 5분봉입니다. 야간 자료는 23시간 세션이 필요합니다."
+const string FL_SAMPLE = "2026년 기본 설정의 과거 발생 건수 / 관측 건수입니다. 3분기는 7~9월, 4분기는 10/1~12/11입니다.\n소표본이며 현재 확률이나 실제 계좌 기록이 아닙니다. 분모가 없으면 표본 없음으로 표시합니다."
+
+flPct(float x) =>
+    na(x) ? "—" : (x > 0 ? "+" : "") + str.tostring(x * 100, "0.00") + "%"
+
+flCounts(string green, string yellow, string red) =>
+    flCode == 1 ? green : flCode == 2 ? yellow : flCode == 3 ? red : "—"
+
+string flPreText = flReady ? flPct(flPre) : na(flLive) ? "—" : flPct(flLive) + " (진행)"
+string flMove = "데이 " + flPct(flDay) + " · 프리 " + flPreText
+// ─── 개장 전 신호등 끝 ───
+
+var table panel = table.new(panelPosition, 3, flShow ? 8 : 6, bgcolor=color.new(color.black, 20), border_width=1)
 if showTable and barstate.islast
     int observedAt = daily ? (barstate.isconfirmed ? dayEnd : dayOpen) : (barstate.isconfirmed ? time_close : time)
     int target = f_target(observedAt)
@@ -1925,7 +2087,22 @@ if showTable and barstate.islast
          "매수일 · 다음 정규장 시가에 매수합니다.",
          "손절·목표 없이 그날 정규장 종가에 매도합니다.")
     string lastText = uiLast(lastExit, lastExitApprox ? "종가 근사" : "종가", lastReturn)
-    uiTable(panel, panelTextSize, "오늘도 간다 v2", firstAt, trades, wins, equity, drawdown, stage, tips, nowText, nowColor, levels, plan, lastText)
+    uiTable(panel, panelTextSize, "오늘도 간다 v3", firstAt, trades, wins, equity, drawdown, stage, tips, nowText, nowColor, levels, plan, lastText)
+    if flShow
+        bool flUsable = supported and intraday
+        bool flDefault = length == 5 and threshold == 0 and cost == 0
+        bool flRelevant = stage == 2 and target == flCheck + 5 * 60000 and flClock < target
+        string flScope = flRelevant ? (flCode == 3 ? "신규 주의" : "시가 점검") : pending ? "보유 중" : flClock >= flCheck + 5 * 60000 ? "시가 지남" : "해당 없음"
+        string flRecent = flCounts("4/16", "1/6", "5/6")
+        string flOlder = flCounts("6/13", "3/8", "2/8")
+        string flResult = not flUsable ? "SOXS 분봉 필요" : flCode == 0 ? flState : not flDefault ? "사용자 설정 · 통계 제외" : not flStudy ? flState : "3분기 " + flOlder + "  ·  4분기 " + flRecent
+        string flDetail = FL_SAMPLE + "\n시가 매수일에 1분 지연을 적용한 미국 동부 09:31 시가 대비 정규장 종가가 낮은 건수입니다. 표 위의 원본 수익률은 그대로입니다."
+        table.cell(panel, 0, 6, "SOXL · " + flTime, text_color=color.white, text_size=panelTextSize, text_halign=text.align_left, tooltip=flTip)
+        table.cell(panel, 1, 6, flUsable ? flMove : "—", text_color=color.white, text_size=panelTextSize, text_halign=text.align_left, tooltip=flTip)
+        table.cell(panel, 2, 6, flUsable ? flName : "회색", text_color=color.white, text_size=panelTextSize, bgcolor=flUsable ? flBg : #475569, tooltip=flTip)
+        table.cell(panel, 0, 7, "신규 · 종가 손실", text_color=color.white, text_size=panelTextSize, text_halign=text.align_left, tooltip=flDetail)
+        table.cell(panel, 1, 7, flResult, text_color=color.white, text_size=panelTextSize, text_halign=text.align_left, tooltip=flDetail)
+        table.cell(panel, 2, 7, not flUsable or not flDefault or flCode == 0 ? "—" : flScope, text_color=flUsable and flDefault and flRelevant and flCode == 3 ? #FF9B92 : color.silver, text_size=panelTextSize, tooltip=flDetail)
 </script>
 <script type="text/plain" id="source-gap">//@version=6
 // 컨셉: SOXL 프리장 상승분이 개장 무렵 되돌리는 구간을 SOXS로 관찰한다.
@@ -1939,7 +2116,8 @@ if showTable and barstate.islast
 // 실시간 교차 종목 봉은 공급 지연·정정에 따라 재로딩 후 과거 봉과 다를 수 있다.
 // 확정 판정 갭을 실시간 갭과 구별한다. 청산 1분 전 예고는 직전 봉이 있어야 한다.
 // v2 · 예고와 봉 확정 기록을 한국 시간으로 따로 남긴다. 실시간 수신·체결 시각은 알 수 없다.
-indicator("프리장에 속지마 SOXS 가자 v2 · 예고와 기록", shorttitle="속지마 v2", overlay=true, max_labels_count=500)
+// v3 · 매매와 알림은 v2 그대로, 개장 전 관찰 행만 추가.
+indicator("프리장에 속지마 SOXS 가자 v3 · 예고와 개장 전 신호등", shorttitle="속지마 v3", overlay=true, max_labels_count=500)
 
 const string ET = "America/New_York"
 const string KST = "Asia/Seoul"
@@ -2272,7 +2450,79 @@ uiTable(table tb, string sz, string name, int fromT, int n, int w, float eq, flo
         table.cell(tb, 2, r, stepName, text_color=color.white, text_size=sz, text_halign=text.align_left, bgcolor=fill, tooltip=stepTip)
 // ───── 공통 상태 표 끝 ─────
 
-var table panel = table.new(panelPosition, 3, 6, bgcolor=color.new(color.black, 20), border_width=1)
+// ─── 개장 전 신호등 시작 · SOXS 매수 쪽 관찰 전용 (2026-12-15) ───
+const string FL_ET = "America/New_York"
+const string FL_KR = "Asia/Seoul"
+const string FL_NOTE = "SOXL 데이장 첫 5분 종가→04:00, 프리장 04:05→09:25 (미국 동부).\n프리 하락은 초록, 데이 하락 후 프리 상승·보합은 빨강, 둘 다 상승·보합은 노랑입니다.\n회색은 대기 또는 자료 부족입니다. 매수·매도와 알림은 바꾸지 않습니다."
+bool flShow = input.bool(true, "개장 전 신호등", group="SOXS · 관찰", tooltip=FL_NOTE, display=display.none)
+
+flCheckpoint(int t) =>
+    timestamp(FL_ET, year(t, FL_ET), month(t, FL_ET), dayofmonth(t, FL_ET) + (hour(t, FL_ET) >= 20 ? 1 : 0), 9, 25)
+
+// SOXL 5분봉 안에서 네 시점의 종가를 모은다. 서로 다른 거래일의 값을 섞지 않는다.
+flSamples() =>
+    var int sampleDate = na
+    var float firstPx = na
+    var float dayEnd = na
+    var float preStart = na
+    var float preEnd = na
+    int check = flCheckpoint(time)
+    bool isFirst = na(sampleDate) or sampleDate != check
+    if isFirst
+        sampleDate := check
+        firstPx := na
+        dayEnd := na
+        preStart := na
+        preEnd := na
+    int startMinute = check >= timestamp(FL_ET, 2026, 12, 7, 9, 25) ? 1260 : 1200
+    int wall = hour(time, FL_ET) * 60 + minute(time, FL_ET)
+    if time_close - time == 300000 and close > 0 and volume > 0
+        if isFirst and wall == startMinute
+            firstPx := close
+        if wall == 235
+            dayEnd := close
+        if wall == 240
+            preStart := close
+        if wall == 560 and time_close == check
+            preEnd := close
+    float markPx = time_close - time == 300000 and close > 0 and volume > 0 ? close : na
+    [sampleDate, firstPx, dayEnd, preStart, preEnd, time_close[0], markPx, time_close[1], markPx[1]]
+
+[flDate, flFirst, flNight, flStart, flEnd, flBarEnd, flPrice, flPrevEnd, flPrevPrice] = request.security(ticker.inherit(syminfo.tickerid, "AMEX:SOXL"), "5", flSamples(), gaps=barmerge.gaps_off, lookahead=barmerge.lookahead_off, ignore_invalid_symbol=true)
+// 실시간 큰 차트 봉의 종료 예정 시각으로 09:25를 앞당기지 않는다. 과거 봉은 해당 봉이 닫힐 때까지의 값만 쓴다.
+int flClock = barstate.isrealtime ? math.min(timenow, nz(time_close, timenow)) : nz(time_close, time)
+int flCheck = flCheckpoint(flClock)
+bool flSame = not na(flDate) and flDate == flCheck
+bool flReady = flClock >= flCheck
+bool flChart = syminfo.ticker == "SOXS" and chart.is_standard
+float flDay = flChart and flSame and flClock >= flCheck - 325 * 60000 ? flNight / flFirst - 1 : na
+float flPre = flChart and flSame and flReady ? flEnd / flStart - 1 : na
+// 09:25 전에는 마지막으로 닫힌 5분봉만 보여 준다. 이 진행값은 색과 표본에 쓰지 않는다.
+int flMarkAt = flBarEnd <= flClock ? flBarEnd : flPrevEnd
+float flMark = flBarEnd <= flClock ? flPrice : flPrevPrice
+bool flFresh = flSame and flMarkAt >= flCheck - 320 * 60000 and flMarkAt <= flClock and flClock - flMarkAt < 300000
+float flLive = flChart and not flReady and flFresh ? flMark / flStart - 1 : na
+// 초록은 프리만 있으면 확정할 수 있다. 나머지 두 색은 데이장 값까지 필요하다.
+int flCode = na(flPre) ? 0 : flPre < 0 ? 1 : na(flDay) ? 0 : flDay < 0 ? 3 : 2
+string flName = flCode == 3 ? "빨강" : flCode == 2 ? "노랑" : flCode == 1 ? "초록" : "회색"
+color flBg = flCode == 3 ? #A8253A : flCode == 2 ? #805700 : flCode == 1 ? #086751 : #475569
+string flTime = str.format_time(flCheck, "MM/dd HH:mm", FL_KR)
+string flState = not flChart ? "SOXS 표준 봉 필요" : not flReady ? "판정 대기" : na(flPre) ? "프리 자료 부족" : flCode == 0 ? "데이 자료 부족" : flCode == 3 ? "데이 하락 후 반전·보합" : flCode == 2 ? "두 구간 상승·보합" : "프리 하락"
+bool flStudy = flCheck >= timestamp(FL_ET, 2026, 12, 15, 9, 25) and flCode > 0
+string flTip = FL_NOTE + "\n판정 " + flTime + " 한국 시각. 진행값은 최근 마감한 5분봉입니다. 야간 자료는 23시간 세션이 필요합니다."
+const string FL_SAMPLE = "2026년 기본 설정의 과거 발생 건수 / 관측 건수입니다. 3분기는 7~9월, 4분기는 10/1~12/11입니다.\n소표본이며 현재 확률이나 실제 계좌 기록이 아닙니다. 분모가 없으면 표본 없음으로 표시합니다."
+
+flPct(float x) =>
+    na(x) ? "—" : (x > 0 ? "+" : "") + str.tostring(x * 100, "0.00") + "%"
+
+flCounts(string green, string yellow, string red) =>
+    flCode == 1 ? green : flCode == 2 ? yellow : flCode == 3 ? red : "—"
+
+string flPreText = flReady ? flPct(flPre) : na(flLive) ? "—" : flPct(flLive) + " (진행)"
+string flMove = "데이 " + flPct(flDay) + " · 프리 " + flPreText
+// ─── 개장 전 신호등 끝 ───
+
+var table panel = table.new(panelPosition, 3, flShow ? 8 : 6, bgcolor=color.new(color.black, 20), border_width=1)
 if showTable and barstate.islast
     float liveGap = baseOk and not na(latestClose) ? latestClose / baseClose - 1 : na
     bool holding = not na(entryPx)
@@ -2296,7 +2546,22 @@ if showTable and barstate.islast
          "프리장 · " + f_clock(decisionAt) + " 판정에서 SOXL이 전 거래일 정규장 종가보다 +" + str.tostring(gapPct) + "% 이상이면 통과합니다.",
          "갭 통과 · " + f_clock(buyAt) + " SOXS 1분봉 종가에 매수합니다.",
          "손절·목표 없이 " + f_clock(sellAt) + " 1분봉 종가에 매도합니다.")
-    uiTable(panel, panelTextSize, "속지마 v2", effectiveStart, trades, wins, equity, mdd, stage, tips, nowText, nowColor, levels, plan, uiLast(lastExit, lastReason, lastR))
+    uiTable(panel, panelTextSize, "속지마 v3", effectiveStart, trades, wins, equity, mdd, stage, tips, nowText, nowColor, levels, plan, uiLast(lastExit, lastReason, lastR))
+    if flShow
+        bool flUsable = enabled
+        bool flDefault = gapPct == 3 and decisionHHMM == 859 and exitHHMM == 944 and sourceSymbol == "AMEX:SOXL" and feePct == 0
+        bool flRelevant = holding and enteredAt < flCheck and flClock < flCheck + 20 * 60000
+        string flScope = flRelevant ? (flCode == 3 ? "보유 주의" : "보유 점검") : flClock >= flCheck + 20 * 60000 ? "점검 종료" : "해당 없음"
+        string flRecent = flCounts("1/7", "3/8", "4/4")
+        string flOlder = flCounts("2/6", "5/11", "4/7")
+        string flResult = not flUsable ? "SOXS 1분·연장 이상 필요" : flCode == 0 ? flState : not flDefault ? "사용자 설정 · 통계 제외" : not flStudy ? flState : "3분기 " + flOlder + "  ·  4분기 " + flRecent
+        string flDetail = FL_SAMPLE + "\n09:25 보유분 중 09:26 시가부터 09:45 매도까지 하락한 건수입니다. 매수가 대비 손실과 다릅니다. 원래 09:00 갭 판정은 그대로입니다."
+        table.cell(panel, 0, 6, "SOXL · " + flTime, text_color=color.white, text_size=panelTextSize, text_halign=text.align_left, tooltip=flTip)
+        table.cell(panel, 1, 6, flUsable ? flMove : "—", text_color=color.white, text_size=panelTextSize, text_halign=text.align_left, tooltip=flTip)
+        table.cell(panel, 2, 6, flUsable ? flName : "회색", text_color=color.white, text_size=panelTextSize, bgcolor=flUsable ? flBg : #475569, tooltip=flTip)
+        table.cell(panel, 0, 7, "보유 · 잔여 손실", text_color=color.white, text_size=panelTextSize, text_halign=text.align_left, tooltip=flDetail)
+        table.cell(panel, 1, 7, flResult, text_color=color.white, text_size=panelTextSize, text_halign=text.align_left, tooltip=flDetail)
+        table.cell(panel, 2, 7, not flUsable or not flDefault or flCode == 0 ? "—" : flScope, text_color=flUsable and flDefault and flRelevant and flCode == 3 ? #FF9B92 : color.silver, text_size=panelTextSize, tooltip=flDetail)
 </script>
 <script type="text/plain" id="source-low">//@version=6
 // SOXS 첫 N분 저점 → 저점 대비 X% 반등 신호 (2026-12-11, data/derived/analysis/soxs_early_low_hold_20261211)
@@ -2685,12 +2950,721 @@ if showTb and barstate.islast
          "목표 " + (tgtPct > 0 ? "+" + str.tostring(tgtPct, "0.#") + "%" : "없음") + " · 손절 " + uiStopPct(stpPct) + " · 둘 다 아니면 " + exitSel + " · 목표·손절 감시는 " + watchSel + "입니다.")
     uiTable(panel, panelTextSize, "안죽었다 v2", shownFrom, trades, wins, eq, mdd, stage, tips, nowText, nowColor, levels, plan, uiLast(lastExitAt, lastWhy, lastR))
 </script>
+<script type="text/plain" id="source-astra">// This source code is released under the MIT License: https://opensource.org/licenses/MIT
+// GPT-6.3 Astra Indicator: a TradingView indicator built for GPT-6.3 Astra.
+// https://github.com/roan-maverick/tradingview-indicator-for-GPT-6.3-ASTRA
+//
+// What it does
+//   Breaks down every closed candle into clean, structured data (candle anatomy, pattern,
+//   trend, momentum, strength, volume, volatility, market structure, key levels, regime,
+//   long and short confluence scores, and an ATR risk map) and sends it to GPT-6.3 Astra
+//   as one JSON packet per bar through a TradingView alert webhook.
+//
+// Design rules
+//   1. No repainting: setups, trade tracking and packets use closed bars only.
+//   2. Higher-timeframe and daily data are requested with the [1] + lookahead_on pattern,
+//      so they never peek into the future.
+//   3. Every value Astra needs is in the packet. No screenshots, no guessing.
+//
+// Not financial advice. The indicator highlights potential setups. You make the decisions.
+
+// MIT License
+//
+// Copyright (c) 2026 roan-maverick
+//
+// Permission is hereby granted, free of charge, to any person obtaining a copy
+// of this software and associated documentation files (the "Software"), to deal
+// in the Software without restriction, including without limitation the rights
+// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+// copies of the Software, and to permit persons to whom the Software is
+// furnished to do so, subject to the following conditions:
+//
+// The above copyright notice and this permission notice shall be included in all
+// copies or substantial portions of the Software.
+//
+// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+// SOFTWARE.
+// SOXS 관찰 표 추가 · 2026-12-15 · 원본 dba9d0de8c6b9c13acd492b12ac0af30a43893d3
+//@version=6
+indicator("GPT-6.3 Astra Indicator · SOXS 개장 전 신호등", shorttitle = "Astra SOXS", overlay = true, max_labels_count = 500, max_boxes_count = 500, max_lines_count = 500)
+
+// ═════════════════════════════════════════════════════════════════════════════
+// INPUTS
+// ═════════════════════════════════════════════════════════════════════════════
+string G_SIG  = "Signals"
+string G_TRD  = "Trend and momentum"
+string G_VOL  = "Volume and volatility"
+string G_STR  = "Structure and levels"
+string G_RSK  = "Risk map"
+string G_AGT  = "GPT-6.3 Astra packet"
+string G_VIS  = "Display"
+
+int    scoreThreshold = input.int(70, "Setup score threshold", minval = 50, maxval = 100, group = G_SIG, tooltip = "A LONG or SHORT setup fires when its score crosses this value on a closed bar.", display = display.none)
+bool   blockHighVol   = input.bool(true, "Block setups in HIGH_VOLATILITY regime", group = G_SIG, display = display.none)
+string htfTf          = input.timeframe("240", "Higher timeframe", group = G_SIG, tooltip = "Must be higher than the chart timeframe. Otherwise the HTF factor is neutral.", display = display.none)
+int    htfEmaLen      = input.int(50, "Higher timeframe EMA length", minval = 2, group = G_SIG, display = display.none)
+
+int    emaFastLen     = input.int(20, "Fast EMA", minval = 2, group = G_TRD, display = display.none)
+int    emaMidLen      = input.int(50, "Mid EMA", minval = 2, group = G_TRD, display = display.none)
+int    emaSlowLen     = input.int(200, "Slow EMA", minval = 2, group = G_TRD, display = display.none)
+int    slopeLen       = input.int(5, "Slow EMA slope lookback (bars)", minval = 1, group = G_TRD, display = display.none)
+int    rsiLen         = input.int(14, "RSI length", minval = 2, group = G_TRD, display = display.none)
+float  rsiOB          = input.float(75, "RSI overbought", group = G_TRD, display = display.none)
+float  rsiOS          = input.float(25, "RSI oversold", group = G_TRD, display = display.none)
+int    adxLen         = input.int(14, "ADX / DMI length", minval = 2, group = G_TRD, display = display.none)
+float  adxTrend       = input.float(20, "ADX trend threshold", group = G_TRD, display = display.none)
+
+int    volLen         = input.int(20, "Volume average length", minval = 2, group = G_VOL, display = display.none)
+int    atrLen         = input.int(14, "ATR length", minval = 2, group = G_VOL, display = display.none)
+int    atrPctLen      = input.int(100, "ATR percentile lookback", minval = 10, group = G_VOL, display = display.none)
+float  highVolPct     = input.float(90, "HIGH_VOLATILITY when ATR percentile is at or above", minval = 50, maxval = 100, group = G_VOL, display = display.none)
+
+int    swingLen       = input.int(5, "Swing pivot strength (bars each side)", minval = 1, group = G_STR, display = display.none)
+
+float  stopAtr        = input.float(1.5, "Stop distance (x ATR)", minval = 0.1, step = 0.1, group = G_RSK, display = display.none)
+float  t1R            = input.float(1.5, "Target 1 (R multiple)", minval = 0.1, step = 0.1, group = G_RSK, display = display.none)
+float  t2R            = input.float(3.0, "Target 2 (R multiple)", minval = 0.1, step = 0.1, group = G_RSK, display = display.none)
+
+string packetMode     = input.string("Every bar close", "Send JSON packet", options = ["Every bar close", "Setups and trade updates", "Off"], group = G_AGT, tooltip = "Create ONE alert with condition 'Any alert() function call' and your webhook URL.", display = display.none)
+int    recentCount    = input.int(5, "Recent candles in packet", minval = 1, maxval = 10, group = G_AGT, display = display.none)
+bool   showPreview    = input.bool(false, "Show packet preview on chart", group = G_AGT, display = display.none)
+
+bool   showPanel      = input.bool(true, "Show Astra Readout panel", group = G_VIS, display = display.none)
+string panelModeIn    = input.string("Full", "Panel mode", options = ["Full", "Compact"], group = G_VIS, display = display.none)
+string panelPosIn     = input.string("Top right", "Panel position", options = ["Top right", "Top left", "Bottom right", "Bottom left", "Middle right"], group = G_VIS, display = display.none)
+string panelSizeIn    = input.string("Small", "Panel text size", options = ["Tiny", "Small", "Normal"], group = G_VIS, display = display.none)
+bool   showMarkers    = input.bool(true, "Show setup labels", group = G_VIS, display = display.none)
+bool   showTrade      = input.bool(true, "Show position boxes (entry, stop, targets)", group = G_VIS, display = display.none)
+bool   showEmas       = input.bool(true, "Show EMA ribbon", group = G_VIS, display = display.none)
+bool   showLevels     = input.bool(true, "Show key levels (previous day, VWAP)", group = G_VIS, display = display.none)
+bool   showStructure  = input.bool(true, "Show swing points and breaks", group = G_VIS, display = display.none)
+bool   colorCandles   = input.bool(false, "Color candles by score", group = G_VIS, display = display.none)
+bool   showRegimeBg   = input.bool(false, "Shade background by regime", group = G_VIS, display = display.none)
+
+// ═════════════════════════════════════════════════════════════════════════════
+// COLORS
+// ═════════════════════════════════════════════════════════════════════════════
+color C_BULL   = #00E676
+color C_BEAR   = #FF5252
+color C_NEUT   = #787B86
+color C_WARN   = #FFD740
+color C_CYAN   = #00E5FF
+color C_PURPLE = #B388FF
+color C_BG     = #0B0E14
+color C_HEAD   = #161B26
+color C_SECT   = #121621
+color C_TEXT   = #E0E3EB
+
+// ═════════════════════════════════════════════════════════════════════════════
+// CORE CALCULATIONS
+// ═════════════════════════════════════════════════════════════════════════════
+float emaF = ta.ema(close, emaFastLen)
+float emaM = ta.ema(close, emaMidLen)
+float emaS = ta.ema(close, emaSlowLen)
+float rsiV = ta.rsi(close, rsiLen)
+[macdLine, macdSignal, macdHist] = ta.macd(close, 12, 26, 9)
+[diPlus, diMinus, adxV] = ta.dmi(adxLen, adxLen)
+float atrV    = ta.atr(atrLen)
+float atrPct  = ta.percentrank(atrV, atrPctLen)
+float volAvg  = ta.sma(volume, volLen)
+float relVol  = volAvg > 0 ? volume / volAvg : na
+float vwapV   = ta.vwap(hlc3)
+
+// Previous day high and low (no lookahead leak)
+float pdh = request.security(syminfo.tickerid, "D", high[1], lookahead = barmerge.lookahead_on)
+float pdl = request.security(syminfo.tickerid, "D", low[1], lookahead = barmerge.lookahead_on)
+
+// Higher-timeframe bias (no lookahead leak)
+bool htfValid = timeframe.in_seconds(htfTf) > timeframe.in_seconds()
+[htfClose, htfEma] = request.security(syminfo.tickerid, htfTf, [close[1], ta.ema(close, htfEmaLen)[1]], lookahead = barmerge.lookahead_on)
+int htfBias = not htfValid ? 0 : htfClose > htfEma ? 1 : htfClose < htfEma ? -1 : 0
+string htfBiasStr = not htfValid ? "N/A" : htfBias == 1 ? "UP" : htfBias == -1 ? "DOWN" : "FLAT"
+
+// Trend description
+string stackStr = emaF > emaM and emaM > emaS ? "BULLISH" : emaF < emaM and emaM < emaS ? "BEARISH" : "MIXED"
+string slopeStr = emaS > emaS[slopeLen] ? "RISING" : emaS < emaS[slopeLen] ? "FALLING" : "FLAT"
+
+// ═════════════════════════════════════════════════════════════════════════════
+// REGIME
+// ═════════════════════════════════════════════════════════════════════════════
+bool trendUp   = close > emaS and emaS > emaS[slopeLen] and adxV >= adxTrend
+bool trendDown = close < emaS and emaS < emaS[slopeLen] and adxV >= adxTrend
+bool highVol   = atrPct >= highVolPct
+string regime  = highVol ? "HIGH_VOLATILITY" : trendUp ? "TREND_UP" : trendDown ? "TREND_DOWN" : "RANGE"
+int regimeCode = highVol ? 2 : trendUp ? 1 : trendDown ? -1 : 0
+
+// ═════════════════════════════════════════════════════════════════════════════
+// CONFLUENCE SCORES (0 to 100, five factors worth 20 points each)
+// ═════════════════════════════════════════════════════════════════════════════
+bool bullBar = close > open
+bool bearBar = close < open
+
+int lTrend = (emaF > emaM ? 7 : 0) + (emaM > emaS ? 7 : 0) + (close > emaF ? 6 : 0)
+int sTrend = (emaF < emaM ? 7 : 0) + (emaM < emaS ? 7 : 0) + (close < emaF ? 6 : 0)
+
+int lMom = (rsiV > 50 ? (rsiV >= rsiOB ? 4 : 10) : 0) + (macdHist > 0 ? 5 : 0) + (macdHist > macdHist[1] ? 5 : 0)
+int sMom = (rsiV < 50 ? (rsiV <= rsiOS ? 4 : 10) : 0) + (macdHist < 0 ? 5 : 0) + (macdHist < macdHist[1] ? 5 : 0)
+
+int lStr = (diPlus > diMinus ? 10 : 0) + (diPlus > diMinus and adxV >= adxTrend ? 10 : 0)
+int sStr = (diMinus > diPlus ? 10 : 0) + (diMinus > diPlus and adxV >= adxTrend ? 10 : 0)
+
+int lVol = bullBar and relVol >= 1.5 ? 20 : bullBar and relVol >= 1.0 ? 12 : bullBar ? 6 : 0
+int sVol = bearBar and relVol >= 1.5 ? 20 : bearBar and relVol >= 1.0 ? 12 : bearBar ? 6 : 0
+
+int lHtf = htfBias == 1 ? 20 : htfBias == 0 ? 10 : 0
+int sHtf = htfBias == -1 ? 20 : htfBias == 0 ? 10 : 0
+
+int longScore  = lTrend + lMom + lStr + lVol + lHtf
+int shortScore = sTrend + sMom + sStr + sVol + sHtf
+
+// ═════════════════════════════════════════════════════════════════════════════
+// MARKET STRUCTURE (confirmed swing pivots, no repainting)
+// ═════════════════════════════════════════════════════════════════════════════
+float ph = ta.pivothigh(high, swingLen, swingLen)
+float pl = ta.pivotlow(low, swingLen, swingLen)
+var float swingH1 = na
+var float swingH2 = na
+var float swingL1 = na
+var float swingL2 = na
+if not na(ph)
+    swingH2 := swingH1
+    swingH1 := ph
+if not na(pl)
+    swingL2 := swingL1
+    swingL1 := pl
+
+string structBias = swingH1 > swingH2 and swingL1 > swingL2 ? "BULLISH" : swingH1 < swingH2 and swingL1 < swingL2 ? "BEARISH" : "MIXED"
+bool breakUp   = not na(swingH1) and close > swingH1 and close[1] <= swingH1
+bool breakDown = not na(swingL1) and close < swingL1 and close[1] >= swingL1
+string structEvent = breakUp ? "BREAK_UP" : breakDown ? "BREAK_DOWN" : "NONE"
+
+// ═════════════════════════════════════════════════════════════════════════════
+// CANDLE ANATOMY
+// ═════════════════════════════════════════════════════════════════════════════
+f_num(float x, string fmt) =>
+    na(x) ? "null" : str.tostring(x, fmt)
+
+f_bool(bool b) =>
+    b ? "true" : "false"
+
+// Shape-based pattern for the current candle. Context (trend, location) is Astra's job.
+f_pattern(float a) =>
+    float o   = open
+    float h   = high
+    float l   = low
+    float c   = close
+    float po  = open[1]
+    float pc  = close[1]
+    float pH  = high[1]
+    float pL  = low[1]
+    float rng = h - l
+    float body = math.abs(c - o)
+    float up  = h - math.max(o, c)
+    float dn  = math.min(o, c) - l
+    string p  = "NONE"
+    if rng <= 0
+        p := "FLAT"
+    else if c > o and pc < po and c >= po and o <= pc
+        p := "BULLISH_ENGULFING"
+    else if c < o and pc > po and o >= pc and c <= po
+        p := "BEARISH_ENGULFING"
+    else if body / rng <= 0.1
+        p := "DOJI"
+    else if dn >= 2 * body and up <= 0.15 * rng
+        p := "HAMMER"
+    else if up >= 2 * body and dn <= 0.15 * rng
+        p := "SHOOTING_STAR"
+    else if body / rng >= 0.9
+        p := c > o ? "BULLISH_MARUBOZU" : "BEARISH_MARUBOZU"
+    else if h < pH and l > pL
+        p := "INSIDE_BAR"
+    else if h > pH and l < pL
+        p := "OUTSIDE_BAR"
+    else if a > 0 and rng >= 1.8 * a
+        p := c > o ? "WIDE_RANGE_BULL" : "WIDE_RANGE_BEAR"
+    p
+
+// JSON body for the current candle. Built on every bar so older candles are read from its history.
+f_candleBody(string pattern) =>
+    float rng = high - low
+    string dir = close > open ? "bull" : close < open ? "bear" : "flat"
+    string s = '"o":' + f_num(open, format.mintick)
+    s += ',"h":' + f_num(high, format.mintick)
+    s += ',"l":' + f_num(low, format.mintick)
+    s += ',"c":' + f_num(close, format.mintick)
+    s += ',"v":' + f_num(volume, "#.####")
+    s += ',"dir":"' + dir + '"'
+    s += ',"body_pct":' + f_num(rng > 0 ? math.abs(close - open) / rng * 100 : 0.0, "#.#")
+    s += ',"range_atr":' + f_num(atrV > 0 ? rng / atrV : na, "#.##")
+    s += ',"pattern":"' + pattern + '"'
+    s
+
+float cRng      = high - low
+float cBody     = math.abs(close - open)
+float cBodyPct  = cRng > 0 ? cBody / cRng * 100 : 0.0
+float cUpPct    = cRng > 0 ? (high - math.max(open, close)) / cRng * 100 : 0.0
+float cDnPct    = cRng > 0 ? (math.min(open, close) - low) / cRng * 100 : 0.0
+float cRangeAtr = atrV > 0 ? cRng / atrV : na
+float cClosePos = cRng > 0 ? (close - low) / cRng * 100 : 50.0
+float cGapPct   = close[1] > 0 ? (open - close[1]) / close[1] * 100 : na
+string cDir     = bullBar ? "bull" : bearBar ? "bear" : "flat"
+string cPattern = f_pattern(atrV)
+string candleBody = f_candleBody(cPattern)
+max_bars_back(candleBody, 12)
+
+// ═════════════════════════════════════════════════════════════════════════════
+// SETUPS AND TRADE TRACKING (closed bars only)
+// ═════════════════════════════════════════════════════════════════════════════
+bool longCond  = longScore >= scoreThreshold and longScore[1] < scoreThreshold and regime != "TREND_DOWN" and not (blockHighVol and regime == "HIGH_VOLATILITY")
+bool shortCond = shortScore >= scoreThreshold and shortScore[1] < scoreThreshold and regime != "TREND_UP" and not (blockHighVol and regime == "HIGH_VOLATILITY")
+bool longSig   = longCond and not shortCond and barstate.isconfirmed
+bool shortSig  = shortCond and not longCond and barstate.isconfirmed
+
+var int    tSide     = 0
+var string tSideStr  = "NONE"
+var string tStatus   = "NONE"
+var float  tEntry    = na
+var float  tStop     = na
+var float  tT1       = na
+var float  tT2       = na
+var int    tBar      = na
+var int    lastSigBar  = na
+var string lastSigSide = "NONE"
+bool tradeUpdate = false
+bool openedLong  = false
+bool openedShort = false
+
+if barstate.isconfirmed
+    string statusBefore = tStatus
+    // 1) Update the open trade with this bar's range (stop checked first: conservative)
+    if tSide != 0 and bar_index > tBar
+        if tSide == 1
+            if low <= tStop
+                tStatus := tStatus == "TARGET_1_HIT" ? "STOPPED_AFTER_T1" : "STOPPED"
+                tSide := 0
+            else if high >= tT2
+                tStatus := "TARGET_2_HIT"
+                tSide := 0
+            else if high >= tT1 and tStatus == "ACTIVE"
+                tStatus := "TARGET_1_HIT"
+        else
+            if high >= tStop
+                tStatus := tStatus == "TARGET_1_HIT" ? "STOPPED_AFTER_T1" : "STOPPED"
+                tSide := 0
+            else if low <= tT2
+                tStatus := "TARGET_2_HIT"
+                tSide := 0
+            else if low <= tT1 and tStatus == "ACTIVE"
+                tStatus := "TARGET_1_HIT"
+    // 2) Open a new setup. A setup in the same direction as an open trade is ignored;
+    //    an opposite setup replaces the open trade.
+    if longSig and tSide != 1
+        openedLong := true
+        tSide := 1
+        tSideStr := "LONG"
+        tEntry := close
+        tStop := close - stopAtr * atrV
+        float riskL = tEntry - tStop
+        tT1 := tEntry + t1R * riskL
+        tT2 := tEntry + t2R * riskL
+        tBar := bar_index
+        tStatus := "ACTIVE"
+        lastSigBar := bar_index
+        lastSigSide := "LONG"
+    else if shortSig and tSide != -1
+        openedShort := true
+        tSide := -1
+        tSideStr := "SHORT"
+        tEntry := close
+        tStop := close + stopAtr * atrV
+        float riskS = tStop - tEntry
+        tT1 := tEntry - t1R * riskS
+        tT2 := tEntry - t2R * riskS
+        tBar := bar_index
+        tStatus := "ACTIVE"
+        lastSigBar := bar_index
+        lastSigSide := "SHORT"
+    tradeUpdate := tStatus != statusBefore and not openedLong and not openedShort
+
+string eventStr = openedLong ? "LONG_SETUP" : openedShort ? "SHORT_SETUP" : tradeUpdate ? "TRADE_UPDATE" : "BAR_CLOSE"
+string stateCode = "ASTRA|" + syminfo.ticker + "|" + timeframe.period + "|" + regime + "|L" + str.tostring(longScore) + "|S" + str.tostring(shortScore) + "|" + tSideStr + ":" + tStatus
+
+// ═════════════════════════════════════════════════════════════════════════════
+// JSON PACKET FOR GPT-6.3 ASTRA (schema: gpt-6.3-astra/v1, see docs/PACKET_SCHEMA.md)
+// ═════════════════════════════════════════════════════════════════════════════
+f_packet() =>
+    string fp = format.mintick
+    string t  = str.format_time(time_close, "yyyy-MM-dd'T'HH:mm:ss'Z'", "UTC")
+    string pk = '{"schema":"gpt-6.3-astra/v1"'
+    pk += ',"event":"' + eventStr + '"'
+    pk += ',"symbol":"' + syminfo.prefix + ":" + syminfo.ticker + '"'
+    pk += ',"timeframe":"' + timeframe.period + '"'
+    pk += ',"time":"' + t + '"'
+    pk += ',"state_code":"' + stateCode + '"'
+    // Candle breakdown
+    pk += ',"candle":{"open":' + f_num(open, fp) + ',"high":' + f_num(high, fp) + ',"low":' + f_num(low, fp) + ',"close":' + f_num(close, fp)
+    pk += ',"volume":' + f_num(volume, "#.####") + ',"direction":"' + cDir + '"'
+    pk += ',"body_pct":' + f_num(cBodyPct, "#.#") + ',"upper_wick_pct":' + f_num(cUpPct, "#.#") + ',"lower_wick_pct":' + f_num(cDnPct, "#.#")
+    pk += ',"range_atr":' + f_num(cRangeAtr, "#.##") + ',"close_position_pct":' + f_num(cClosePos, "#.#") + ',"gap_pct":' + f_num(cGapPct, "#.###")
+    pk += ',"closed_above_prev_high":' + f_bool(close > high[1]) + ',"closed_below_prev_low":' + f_bool(close < low[1])
+    pk += ',"pattern":"' + cPattern + '"}'
+    // Recent candles, oldest first
+    string rc = "["
+    for k = recentCount - 1 to 0
+        rc += '{"bars_ago":' + str.tostring(k) + "," + candleBody[k] + "}" + (k > 0 ? "," : "")
+    pk += ',"recent_candles":' + rc + "]"
+    // Context
+    pk += ',"regime":"' + regime + '"'
+    pk += ',"trend":{"ema_fast":' + f_num(emaF, fp) + ',"ema_mid":' + f_num(emaM, fp) + ',"ema_slow":' + f_num(emaS, fp)
+    pk += ',"stack":"' + stackStr + '","slow_slope":"' + slopeStr + '","htf":"' + htfTf + '","htf_bias":"' + htfBiasStr + '"}'
+    pk += ',"momentum":{"rsi":' + f_num(rsiV, "#.##") + ',"macd_hist":' + f_num(macdHist, "#.######") + ',"macd_hist_rising":' + f_bool(macdHist > macdHist[1]) + '}'
+    pk += ',"strength":{"adx":' + f_num(adxV, "#.##") + ',"di_plus":' + f_num(diPlus, "#.##") + ',"di_minus":' + f_num(diMinus, "#.##") + '}'
+    pk += ',"volatility":{"atr":' + f_num(atrV, fp) + ',"atr_percentile":' + f_num(atrPct, "#.#") + '}'
+    pk += ',"volume":{"relative":' + f_num(relVol, "#.##") + '}'
+    pk += ',"structure":{"bias":"' + structBias + '","event":"' + structEvent + '","last_swing_high":' + f_num(swingH1, fp) + ',"last_swing_low":' + f_num(swingL1, fp) + '}'
+    pk += ',"levels":{"prev_day_high":' + f_num(pdh, fp) + ',"prev_day_low":' + f_num(pdl, fp) + ',"vwap":' + f_num(vwapV, fp) + '}'
+    // Scores
+    pk += ',"scores":{"long":' + str.tostring(longScore) + ',"short":' + str.tostring(shortScore) + ',"threshold":' + str.tostring(scoreThreshold)
+    pk += ',"long_factors":{"trend":' + str.tostring(lTrend) + ',"momentum":' + str.tostring(lMom) + ',"strength":' + str.tostring(lStr) + ',"volume":' + str.tostring(lVol) + ',"htf":' + str.tostring(lHtf) + '}'
+    pk += ',"short_factors":{"trend":' + str.tostring(sTrend) + ',"momentum":' + str.tostring(sMom) + ',"strength":' + str.tostring(sStr) + ',"volume":' + str.tostring(sVol) + ',"htf":' + str.tostring(sHtf) + '}}'
+    // Trade map
+    pk += ',"trade":{"side":"' + tSideStr + '","status":"' + tStatus + '","entry":' + f_num(tEntry, fp) + ',"stop":' + f_num(tStop, fp)
+    pk += ',"target_1":' + f_num(tT1, fp) + ',"target_2":' + f_num(tT2, fp) + ',"bars_since_entry":' + (na(tBar) ? "null" : str.tostring(bar_index - tBar)) + '}'
+    pk += ',"last_setup":{"side":"' + lastSigSide + '","bars_ago":' + (na(lastSigBar) ? "null" : str.tostring(bar_index - lastSigBar)) + '}'
+    pk += '}'
+    pk
+
+bool wantPacket = packetMode == "Every bar close" or (packetMode == "Setups and trade updates" and eventStr != "BAR_CLOSE")
+string packet = f_packet()
+if barstate.islast and (wantPacket or showPreview)
+    if wantPacket
+        alert(packet, alert.freq_once_per_bar_close)
+    if showPreview
+        var label prev = na
+        label.delete(prev)
+        prev := label.new(bar_index + 14, close, packet, style = label.style_label_left, color = color.new(C_HEAD, 0), textcolor = C_TEXT, size = size.tiny, textalign = text.align_left)
+
+// Static alerts for people who only want notifications (no JSON)
+alertcondition(openedLong, "Astra: LONG setup", "GPT-6.3 Astra Indicator: LONG setup on {{ticker}} ({{interval}}) at {{close}}")
+alertcondition(openedShort, "Astra: SHORT setup", "GPT-6.3 Astra Indicator: SHORT setup on {{ticker}} ({{interval}}) at {{close}}")
+
+
+// ═════════════════════════════════════════════════════════════════════════════
+// VISUALS: EMA RIBBON, LEVELS, STRUCTURE
+// ═════════════════════════════════════════════════════════════════════════════
+pFast = plot(showEmas ? emaF : na, "EMA fast", color = color.new(C_CYAN, 10), linewidth = 1, display = display.pane)
+pMid  = plot(showEmas ? emaM : na, "EMA mid", color = color.new(C_WARN, 10), linewidth = 1, display = display.pane)
+fill(pFast, pMid, color = emaF > emaM ? color.new(C_BULL, 82) : color.new(C_BEAR, 82), title = "EMA ribbon")
+plot(showEmas ? emaS : na, "EMA slow glow", color = color.new(C_PURPLE, 85), linewidth = 7, display = display.pane)
+plot(showEmas ? emaS : na, "EMA slow", color = color.new(C_PURPLE, 0), linewidth = 2, display = display.pane)
+
+plot(showLevels ? pdh : na, "Prev day high", color = color.new(C_NEUT, 20), style = plot.style_circles, linewidth = 1, display = display.pane)
+plot(showLevels ? pdl : na, "Prev day low", color = color.new(C_NEUT, 20), style = plot.style_circles, linewidth = 1, display = display.pane)
+plot(showLevels ? vwapV : na, "VWAP", color = color.new(#FFFFFF, 55), linewidth = 1, display = display.pane)
+
+plotshape(showStructure and not na(ph) ? ph : na, "Swing high", shape.circle, location.absolute, color.new(C_BEAR, 30), offset = -swingLen, size = size.tiny, display = display.pane)
+plotshape(showStructure and not na(pl) ? pl : na, "Swing low", shape.circle, location.absolute, color.new(C_BULL, 30), offset = -swingLen, size = size.tiny, display = display.pane)
+plotshape(showStructure and breakUp and barstate.isconfirmed, "Break up", shape.triangleup, location.belowbar, color.new(C_BULL, 35), size = size.tiny, text = "BOS", textcolor = color.new(C_BULL, 35), display = display.pane)
+plotshape(showStructure and breakDown and barstate.isconfirmed, "Break down", shape.triangledown, location.abovebar, color.new(C_BEAR, 35), size = size.tiny, text = "BOS", textcolor = color.new(C_BEAR, 35), display = display.pane)
+
+color scoreCol = longScore >= scoreThreshold ? C_BULL : shortScore >= scoreThreshold ? C_BEAR : longScore > shortScore ? color.new(C_BULL, 55) : shortScore > longScore ? color.new(C_BEAR, 55) : C_NEUT
+barcolor(colorCandles ? scoreCol : na)
+
+color regimeBg = regime == "TREND_UP" ? color.new(C_BULL, 94) : regime == "TREND_DOWN" ? color.new(C_BEAR, 94) : regime == "HIGH_VOLATILITY" ? color.new(C_WARN, 94) : na
+bgcolor(showRegimeBg ? regimeBg : na)
+
+// ═════════════════════════════════════════════════════════════════════════════
+// VISUALS: SETUP LABELS AND POSITION BOXES
+// ═════════════════════════════════════════════════════════════════════════════
+f_tip(int tr, int mo, int st, int vo, int hf) =>
+    "Trend " + str.tostring(tr) + "/20\nMomentum " + str.tostring(mo) + "/20\nStrength " + str.tostring(st) + "/20\nVolume " + str.tostring(vo) + "/20\nHigher TF " + str.tostring(hf) + "/20\nRegime " + regime
+
+if showMarkers and openedLong
+    label.new(bar_index, low, "▲ LONG " + str.tostring(longScore), yloc = yloc.belowbar, style = label.style_label_up, color = C_BULL, textcolor = #0B0E14, size = size.small, tooltip = f_tip(lTrend, lMom, lStr, lVol, lHtf))
+if showMarkers and openedShort
+    label.new(bar_index, high, "▼ SHORT " + str.tostring(shortScore), yloc = yloc.abovebar, style = label.style_label_down, color = C_BEAR, textcolor = color.white, size = size.small, tooltip = f_tip(sTrend, sMom, sStr, sVol, sHtf))
+
+var box  riskBox   = na
+var box  rewardBox = na
+var line t1Line    = na
+
+if showTrade and barstate.isconfirmed
+    if openedLong or openedShort
+        float rTop = tSide == 1 ? tEntry : tStop
+        float rBot = tSide == 1 ? tStop : tEntry
+        float gTop = tSide == 1 ? tT2 : tEntry
+        float gBot = tSide == 1 ? tEntry : tT2
+        riskBox   := box.new(bar_index, rTop, bar_index + 1, rBot, border_color = color.new(C_BEAR, 55), bgcolor = color.new(C_BEAR, 84), text = "RISK 1R", text_color = color.new(C_BEAR, 20), text_size = size.tiny, text_halign = text.align_left, text_valign = text.align_center)
+        rewardBox := box.new(bar_index, gTop, bar_index + 1, gBot, border_color = color.new(C_BULL, 55), bgcolor = color.new(C_BULL, 86), text = "REWARD " + str.tostring(t2R, "#.#") + "R", text_color = color.new(C_BULL, 20), text_size = size.tiny, text_halign = text.align_left, text_valign = text.align_center)
+        t1Line    := line.new(bar_index, tT1, bar_index + 1, tT1, color = color.new(C_BULL, 30), style = line.style_dashed, width = 1)
+    else if tradeUpdate and tSide == 0
+        box.set_right(riskBox, bar_index)
+        box.set_right(rewardBox, bar_index)
+        line.set_x2(t1Line, bar_index)
+    else if tSide != 0
+        box.set_right(riskBox, bar_index + 1)
+        box.set_right(rewardBox, bar_index + 1)
+        line.set_x2(t1Line, bar_index + 1)
+
+// Price tags for the open trade and key levels, drawn on the last bar only
+var label tagEntry = na
+var label tagStop  = na
+var label tagT1    = na
+var label tagT2    = na
+var label tagPdh   = na
+var label tagPdl   = na
+
+f_tag(float y, string txt, color bg, color tc) =>
+    label.new(bar_index + 4, y, txt, style = label.style_label_left, color = bg, textcolor = tc, size = size.tiny)
+
+if barstate.islast
+    label.delete(tagEntry)
+    label.delete(tagStop)
+    label.delete(tagT1)
+    label.delete(tagT2)
+    label.delete(tagPdh)
+    label.delete(tagPdl)
+    if showTrade and tSide != 0
+        box.set_right(riskBox, bar_index + 4)
+        box.set_right(rewardBox, bar_index + 4)
+        line.set_x2(t1Line, bar_index + 4)
+        tagEntry := f_tag(tEntry, "ENTRY  " + str.tostring(tEntry, format.mintick), color.new(C_HEAD, 0), C_TEXT)
+        tagStop  := f_tag(tStop, "STOP  " + str.tostring(tStop, format.mintick), color.new(C_BEAR, 10), color.white)
+        tagT1    := f_tag(tT1, "T1  " + str.tostring(tT1, format.mintick), color.new(C_BULL, 45), #0B0E14)
+        tagT2    := f_tag(tT2, "T2  " + str.tostring(tT2, format.mintick), color.new(C_BULL, 10), #0B0E14)
+    if showLevels
+        tagPdh := label.new(bar_index + 1, pdh, "PDH", style = label.style_none, textcolor = color.new(C_NEUT, 0), size = size.tiny)
+        tagPdl := label.new(bar_index + 1, pdl, "PDL", style = label.style_none, textcolor = color.new(C_NEUT, 0), size = size.tiny)
+
+// ═════════════════════════════════════════════════════════════════════════════
+// DATA WINDOW (readable by agents that read the chart or exported data)
+// ═════════════════════════════════════════════════════════════════════════════
+plot(longScore, "Long score", color = C_BULL, display = display.data_window)
+plot(shortScore, "Short score", color = C_BEAR, display = display.data_window)
+plot(regimeCode, "Regime code (1 up, -1 down, 0 range, 2 high vol)", display = display.data_window)
+plot(htfBias, "HTF bias (1 up, -1 down, 0 flat)", display = display.data_window)
+plot(rsiV, "RSI", display = display.data_window)
+plot(adxV, "ADX", display = display.data_window)
+plot(relVol, "Relative volume", display = display.data_window)
+plot(atrPct, "ATR percentile", display = display.data_window)
+plot(tSide, "Trade side (1 long, -1 short, 0 flat)", display = display.data_window)
+
+// ═════════════════════════════════════════════════════════════════════════════
+// ASTRA READOUT PANEL
+// ═════════════════════════════════════════════════════════════════════════════
+f_pos(string p) =>
+    switch p
+        "Top left"     => position.top_left
+        "Bottom right" => position.bottom_right
+        "Bottom left"  => position.bottom_left
+        "Middle right" => position.middle_right
+        => position.top_right
+
+f_size(string s) =>
+    switch s
+        "Tiny"   => size.tiny
+        "Normal" => size.normal
+        => size.small
+
+
+// "TREND_UP" -> "Trend up"
+f_title(string s) =>
+    string t = str.lower(str.replace_all(s, "_", " "))
+    str.length(t) > 0 ? str.upper(str.substring(t, 0, 1)) + str.substring(t, 1) : t
+
+// How many of the five factors are clearly aligned (12+ of 20 points)
+f_aligned(int a, int b, int c, int d, int e) =>
+    (a >= 12 ? 1 : 0) + (b >= 12 ? 1 : 0) + (c >= 12 ? 1 : 0) + (d >= 12 ? 1 : 0) + (e >= 12 ? 1 : 0)
+
+color P_BG    = #0E1117
+color P_LINE  = #1C2230
+color P_KEY   = #8B93A7
+color P_VAL   = #E6E9EF
+
+string PANEL_SIZE = f_size(panelSizeIn)
+string HERO_SIZE  = panelSizeIn == "Tiny" ? size.normal : size.large
+// ─── 개장 전 신호등 시작 · SOXS 매수 쪽 관찰 전용 (2026-12-15) ───
+const string FL_ET = "America/New_York"
+const string FL_KR = "Asia/Seoul"
+const string FL_NOTE = "SOXL 데이장 첫 5분 종가→04:00, 프리장 04:05→09:25 (미국 동부).\n프리 하락은 초록, 데이 하락 후 프리 상승·보합은 빨강, 둘 다 상승·보합은 노랑입니다.\n회색은 대기 또는 자료 부족입니다. 매수·매도와 알림은 바꾸지 않습니다."
+bool flShow = input.bool(true, "개장 전 신호등", group="SOXS · 관찰", tooltip=FL_NOTE, display=display.none)
+
+flCheckpoint(int t) =>
+    timestamp(FL_ET, year(t, FL_ET), month(t, FL_ET), dayofmonth(t, FL_ET) + (hour(t, FL_ET) >= 20 ? 1 : 0), 9, 25)
+
+// SOXL 5분봉 안에서 네 시점의 종가를 모은다. 서로 다른 거래일의 값을 섞지 않는다.
+flSamples() =>
+    var int sampleDate = na
+    var float firstPx = na
+    var float dayEnd = na
+    var float preStart = na
+    var float preEnd = na
+    int check = flCheckpoint(time)
+    bool isFirst = na(sampleDate) or sampleDate != check
+    if isFirst
+        sampleDate := check
+        firstPx := na
+        dayEnd := na
+        preStart := na
+        preEnd := na
+    int startMinute = check >= timestamp(FL_ET, 2026, 12, 7, 9, 25) ? 1260 : 1200
+    int wall = hour(time, FL_ET) * 60 + minute(time, FL_ET)
+    if time_close - time == 300000 and close > 0 and volume > 0
+        if isFirst and wall == startMinute
+            firstPx := close
+        if wall == 235
+            dayEnd := close
+        if wall == 240
+            preStart := close
+        if wall == 560 and time_close == check
+            preEnd := close
+    float markPx = time_close - time == 300000 and close > 0 and volume > 0 ? close : na
+    [sampleDate, firstPx, dayEnd, preStart, preEnd, time_close[0], markPx, time_close[1], markPx[1]]
+
+[flDate, flFirst, flNight, flStart, flEnd, flBarEnd, flPrice, flPrevEnd, flPrevPrice] = request.security(ticker.inherit(syminfo.tickerid, "AMEX:SOXL"), "5", flSamples(), gaps=barmerge.gaps_off, lookahead=barmerge.lookahead_off, ignore_invalid_symbol=true)
+// 실시간 큰 차트 봉의 종료 예정 시각으로 09:25를 앞당기지 않는다. 과거 봉은 해당 봉이 닫힐 때까지의 값만 쓴다.
+int flClock = barstate.isrealtime ? math.min(timenow, nz(time_close, timenow)) : nz(time_close, time)
+int flCheck = flCheckpoint(flClock)
+bool flSame = not na(flDate) and flDate == flCheck
+bool flReady = flClock >= flCheck
+bool flChart = syminfo.ticker == "SOXS" and chart.is_standard
+float flDay = flChart and flSame and flClock >= flCheck - 325 * 60000 ? flNight / flFirst - 1 : na
+float flPre = flChart and flSame and flReady ? flEnd / flStart - 1 : na
+// 09:25 전에는 마지막으로 닫힌 5분봉만 보여 준다. 이 진행값은 색과 표본에 쓰지 않는다.
+int flMarkAt = flBarEnd <= flClock ? flBarEnd : flPrevEnd
+float flMark = flBarEnd <= flClock ? flPrice : flPrevPrice
+bool flFresh = flSame and flMarkAt >= flCheck - 320 * 60000 and flMarkAt <= flClock and flClock - flMarkAt < 300000
+float flLive = flChart and not flReady and flFresh ? flMark / flStart - 1 : na
+// 초록은 프리만 있으면 확정할 수 있다. 나머지 두 색은 데이장 값까지 필요하다.
+int flCode = na(flPre) ? 0 : flPre < 0 ? 1 : na(flDay) ? 0 : flDay < 0 ? 3 : 2
+string flName = flCode == 3 ? "빨강" : flCode == 2 ? "노랑" : flCode == 1 ? "초록" : "회색"
+color flBg = flCode == 3 ? #A8253A : flCode == 2 ? #805700 : flCode == 1 ? #086751 : #475569
+string flTime = str.format_time(flCheck, "MM/dd HH:mm", FL_KR)
+string flState = not flChart ? "SOXS 표준 봉 필요" : not flReady ? "판정 대기" : na(flPre) ? "프리 자료 부족" : flCode == 0 ? "데이 자료 부족" : flCode == 3 ? "데이 하락 후 반전·보합" : flCode == 2 ? "두 구간 상승·보합" : "프리 하락"
+bool flStudy = flCheck >= timestamp(FL_ET, 2026, 12, 15, 9, 25) and flCode > 0
+string flTip = FL_NOTE + "\n판정 " + flTime + " 한국 시각. 진행값은 최근 마감한 5분봉입니다. 야간 자료는 23시간 세션이 필요합니다."
+const string FL_SAMPLE = "2026년 기본 설정의 과거 발생 건수 / 관측 건수입니다. 3분기는 7~9월, 4분기는 10/1~12/11입니다.\n소표본이며 현재 확률이나 실제 계좌 기록이 아닙니다. 분모가 없으면 표본 없음으로 표시합니다."
+
+flPct(float x) =>
+    na(x) ? "—" : (x > 0 ? "+" : "") + str.tostring(x * 100, "0.00") + "%"
+
+flCounts(string green, string yellow, string red) =>
+    flCode == 1 ? green : flCode == 2 ? yellow : flCode == 3 ? red : "—"
+
+string flPreText = flReady ? flPct(flPre) : na(flLive) ? "—" : flPct(flLive) + " (진행)"
+string flMove = "데이 " + flPct(flDay) + " · 프리 " + flPreText
+// ─── 개장 전 신호등 끝 ───
+
+bool flPanel = flShow and syminfo.ticker == "SOXS"
+int    PANEL_ROWS = flPanel ? 18 : 14
+var table panel = table.new(f_pos(panelPosIn), 2, PANEL_ROWS, bgcolor = P_BG, frame_color = #232A3A, frame_width = 1, border_color = P_LINE, border_width = 1)
+
+f_cell(int c, int r, string txt, color tc, color bg, string sz, string halign) =>
+    table.cell(panel, c, r, txt, text_color = tc, bgcolor = bg, text_halign = halign, text_size = sz)
+
+f_row(int r, string k, string v, color vc) =>
+    f_cell(0, r, k, P_KEY, P_BG, PANEL_SIZE, text.align_left)
+    f_cell(1, r, v, vc, P_BG, PANEL_SIZE, text.align_right)
+
+f_wide(int r, string txt, color tc, color bg, string sz) =>
+    f_cell(0, r, txt, tc, bg, sz, text.align_center)
+    table.merge_cells(panel, 0, r, 1, r)
+
+if showPanel and barstate.islast
+    table.clear(panel, 0, 0, 1, PANEL_ROWS - 1)
+    bool full = panelModeIn == "Full"
+    string fp = format.mintick
+    bool longLeads = tSide == 1 or (tSide == 0 and longScore >= shortScore)
+    int lead = longLeads ? longScore : shortScore
+    int aligned = longLeads ? f_aligned(lTrend, lMom, lStr, lVol, lHtf) : f_aligned(sTrend, sMom, sStr, sVol, sHtf)
+
+    // Hero: the one thing to know
+    string hero = tSide == 1 ? "LONG   " + str.tostring(longScore) : tSide == -1 ? "SHORT   " + str.tostring(shortScore) : "WAIT"
+    color heroBg = tSide == 1 ? C_BULL : tSide == -1 ? C_BEAR : #1A1F2B
+    color heroTc = tSide == 1 ? #06140C : tSide == -1 ? color.white : P_VAL
+    string sub = tSide != 0 ? (tStatus == "ACTIVE" ? "Setup active" : "Setup active · " + f_title(tStatus)) : lead >= scoreThreshold - 15 ? (longLeads ? "Long" : "Short") + " building · " + str.tostring(lead) + " of " + str.tostring(scoreThreshold) : "No confluence yet"
+    color regimeCol = regime == "TREND_UP" ? C_BULL : regime == "TREND_DOWN" ? C_BEAR : regime == "HIGH_VOLATILITY" ? C_WARN : P_VAL
+
+    int r = 0
+    f_cell(0, r, "GPT-6.3 ASTRA", C_CYAN, P_BG, size.tiny, text.align_left)
+    f_cell(1, r, syminfo.ticker + "  ·  " + timeframe.period, P_KEY, P_BG, size.tiny, text.align_right)
+    r += 1
+    f_wide(r, hero, heroTc, heroBg, HERO_SIZE)
+    r += 1
+    f_wide(r, sub, P_KEY, P_BG, PANEL_SIZE)
+    r += 1
+    f_row(r, "Regime", f_title(regime), regimeCol)
+    r += 1
+    f_row(r, "Long / Short", str.tostring(longScore) + "  /  " + str.tostring(shortScore), longScore > shortScore ? C_BULL : shortScore > longScore ? C_BEAR : P_VAL)
+    r += 1
+    f_row(r, "Confluence", str.tostring(aligned) + " of 5 aligned", aligned >= 4 ? C_BULL : aligned >= 3 ? C_WARN : P_KEY)
+    r += 1
+    if flPanel
+        bool flUsable = flChart and timeframe.isminutes and timeframe.multiplier == 15
+        bool flDefault = scoreThreshold == 70 and stopAtr == 1.5 and t2R == 3 and blockHighVol and htfTf == "240" and htfEmaLen == 50 and emaFastLen == 20 and emaMidLen == 50 and emaSlowLen == 200 and slopeLen == 5 and rsiLen == 14 and rsiOB == 75 and rsiOS == 25 and adxLen == 14 and adxTrend == 20 and volLen == 20 and atrLen == 14 and atrPctLen == 100 and highVolPct == 90 and swingLen == 5
+        string flHeld = flCounts("6/15 → 2/15", "표본 없음", "0/4 → 0/1")
+        string flNew = flCounts("1/10 → 2/10", "표본 없음", "1/5 → 3/3")
+        string flReason = not flUsable ? "SOXS 표준 15분봉 필요" : flCode == 0 ? flState : not flDefault ? "사용자 설정 · 통계 제외" : not flStudy ? flState : ""
+        string flDetail = FL_SAMPLE + "\n3분기 → 4분기 순서입니다. 미국 동부 09:25 SOXS 매수 보유분과 그 뒤 신규 매수를 나눠 09:30~10:00 손절을 셌습니다. SHORT에는 적용하지 않습니다."
+        f_cell(0, r, "SOXL · " + flTime, color.white, flUsable ? flBg : #475569, PANEL_SIZE, text.align_left)
+        f_cell(1, r, flReason != "" ? flReason : flName + " · 매수 3→4분기", color.white, flUsable ? flBg : #475569, PANEL_SIZE, text.align_right)
+        table.cell_set_tooltip(panel, 0, r, flTip)
+        table.cell_set_tooltip(panel, 1, r, flTip)
+        r += 1
+        if flUsable
+            f_row(r, "데이 / 프리", flPct(flDay) + "  /  " + flPreText, P_VAL)
+            r += 1
+            if flReason == ""
+                f_row(r, "보유 장초 손절", flHeld, P_VAL)
+                table.cell_set_tooltip(panel, 0, r, flDetail)
+                table.cell_set_tooltip(panel, 1, r, flDetail)
+                r += 1
+                f_row(r, "신규 장초 손절", flNew, flCode == 3 ? #FF9B92 : P_VAL)
+                table.cell_set_tooltip(panel, 0, r, flDetail)
+                table.cell_set_tooltip(panel, 1, r, flDetail)
+                r += 1
+
+    if tSide != 0
+        float riskU = tSide == 1 ? tEntry - tStop : tStop - tEntry
+        float rNow = riskU > 0 ? (tSide == 1 ? close - tEntry : tEntry - close) / riskU : na
+        f_row(r, "Entry", f_num(tEntry, fp), P_VAL)
+        r += 1
+        f_row(r, "Stop", f_num(tStop, fp), C_BEAR)
+        r += 1
+        f_row(r, "Targets", f_num(tT1, fp) + "  /  " + f_num(tT2, fp), C_BULL)
+        r += 1
+        f_row(r, "Open P&L", na(rNow) ? "n/a" : (rNow >= 0 ? "+" : "") + str.tostring(rNow, "0.00") + "R", na(rNow) ? P_KEY : rNow >= 0 ? C_BULL : C_BEAR)
+        r += 1
+    else if tSideStr != "NONE"
+        f_row(r, "Last trade", f_title(tSideStr) + " · " + f_title(tStatus), P_KEY)
+        r += 1
+
+    if full
+        string ctx = "HTF " + (htfBiasStr == "N/A" ? "n/a" : str.lower(htfBiasStr)) + "  ·  RSI " + f_num(rsiV, "0") + "  ·  ADX " + f_num(adxV, "0")
+        f_row(r, "Context", ctx, P_VAL)
+        r += 1
+        f_row(r, "Candle", f_title(cPattern == "NONE" ? cDir : cPattern), cDir == "bull" ? C_BULL : cDir == "bear" ? C_BEAR : P_VAL)
+        r += 1
+        f_row(r, "Structure", f_title(structBias) + (structEvent == "NONE" ? "" : " · " + f_title(structEvent)), structBias == "BULLISH" ? C_BULL : structBias == "BEARISH" ? C_BEAR : P_VAL)
+// Alert payload is built after the bar closes.
+</script>
 <script>
 "use strict";
 const notes = {
+  astra: [
+    "아스트라 SOXS", "SOXS 15분봉에서 매수 쪽의 장초 손절 건수를 보유분과 신규로 나눠 표시합니다.",
+    "기본 70점, 1.5 ATR 손절, 4.5 ATR 목표를 기준으로 한 과거 관측입니다. 화면의 LONG과 SHORT 판정은 원본과 같습니다.",
+    "개장 전 신호등은 Astra Readout의 Full과 Compact 모두에 표시됩니다. 09:25 보유와 그 뒤 신규를 따로 읽으세요.",
+    "3분기 → 4분기 순서로 표시합니다. 4분기는 12월 11일까지입니다. 표본이 적고 SHORT 쪽에는 적용되지 않습니다."
+  ],
   r1: [
     "R1 SOXS", "다른 네 지표 중 어떤 지표가 R1보다 먼저 매수해 아직 보유 중인지 매수 라벨에 표시합니다.",
-    "선행 보유는 ‘표시만’입니다. 1분 차트에서도 SOXL 40분 음봉과 SOXS 5분 가격을 사용합니다.",
+    "신호등은 09:25 보유분의 장초 30분 손절을 셉니다. 1분 차트에서도 SOXL 40분 음봉과 SOXS 5분 가격을 사용합니다.",
     "‘비교’의 ‘선행 보유’에서 ‘선행 보유만’ 또는 ‘한국 시간 내 선행만’을 고를 수 있습니다. 긴 이력은 40분봉에서도 볼 수 있습니다.",
     "R1은 네 지표의 v2 기본값을 내부에서 계산합니다. ‘쉬었다 간다’의 선행 보유 표시는 v3와 다를 수 있습니다. 라벨에 마우스를 올리면 선행 매수 시각이 나옵니다."
   ],
@@ -2704,13 +3678,13 @@ const notes = {
     "SOXS 오늘도 간다", "전일 정규장 종가가 최근 5일 종가 평균보다 높은 날, 정규장 시가에 사서 그날 종가에 팝니다.",
     "손절·목표가 없습니다. 표의 ‘지금’ 줄에 전일 종가와 5일 평균의 차이가 나오고, 정규장 중에는 현재가로 계산한 오늘 판정 참고값이 나옵니다.",
     "‘비교’에서 ‘한국 23:55 보유 알림’과 ‘비교용 시가 기록 알림’을 따로 켤 수 있습니다. 종가와 다음 한국 시간 첫 시가의 비교 누적은 데이터 창에 있습니다.",
-    "비교에는 야간 또는 연장 세션의 분봉이 필요합니다. 일봉에서는 기본 거래만 보입니다. 비교용 시가는 당시 호가나 실제 매도가와 다를 수 있습니다."
+    "신호등의 종가 손실은 매수일 09:31 시가 대비 종가가 낮은 건수입니다. 일봉에서는 기본 거래만 봅니다."
   ],
   gap: [
     "프리장에 속지마 SOXS 가자", "SOXL의 프리장 갭을 확인한 시각과 SOXS 매수 시각을 나눠 보여 줍니다.",
     "갭 기준은 +3%입니다. 미국 동부 09:00에 예고하고 09:01에 매수를 기록합니다. 09:44에 매도를 예고하고 09:45에 기록합니다.",
     "‘예고 시각 표시’와 ‘청산 1분 전 예고’를 개별 설정할 수 있습니다. 한국 시각은 서머타임에 맞춰 표시됩니다.",
-    "필요한 봉이 빠지면 예고 후에도 취소될 수 있습니다. 예정한 매도 봉이 없을 때는 대체한 가격을 구분합니다."
+    "신호등은 09:26 시가부터 09:45 매도까지의 손실을 셉니다. 필요한 봉이 빠지면 예고 후에도 취소될 수 있습니다. 예정한 매도 봉이 없을 때는 대체한 가격을 구분합니다."
   ],
   low: [
     "SOXS 안죽었다", "정규장 첫 120분 안의 저점보다 +7% 높은 1분 종가가 나오면 다음 1분봉 시가에 매수합니다.",
@@ -2727,7 +3701,7 @@ function show(button) {
   buttons.forEach(el => el.setAttribute("aria-pressed", String(el === button)));
   const key = button.dataset.key;
   const source = get("source-" + key).textContent;
-  get("subtitle").textContent = "지표 " + button.querySelector("b").textContent + " / 05 · " + (key === "b50" ? "v3" : "v2");
+  get("subtitle").textContent = "지표 " + button.querySelector("b").textContent + " / 06 · " + (key === "astra" ? "15분" : key === "low" ? "v2" : "v3");
   get("ladder").hidden = key !== "b50";
   ["heading", "lead", "normal", "option", "caution"].forEach((id, i) => get(id).textContent = notes[key][i]);
   get("filename").textContent = button.dataset.file;
@@ -2770,7 +3744,7 @@ get("copy").addEventListener("click", async () => {
   get("feedback").textContent = ok ? notes[target.dataset.key][0] + " 코드를 복사했습니다." : "전체 코드를 선택했습니다. Ctrl+C 또는 ⌘C로 복사하세요.";
 });
 get("save").addEventListener("click", () => {
-  const file = active.dataset.key === "b50" ? active.dataset.file : active.dataset.file.replace(/\.pine$/, "_v2.pine");
+  const file = active.dataset.file;
   const url = URL.createObjectURL(new Blob([get("code").value], {type:"text/plain;charset=utf-8"}));
   const link = document.createElement("a");
   link.download = file;
