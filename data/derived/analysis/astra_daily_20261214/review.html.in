@@ -78,7 +78,7 @@ let windowKey='Q4',chosen=new Set(['base','v3','vd','dB']),tab='summary';
 function switchTab(id){
  tab=id;document.querySelectorAll('.area').forEach(el=>el.hidden=el.id!==id);
  document.querySelectorAll('#tabs button').forEach(el=>{el.classList.toggle('active',el.dataset.id===id);el.setAttribute('aria-pressed',String(el.dataset.id===id))});
- if(id==='summary') show();if(id==='review'){drawCard();afterStop()}
+ if(id==='summary') show();if(id==='review'){drawCard();afterStop()}if(id==='days') drawSession();
 }
 const selectedTab=()=>['summary','review','days','tests'].includes(location.hash.slice(1).replace(/^tab-/,''))?location.hash.slice(1).replace(/^tab-/,''):'summary';
 document.querySelectorAll('#tabs button').forEach(el=>el.onclick=()=>{if(tab!==el.dataset.id){switchTab(el.dataset.id);location.hash='tab-'+el.dataset.id}});
@@ -191,6 +191,8 @@ function afterStop(){
  g+=txt(margin,h-6,'진입')+txt(w-12,h-6,x.duration+'분 뒤','end');
  el.innerHTML=svg(w,h,g,'원래 손절과 대안 청산 전까지의 실제 분봉 종가 변화');
  $('pathInfo').innerHTML='<b>'+x.start+' 진입 · $'+x.paid.toFixed(3)+'</b><br>원본 '+val(x.actual)+' · 손절 3 ATR '+val(x.wide)+' · 손절 해제 '+val(x.off)+' ('+reasons[x.off_why]+', '+x.off_end+')<br>'+(x.recovered?'손절 뒤 처음 본전에 닿은 시각은 '+x.first_recovery+'입니다.':'대체 청산까지 본전을 회복하지 못했습니다.')+' 손절 다음 분부터 대체 청산 구간의 분봉 저가는 진입가 대비 '+fmt(x.trough)+'였습니다.';
+ const status={ready:(x.first_eligible||'')+' 경보 때 대화 모델은 '+(titles[codes.indexOf(x.choice)]||'')+'를 선택했습니다. 같은 진입에 적용한 결과는 '+val(x.same_entry)+'입니다.',late:'경보 후 1분을 기다리고 적용할 때 이미 변경할 수 없었습니다.',used:(x.previous_warning||'')+'에 그날 한 번의 판단을 이미 썼습니다. 이 거래의 조건 충족은 '+(x.first_eligible||'')+'이었습니다.',hours:'주문 가능한 시간 밖에서만 경보 조건을 충족했습니다.',no_close:'원래 손절 전까지 1분 종가로 경보 조건을 충족하지 않았습니다.'};
+ $('pathInfo').innerHTML+='<div class="note"><b>하루 첫 경보</b> · '+status[x.status]+(x.in_account?'':' 실제로 이 방식의 모의 계좌는 앞선 거래 때문에 이 진입을 건너뛰었습니다.')+'</div>';
 }
 $('stopPick').onchange=afterStop;
 function stopTable(){
@@ -198,7 +200,10 @@ function stopTable(){
  const list=db.stops.filter(x=>(per==='H2'||x.period===per)&&filter[k](x)).reverse();
  const ok=list.filter(x=>x.off>x.actual).length,help=list.filter(x=>x.off<x.actual).length;
  $('stopInfo').textContent=list.length+'건 중 계속 보유가 유리했던 경우 '+ok+'건, 원래 손절이 유리했던 경우 '+help+'건입니다. ‘본전 회복’은 손절 다음 분부터 대체 청산까지 고가가 진입가 이상이었던 경우입니다.';
- $('stopRows').innerHTML=table(['진입 시각','손절 시각','원본','3 ATR','손절 해제','대체 청산','본전 회복','4시간 뒤'],list.map(x=>['<button style="padding:2px 7px;font-size:13px" data-deal="'+x.start+'">'+x.start.slice(5)+'</button>',x.finish.slice(5),val(x.actual),val(x.wide),val(x.off),reasons[x.off_why],x.recovered?'예':'아니요',val(x.after240)]));
+ const ready=list.filter(x=>x.status==='ready'),wid=ready.filter(x=>x.choice==='WIDEN').length,profit=ready.filter(x=>x.same_entry>0).length;
+ $('stopInfo').innerHTML+='<br>하루 첫 경보에서 대응이 가능했던 거래 <b>'+ready.length+'건</b> 중 대화 모델이 폭을 넓힌 경우는 '+wid+'건입니다. 동일한 진입에서 최종 이익으로 바뀐 거래는 '+profit+'건입니다.';
+ const why={late:'변경 지연',used:'앞선 경보',hours:'시간 밖',no_close:'경보 없음'};
+ $('stopRows').innerHTML=table(['진입 시각','손절 시각','원본','3 ATR','손절 해제','대화 판단','적용 시 손익','대체 청산','본전 회복','4시간 뒤'],list.map(x=>['<button style="padding:2px 7px;font-size:13px" data-deal="'+x.start+'">'+x.start.slice(5)+'</button>',x.finish.slice(5),val(x.actual),val(x.wide),val(x.off),why[x.status]||titles[codes.indexOf(x.choice)],x.status==='ready'?val(x.same_entry):'—',reasons[x.off_why],x.recovered?'예':'아니요',val(x.after240)]));
  const sel=$('stopPick');sel.innerHTML=list.map(x=>'<option value="'+x.start+'">'+x.start+' 진입</option>').join('');
  const focus=list.find(x=>x.start==='2026-11-23 21:16');
  if(focus)sel.value=focus.start;
@@ -220,21 +225,70 @@ function dayTable(){
  $('dayRows').innerHTML=table(['진입 가능 시각','예측','상승 전망치','실제 개장까지','결과','매수 가정가','개장 시가','종가까지 참고'],rows.map(x=>{const p=x[key],t=decision(p);return [x.start,t,viewForecast(key,p),val(x.ret),t==='대기'?'—':(p>=55&&x.ret>0||p<=45&&x.ret<0)?'적중':'빗나감',x.paid.toFixed(3),x.sold.toFixed(3),val(x.rth)]}));
 }
 $('dayPeriod').onchange=$('dayModel').onchange=dayTable;
+let sessionChoice=0;
+function drawSession(){
+ const node=$('oneDayChart'),z=db.session_views[sessionChoice];if(!node||!z)return;
+ const w=Math.max(280,node.clientWidth),h=w<500?217:246,pad=47,xmax=z.points.at(-1)[0],right=w-10;
+ const vals=[...z.points.map(p=>p[1]),...z.marks.map(p=>p[1]),...z.levels],lo=Math.min(...vals),hi=Math.max(...vals),dy=Math.max(hi-lo,0.01);
+ const X=t=>pad+(right-pad)*t/xmax,Y=p=>h-35-((p-lo)/dy+.05)*(h-72)/1.1;
+ const time=t=>{const i=(z.clock+t)%1440;return String(Math.floor(i/60)).padStart(2,'0')+':'+String(i%60).padStart(2,'0')};
+ let path='';
+ for(let i=0;i<=4;i++){
+  let p=lo+dy*i/4;path+=line(pad,Y(p),right,Y(p))+txt(pad-7,Y(p)+4,p.toFixed(2),'end',undefined,11);
+ }
+ const n=w<560?3:6;
+ for(let i=0;i<=n;i++){
+  const t=Math.round(xmax*i/n);path+=txt(X(t),h-8,time(t),i===n?'end':'middle',undefined,11);
+ }
+ const hues=['#186d63','#b23b49','#ad6b04'],levelNames=['진입','원래 손절','좁은 손절'];
+ z.levels.forEach((p,i)=>{path+=line(pad,Y(p),right,Y(p),hues[i],true)});
+ path+=curve(z.points.map(([t,p])=>[X(t),Y(p)]),'#165a89',1.8);
+ z.marks.forEach(([t,p,name],i)=>{
+  const y=i===1&&w<540?31:15;
+  path+=line(X(t),y+5,X(t),h-31,'#7a959a',true)+txt(X(t),y,name,i===2?'end':'middle','#274452',12)+'<circle cx="'+X(t)+'" cy="'+Y(p)+'" r="3.5" fill="#b64b14"/>';
+ });
+ node.innerHTML=svg(w,h,path+'<line id="sessionCursor" y1="24" y2="'+(h-32)+'" stroke="#375367" opacity="0"/>','한국 시각별 SOXS 1분 종가와 기준 가격')+'<div id="sessionTip" class="tip" hidden></div>';
+ $('sessionKeys').innerHTML=z.marks.map(([t,p,n])=>'<span>'+n+' '+time(t)+' · '+p+'달러</span>').join('')+z.levels.map((p,i)=>'<span style="color:'+hues[i]+'">'+levelNames[i]+' '+p.toFixed(3)+'달러</span>').join('');
+ $('sessionNote').textContent=['선은 첫 시가와 이후 1분 종가, 점은 각 시각의 첫 가격입니다. SOXS 개장까지의 상승률과 첫 진입 뒤 수익률은 서로 다른 구간입니다.','분봉 저가가 손절선에 닿으면 1분 종가가 그 위에 있어도 손절될 수 있습니다. 09시 25분에 좁은 손절이 발동했습니다.','11시 이후의 첫 시가와 1분 종가입니다. 같은 분에 발생한 고가·저가와 최종 체결가는 아래 표에서 구분했습니다.'][sessionChoice];
+ node.onpointerleave=()=>{$('sessionTip').hidden=true;$('sessionCursor').setAttribute('opacity','0')};
+ node.onpointermove=ev=>{
+  const t=Math.round((ev.clientX-node.getBoundingClientRect().left-pad)*xmax/(right-pad));
+  const [k,p]=z.points.reduce((a,b)=>Math.abs(a[0]-t)<=Math.abs(b[0]-t)?a:b);
+  const tip=$('sessionTip');tip.innerHTML=time(k)+(k===0?' 시가':' 종가')+'<br>'+p.toFixed(3)+'달러';
+  tip.hidden=false;tip.style.top='18px';tip.style.left=Math.max(0,Math.min(w-tip.offsetWidth,X(k)>w/2?X(k)-tip.offsetWidth-8:X(k)+8))+'px';
+  const tick=$('sessionCursor');tick.setAttribute('opacity','1');['x1','x2'].forEach(v=>tick.setAttribute(v,X(k)));
+ };
+ $('sessionTabs').querySelectorAll('button').forEach((b,i)=>{b.classList.toggle('active',i===sessionChoice);b.setAttribute('aria-pressed',String(i===sessionChoice))});
+}
 if(db.extra){
  const t=db.extra.filter(x=>x.prospective&&x.end_et.endsWith('09:30')&&Object.keys(labels).includes(x.model));
  $('extra').hidden=false;$('extra').innerHTML='<h2>12월 14일 별도 확인</h2><p class="sub">한국시간 14시까지의 정보로 판단한 뒤 16시 31분에 평가 기준을 고정했습니다. 17시 가격은 '+t[0].paid.toFixed(3)+'달러, 23시 30분 가격은 '+t[0].sold.toFixed(3)+'달러였습니다. 아래 과거 표에 합치지 않은 하루입니다.</p><div class="scroll">'+table(['방법','예상','상승 전망치','실제 등락','결과'],t.map(x=>[labels[x.model],decision(x.up),viewForecast(x.model,x.up),val(x.actual),x.correct===null?(x.decision===0?'대기':'보합'):x.correct?'적중':'빗나감']))+'</div>';
+ if(db.session_views.length){
+  $('extra').innerHTML+='<div class="row rest"><h3>예측할 때와 진입할 때의 가격</h3><div id="sessionTabs" class="switch">'+db.session_views.map(x=>'<button>'+x.label+'</button>').join('')+'</div></div><div class="chart rest" id="oneDayChart"></div><div class="flex small" id="sessionKeys"></div><div class="hint" id="sessionNote"></div>';
+ }
  if(db.overview){
-  const refs={base:'원본',wide:'3 ATR 고정',fixed:'3분기 1위',rolling:'12월 선발',day20:'최근 20일 선택',day40:'최근 40일 선택',day60:'최근 60일 선택',chat_review:'대화 모델 · 진입과 청산',chat_stop:'대화 모델 · 손절만 조절',gemma_stop:'Gemma · 손절만 조절',logit_stop:'회귀 · 손절만 조절'};
+  const refs={base:'원본',wide:'3 ATR 고정',fixed:'3분기 1위',rolling:'12월 선발',day20:'최근 20일 선택',day40:'최근 40일 선택',day60:'최근 60일 선택',chat_review:'대화 모델 · 진입과 청산',chat_stop:'대화 모델 · 손절만 조절',gemma_stop:'Gemma · 손절만 조절',logit_stop:'회귀 · 손절만 조절',score_stop:'점수 우세 · 손절만 조절'};
   const paths=db.overview.filter(row=>refs[row.rule]);
-  $('extra').innerHTML+='<h3>처음부터 현금으로 시작한 별도 하루</h3><p class="hint">한국 12월 14일 17시부터 15일 10시까지입니다. 전날 포지션은 없고 새로 뜬 신호만 받았습니다. 미청산 거래는 마지막 가격으로 평가했습니다.</p><div class="scroll">'+table(['규칙','진입','미청산','평가 수익률','낙폭'],paths.map(x=>[refs[x.rule],x.n,x.pending,val(x.cum),fmt(x.mdd)]))+'</div>';
+  $('extra').innerHTML+='<h3>처음부터 현금으로 시작한 별도 하루</h3><p class="hint">한국 12월 14일 17시부터 15일 10시까지입니다. 전날 포지션은 없고 새로 뜬 신호만 받았습니다. 미청산 거래는 마지막 가격으로 평가했습니다. 지표의 첫 진입은 한국시간 15일 09시 16분이므로 개장 전 상승과는 다른 구간입니다.</p><div class="scroll">'+table(['규칙','진입','미청산','평가 수익률','낙폭'],paths.map(x=>[refs[x.rule],x.n,x.pending,val(x.cum),fmt(x.mdd)]))+'</div>';
   if(db.pairings.length){
    const result=(r,k)=>val(r)+' · '+reasons[k];
-   $('extra').innerHTML+='<h3>같은 진입에서 손절만 달랐다면</h3><div class="scroll">'+table(['진입','가정가','원본 1.5 ATR','0.75 ATR','3 ATR','해제','원본 손절 후 본전 회복'],db.pairings.map(x=>[x.start,x.paid.toFixed(3)+'달러',result(x.actual,x.why),result(x.tight,x.tight_why),result(x.wide,x.wide_why),result(x.off,x.off_why),x.why==='stop'?(x.first_recovery||'관찰 중 미회복'):'해당 없음']))+'</div><div class="fine">평가는 15일 오전 10시의 미청산 손익입니다. 진입을 고정한 비교이므로 행별 결과를 이어 곱할 수 없습니다.</div>';
+   $('extra').innerHTML+='<h3>같은 진입에서 손절만 달랐다면</h3><div class="scroll">'+table(['진입','가정가','원본 1.5 ATR','0.75 ATR','3 ATR','해제','원본 손절 후 본전 회복'],db.pairings.map(x=>[x.start,x.paid.toFixed(3)+'달러',result(x.actual,x.why),result(x.tight,x.tight_why),result(x.wide,x.wide_why),result(x.off,x.off_why),x.why==='stop'?(x.first_recovery||'관찰 중 미회복'):'해당 없음']))+'</div><div class="fine">평가는 15일 오전 10시의 미청산 손익입니다. 점수 우세 계좌는 첫 손절 후 09시 46분에 다시 들어갔습니다. 위 표에는 두 진입이, 여기에는 첫 진입 한 건만 들어 있습니다.</div>';
   }else{$('extra').innerHTML+='<p class="note">원본에 새 진입이 없어 손절을 비교할 거래도 없었습니다.</p>'}
  }
+ if(db.carry?.done){
+  const x=db.carry, act={EXIT:'다음 시가 종료',KEEP:'원본 유지',WIDEN:'3 ATR로 확대'};
+  const names={early:'다음 시가 종료',base:'원본 1.5 ATR',wide:'3 ATR',off:'손절 해제',tight:'먼저 끝난 0.75 ATR'};
+  const rows=Object.entries(names).map(([k,n])=>{
+   const z=x.variants[k],q=db.carry_quotes.find(r=>r.rule===k&&r.mode===(k==='early'?'first_bid':'confirmed'));
+   return [n,(z.when||x.when).slice(5),k==='early'?'시가':reasons[z.reason],z.price.toFixed(3),val(z.ret),q?val(q.ret)+(q.reason==='open'?' · 평가':''):'—'];
+  });
+  const edge=fmt(x.edge_vs_open).replace('%','%p');
+  $('extra').innerHTML+='<h3>그 한 건을 계속 관찰했을 때</h3><p class="hint">15일 오전 10시까지의 정보로 10시 18분에 다시 한 번 판단을 저장했습니다. 대화 모델은 '+act[x.chat]+', Gemma는 '+act[x.gemma]+'를 선택했습니다. 11시부터 검산했으며 첫날 평가액은 바꾸지 않았습니다.</p><div class="note">원본과 다음 시가 종료의 손익 차이 <strong>'+edge+'</strong> · 본전 첫 도달 '+(x.first_touch?x.first_touch.slice(5):'없음')+' · 본전 이상인 첫 1분 종가 '+(x.first_close?x.first_close.slice(5):'없음')+'</div><div class="scroll">'+table(['첫 진입 한 건','한국 시각','결과','단가(달러)','분봉 손익','호가 손익'],rows)+'</div><div class="fine">시각은 1분봉 기준이며 원본 보유 중의 본전 회복만 셌습니다. 분봉 진입은 '+x.paid.toFixed(2)+'달러입니다. 호가는 진입 때 첫 매도호가와 청산 때 매수호가를 반영한 별도 모의 결과입니다. 미청산은 '+x.when.slice(5)+' 시점에 평가했습니다.</div>';
+ }
 }
+if($('sessionTabs'))$('sessionTabs').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{sessionChoice=i;drawSession()});
 const categories={weight:'① 다섯 항목 배점',threshold:'② 돌파 기준점',atr:'③ 손절과 목표',overlap:'④ 기존 지표와 동시성',candle:'⑤ 저항·캔들',joint:'여러 요소의 조합',all:'전체 중복 제거'};
 $('pool').innerHTML=table(['변경한 항목','설정 수','선발 때 3분기','고정 4분기','매월 4분기','사후 최고','원본 초과 수'],db.groups.filter(x=>x.group in categories).map(x=>[categories[x.group],x.configs.toLocaleString(),val(x.fixed_train),val(x.fixed),val(db.moving[x.group]),val(x.best),x.above]));
-let resize;window.addEventListener('resize',()=>{clearTimeout(resize);resize=setTimeout(()=>{if(tab==='summary')show();if(tab==='review'){drawCard();afterStop()}},110)});
+let resize;window.addEventListener('resize',()=>{clearTimeout(resize);resize=setTimeout(()=>{if(tab==='summary')show();if(tab==='review'){drawCard();afterStop()}if(tab==='days')drawSession()},110)});
 stress();stopTable();dayTable();switchTab(selectedTab());
 </script></body></html>

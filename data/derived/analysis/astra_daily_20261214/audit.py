@@ -413,7 +413,14 @@ def verify_day():
     np.testing.assert_allclose(
         original.ret.to_numpy(float), matched.actual.to_numpy(float), atol=1e-10
     )
-    save(matched, "extra_pairs.csv")
+    if (HERE / "carry_manifest.json").is_file():
+        # Do not overwrite evidence used to make the later, time-stamped call.
+        assert (
+            matched.to_csv(index=False, lineterminator="\n", float_format="%.13g").encode()
+            == (HERE / "extra_pairs.csv").read_bytes()
+        )
+    else:
+        save(matched, "extra_pairs.csv")
     return {
         "graded": "complete",
         "eligible": eligible,
@@ -425,6 +432,121 @@ def verify_day():
     }
 
 
+def warning_reach(e, pairs):
+    """Attribute the existing choices to each entry without altering any choice or fitting a rule."""
+    m = e.m
+    decisions = read("warning_outcomes.csv").query("delay == 1").set_index("plan")
+    live = read("warning_ledger.csv").query("book == 'chat_1'").set_index("plan")
+    seen, cases = {}, []
+    event = {s.t: s for s in e.candidates(BASE)}
+    assert decisions.index.is_unique and live.index.is_unique
+    for x in pairs.sort_values("entry").itertuples():
+        v = event[x.plan]
+        span = slice(v.i + 1, m.ends.searchsorted(min(x.exit, END)))
+        hit = m.c[span] <= x.paid - 0.75 * v.risk
+        eligible = m.ends[span][hit & tradable(m.ends[span])]
+        status = "hours" if hit.any() else "no_close"
+        prev = cut = choice = ""
+        ret = x.actual
+        if len(eligible):
+            t = int(eligible[0])
+            cut = kst(t)
+            day = (t + 540 * MIN) // DAY
+            if day in seen:
+                prev = seen[day]
+                status = "used"
+            else:
+                seen[day] = cut
+                row = decisions.loc[x.plan]
+                assert row.cutoff == t and abs(row.original - x.actual) < 1e-9
+                status = "ready" if row.ready else "late"
+                if row.ready:
+                    choice, ret = row.chat, row.chat_value
+                    same = dict(KEEP=x.actual, EXIT=row.early, WIDEN=x.wide)
+                    assert abs(same[choice] - ret) < 1e-9
+        assert (x.plan in decisions.index) == (status in ("ready", "late"))
+        kind = x.why
+        if kind == "stop":
+            kind = "would_win" if x.off > 0 else "saved" if x.off < x.actual else "smaller"
+        taken = x.plan in live.index
+        if taken:
+            assert abs(live.loc[x.plan].ret - ret) < 1e-9
+        cases.append(
+            dict(
+                plan=x.plan,
+                entry=x.entry,
+                start=x.start,
+                original=x.actual,
+                why=x.why,
+                off=x.off,
+                outcome=kind,
+                first_eligible=cut,
+                previous_warning=prev,
+                status=status,
+                choice=choice,
+                wide=x.wide,
+                same_entry=ret,
+                in_account=taken,
+            )
+        )
+    assert len(seen) == len(decisions) == 65
+    rows = pd.DataFrame(cases)
+    result = {}
+    for key in ("Q3", "Q4", "M12", "H2"):
+        lo, hi = WIN[key]
+        frame = rows[rows.entry.between(lo, hi, inclusive="left") & (rows.why == "stop")]
+        result[key] = {}
+        for name in ("would_win", "smaller", "saved"):
+            group = frame[frame.outcome == name]
+            ready = group[group.status == "ready"]
+            summary = {
+                k: int((group.status == k).sum())
+                for k in ("used", "no_close", "hours", "late", "ready")
+            }
+            assert sum(summary.values()) == len(group)
+            result[key][name] = dict(
+                n=len(group),
+                **summary,
+                **{k: int((ready.choice == k).sum()) for k in ("EXIT", "KEEP", "WIDEN")},
+                profits=int((ready.same_entry > 0).sum()),
+                if_wide=int((ready.wide > 0).sum()),
+                better=int((ready.same_entry > ready.original + 1e-9).sum()),
+                worse=int((ready.same_entry < ready.original - 1e-9).sum()),
+                in_account=int(ready.in_account.sum()),
+            )
+    save(rows, "warning_reach.csv")
+    return result
+
+
+def verify_resume(e):
+    """Compare resuming the same entry against the original uncut ledger, without fitting."""
+    from carry import grade
+    from stops import pair
+
+    m = e.m
+    events = {v.t: v for v in e.candidates(BASE)}
+    expected = read("stop_decisions.csv").set_index("plan")
+    checked = 0
+    for x in e.simulate(BASE):
+        i = m.t.searchsorted(x.entry + 44 * MIN)
+        if i == m.n or m.t[i] >= min(x.exit, END) or m.t[i] - x.entry > 60 * MIN:
+            continue
+        v = events[x.plan]
+        before = {}
+        for name, width in STOPS.items():
+            early = pair(e, v, width)
+            if early.exit <= m.t[i]:
+                before[name] = early.ret(m)
+        result = grade(m, m.t[i], END, x, v, before)
+        row = expected.loc[x.plan]
+        for k in STOPS:
+            value = row.actual if k == "base" else row[k]
+            assert abs(result["variants"][k]["ret"] - value) < 1e-9
+        checked += 1
+    assert checked == 118
+    return dict(positions=checked, variants=checked * len(STOPS))
+
+
 def run(complete):
     rec = {"inputs": locks()}
     snap = snapshots()
@@ -434,6 +556,7 @@ def run(complete):
     pairs, signals = contrast(e, WIN["H2"][0])
     assert len(pairs) == 158 and signals == 309
     rec["market"]["single_entry_variants"] = len(pairs) * len(STOPS)
+    rec["warning_reach"] = warning_reach(e, pairs)
     rec["timing"] = check_calls(e, snap)
     rec["drop_one"] = day_sensitivity()
     if (HERE / "bid_manifest.json").exists():
@@ -447,6 +570,17 @@ def run(complete):
     )
     assert not ((warning.cutoff + 540 * MIN) // DAY).duplicated().any()
     rec["extra"] = verify_day()
+    if (HERE / "carry_manifest.json").is_file():
+        from carry import verify_results
+        from case_quotes import check as quote_check
+
+        rec["carry"] = verify_results()
+        if complete:
+            rec["carry"]["historical_replay"] = verify_resume(e)
+        for label in ("start", "end"):
+            if (HERE / f"case_{label}_manifest.json").is_file():
+                _, count, obs = quote_check(label)
+                rec["carry"]["quotes_" + label] = {"minutes": count, "observations": obs}
     if complete:
         rec["prefix"] = prefixes(m, snap, warning)
         write_json(rec, "checks.json")

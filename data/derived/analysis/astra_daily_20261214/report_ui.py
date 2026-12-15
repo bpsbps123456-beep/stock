@@ -200,6 +200,54 @@ def records(df):
     return json.loads(df.to_json(orient="records", double_precision=9))
 
 
+def session_views(carry):
+    """Show where the forecast, the actual signal and the subsequent test fall in time."""
+    if not (HERE / "extra_pairs.csv").is_file():
+        return []
+    from holdout import CUT, OPEN, CLOSE, LAST
+
+    initial = pd.concat([read("open_prices.csv"), read("finish_prices.csv")])
+    entry = read("extra_pairs.csv").iloc[0]
+    event = int(entry.entry)
+
+    def freeze(bars, start, end, label, marks, levels):
+        data = bars[(bars.t >= start) & (bars.t < end)]
+        assert int(data.t.iloc[0]) == start and len(data)
+        points = [[0, float(data.o.iloc[0])]]
+        for row in data.itertuples():
+            points.append([int((row.t + MIN - start) // MIN), float(row.c)])
+        return dict(
+            label=label,
+            points=points,
+            clock=int((start // MIN + 540) % 1440),
+            marks=[
+                [int((t - start) // MIN), float(data.loc[data.t == t, "o"].iloc[0]), name]
+                for t, name in marks
+            ],
+            levels=levels,
+        )
+
+    ref = [float(entry.paid), float(entry.paid - 1.5 * entry.atr)]
+    views = [
+        freeze(
+            initial, CUT, LAST, "하루 전체", [(OPEN, "개장"), (CLOSE, "마감"), (event, "진입")], []
+        ),
+        freeze(initial, event, LAST, "첫 진입 후 44분", [], [*ref, float(entry.tight_sold)]),
+    ]
+    if carry and carry["done"]:
+        from carry import load_data
+        from carry_lock import START
+
+        z, _ = load_data()
+        at = int(z[z.t >= START].t.iloc[0])
+        ends = [v["when"] or carry["when"] for v in carry["variants"].values()]
+        last = pd.Timestamp(max(ends), tz="Asia/Seoul").value
+        # Include the opening observation for a next-open exit, not the rest of that window.
+        end = max(at + MIN, last)
+        views.append(freeze(z, at, end, "추가 판단 후", [], ref))
+    return views
+
+
 def payload():
     lock_inputs()
     verify = locks()
@@ -209,6 +257,10 @@ def payload():
     day = read("daily_outcomes.csv")
     case = read("stop_decisions.csv")
     case = case[case.why == "stop"].copy()
+    fields = "status first_eligible previous_warning choice same_entry in_account"
+    details = read("warning_reach.csv")
+    case = case.merge(details[["plan", *fields.split()]], on="plan", validate="1:1")
+    assert len(case) == 104
     case["period"] = np.where(case.entry >= OCT, "Q4", "Q3")
     case["history"] = [sampled(e.m, r.entry, r.off_exit, r.paid, 170) for r in case.itertuples()]
     case["duration"] = (case.off_exit - case.entry) // MIN
@@ -262,6 +314,11 @@ def payload():
         line = w[row.window]["lines"][row.group]
         assert abs(line["cum"] - row.cum) < 1e-9 and abs(line["dd"] - row.mdd) < 1e-9
     added = added[added.window == "Q4"].rename(columns={"rule_id": "rule"})
+    carry = (
+        json.loads((HERE / "carry_results.json").read_bytes())
+        if (HERE / "carry_results.json").exists()
+        else None
+    )
     obj = dict(
         curves=w,
         cards=quiz(e),
@@ -271,7 +328,10 @@ def payload():
         ),
         stops=records(
             case[
-                "period start finish paid actual wide wide_end off off_why off_end recovered first_recovery after240 peak trough history duration elapsed wtime".split()
+                (
+                    "period start finish paid actual wide wide_end off off_why off_end recovered first_recovery after240 peak trough history duration elapsed wtime "
+                    + fields
+                ).split()
             ]
         ),
         costs=records(pd.concat([d[cols], avg[cols], bids[cols], added[cols], decisions[cols]])),
@@ -284,6 +344,9 @@ def payload():
         .to_dict(),
         extra=extra,
         overview=overview,
+        carry=carry,
+        session_views=session_views(carry),
+        carry_quotes=(records(read("case_end.csv")) if (HERE / "case_end.csv").exists() else []),
         pairings=(
             records(
                 read("extra_pairs.csv")[

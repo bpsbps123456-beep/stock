@@ -45,6 +45,10 @@ Invoke-AstraStudy current
 if (Test-Path -LiteralPath "$d/bid_manifest.json") { Invoke-AstraStudy bid_replay }
 if (Test-Path -LiteralPath "$d/open_manifest.json") { Invoke-AstraStudy holdout open }
 if (Test-Path -LiteralPath "$d/finish_manifest.json") { Invoke-AstraStudy holdout finish }
+if (Test-Path -LiteralPath "$d/carry_manifest.json") { Invoke-AstraStudy carry_lock }
+if (Test-Path -LiteralPath "$d/case_start_manifest.json") { Invoke-AstraStudy case_quotes start }
+if (Test-Path -LiteralPath "$d/carry_12_manifest.json") { Invoke-AstraStudy carry }
+if (Test-Path -LiteralPath "$d/case_end_manifest.json") { Invoke-AstraStudy case_quotes end }
 Invoke-AstraStudy audit --full
 Invoke-AstraStudy report_ui
 py -m unittest
@@ -58,14 +62,19 @@ py -m unittest
 | [grid](grid.csv) · [selection](selection.csv) · [forward](forward.csv) · [execution](execution.csv) | 6,126개 설정의 성과, 선발, 4분기 재생, 체결 지연 |
 | [stop_decisions](stop_decisions.csv) · [stop_execution](stop_execution.csv) | 동일 진입의 가상 결과와 각각 재진입까지 허용한 계좌 |
 | [daily_outcomes](daily_outcomes.csv) · [ai_accounts](ai_accounts.csv) · [review_open](review_open.csv) | 일별 전망과 결과, 시나리오별 계좌, 판단 시각에 실제 보유 중이던 경우 |
-| [warning_outcomes](warning_outcomes.csv) · [learn_cases](learn_cases.csv) | 경보에서 선택한 행동과 그 뒤 결과, 조치별 유불리 |
+| [warning_outcomes](warning_outcomes.csv) · [learn_cases](learn_cases.csv) · [warning_reach](warning_reach.csv) | 경보에서 선택한 행동과 그 뒤 결과, 158개 각 진입에서 처음 개입할 수 있었는지 여부 |
 | [adapt_selection](adapt_selection.csv) · [mean_lookback](mean_lookback.csv) · [lookback_timing](lookback_timing.csv) | 학습 종료 시각과 적용 시각, 동액 평균, 날짜 재배열 |
 | [stress](stress.csv) · [overlap](overlap.csv) | 체결 조건 민감도, 같은 신호와 같은 자본을 구별한 결합 |
 | [bias](bias.json) · [bias_extra](bias_extra.json) · [bias_followup](bias_followup.json) | 기간을 여덟 묶음으로 나눈 과적합 검산, 유효 시행 수와 DSR |
 | [current](current.csv) · [current_ledger](current_ledger.csv) · [current_manifest](current_manifest.json) | 12월 14일 버전인 쉬었다 간다 v3와 결합한 별도 대조 |
 | [holdout_plan](holdout_plan.json) · [extra_open](extra_open.csv) | 과거 검증과 섞지 않은 하루의 시작·종료, 계획 고정 이후의 개장 채점 |
+| [extra_day](extra_day.csv) · [extra_pairs](extra_pairs.csv) · [extra_ledger](extra_ledger.csv) | 마감 때의 실현·평가수익, 같은 진입의 가상 손절 비교, 재진입 포함 19개 계좌 |
+| [CARRY](CARRY.md) · [carry_prediction](carry_prediction.json) · [case_start](case_start.csv) | 이미 열려 있던 첫 거래의 추가 판단과 당시까지의 호가별 비교 |
 
 - `t`, `entry`, `exit`, `plan`, `cutoff`, `last_label`은 UTC 나노초다. `plan`은 신호가 알려진 시각, `entry`는 체결 가정 시각이다. 문자열 시각은 `_et`·`et` 또는 선발표의 `when`·`asof` 등을 제외하면 한국시간으로 기재했다. 일별 `up`과 모델별 예측값은 0~100점이다.
 - `H2`는 7월 1일~12월 11일, `Q3`는 7~9월, `Q4`는 10월 1일 이후, `Nov+`는 11월 이후, `recent`는 동부 11월 20일 16시 이후, `M12`는 12월이다. `cum`과 `mdd`는 1이 100%인 수익률과 최대낙폭이다. `pending`은 기간 말 열린 거래 수다.
 - 설정명은 다섯 배점, 통과 점수, 손절 배수, 목표 배수, 추가 필터 순으로 밑줄로 나뉜다. 손절 0은 해제다. `base`는 15분 70점·손절 1.5·목표 4.5, `wide`는 손절 3, `b50`은 이전 쉬었다 간다다. `small`은 손절 세 폭 중 선택, `small_b50`은 여기에 쉬었다 간다를 함께 쓰는 방식이다.
 - `lag1`은 1분 지연, `regular`는 정규장 보호, `ask_tick`은 당시 첫 매도호가와 센트 단위 경계다. `confirmed`는 같은 분 매수호가로 목표와 손절을 대조했고, `next`는 저가에 손절 신호가 나면 다음 분 첫 매수호가로 종료한다. `*_ledger.csv`의 서로 다른 계좌 사이에는 같은 진입이 겹친다. 모든 행을 한 계좌로 합하면 안 된다.
+- 추가 확인의 `carry_lock`은 10시 18분까지 고정한 판단을 검증한다. 인자 없이 실행하는 `carry`는 확정된 분봉의 연결 순서와 시각을 확인하고 같은 거래의 5개 경로만 다시 계산한다. 위 명령은 고정한 가격과 예측을 사용하며 새 모델 호출이나 새 거래를 시작하지 않는다.
+
+- `warning_reach.csv`는 검산 때 기존 원장끼리 대조해 만든다. `used`는 더 이른 거래에 하루의 첫 경보를 쓴 경우, `no_close`는 원래 거래가 끝나기 전 경보 조건을 충족한 1분 종가가 없는 경우, `hours`는 가능한 시간 밖에서만 충족한 경우, `late`는 1분 뒤 변경할 수 없었던 경우, `ready`는 실제 대응 가능이다. `same_entry`는 진입을 고정해 대화 판단을 적용한 결과이며 `in_account`는 그 판단을 적용한 계좌에서도 해당 거래에 들어갔는지를 표시한다.
