@@ -63,14 +63,56 @@ class PreopenLights(unittest.TestCase):
                     A / "soxs_early_low_hold_20261211/soxs_low_rebound.pine"):
             self.assertNotIn("flShow", read(old))
 
+    def test_astra_slot_boundaries(self):
+        source = read(CURRENT["astra"])
+        start = source.index("// ─── SOXS 동시간대 손절 시작")
+        block = source[start:source.index("// ─── SOXS 동시간대 손절 끝")]
+        self.assertIn('input.bool(true, "SOXS 15분 LONG · 동시간대 손절"', block)
+        self.assertIn('useSlotStop and syminfo.ticker == "SOXS" and chart.is_standard and '
+                      'timeframe.isminutes and timeframe.multiplier == 15 and atrLen == 14 and stopAtr == 1.5', block)
+        self.assertIn("if slotApplies and barstate.isconfirmed and not na(atrV) and close > 0", block)
+        for fn in ("hour", "minute"):
+            self.assertIn(fn + '(time_close, "America/New_York")', block)
+        self.assertIn("float slotRatio = atrV / close", block)
+        self.assertIn("for j = 0 to 19", block)
+        self.assertLess(block.index("if previousRatio <= slotRatio"), block.index("array.set(slotHistory,"))
+        self.assertIn("(slotHead + 1) % 20", block)
+        self.assertIn("slotKnown == 20 and slotBelow >= 10", block)
+        self.assertNotIn("longSig", block)
+        self.assertEqual(source.count("tLongK :="), 1)
+        self.assertEqual(source.count("tStop :="), 2)
+        self.assertIn('float baseStop = close - stopAtr * atrV\n        float riskL = tEntry - baseStop', source)
+        self.assertIn("tT1 := tEntry + t1R * riskL\n        tT2 := tEntry + t2R * riskL", source)
+        self.assertIn("기존 1.5 ATR 고정 손절", source)
+
     def test_astra_original_and_license(self):
         source = read(CURRENT["astra"])
         license_text = "\n".join(("// " + s).rstrip() for s in read(CURRENT["astra"].parent / "LICENSE.astra").splitlines())
         self.assertIn(license_text, source)
         self.assertIn('timeframe.multiplier == 15', source)
         self.assertIn('if flPanel', source)
+        # Remove only the slot stop and its labels. Keep the upstream hash immutable.
+        start = source.index("// ─── SOXS 동시간대 손절 시작")
+        end = "// ─── SOXS 동시간대 손절 끝 ───\n\n"
+        source = source[:start] + source[source.index(end) + len(end):]
+        entry = (
+            "        // 목표 두 개는 기존 손절폭으로 계산하고, 실제 손절폭은 진입 때 한 번만 정한다.\n"
+            "        float baseStop = close - stopAtr * atrV\n"
+            "        float riskL = tEntry - baseStop\n"
+            "        tLongK := slotWide ? 3.0 : stopAtr\n"
+            "        tSlotReady := slotKnown == 20\n"
+            "        tStop := close - tLongK * atrV"
+        )
+        label = (
+            '        string stopLabel = tSide == 1 and slotApplies ? "Stop · " + str.tostring(tLongK, "0.0")'
+            ' + " ATR" + (tSlotReady ? "" : " (준비 중)") : "Stop"\n'
+            '        f_row(r, stopLabel, f_num(tStop, fp), C_BEAR)'
+        )
         # 사용자 요청(2026-12-15): 원·세모 기본 숨김, 1차 익절 점선 강조. 표시만 되돌려 원본과 비교한다.
         for ours, upstream in (
+            (entry, "        tStop := close - stopAtr * atrV\n        float riskL = tEntry - tStop"),
+            (label, '        f_row(r, "Stop", f_num(tStop, fp), C_BEAR)'),
+            ('slotApplies ? "ASTRA · 동시간대" : "GPT-6.3 ASTRA"', '"GPT-6.3 ASTRA"'),
             ('input.bool(false, "Show swing points and breaks"', 'input.bool(true, "Show swing points and breaks"'),
             ("color C_T1     = #00873E\n", ""),
             ("tT1, color = C_T1, style = line.style_dashed, width = 3)",

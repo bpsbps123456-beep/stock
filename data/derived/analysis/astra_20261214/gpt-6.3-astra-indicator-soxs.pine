@@ -274,6 +274,33 @@ bool shortCond = shortScore >= scoreThreshold and shortScore[1] < scoreThreshold
 bool longSig   = longCond and not shortCond and barstate.isconfirmed
 bool shortSig  = shortCond and not longCond and barstate.isconfirmed
 
+// ─── SOXS 동시간대 손절 시작 ───
+bool useSlotStop = input.bool(true, "SOXS 15분 LONG · 동시간대 손절", group = G_RSK, display = display.none, tooltip = "SOXS 표준 15분봉, ATR 14, 기본 손절 1.5배에서 적용합니다. 진입 봉의 ATR/종가가 뉴욕 같은 마감 시각 직전 20개 중 10개 이상과 같거나 크면 손절만 3배로 넓힙니다. 표본 부족 시 1.5배입니다. 진입 후 고정하며 두 목표는 기존 기준을 씁니다.")
+bool slotApplies = useSlotStop and syminfo.ticker == "SOXS" and chart.is_standard and timeframe.isminutes and timeframe.multiplier == 15 and atrLen == 14 and stopAtr == 1.5
+// 뉴욕 시각으로 96개 구간을 분리한다. 매수 신호가 없는 봉도 비교한 뒤에 기록한다.
+var array<float> slotHistory = array.new_float(96 * 20, na)
+var array<int> slotHeads = array.new_int(96, 0)
+int slotKnown = 0
+int slotBelow = 0
+if slotApplies and barstate.isconfirmed and not na(atrV) and close > 0 and not na(time_close)
+    int slotMinute = minute(time_close, "America/New_York")
+    int slotId = hour(time_close, "America/New_York") * 4 + int(slotMinute / 15)
+    int slotBase = slotId * 20
+    float slotRatio = atrV / close
+    for j = 0 to 19
+        float previousRatio = array.get(slotHistory, slotBase + j)
+        if not na(previousRatio)
+            slotKnown += 1
+            if previousRatio <= slotRatio
+                slotBelow += 1
+    int slotHead = array.get(slotHeads, slotId)
+    array.set(slotHistory, slotBase + slotHead, slotRatio)
+    array.set(slotHeads, slotId, (slotHead + 1) % 20)
+bool slotWide = slotKnown == 20 and slotBelow >= 10
+var float tLongK = na
+var bool tSlotReady = false
+// ─── SOXS 동시간대 손절 끝 ───
+
 var int    tSide     = 0
 var string tSideStr  = "NONE"
 var string tStatus   = "NONE"
@@ -317,8 +344,12 @@ if barstate.isconfirmed
         tSide := 1
         tSideStr := "LONG"
         tEntry := close
-        tStop := close - stopAtr * atrV
-        float riskL = tEntry - tStop
+        // 목표 두 개는 기존 손절폭으로 계산하고, 실제 손절폭은 진입 때 한 번만 정한다.
+        float baseStop = close - stopAtr * atrV
+        float riskL = tEntry - baseStop
+        tLongK := slotWide ? 3.0 : stopAtr
+        tSlotReady := slotKnown == 20
+        tStop := close - tLongK * atrV
         tT1 := tEntry + t1R * riskL
         tT2 := tEntry + t2R * riskL
         tBar := bar_index
@@ -649,7 +680,7 @@ if showPanel and barstate.islast
     color regimeCol = regime == "TREND_UP" ? C_BULL : regime == "TREND_DOWN" ? C_BEAR : regime == "HIGH_VOLATILITY" ? C_WARN : P_VAL
 
     int r = 0
-    f_cell(0, r, "GPT-6.3 ASTRA", C_CYAN, P_BG, size.tiny, text.align_left)
+    f_cell(0, r, slotApplies ? "ASTRA · 동시간대" : "GPT-6.3 ASTRA", C_CYAN, P_BG, size.tiny, text.align_left)
     f_cell(1, r, syminfo.ticker + "  ·  " + timeframe.period, P_KEY, P_BG, size.tiny, text.align_right)
     r += 1
     f_wide(r, hero, heroTc, heroBg, HERO_SIZE)
@@ -668,9 +699,9 @@ if showPanel and barstate.islast
         string flHeld = flCounts("6/15 → 2/15", "표본 없음", "0/4 → 0/1")
         string flNew = flCounts("1/10 → 2/10", "표본 없음", "1/5 → 3/3")
         string flReason = not flUsable ? "SOXS 표준 15분봉 필요" : flCode == 0 ? flState : not flDefault ? "사용자 설정 · 통계 제외" : not flStudy ? flState : ""
-        string flDetail = FL_SAMPLE + "\n3분기 → 4분기 순서입니다. 미국 동부 09:25 SOXS 매수 보유분과 그 뒤 신규 매수를 나눠 09:30~10:00 손절을 셌습니다. SHORT에는 적용하지 않습니다."
+        string flDetail = FL_SAMPLE + "\n기존 1.5 ATR 고정 손절의 3분기 → 4분기 건수입니다. 미국 동부 09:25 SOXS 매수 보유분과 그 뒤 신규 매수를 나눠 09:30~10:00 손절을 셌습니다. SHORT에는 적용하지 않습니다."
         f_cell(0, r, "SOXL · " + str.format_time(flEarly, "HH:mm", FL_KR), color.white, flUsable ? flBg : #475569, PANEL_SIZE, text.align_left)
-        f_cell(1, r, flReason != "" ? flReason : flName + " · 3→4분기", color.white, flUsable ? flBg : #475569, PANEL_SIZE, text.align_right)
+        f_cell(1, r, flReason != "" ? flReason : flName + (slotApplies ? " · 기존 1.5×" : " · 3→4분기"), color.white, flUsable ? flBg : #475569, PANEL_SIZE, text.align_right)
         table.cell_set_tooltip(panel, 0, r, flTip)
         table.cell_set_tooltip(panel, 1, r, flTip)
         r += 1
@@ -692,7 +723,8 @@ if showPanel and barstate.islast
         float rNow = riskU > 0 ? (tSide == 1 ? close - tEntry : tEntry - close) / riskU : na
         f_row(r, "Entry", f_num(tEntry, fp), P_VAL)
         r += 1
-        f_row(r, "Stop", f_num(tStop, fp), C_BEAR)
+        string stopLabel = tSide == 1 and slotApplies ? "Stop · " + str.tostring(tLongK, "0.0") + " ATR" + (tSlotReady ? "" : " (준비 중)") : "Stop"
+        f_row(r, stopLabel, f_num(tStop, fp), C_BEAR)
         r += 1
         f_row(r, "Targets", f_num(tT1, fp) + "  /  " + f_num(tT2, fp), C_BULL)
         r += 1

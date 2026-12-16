@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from itertools import product
 from pathlib import Path
 import shutil
+import subprocess
 import sys
 import tempfile
 from unittest.mock import patch
@@ -21,6 +22,8 @@ from rules import Engine, BASE  # noqa: E402
 from gbrc import manifest  # noqa: E402
 
 LOCK = HERE / "inputs_manifest.json"
+# Keep the study tied to the original fixed-stop version after the live Pine changes.
+BASELINE_REV = "6d85426d533d68a0236f7d808e4edcdeb06f4e07"
 TAIL = "before_open open_prices finish_prices carry_prices_12 carry_prices_14 carry_prices_17 carry_prices_20 carry_prices_2330 carry_prices_06".split()
 LAST = pd.Timestamp("2026-12-15 20:00", tz=ET).value
 DEC = MONTHS[5]
@@ -91,6 +94,11 @@ def lock():
             dst.parent.mkdir(parents=True, exist_ok=True)
             if src.suffix == ".parquet":
                 shutil.copyfile(src, dst)
+            elif src.suffix == ".pine":
+                baseline = subprocess.check_output(
+                    ["git", "show", f"{BASELINE_REV}:{src.relative_to(ROOT).as_posix()}"], cwd=ROOT
+                )
+                dst.write_bytes(baseline.replace(b"\r\n", b"\n"))
             else:
                 dst.write_bytes(src.read_bytes().replace(b"\r\n", b"\n"))
             paths.append(dst)
