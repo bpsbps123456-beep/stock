@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>쉬었다 간다 · 고변동 손절폭 4종 비교</title>
+<style>
+*{box-sizing:border-box}body{background:#f4f7f7;color:#1c313b;font:15px/1.55 system-ui,"Malgun Gothic",sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all;margin:0}main{max-width:990px;padding:30px 22px;margin:auto}
+header,.title,.controls{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}header{font-size:13px;font-weight:650;border-bottom:1px solid #cddcde;padding-bottom:14px;color:#52646e}header b{color:#006e5e;letter-spacing:.13em}
+h1{font-size:clamp(25px,4.1vw,35px);letter-spacing:-.045em;line-height:1.35;margin:20px 0 8px}h2,h3{font-size:20px;letter-spacing:-.03em;margin:0}h2{color:#00685a;font-size:23px}p{color:#516874;margin:8px 0 16px}.controls{justify-content:flex-start;gap:10px}.controls label{display:grid;gap:4px;font-weight:600;font-size:13px}.controls label:first-child{flex:2}.controls label:last-child{flex:1}select{background:white;font:inherit;font-size:15px;color:inherit;padding:10px;border:1px solid #b7c9cd;border-radius:8px}
+section,.info{margin-top:18px;background:white;border:1px solid #d7e3e4;border-radius:13px;padding:21px 24px 6px}.title span,footer{color:#526974;font-size:13px}.title{padding:1px 0 12px}.scroll{overflow:auto}table{border-collapse:collapse;text-align:right;width:100%;white-space:nowrap;font-size:14px}th{font-size:13px;color:#586e7b;background:#f4f7f8}th,td{padding:10px 12px;border-bottom:1px solid #e2e9ea}th:first-child,td:first-child{text-align:left}td:nth-child(2){font-weight:660}tr.best{background:#e4f4ef}small{display:block;color:#5a6c78;font-size:12px;font-weight:430}.plus{color:#007365}.minus{color:#ab3e30}.title:not(:first-child){margin-top:24px}.info{padding-top:15px}.info p,section p{font-size:13px}.info strong{color:#1c313b}svg{display:block;width:100%;margin-bottom:14px;font-size:13px;fill:#506979}footer{margin-top:15px}
+@media(max-width:630px){main{padding:18px 12px}header,footer,.title span{font-size:11px}section,.info{padding:13px 11px 2px}select{font-size:13px;padding:9px 6px;width:100%}.controls label{min-width:145px}.controls label:first-child{min-width:170px}h2,h3{font-size:18px}p{font-size:14px}th,td{padding:8px;font-size:12px}svg{font-size:21px}small{font-size:11px}td:first-child,th:first-child{background:white;position:sticky;left:0}tr.best td:first-child{background:#e4f4ef}}
+</style></head>
+<body><main><header><b>GBRC　/　SOXS</b><span>2026. 12. 15. 미국 동부 20시까지</span></header>
+<h1>쉬었다 간다 · 고변동 때 손절폭 비교</h1>
+<p>익절 +2%를 유지했습니다. 뉴욕 같은 시각의 직전 20개 봉과 비교해 변동성이 높은 진입에서만 손절폭을 넓혔습니다.</p>
+<div class="controls"><label>체결 시점<select id="mode"><option value="lag1">알림 1분 뒤 · 신호 재계산</option><option value="chart">차트 진입 시점 · 신호 재계산</option></select></label>
+<label>평가 기간<select id="period"><option value="Q4">4분기 · 10/1~12/15</option><option value="Dec">12월 · 12/1~15</option><option value="Q3">3분기 · 7/1~9/30</option><option value="H2">하반기 · 7/1~12/15</option></select></label></div>
+<div aria-live="polite">%%PANELS%%</div>
+<div class="info"><h3>왜 2배와 2.5배의 순위가 바뀌었을까?</h3>
+<p><strong>11월 6일 2.5배를 비교해 보세요.</strong> 차트의 16시 33분 진입가는 74.57달러로 3시간 뒤 손절선은 63.38달러였습니다. 1분 뒤 진입가는 75.13달러여서 손절선도 63.86달러로 올라갔습니다. 23시 25분 봉의 저가 63.85달러는 두 선 사이였습니다. 차트는 다음 거래일 +2%로 끝났고 1분 지연은 −15%로 끝났습니다.</p>
+<p>기본 손절 8% → 6% → 4%에 1.5배, 2배, 2.5배를 적용했습니다. 3시간과 8시간이 지나 한국 주문 시간에 수정합니다. 순위는 진입 시 확정된 15분 ATR(14) ÷ 종가로 정합니다. 낮은 구간은 기본 손절을 유지합니다.</p></div>
+<footer>비용 0% · 한국 08~24시 진입 · 거래당 전액 복리 · 모의 검증 · 입력 %%DIGEST%%</footer></main>
+<script>
+const update=()=>{const key=document.querySelector('#mode').value+'-'+document.querySelector('#period').value;document.querySelectorAll('section').forEach(section=>section.hidden=section.id!==key)};
+document.querySelectorAll('select').forEach(s=>s.addEventListener('change',update));update()
+</script></body></html>
