@@ -1,0 +1,68 @@
+//@version=6
+indicator("SOXS · 15분 ATR 손절폭 비교 (관찰용)", shorttitle="SOXS ATR", overlay=true)
+
+// 표준 1분봉, 야간 포함 23시간 세션. 시점을 하나 고르면 그때부터만 그린다.
+// 비교선은 원 지표의 보유·청산 상태를 모른다. 주문과 알림을 만들지 않는다.
+int anchor = input.time(0, "기준 시각", confirm=true, tooltip="살펴볼 1분봉을 클릭하세요. 그 봉의 시가를 기준으로 합니다.")
+string rule = input.string("R1", "기존 지표", options=["R1", "쉬었다 간다", "안죽었다", "속지마", "오늘도 간다"])
+float custom = input.float(0, "기준가 직접 입력 (0이면 시가)", minval=0, step=0.01)
+bool showRolling = input.bool(true, "15분마다 다시 계산한 선")
+bool freeze = input.bool(true, "한국 00~08시에는 기존 선과 재계산선 유지")
+bool showTable = input.bool(true, "왼쪽 아래 비교표")
+
+// 직전 확정봉을 새 15분 구간 첫 분부터 참조한다. 두 인수를 함께 유지한다.
+float closedAtr = request.security(syminfo.tickerid, "15", ta.atr(14)[1], lookahead=barmerge.lookahead_on)
+// 형성 중인 값은 표의 맨 아래 참고 칸에서만 쓴다. 과거 비교선에 섞지 않는다.
+float fluidAtr = request.security(syminfo.tickerid, "15", ta.atr(14), lookahead=barmerge.lookahead_off)
+if barstate.isfirst and (syminfo.ticker != "SOXS" or not timeframe.isminutes or timeframe.multiplier != 1 or not chart.is_standard)
+    runtime.error("SOXS 표준 1분 차트에서 사용하세요. 야간 포함 23시간 세션을 확인하세요.")
+bool picked = time <= anchor and anchor < time_close
+bool editable = not freeze or hour(time, "Asia/Seoul") >= 8
+var float basis = na
+var float entryAtr = na
+var float currentAtr = na
+var float width = na
+var int origin = na
+if picked
+    basis := custom > 0 ? custom : open
+    entryAtr := closedAtr
+    currentAtr := closedAtr
+    origin := time
+    width := rule == "R1" ? 0.05 : rule == "쉬었다 간다" ? 0.08 : rule == "안죽었다" ? 0.10 : na
+bool active = not na(basis) and not na(entryAtr)
+if active and editable
+    currentAtr := closedAtr
+    if rule == "쉬었다 간다"
+        int elapsed = time - origin
+        width := elapsed >= 480 * 60000 ? 0.04 : elapsed >= 180 * 60000 ? 0.06 : 0.08
+
+float oldLine = active ? basis * (1 - width) : na
+float fixedLine = active ? basis - 3 * entryAtr : na
+float rollingLine = active ? basis - 3 * currentAtr : na
+color amber = #E98F28
+color blue = #2E97E7
+color violet = #A87BE8
+plot(oldLine, "기존 손절선", color=amber, linewidth=2, style=plot.style_stepline)
+plot(showRolling ? rollingLine : na, "확정 15분 재계산", color=violet, linewidth=1, style=plot.style_stepline)
+plot(fixedLine, "진입 3 ATR 고정", color=blue, linewidth=2, style=plot.style_linebr)
+plot(active ? basis : na, "기준가", display=display.data_window)
+plot(active ? 300 * entryAtr / basis : na, "진입 3 ATR 폭 (%)", display=display.data_window)
+
+fmt(float value) =>
+    str.tostring(value, format.mintick)
+desc(float price, float start) =>
+    fmt(price) + "  (" + str.tostring(100 * (start - price) / start, "#.00") + "%)"
+var table panel = table.new(position.bottom_left, 2, 6, bgcolor=#162335, frame_color=#526075, frame_width=1)
+row(int r, string labelText, string value, color ink) =>
+    table.cell(panel, 0, r, labelText, text_color=ink, text_halign=text.align_left, text_size=size.small)
+    table.cell(panel, 1, r, value, text_color=color.white, text_halign=text.align_right, text_size=size.small)
+if barstate.islast and showTable
+    row(0, "비교용 · 주문 없음", rule, color.silver)
+    if active
+        row(1, "기준가", fmt(basis), color.white)
+        row(2, "기존 손절", na(width) ? "시간 청산" : desc(oldLine, basis), amber)
+        row(3, "진입 3 ATR", desc(fixedLine, basis), blue)
+        row(4, editable ? "15분 재계산" : "심야 유지", showRolling ? desc(rollingLine, basis) : "숨김", violet)
+        row(5, "진행 중 · 미확정", barstate.isrealtime ? desc(basis - 3 * fluidAtr, basis) : "실시간 시세 대기", color.silver)
+    else
+        row(1, "기준 봉 확인", na(basis) ? "차트 안의 1분봉 선택" : "이전 15분봉 부족", amber)
