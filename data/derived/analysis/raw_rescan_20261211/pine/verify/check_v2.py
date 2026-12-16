@@ -14,7 +14,8 @@ ANALYSIS = PINE.parents[1]
 STUDY = ANALYSIS / "soxs_execution_20261212"
 RESULTS = STUDY / "results"
 FILES = {
-    "b50": PINE / "soxs_rest_and_go_v3.pine",
+    # The prior edition under PINE is a frozen input to the 12/14–16 comparisons.
+    "b50": ANALYSIS / "soxs_step_20261216/soxs_rest_and_go_v3.pine",
     "r1": ANALYSIS / "red_run_short_20261207/r1_soxs_v3.pine",
     "day": PINE / "soxs_keeps_going_v3.pine",
     "gap": PINE / "soxl_kimchi_gap_v3.pine",

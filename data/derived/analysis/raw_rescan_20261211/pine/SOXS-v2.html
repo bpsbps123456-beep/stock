@@ -39,6 +39,8 @@ h2{margin:6px 0 8px;font-size:24px}
 #ladder:not([hidden]){display:grid;grid-template-columns:repeat(3,1fr);gap:1px;margin-top:17px;background:var(--rule);border-radius:10px;overflow:hidden}
 #ladder div{display:grid;text-align:center;padding:10px 1px;background:var(--faint);color:var(--green);font-size:13px;font-weight:550}
 #ladder b{font:700 24px/1.35 system-ui,sans-serif;letter-spacing:-.03em}
+#ladder span{display:block;border-top:1px solid #c1d9d1;padding:7px 2px 0;margin:7px 6px 0;font-size:13px;color:#814416}
+#ladder span b{display:block}
 dl{border-top:1px solid var(--rule);margin:18px 0 20px;padding-top:14px;display:grid;grid-template-columns:max-content 1fr;gap:10px 18px}
 dt{font-weight:700;color:var(--green)}
 .actions{flex-wrap:wrap}
@@ -81,13 +83,13 @@ footer{margin-top:22px;font-size:13px;color:var(--sub)}
     <span>TradingView · Pine v6</span>
   </header>
   <div class="head">
-    <div><h1>SOXS 지표 6개</h1><p class="intro">지표를 고른 뒤 코드를 복사해 Pine 편집기에 하나씩 붙여 넣으세요. R1·오늘도 간다·속지마·아스트라는 개장 15분 전 SOXL 흐름과 과거 결과를 표시하고 5분 전 색 변화를 알려줍니다. 아스트라의 매수 손절선은 진입 때 동시간대 변동성을 반영합니다.</p></div>
+    <div><h1>SOXS 지표 6개</h1><p class="intro">지표를 고른 뒤 코드를 복사해 Pine 편집기에 하나씩 붙여 넣으세요. 쉬었다 간다와 아스트라는 매수 때 동시간대 변동성을 손절폭에 반영합니다. R1·오늘도 간다·속지마·아스트라는 개장 15분 전 SOXL 흐름과 과거 결과를 표시하고 5분 전 색 변화를 알려줍니다.</p></div>
     <div class="tagrow" aria-label="공통 차트 설정"><span>SOXS 표준 캔들</span><span>기본 1분 · 아스트라 15분</span><span>23시간 세션</span></div>
   </div>
   <noscript><p class="noscript">이 페이지의 복사 기능은 자바스크립트가 필요합니다. 같은 폴더의 README.md에서 원본 파일도 열 수 있습니다.</p></noscript>
   <div class="layout">
     <nav aria-label="지표 선택">
-      <button data-key="b50" data-file="soxs_rest_and_go_v3.pine" aria-pressed="true"><b>01</b><span>쉬었다 간다 v3<small>시간별 손절 8 → 6 → 4%</small></span></button>
+      <button data-key="b50" data-file="soxs_rest_and_go_v3.pine" aria-pressed="true"><b>01</b><span>쉬었다 간다 v3<small>시간별 손절 · 고변동 2배</small></span></button>
       <button data-key="r1" data-file="r1_soxs_v3.pine" aria-pressed="false"><b>02</b><span>R1 SOXS v3<small>보유 · 장초 손절</small></span></button>
       <button data-key="day" data-file="soxs_keeps_going_v3.pine" aria-pressed="false"><b>03</b><span>오늘도 간다 v3<small>신규 · 종가 손실</small></span></button>
       <button data-key="gap" data-file="soxl_kimchi_gap_v3.pine" aria-pressed="false"><b>04</b><span>프리장에 속지마 v3<small>보유 · 잔여 손실</small></span></button>
@@ -98,7 +100,9 @@ footer{margin-top:22px;font-size:13px;color:var(--sub)}
       <div aria-live="polite"><p class="eyebrow" id="subtitle"></p><h2 id="heading"></h2></div>
       <p id="lead"></p>
       <div id="ladder" role="group" aria-label="매수가 기준 손절선">
-        <div>매수 시<b>−8%</b></div><div>3시간 후<b>−6%</b></div><div>8시간 후<b>−4%</b></div>
+        <div>매수 시<b>−8%</b><span>고변동<b>−16%</b></span></div>
+        <div>3시간 후<b>−6%</b><span>고변동<b>−12%</b></span></div>
+        <div>8시간 후<b>−4%</b><span>고변동<b>−8%</b></span></div>
       </div>
       <dl><dt>기본</dt><dd id="normal"></dd><dt>설정</dt><dd id="option"></dd><dt>확인</dt><dd id="caution"></dd></dl>
       <div class="actions">
@@ -116,15 +120,16 @@ footer{margin-top:22px;font-size:13px;color:var(--sub)}
     <div><h3><em>2</em>새 지표로 저장</h3>Pine 편집기에서 새 지표를 열고 기본 문구 전체를 지운 뒤 붙여 넣으세요. 저장하고 차트에 추가한 뒤 이전 버전은 숨기세요.</div>
     <div><h3><em>3</em>알림 확인</h3>신호등은 표에만 나옵니다. 별도 알림이나 웹훅을 켤 필요가 없습니다. 기존 매수·매도 알림은 이전 버전 설정을 따릅니다.</div>
   </section>
-  <footer>2026.12.15 · 기본 집계는 미국 동부 2026년 7월 1일 이후 차트에 실린 자료 기준입니다. 신호등 과거 표본은 7~9월과 10/1~12/11입니다. 한국 시간 안은 08:00 이상 24:00 미만입니다. 매수·매도는 차트 가격으로 계산합니다. 증권사 계좌를 읽거나 주문을 보내지 않습니다.</footer>
+  <footer>2026.12.16 · 기본 집계는 미국 동부 2026년 7월 1일 이후 차트에 실린 자료 기준입니다. 신호등 과거 표본은 7~9월과 10/1~12/11입니다. 한국 시간 안은 08:00 이상 24:00 미만입니다. 매수·매도는 차트 가격으로 계산합니다. 증권사 계좌를 읽거나 주문을 보내지 않습니다.</footer>
 </main>
 <!-- 아래 원문은 verify/check_v2.py --sync 를 실행하면 각 .pine 정본으로 갱신된다. -->
 <script type="text/plain" id="source-b50">//@version=6
 // SOXS 표준 1분봉 · 야간 포함 23시간 세션. 시각 표시는 한국 기준.
 // SOXS 2·3분 상승 중 1분 음봉 둘 → 다음 시가에서 SOXX 60분 하락 재확인.
-// 진입가 기준 손절 8% → 3시간 후 6% → 8시간 후 4%. 수정 가능 시간은 한국 08~24시.
+// 시간 손절 8% → 3시간 후 6% → 8시간 후 4%. 고변동 매수분만 16% → 12% → 8%.
+// 마지막 확정 15분봉에서 배수를 정해 매도까지 유지한다. 선을 조정하는 시간은 한국 08~24시.
 // 기본 목표 +2%, 두 번째 정규장 종가 기한. 진입·청산·알림은 확정 봉에서 기록한다.
-// 2026-12-14 사용자 선택. 검증 원장 soxs_b50_july_20261214 / T8a180.
+// 2026-12-16 사용자 선택. 검증 원장 soxs_step_20261216 / chart / 2.
 // 차트 봉으로 계산하며 연구의 04시 ET 원천별 보정은 적용하지 않는다. 실제 주문을 보내지 않는다.
 indicator("SOXS 쉬었다 간다 v3 · 시간 손절", shorttitle="쉬었다 간다 v3", overlay=true, max_labels_count=500, max_bars_back=75)
 
@@ -172,6 +177,8 @@ showMarks = input.bool(true, "매수·매도·건너뜀 표시", group="보기",
 showTable = input.bool(true, "성적표", group="보기", display=display.none)
 tablePosition = input.string("왼쪽 아래", "표 위치", options=["왼쪽 위", "위 가운데", "오른쪽 위", "왼쪽 가운데", "가운데", "오른쪽 가운데", "왼쪽 아래", "아래 가운데", "오른쪽 아래"], group="보기", display=display.none)
 tableTextSize = input.string("작게", "표 글자 크기", options=["아주 작게", "작게", "보통"], group="보기", display=display.none)
+useSlotStop = input.bool(true, "고변동 매수 시 손절폭 2배", group="청산", display=display.none,
+     tooltip="시간별 축소에서만 적용합니다. 매수 시가까지 마감한 SOXS 15분봉의 ATR(14)/종가가 뉴욕 같은 마감 시각 직전 20개 중 10개 이상과 같거나 크면 16→12→8%를 적용합니다. 20개 미만이면 기존 폭을 유지합니다. 배수는 매도할 때까지 고정하며 목표는 그대로입니다.")
 
 // epoch 분으로 묶고, 마지막 1분이 비었어도 묶음의 예정 마감 시각을 쓴다.
 type Bucket
@@ -259,15 +266,50 @@ price(float px) =>
 percent(float r, string pattern = "0.00") =>
     (r > 0 ? "+" : "") + str.tostring(r * 100, pattern) + "%"
 
+// 15분 문맥에서 뉴욕 마감 시각별로 최근 20개를 유지한다. 현재 값은 비교 후 저장한다.
+slot15() =>
+    var array<float> ratios = array.new_float(96 * 20, na)
+    var array<int> heads = array.new_int(96, 0)
+    float atr15 = ta.atr(14)
+    int score = na
+    if not na(atr15) and close > 0 and not na(time_close)
+        int slot = hour(time_close, ET) * 4 + int(minute(time_close, ET) / 15)
+        int offset = slot * 20
+        float ratio = atr15 / close
+        int known = 0
+        int below = 0
+        for j = 0 to 19
+            float prior = array.get(ratios, offset + j)
+            if not na(prior)
+                known += 1
+                if prior <= ratio
+                    below += 1
+        score := known == 20 ? below : na
+        int head = array.get(heads, slot)
+        array.set(ratios, offset + head, ratio)
+        array.set(heads, slot, (head + 1) % 20)
+    // 두 값 모두 한 봉 전 기준이다. 진행 중인 15분봉의 고저·종가는 진입에 쓸 수 없다.
+    [score[1], time_close[1]]
+
+[slotScore, slotEnd] = request.security(syminfo.tickerid, "15", slot15(), gaps=barmerge.gaps_off, lookahead=barmerge.lookahead_on, calc_bars_count=20000)
+int confirmedScore = not na(slotEnd) and slotEnd <= time ? slotScore : na
+bool slotEnabled = useSlotStop and stopMode == TIMED
+
+slotText(int score) =>
+    na(score) ? "자료 부족 1배" : score >= 10 ? "고변동 2배" : "일반 1배"
+
+slotDetail(int score) =>
+    slotEnabled ? " · " + slotText(score) + (na(score) ? "" : " (" + str.tostring(score) + "/20)") : ""
+
 // 시간은 거래된 봉 개수와 관계없이 실제 진입 봉 시작부터 센다.
-widthFor(int step) =>
-    step == 2 ? latePct : step == 1 ? midPct : stopPct
+widthFor(int step, int factor) =>
+    (step == 2 ? latePct : step == 1 ? midPct : stopPct) * factor
 
-widthText(int step) =>
-    "−" + str.tostring(widthFor(step), "0.#") + "%"
+widthText(int step, int factor) =>
+    "−" + str.tostring(widthFor(step, factor), "0.#") + "%"
 
-stopLine(float basis, int step) =>
-    stopMode == DISABLED ? na : basis * (1.0 - widthFor(step) / 100.0)
+stopLine(float basis, int step, int factor) =>
+    stopMode == DISABLED ? na : basis * (1.0 - widthFor(step, factor) / 100.0)
 
 phaseAt(int entered, int stamp, int previous) =>
     int age = stamp - entered
@@ -280,11 +322,11 @@ nextStepAt(int entered, int step) =>
     int first = hour(due, KST) < 8 ? timestamp(KST, year(due, KST), month(due, KST), dayofmonth(due, KST), 8, 0) : due
     [first, phaseAt(entered, first, step)]
 
-nextStepText(int entered, int step, float basis, int limit) =>
+nextStepText(int entered, int step, float basis, int limit, int factor) =>
     string note = stopMode == DISABLED ? "손절 꺼짐" : stopMode == FIXED ? "고정" : "최종 단계"
     if stopMode == TIMED and step < 2
         [first, level] = nextStepAt(entered, step)
-        note := first < limit ? kst(first) + " 이후 첫 봉 · " + widthText(level) + " " + price(stopLine(basis, level)) : "기한까지 유지"
+        note := first < limit ? kst(first) + " 이후 첫 봉 · " + widthText(level, factor) + " " + price(stopLine(basis, level, factor)) : "기한까지 유지"
     note
 
 netReturn(float fromPx, float toPx) =>
@@ -359,6 +401,8 @@ bool validChart = isOne and chart.is_standard and syminfo.ticker == "SOXS"
 bool validHours = startHour < endHour
 if barstate.isfirst and stopMode == TIMED and (midPct > stopPct or latePct > midPct)
     runtime.error("시간별 손절은 진입 시 ≥ 3시간 후 ≥ 8시간 후 순으로 입력하세요.")
+if barstate.isfirst and slotEnabled and stopPct >= 50
+    runtime.error("고변동 2배를 쓰려면 진입 시 손절을 50% 미만으로 설정하세요.")
 int deadlineCount = deadlineMode == C1 ? 2 : 1
 var int firstTime = time
 int startAt = math.max(firstTime, startInput)
@@ -371,6 +415,8 @@ var int pendingAt = na
 var float pendingLow = na
 var int entryAt = na
 var int stopStep = 0
+var int entryScore = na
+var int entryFactor = 1
 var float entryPx = na
 var float targetPx = na
 var float stopPx = na
@@ -411,6 +457,7 @@ bool targetHit = false
 bool stopHit = false
 bool stepEvent = false
 float stopOnBar = na
+int factorOnBar = na
 float basisOnBar = na
 float targetOnBar = na
 bool lossEvent = false
@@ -447,7 +494,9 @@ if validChart and barstate.isconfirmed
             targetPx := open * (1.0 + targetPct / 100)
             entryAt := time
             stopStep := 0
-            stopPx := stopLine(entryPx, stopStep)
+            entryScore := confirmedScore
+            entryFactor := slotEnabled and not na(entryScore) and entryScore >= 10 ? 2 : 1
+            stopPx := stopLine(entryPx, stopStep, entryFactor)
             warned := false
             deadlineAt := nextDeadline
             buyEvent := true
@@ -457,11 +506,11 @@ if validChart and barstate.isconfirmed
                 label.new(time, entryPx, "매수 " + price(entryPx) + "\nSOXX " + sxText(r60), xloc=xloc.bar_time, style=label.style_label_up,
                      color=na(r60) ? color.gray : down ? color.teal : color.blue, textcolor=color.white, size=size.small,
                      tooltip=kst(time) + " 시가 · " + kst(t) + " 기록\n" + sxDetail(r60, from60, to60) +
-                     "\n목표 " + price(targetPx) + (na(stopPx) ? " · 손절 꺼짐" : " · 손절 " + widthText(stopStep) + " " + price(stopPx)) +
-                     (stopMode == TIMED ? "\n다음 변경 " + nextStepText(entryAt, stopStep, entryPx, deadlineAt) : ""))
+                     "\n목표 " + price(targetPx) + (na(stopPx) ? " · 손절 꺼짐" : " · 손절 " + widthText(stopStep, entryFactor) + " " + price(stopPx)) + slotDetail(entryScore) +
+                     (stopMode == TIMED ? "\n다음 변경 " + nextStepText(entryAt, stopStep, entryPx, deadlineAt, entryFactor) : ""))
             messages := appendMessage(messages, "쉬었다 간다 | 매수 " + kst(time) + " 시가 " + price(entryPx) + " · 봉 확정 " + kst(t) +
-                 " · " + sxDetail(r60, from60, to60) + " · 목표 " + price(targetPx) + (na(stopPx) ? " · 손절 없음" : " · 손절 " + widthText(stopStep) + " " + price(stopPx)) +
-                 (stopMode == TIMED ? " · 다음 변경 " + nextStepText(entryAt, stopStep, entryPx, deadlineAt) : "") +
+                 " · " + sxDetail(r60, from60, to60) + " · 목표 " + price(targetPx) + (na(stopPx) ? " · 손절 없음" : " · 손절 " + widthText(stopStep, entryFactor) + " " + price(stopPx)) + slotDetail(entryScore) +
+                 (stopMode == TIMED ? " · 다음 변경 " + nextStepText(entryAt, stopStep, entryPx, deadlineAt, entryFactor) : "") +
                  " · 기한 " + kst(deadlineAt) + " 종가 · " + (rthOnly ? "정규장만 감시" : "장외 포함 감시"))
         else
             if blocked60
@@ -477,8 +526,9 @@ if validChart and barstate.isconfirmed
         int stage = phaseAt(entryAt, time, stopStep)
         bool changed = stage > stopStep
         stopStep := stage
-        stopPx := stopLine(entryPx, stage)
+        stopPx := stopLine(entryPx, stage, entryFactor)
         stopOnBar := stopPx
+        factorOnBar := stopMode == DISABLED ? na : entryFactor
         basisOnBar := entryPx
         targetOnBar := targetPx
         if not rthOnly or sessionName == "정규"
@@ -491,17 +541,17 @@ if validChart and barstate.isconfirmed
                 exitLabelAt := time
         if changed and na(exitPx)
             stepEvent := true
-            string stepText = "손절선 변경 " + widthText(stage) + " · " + price(stopPx)
-            string stepInfo = kst(time) + " 적용 · 매수 " + kst(entryAt) + " " + price(entryPx) + " · " + nextStepText(entryAt, stage, entryPx, deadlineAt)
+            string stepText = "손절선 변경 " + widthText(stage, entryFactor) + " · " + price(stopPx)
+            string stepInfo = kst(time) + " 적용 · 매수 " + kst(entryAt) + " " + price(entryPx) + slotDetail(entryScore) + " · " + nextStepText(entryAt, stage, entryPx, deadlineAt, entryFactor)
             if showSteps
-                label.new(time, stopPx, "손절선 " + widthText(stage) + "\n" + price(stopPx), xloc=xloc.bar_time,
+                label.new(time, stopPx, "손절선 " + widthText(stage, entryFactor) + "\n" + price(stopPx), xloc=xloc.bar_time,
                      style=label.style_label_up, color=color.rgb(147, 79, 12), textcolor=color.white, size=size.small, tooltip=stepInfo)
             messages := appendMessage(messages, "쉬었다 간다 | " + stepText + " · " + stepInfo + " · 봉 확정 " + kst(t))
     if not na(exitPx)
         float r = netReturn(entryPx, exitPx)
         externalTouch := (stopHit or targetHit) and sessionName != "정규"
         nOutside += externalTouch ? 1 : 0
-        string reason = (stopHit ? "손절 " + widthText(stopStep) + "선 · " : targetHit ? "목표 · " : "") + (stopHit or targetHit ? sessionName : "기한 종가")
+        string reason = (stopHit ? "손절 " + widthText(stopStep, entryFactor) + "선 · " : targetHit ? "목표 · " : "") + (stopHit or targetHit ? sessionName : "기한 종가")
         string windowNote = hour(exitAt, KST) < 8 ? "한국 시간 밖" : "한국 시간 안"
         readyAt := exitAt + (targetHit or stopHit ? 0 : 1)
         trades += 1
@@ -511,7 +561,7 @@ if validChart and barstate.isconfirmed
         peak := math.max(peak, equity)
         mdd := math.min(mdd, equity / peak - 1.0)
         lastExitAt := exitAt
-        lastWhy := stopHit ? "손절 -" + str.tostring(widthFor(stopStep), "0.#") + "%" : targetHit ? "목표" : "기한 종가"
+        lastWhy := stopHit ? "손절 -" + str.tostring(widthFor(stopStep, entryFactor), "0.#") + "%" : targetHit ? "목표" : "기한 종가"
         lastRet := r
         sellEvent := true
         if showMarks
@@ -524,6 +574,8 @@ if validChart and barstate.isconfirmed
         stopPx := na
         targetPx := na
         stopStep := 0
+        entryFactor := 1
+        entryScore := na
 
     float markedReturn = na(entryPx) ? 0.0 : netReturn(entryPx, close)
     float markedValue = equity * (1 + markedReturn)
@@ -589,12 +641,14 @@ plot(skipped60, "SOXX 조건 제외 건수", display=display.data_window)
 // 진행 중인 실시간 봉에는 시가 시점에 정해진 선만 먼저 보여 준다.
 int visibleStep = holding and time < deadlineAt ? phaseAt(entryAt, time, stopStep) : stopStep
 bool liveHolding = not barstate.isconfirmed and holding and time < deadlineAt
-float visibleStop = liveHolding ? stopLine(entryPx, visibleStep) : stopOnBar
+float visibleStop = liveHolding ? stopLine(entryPx, visibleStep, entryFactor) : stopOnBar
 plot(showLevels ? visibleStop : na, "손절가", color=color.red, linewidth=2, style=plot.style_steplinebr)
 plot(showLevels ? (liveHolding ? entryPx : basisOnBar) : na, "진입가", color=color.blue, style=plot.style_steplinebr)
 plot(showLevels ? (liveHolding ? targetPx : targetOnBar) : na, "목표가", color=color.aqua, style=plot.style_steplinebr)
 plotshape(showMarks and skipped, "건너뜀", shape.xcross, location.belowbar, color.gray, size=size.tiny)
 bgcolor(showLevels and holding ? color.new(color.blue, 92) : na, title="보유 중")
+plot(validChart ? confirmedScore * 5 : na, "시가 기준 동시간대 변동성 순위 %", display=display.data_window)
+plot(liveHolding and stopMode != DISABLED ? entryFactor : factorOnBar, "보유 손절 배수", display=display.data_window)
 
 // ───── 요약 표 ─────
 string panelPosition = switch tablePosition
@@ -675,22 +729,26 @@ if showTable and barstate.islast
     int stage = holding ? 3 : not na(pendingAt) ? 2 : validChart and hoursNow and setupReady ? 1 : 0
     string hoursText = str.tostring(startHour, "00") + ":00~" + str.tostring(endHour, "00") + ":00"
     string nowText = holding ? uiHolding(currentReturn, currentEquity) : stage == 2 ? "후보 · 다음 1분봉 시가" + (downOnly ? "에서 SOXX 60분 하락 확인" : "") : validChart and validHours and not hoursNow ? "한국 " + hoursText + " 밖 · 매수 안 함" : conditions
+    if holding and slotEnabled
+        nowText += " · " + slotText(entryScore)
     nowText += warning == "" ? "" : " · " + warning
     color nowColor = holding ? (currentReturn < 0 ? color.red : color.lime) : warning != "" ? color.orange : color.white
     string ladder = stopMode == TIMED ? "-" + str.tostring(stopPct, "0.#") + "→" + str.tostring(midPct, "0.#") + "→" + str.tostring(latePct, "0.#") + "%" : stopMode == FIXED ? uiStopPct(stopPct) : "없음"
-    float stopNow = holding and stopMode != DISABLED ? stopLine(entryPx, visibleStep) : na
-    string levels = holding ? uiPx(entryPx) + " · " + uiPx(stopNow) + (na(stopNow) ? "" : " (" + uiStopPct(widthFor(visibleStep)) + ")") + " · " + uiPx(targetPx) : uiRule("1분 시가", ladder, targetPct)
+    if slotEnabled
+        ladder += " (고변동 2배)"
+    float stopNow = holding and stopMode != DISABLED ? stopLine(entryPx, visibleStep, entryFactor) : na
+    string levels = holding ? uiPx(entryPx) + " · " + uiPx(stopNow) + (na(stopNow) ? "" : " (" + uiStopPct(widthFor(visibleStep, entryFactor)) + ")") + " · " + uiPx(targetPx) : uiRule("1분 시가", ladder, targetPct)
     string closeText = deadlineMode == C1 ? "이틀째 종가" : "그날 종가"
     string stepText = ""
     if holding and stopMode == TIMED and visibleStep < 2
         [stepAt, stepLevel] = nextStepAt(entryAt, visibleStep)
-        stepText := stepAt < deadlineAt ? " → " + uiKst(stepAt) + " 손절 " + uiStopPct(widthFor(stepLevel)) : ""
+        stepText := stepAt < deadlineAt ? " → " + uiKst(stepAt) + " 손절 " + uiStopPct(widthFor(stepLevel, entryFactor)) : ""
     string plan = holding ? "매수 " + uiKst(entryAt) + stepText + " → " + uiKst(deadlineAt) + " 종가" : stage == 2 ? "다음 1분봉 시가 매수 → " + closeText : hoursText + " 판정 → 다음 1분 시가 → " + closeText
     array<string> tips = array.from(
          "신호를 기다릴 조건이 아직 없습니다 · 한국 " + hoursText + " 안에서 3분 연속 양봉 " + str.tostring(greenNeed) + "개와 2분 5봉 +" + str.tostring(risePct, "0.0#") + "%가 갖춰지면 감시합니다.",
          "방아쇠 대기 · 1분 음봉이 2개 연속 나오면 신호입니다.",
          "신호 다음 1분봉 시가에 매수합니다." + (downOnly ? " 그때 SOXX가 60분 전보다 낮아야 합니다." : ""),
-         "목표 +" + str.tostring(targetPct, "0.#") + "% · 손절 " + (stopMode == TIMED ? "-" + str.tostring(stopPct, "0.#") + "% → 3시간 후 -" + str.tostring(midPct, "0.#") + "% → 8시간 후 -" + str.tostring(latePct, "0.#") + "%" : ladder) + " · 둘 다 아니면 " + closeText + "에 매도합니다.")
+         "목표 +" + str.tostring(targetPct, "0.#") + "% · 손절 " + (stopMode == TIMED ? widthText(0, entryFactor) + " → 3시간 후 " + widthText(1, entryFactor) + " → 8시간 후 " + widthText(2, entryFactor) + (holding ? slotDetail(entryScore) : slotEnabled ? " · 고변동 때만 2배" : "") : ladder) + " · 둘 다 아니면 " + closeText + "에 매도합니다.")
     uiTable(panel, panelTextSize, "쉬었다 간다 v3", startAt, trades, wins, equity, mdd, stage, tips, nowText, nowColor, levels, plan, uiLast(lastExitAt, lastWhy, lastRet))
 </script>
 <script type="text/plain" id="source-r1">//@version=6
@@ -3744,10 +3802,10 @@ const notes = {
     "R1은 네 지표의 v2 기본값을 내부에서 계산합니다. ‘쉬었다 간다’의 선행 보유 표시는 v3와 다를 수 있습니다. 라벨에 마우스를 올리면 선행 매수 시각이 나옵니다."
   ],
   b50: [
-    "SOXS 쉬었다 간다 v3", "SOXX가 직전 60분간 하락했을 때만 매수합니다. 손절선은 매수가와 매수 후 경과시간을 기준으로 바뀝니다.",
-    "목표는 +2%입니다. 목표나 손절선에 닿지 않으면 매수 후 두 번째 미국 정규장 종가에 매도합니다.",
-    "한국 00~08시에는 기존 손절선을 유지합니다. 08시 이후 첫 봉에서 경과시간에 맞춰 바로 조입니다.",
-    "표의 ‘매수가 · 손절 · 목표’ 줄에 지금 손절가가, ‘일정’ 줄에 다음 변경 시각이 나옵니다. 알림은 1분봉 마감 때 전송됩니다. ‘청산 → 손절 방식’에서 고정 8%와 비교할 수 있습니다."
+    "SOXS 쉬었다 간다 v3", "SOXX가 직전 60분간 하락했을 때만 매수합니다. 매수 시점의 변동성에 따라 손절폭을 정하고, 매도할 때까지 같은 배수를 씁니다. 목표는 항상 매수가의 +2%입니다.",
+    "확정된 SOXS 15분봉의 ATR(14) ÷ 종가를 뉴욕 같은 시각의 직전 20개와 비교합니다. 10개 이상과 같거나 크면 고변동입니다. 자료가 부족하면 기본 폭을 씁니다.",
+    "‘청산 → 고변동 매수 시 손절폭 2배’를 끄면 기존 시간별 손절로 돌아갑니다. 한국 00~08시에는 마지막 선을 유지하고 08시 이후 첫 봉에서 조정합니다.",
+    "보유 중 ‘지금’에 매수 때의 배수, ‘일정’에 다음 변경 시각이 나옵니다. 목표와 손절선에 닿지 않으면 두 번째 미국 정규장 종가에 매도합니다. 이전 알림에는 새 코드가 자동 반영되지 않습니다."
   ],
   day: [
     "SOXS 오늘도 간다", "전일 정규장 종가가 최근 5일 종가 평균보다 높은 날, 정규장 시가에 사서 그날 종가에 팝니다.",

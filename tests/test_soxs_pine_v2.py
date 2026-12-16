@@ -57,6 +57,43 @@ class SoxsPineV2(unittest.TestCase):
         self.assertNotIn("모의", page)
         self.assertIn("증권사 계좌를 읽거나 주문을 보내지 않습니다", page)
 
+    def test_rest_volatility_uses_closed_bars_and_previous_twenty(self):
+        source = self.check.sources()["b50"]
+        self.assertIn('input.bool(true, "고변동 매수 시 손절폭 2배"', source)
+        self.assertIn("bool slotEnabled = useSlotStop and stopMode == TIMED", source)
+        slot = source[source.index("slot15() =>"):source.index("slotText(int score)")]
+        self.assertIn("ta.atr(14)", slot)
+        self.assertIn("float ratio = atr15 / close", slot)
+        self.assertIn("hour(time_close, ET) * 4 + int(minute(time_close, ET) / 15)", slot)
+        self.assertIn("for j = 0 to 19", slot)
+        self.assertLess(slot.index("if prior <= ratio"), slot.index("array.set(ratios,"))
+        self.assertIn("score := known == 20 ? below : na", slot)
+        self.assertIn("(head + 1) % 20", slot)
+        self.assertIn("[score[1], time_close[1]]", slot)
+        self.assertIn('request.security(syminfo.tickerid, "15", slot15()', slot)
+        self.assertIn("lookahead=barmerge.lookahead_on", slot)
+        self.assertIn("slotEnd <= time ? slotScore : na", slot)
+
+    def test_rest_factor_stays_from_entry_to_exit(self):
+        source = self.check.sources()["b50"]
+        old = (self.check.PINE / "soxs_rest_and_go_v3.pine").read_text(encoding="utf8")
+        self.assertNotIn("useSlotStop", old)
+        self.assertEqual(source.count("entryScore :="), 2)
+        self.assertEqual(source.count("entryFactor :="), 2)
+        self.assertIn("entryScore := confirmedScore", source)
+        self.assertIn("entryFactor := slotEnabled and not na(entryScore) and entryScore >= 10 ? 2 : 1", source)
+        self.assertIn("stopPx := stopLine(entryPx, stage, entryFactor)", source)
+        self.assertIn("stopLine(entryPx, visibleStep, entryFactor)", source)
+        self.assertIn("widthFor(stepLevel, entryFactor)", source)
+        self.assertIn("widthText(stopStep, entryFactor)", source)
+        self.assertLess(source.index("sellEvent := true"), source.index("entryFactor := 1"))
+        for start, end in (("phaseAt(int", "nextStepText(int"), ("soxxBack(simple", "marketName(int"),
+                           ("targetPx := open", "entryAt := time"), ("// 4. 확정", "alertcondition(stepEvent")):
+            self.assertEqual(old[old.index(start):old.index(end)], source[source.index(start):source.index(end)])
+        page = self.check.BUNDLE.read_text(encoding="utf8")
+        for width in (16, 12, 8):
+            self.assertIn(f"고변동<b>−{width}%</b>", page)
+
     def test_five_tables_share_rows_and_stages(self):
         # 2026-12-14 사용자 요청: 어느 표를 봐도 같은 줄·같은 용어·같은 단계
         src = self.check.sources()
