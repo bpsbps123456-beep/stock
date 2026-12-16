@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>아스트라 손절 복기 · SOXS</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#142d38;--muted:#536872;--navy:#0f3645;--green:#046b58;--red:#b43e3e;--line:#d6e1e2;--blue:#2c59a7;--bg:#f3f6f5}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,"Malgun Gothic",sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums;word-break:keep-all}
+main{max-width:1144px;margin:auto;padding:30px 24px 42px}
+header,.row,.key,.switch{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{align-items:flex-end;margin-bottom:18px}
+h1,h2,h3,p{margin:0}h1{font-size:31px;letter-spacing:-.055em;line-height:1.4}h2{font-size:20px;letter-spacing:-.045em}h3{font-size:16px}
+.subtitle,small,.muted,footer{font-size:13px;color:var(--muted)}
+.tag{color:var(--green);font-size:12px;letter-spacing:.12em;font-weight:800}
+section{padding:22px 24px;border-radius:17px;border:1px solid var(--line);background:white;margin-top:16px}
+button,select{appearance:auto;min-height:37px;color:inherit;background:white;border:1px solid #b9ccd0;border-radius:9px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;max-width:100%;padding:7px 12px}
+button:hover,select:hover{border-color:var(--green);background:#eef7f3}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #13a28e;outline-offset:2px}
+button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:white}
+#top{display:grid;grid-template-columns:minmax(0,1.27fr) minmax(245px,1fr);gap:32px;align-items:center}
+#about{padding:13px 18px;background:#edf5f2;border-left:3px solid var(--green);border-radius:2px 10px 10px 2px}
+#about p{font-size:14px;margin:6px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{text-align:right;padding:7px 5px;white-space:nowrap;border-bottom:1px solid #e6edee}
+th{color:var(--muted);font-size:12px;font-weight:600}
+tr:last-child td{border:0}
+th:first-child,td:first-child{text-align:left}
+td:nth-child(3){font-weight:720}
+tr.sel{background:#f0f6fc}
+.pos{color:var(--green)}.neg{color:var(--red)}
+.switch{justify-content:flex-start;gap:7px}
+#compare{margin:14px 0 10px}
+#stats{padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:15px}
+#stats button{border-radius:30px;font-size:13px;padding:6px 13px;min-height:32px}
+.nav{display:flex;gap:6px;align-items:center;max-width:100%}
+.nav button{font-size:19px;padding:2px 12px}
+#trade{margin-top:17px}
+#results{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.exit{background:#f6f8fa;border-radius:12px;padding:13px 16px}
+.exit:last-child{background:#edf4fa}
+.big{font-size:23px;font-weight:760;letter-spacing:-.035em}
+#plot{display:block;width:100%;height:296px;overflow:visible;touch-action:pan-y}
+#readout{font-size:13px;min-height:26px;text-align:center;color:var(--muted);font-variant-numeric:tabular-nums}
+#insight{margin:10px 0 0;font-weight:650}
+.legend{font-size:12px;display:flex;flex-wrap:wrap;gap:16px;color:var(--muted);margin:16px 0 0}
+.legend span:before{content:"";display:inline-block;width:17px;height:3px;background:var(--color);margin:0 5px 3px 0}
+#foot{border-top:1px solid var(--line);padding-top:13px}
+summary{cursor:pointer;font-weight:700}
+details p{font-size:14px;margin:8px 0 2px}
+footer{margin:14px 4px}a{color:var(--green)}
+@media(max-width:820px){#top{grid-template-columns:1fr;gap:16px}main{padding:20px 12px}section{padding:16px}#plot{height:272px}#results{gap:7px}.exit{padding:10px}.exit .row{gap:1px}.big{font-size:21px}.row{gap:9px}.switch{gap:5px}h1{font-size:27px}}
+@media(max-width:540px){body{font-size:14px}main{padding:16px 9px}section{border-radius:12px;padding:12px}table{font-size:12px}td,th{padding:6px 2px}th{font-size:11px}#about{padding:10px 13px}#about p{font-size:13px}#stats button,.switch button{font-size:12px;padding:6px 8px}.nav{width:100%}.nav select{min-width:0;flex:1}#plot{height:250px}.legend{gap:11px}.exit .muted{font-size:12px}h2{font-size:18px}.exit b{display:block}.exit .row{display:block}.subtitle{font-size:12px}button,select{font-size:13px}.big{font-size:20px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><div class="tag">SOXS &nbsp; / &nbsp; ASTRA &nbsp; · &nbsp; 15 MIN</div>
+<h1>손절선을 넓혔다면?</h1>
+<p class="subtitle">70점 매수 신호와 두 익절가는 그대로 유지한 2026년 모의 거래</p></div>
+<label>평가 기간 &nbsp;<select id="period">
+<option value="Q4">10/1~12/11 · 비교 구간</option>
+<option value="Q4plus">10/1~12/15 · 추가 이틀 포함</option>
+<option value="DecPlus">12/1~15 · 최근 구간</option>
+<option value="Q3">7/1~9/30 · 선발 구간</option></select></label>
+</header>
+<section id="top">
+<div>
+<h2>같은 금액을 투입한 결과</h2>
+<table aria-label="기간별 모의 성과"><thead><tr><th>손절 방식</th><th>거래</th><th>수익률</th><th>최대 낙폭</th><th>위험 동일¹</th></tr></thead><tbody id="summary"></tbody></table>
+<div class="muted" id="pending"></div>
+</div>
+<div id="about"><h3 id="headline"></h3><p id="context"></p><p class="muted">¹ 진입할 때 손절까지 예상하는 손실액을 원본 수준에 맞춘 별도 수익률입니다. 15분 갱신은 이후 위험이 달라질 수 있습니다.</p></div>
+</section>
+<section>
+<div class="row"><h2>원본에서 손절한 거래 다시 보기</h2><small>시각은 한국 기준 · 금액은 미국 달러</small></div>
+<div id="compare" class="switch" role="group" aria-label="원본과 비교할 손절 방식"></div>
+<p class="muted" id="explain"></p>
+<div id="stats" class="switch" role="group" aria-label="결과별로 보기"></div>
+<div id="trade" class="row">
+<div><b id="at"></b><p class="muted" id="base"></p></div>
+<div class="nav"><button id="prev" aria-label="이전 거래">‹</button>
+<select id="case" aria-label="복기할 거래"></select><button id="next" aria-label="다음 거래">›</button></div>
+</div>
+<div id="results" aria-live="polite"></div>
+<p id="insight"></p>
+<p id="held" class="muted"></p>
+<div class="legend"><span style="--color:#273b46">1분 종가와 고저 범위</span><span style="--color:#b43e3e">원본 손절</span><span style="--color:#2c59a7">비교 손절</span><span style="--color:#13826c">공통 익절</span></div>
+<svg id="plot" role="img" aria-label="분봉 고가와 저가, 종가, 손절선과 익절선 비교"></svg>
+<div id="readout">차트 위에서 움직이면 해당 분의 가격을 볼 수 있습니다.</div>
+<div id="foot" class="muted">동일한 진입을 가정한 개별 복기입니다. 앞선 거래 보유로 건너뛸 신호도 포함하므로 위 수익률과 직접 합산할 수 없습니다. 가로축은 실제 관측한 1분봉 순서이며 휴장 구간은 압축했습니다.</div>
+</section>
+<section><details><summary>계산 기준과 해석할 때 주의할 점</summary>
+<p>미국 동부 날짜 기준, 비용 0%, 한 번에 한 포지션, 한국 08~24시 진입, 신호 1분 뒤 첫 유효 시가로 계산했습니다. 원래 매수 조건을 통과해도 차트의 보유 상태에 따라 LONG 알림이 생략될 수 있습니다. 차트 알림만 허용한 별도 결과는 보고서에 있습니다.</p>
+<p>신호 종가를 기준으로 당시 ATR의 2.25배 위에서 도달을 표시하고 4.5배 위에서 전량 익절합니다. 2차는 0.02% 관통이 필요하며 손절은 체결 다음 분부터 적용합니다. 같은 분 안에서 체결 순서가 불분명하면 손절을 먼저 계산합니다.</p>
+<p>장외에도 보호주문이 작동한다고 가정했습니다. 실거래에서는 주문 조건, 호가와 갭으로 결과가 달라집니다. 151개 설정 중 4분기 수익률을 본 뒤 고른 ‘동시간대’는 사후 결과입니다. 과거 성과는 미래 수익을 보장하지 않습니다.</p>
+</details></section>
+<footer class="row"><span>GBRC · 2026.12.16 &nbsp; / &nbsp; 입력 @@HASH@@</span><span><a href="report.md">연구 보고서</a> &nbsp; · &nbsp; <a href="same_entry.csv">동일 진입 내역</a></span></footer>
+</main>
+<script>
+"use strict";
+const data=@@DATA@@;
+const get=id=>document.getElementById(id);
+const names=["원본 1.5배","진입 때 결정","고정 3배","동시간대","15분 갱신"];
+const tips=["","진입 시 ATR을 종가로 나눈 값의 최근 100봉 순위에 맞춰 손절폭을 1.5~3 ATR로 정하고 유지합니다.","신호 당시 ATR의 3배로 고정합니다. 변동성에 따라 ATR 자체는 바뀝니다.","미국 동부의 같은 시각 직전 20회와 비교합니다. ATR을 종가로 나눈 값이 50백분위 이상이면 3배, 그 외에는 1.5배입니다. 4분기 결과를 보고 고른 후보입니다.","확정된 15분봉마다 최근 100봉 순위로 배수를 다시 정합니다. 신호 시점의 ATR을 쓰며 한국 00~08시에는 선을 그대로 둡니다."];
+const labels=["전체","흑자 전환","손실 확대","손실 축소","동일"];
+const reason={target:"2차 익절",stop:"손절",opposite:"반대 신호",mark:"마감 평가"};
+const notes={
+Q4:["넓은 손절이 반등을 살린 구간","4분기 사후 1위는 동시간대 방식입니다. 직전 두 달 성적으로 매달 고르면 변동형은 +213.34%, 고정형은 +253.05%였습니다."],
+Q4plus:["12월 중순 이틀까지 포함","동시간대는 3분기 −25.67%였습니다. 4분기 사후 성적만으로 새로운 기본값을 정하기 어렵습니다."],
+DecPlus:["이달에는 좁은 쪽이 유리했습니다","원본 손절 7건을 같은 진입가에서 3배로 바꾸자 7건 모두 손해가 커졌습니다. 동시간대 방식은 이달 25개 후보 신호 전부에 1.5배를 적용했습니다."],
+Q3:["4분기와 반대였던 결과","동시간대 방식이 변동성을 높게 본 원본 손절 24건 중 3배로 흑자가 된 건 5건이었습니다. 19건은 손실이 더 커졌습니다."]};
+let mode=1,filter=0,items=[],subset=[],idx=0,current=null,coordinates=null;
+const money=x=>x.toFixed(2);
+const pct=x=>(x>0?"+":"")+x.toFixed(2)+"%";
+const sign=x=>x<0?"neg":"pos";
+function group(x){const r=x.outcomes[mode].r,old=x.outcomes[0].r;return r>0?1:r<old?2:r>old?3:4}
+function button(txt,checked,act){const b=document.createElement("button");b.textContent=txt;b.setAttribute("aria-pressed",checked);b.onclick=act;return b}
+function update(keep){
+ const p=get("period").value;
+ items=data.items.filter(x=>p==="Q3"?x.q3:p==="DecPlus"?x.dec:p==="Q4"?!x.q3&&!x.extra:!x.q3);
+ get("summary").innerHTML=[0,1,4,2,3].map(i=>{
+ const [n,r,d,risk]=data.summary[p][i];
+ return '<tr class="'+(mode===i?'sel':'')+'"><td>'+names[i]+(i===3?'*':'')+'</td><td>'+n+'</td><td class="'+sign(r)+'">'+pct(r)+'</td><td>'+pct(d)+'</td><td>'+pct(risk)+'</td></tr>';
+ }).join("");
+ get("headline").textContent=notes[p][0];get("context").textContent=notes[p][1];
+ get("pending").textContent="* 4분기 사후 선발  ·  비용 0%"+(p.endsWith("Plus")||p==="Q4plus"?"  ·  각 1건 미청산 평가 포함":"");
+ get("compare").replaceChildren(...[1,4,2,3].map(i=>button(names[i],i===mode,()=>{mode=i;filter=0;update(true)})));
+ get("explain").textContent=tips[mode];
+ const counts=labels.map((_,i)=>i?items.filter(x=>group(x)===i).length:items.length);
+ if(!counts[filter])filter=0;
+ get("stats").replaceChildren(...labels.map((s,j)=>button(s+" "+counts[j]+"건",j===filter,()=>{filter=j;update(false)})).filter((_,j)=>counts[j]>0));
+ subset=items.filter(x=>!filter||group(x)===filter);
+ idx=keep?Math.max(0,subset.indexOf(current)):0;
+ get("case").replaceChildren(...subset.map((x,i)=>new Option((i+1)+" / "+subset.length+"  ·  "+x.entry+"  "+labels[group(x)],i)));
+ show(idx);
+}
+function block(o,n){return '<div class="exit"><div class="row"><b>'+n+'</b><span class="big '+sign(o.r)+'">'+pct(o.r)+'</span></div><div class="muted">첫 손절선 '+money(o.sl)+'  ·  '+Number(o.k.toFixed(3))+' ATR</div><div class="muted">'+o.when+' '+reason[o.cause]+' '+money(o.price)+'</div></div>'}
+function show(i){
+ idx=(i+subset.length)%subset.length;get("case").value=idx;current=subset[idx];
+ const x=current,o=x.outcomes[0],v=x.outcomes[mode];
+ get("at").textContent=x.entry+" 진입  ·  $"+money(x.paid);
+ get("base").textContent="신호 종가 "+money(x.close)+"  ·  ATR "+x.atr.toFixed(3)+"  ·  최근 100봉 순위 "+x.p+"%  ·  동시간대 순위 "+x.slot+"%";
+ get("results").innerHTML=block(o,names[0])+block(v,names[mode]);
+ get("insight").textContent=labels[group(x)]+"   ·   원본 대비 "+pct(v.r-o.r)+"p"+(v.edits?"   ·   손절선 변경 "+v.edits.length+"회":"");
+ get("held").textContent=v.held?"두 방식 모두 실제 모의 거래에 포함된 진입입니다.":"비교 방식에서는 앞선 거래를 보유 중이라 이 진입을 건너뜁니다.";
+ plot();
+}
+function stamp(minutes){
+ const d=new Date((minutes+540)*60000);
+ return d.toISOString().slice(5,16).replace("T"," ");
+}
+function plot(){
+ if(!current)return;
+ const svg=get("plot"),w=svg.clientWidth,h=svg.clientHeight,r=w-(w<510?86:115),l=7;
+ const x=current,o=x.outcomes[0],v=x.outcomes[mode],n=Math.max(o.idx,v.idx),a=x.data.slice(0,n);
+ const steps=(v.edits||[]).filter(e=>e[0]<=n);
+ const ceiling=Math.max(x.t2,x.paid,v.price,...a.map(d=>d[2]/1e4));
+ const floor=Math.min(o.sl,v.sl,x.paid,v.price,...steps.map(e=>e[1]),...a.map(d=>d[1]/1e4));
+ const X=i=>l+(r-l)*i/n,Y=p=>18+(h-52)*(ceiling-p)/(ceiling-floor);
+ const vals=[],blue="#2c59a7",red="#b43e3e",green="#13826c",gray="#617883";
+ const f=x=>x.toFixed(2);
+ function path(d,color,width,dash=""){
+ vals.push('<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="'+width+'" stroke-dasharray="'+dash+'" stroke-linejoin="round"/>');
+ }
+ function label(x,y,text,c,align="start"){
+ vals.push('<text x="'+f(x)+'" y="'+f(y)+'" fill="'+c+'" font-size="'+(w<510?11:12)+'" font-weight="550" text-anchor="'+align+'">'+text+'</text>');
+ }
+ function point(exit,color,size){
+ vals.push('<circle cx="'+f(X(exit.idx))+'" cy="'+f(Y(exit.price))+'" r="'+size+'" fill="'+color+'" stroke="white" stroke-width="1.4"/>');
+ }
+ for(let j=0;j<=4;j++)path("M"+f(X(n*j/4))+" 11V"+(h-29),"#eef2f2",1);
+ const level=(p,c,dash)=>path("M"+l+" "+f(Y(p))+"H"+r,c,1.3,dash);
+ const bands=[[x.t2,"2차",green],[x.t1,"1차",green],[x.paid,"진입",gray]];
+ level(x.t2,green,"6 3");level(x.t1,green,"4 5");level(x.paid,gray,"2 4");
+ const same=v.sl===o.sl&&steps.length===0;
+ level(o.sl,red,"5 4");
+ if(!same){
+ let line="M"+l+" "+f(Y(v.sl));
+ for(const [i,p] of steps)line+="H"+f(X(i-1))+"V"+f(Y(p));
+ path(line+"H"+f(X(v.idx)),blue,1.8);
+ bands.push([steps.length?steps.at(-1)[1]:v.sl,"비교",blue]);
+ }
+ bands.push([o.sl,same?"공통":"원본",red]);
+ let whiskers="",trace="M"+l+" "+f(Y(x.paid));
+ a.forEach((d,i)=>{
+ const xx=f(X(i+1));whiskers+="M"+xx+" "+f(Y(d[1]/1e4))+"V"+f(Y(d[2]/1e4));
+ trace+="L"+xx+" "+f(Y(d[3]/1e4));
+ });
+ path(whiskers,"#b9cbd1",Math.min(2.8,Math.max(.55,(r-l)/n*.48)));
+ path(trace,"#233744",n>500?1:1.45);
+ point(o,red,5);point(v,blue,same?3:5);
+ bands.sort((a,b)=>b[0]-a[0]);
+ let yy=-10;
+ const loc=bands.map(b=>(yy=Math.max(Y(b[0]),yy+17)));
+ for(let j=bands.length-1;j>=0;j--)loc[j]=Math.min(loc[j],j<bands.length-1?loc[j+1]-17:h-30);
+ bands.forEach(([p,name,color],i)=>{
+ path("M"+r+" "+f(Y(p))+"L"+(r+6)+" "+f(loc[i]),color,1);
+ label(r+9,loc[i]+4,name+" "+money(p),color);
+ });
+ label(l,h-7,x.entry,gray);
+ if(r>365)label(X(Math.floor(n/2)),h-7,stamp(x.start+a[Math.max(0,Math.floor(n/2)-1)][0]),gray,"middle");
+ label(r,h-7,stamp(x.start+a[n-1][0]),gray,"end");
+ svg.innerHTML=vals.join("")+'<line id="cursor" stroke="#647b8a" y1="9" y2="'+(h-28)+'" visibility="hidden" stroke-dasharray="3 3"/>';
+ coordinates={l,r,a,X,n};promptText();
+}
+function promptText(){get("readout").textContent="차트 위에서 움직이면 해당 분의 가격을 볼 수 있습니다."}
+get("plot").onpointermove=e=>{
+ const {l,r,a,X,n}=coordinates;
+ const xx=e.clientX-get("plot").getBoundingClientRect().left;
+ const i=Math.min(n,Math.max(1,Math.round((xx-l)/(r-l)*n))),d=a[i-1];
+ get("cursor").setAttribute("x1",X(i));get("cursor").setAttribute("x2",X(i));get("cursor").setAttribute("visibility","visible");
+ get("readout").textContent=stamp(current.start+d[0])+" 마감  ·  고가 "+money(d[2]/1e4)+"  ·  저가 "+money(d[1]/1e4)+"  ·  종가 "+money(d[3]/1e4);
+};
+get("plot").onpointerleave=()=>{get("cursor").setAttribute("visibility","hidden");promptText()};
+get("prev").onclick=()=>show(idx-1);get("next").onclick=()=>show(idx+1);
+get("case").onchange=e=>show(+e.target.value);
+get("period").onchange=()=>{filter=0;update(false)};
+window.addEventListener("resize",plot);
+current=data.items.find(x=>x.signal==="11-04 21:15");update(true);
+</script>
+</body>
+</html>
