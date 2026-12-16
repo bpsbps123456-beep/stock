@@ -1,10 +1,9 @@
 "use strict";
 /* 실적 뒤 흐름(§15) — renders /api/erules.
-   실전 계좌 수익 검증을 통과한 3규칙(매수 K1, 추격 금지 X1·X3)을 액션 중심으로 정리한다.
-   1) 매수 볼 종목 (K1): 내일 진입 확정 → 곧 진입 대기(5일 카운트다운) → 현재 보유 구간(초반/중반/만기 임박)
-   2) 추격 매수 금지 (X1·X3): 종목 빠른 검색 + 접이식 목록
-   3) 3규칙 실전 성적표 (K1·X1·X3): 경보·유지 상태 점검
-   4) 하단 접이식 원장: 종료 사례·전체 진행 사례·최근 10일 발표 (데이터·자동 채점 보존) */
+   운영하는 규칙은 추격 금지 X1·X3뿐이고, K1은 매수에 쓰지 않고 기록·채점만 한다(2026-12-16).
+   1) 추격 매수 금지 (X1·X3): 종목 빠른 검색 + 접이식 목록
+   2) 실전 성적표: X1·X3 경보·유지 상태 점검 + 기록만 하는 K1
+   3) 하단 접이식 원장: K1 기록·종료 사례·전체 진행 사례·최근 10일 발표 (데이터·자동 채점 보존) */
 
 const ER = {
   data: null,
@@ -15,9 +14,8 @@ const ER = {
   caseFilter: "K1",
   caseStatus: "closed",
 };
-const ER_HOLD_DAYS = 19; // K1: 진입(6거래일째) → 종료(25거래일째) = 19거래일 보유
 const ER_STATE = { building: ["기록 중", ""], holding: ["유지 중", "up"], alarm: ["경보 · 중단", "down"] };
-const ER_SIDE = { buy: "매수 후보", avoid: "매수 금지" };
+const ER_RECORD_VERDICT = { alarm: "지금 성적은 기준 미달", holding: "지금 성적은 기준 통과", building: "종료 사례를 모으는 중" };
 const ER_SRC = { sec: "SEC", nasdaq: "나스닥", yf: "야후" };
 
 const ER_COND_CHIP = {
@@ -43,6 +41,10 @@ const ER_AVOID_WHY = {
 const erPct = (v, d = 1) => (v == null ? "—" : `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toFixed(d)}%`);
 const erRate = (v) => (v == null ? "—" : `${Math.round(v * 100)}%`);
 const erTime = (s) => (s ? new Date(s).toLocaleString("ko-KR", { timeZone: "Asia/Seoul", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }) : "—");
+
+/* 운영 목록(추격 금지)에 없는 규칙 = 기록만. 다시 켜기 전의 옛 서버 자료에서도 K1이 매수로 보이지 않게 core.avoid로 가린다. */
+const erRecordOnly = (code) => !ER.data.core.avoid.includes(code);
+const erTag = (code) => h("span", { class: `er-tag${erRecordOnly(code) ? "" : " avoid"}` }, code);
 
 async function erLoad(refresh = false) {
   const seq = ++ER.request;
@@ -93,94 +95,7 @@ function erTable(head, rows, tall = false) {
     h("tbody", {}, rows)));
 }
 
-/* ----------------------------------------------------- 1. K1 매수 볼 종목 */
-function erStageBadge(days) {
-  const d = days ?? 0;
-  const rem = Math.max(0, ER_HOLD_DAYS - d);
-  if (d <= 5) return h("span", { class: "er-stage is-early", title: `진입 후 ${d}거래일째 · 보유 기간 약 ${rem}거래일 남음` }, `초반 · ${rem}일 남음`);
-  if (d <= 12) return h("span", { class: "er-stage is-mid", title: `진입 후 ${d}거래일째 · 보유 기간 약 ${rem}거래일 남음` }, `중반 · ${rem}일 남음`);
-  return h("span", { class: "er-stage is-late", title: `진입 후 ${d}거래일째 · 곧 19거래일 만기 종료` }, `만기 임박 · ${rem}일 남음`);
-}
-
-function erBuyBoard(data) {
-  const k1Rule = data.rules.find((r) => r.code === "K1");
-  const pending = data.core.entries.filter((r) => r.code === "K1");
-  const waiting = (data.recent || []).filter((r) => (r.waits || []).includes("K1"));
-  const openSorted = [...(k1Rule?.open || [])].sort((a, b) => (a.days ?? 99) - (b.days ?? 99));
-  const earlyOpen = openSorted.filter((r) => (r.days ?? 99) <= 5);
-  const olderOpen = openSorted.filter((r) => (r.days ?? 99) > 5);
-
-  // ① 내일 시가 진입 확정
-  const pendingBlock = h("div", { class: "er-stage-block" },
-    h("div", { class: "er-stage-head" },
-      h("span", { class: "er-tag buy" }, "① 진입 확정"),
-      h("b", {}, `다음 미국장 시가 매수 (${pending.length})`),
-      h("span", { class: "er-dim" }, "5거래일 밀림 확정 · 6거래일째 시가 진입")),
-    pending.length
-      ? erTable([["매수 예정일"], ["종목", "er-tk"], ["실적일"], ["5일 SPY대비"], ["조건", true]],
-          pending.map((row) => h("tr", { class: "er-hit" },
-            h("td", {}, h("b", {}, md(row.entry_date))),
-            h("td", { class: "er-tk" }, erTicker(row)),
-            h("td", {}, md(row.reaction)),
-            h("td", { class: cls(row.d5_x) }, erPct(row.d5_x)),
-            h("td", { class: "er-feat" }, erFeat(row)))))
-      : h("p", { class: "er-empty-sm" }, "내일 시가 진입 확정 종목은 없어요. 아래 대기 후보와 초반 보유 종목을 확인하세요."));
-
-  // ② 곧 진입 대기 (거래량·EPS 통과, 5거래일 종가 카운트다운)
-  const waitingBlock = h("div", { class: "er-stage-block" },
-    h("div", { class: "er-stage-head" },
-      h("span", { class: "er-tag wait" }, "② 진입 대기"),
-      h("b", {}, `5일 조건 확인 중 (${waiting.length})`),
-      h("span", { class: "er-dim" }, "거래량 3배↑ · EPS +3~15% 통과 · 5일째 SPY 대비 −3%↓면 확정")),
-    waiting.length
-      ? erTable([["종목", "er-tk"], ["실적일"], ["실적날 SPY대비"], ["거래량"], ["EPS"]],
-          waiting.map((row) => h("tr", {},
-            h("td", { class: "er-tk" }, erTicker(row)),
-            h("td", {}, md(row.reaction)),
-            h("td", { class: cls(row.r0_x) }, erPct(row.r0_x)),
-            h("td", {}, row.vol_ratio != null ? `${row.vol_ratio.toFixed(1)}배` : "—"),
-            h("td", { class: "up" }, erPct(row.eps, 1)))))
-      : h("p", { class: "er-empty-sm" }, "5일 조건을 기다리는 후보가 없어요."));
-
-  // ③ 현재 보유 구간 (초반 진입 5일 이내 우선 표시 + 나머지 접기)
-  const renderOpenRow = (row) => h("tr", { class: (row.days ?? 99) <= 5 ? "er-hit" : "" },
-    h("td", { class: "er-tk" }, erTicker(row)),
-    h("td", {}, erStageBadge(row.days)),
-    h("td", {}, md(row.entry_date)),
-    h("td", { class: cls(row.raw) }, h("b", {}, erPct(row.raw))),
-    h("td", { class: cls(row.x) }, erPct(row.x)),
-    h("td", { class: "er-feat" }, erFeat(row)));
-
-  const openBlock = h("div", { class: "er-stage-block" },
-    h("div", { class: "er-stage-head" },
-      h("span", { class: "er-tag in" }, "③ 보유 구간"),
-      h("b", {}, `K1 진행 중 (${openSorted.length})`),
-      h("span", { class: "er-dim" }, "총 19거래일 보유 · 초반(5일 이내)은 기간 여유, 만기 임박은 신규 진입 비권장")),
-    earlyOpen.length
-      ? erTable([["종목", "er-tk"], ["구간"], ["진입일"], ["진입 후 수익"], ["SPY 대비"], ["조건", true]],
-          earlyOpen.map(renderOpenRow))
-      : h("p", { class: "er-empty-sm" }, "진입 5거래일 이내 초반 종목은 없어요."),
-    olderOpen.length
-      ? h("details", { class: "er-more-table" },
-          h("summary", {}, `중반·만기 임박 ${olderOpen.length}종목 펼치기 (6~18거래일 경과)`),
-          erTable([["종목", "er-tk"], ["구간"], ["진입일"], ["진입 후 수익"], ["SPY 대비"], ["조건", true]],
-            olderOpen.map(renderOpenRow)))
-      : null);
-
-  return h("section", { class: "card er-core" },
-    h("header", {},
-      h("div", { class: "title-group" },
-        h("h2", {}, "매수 볼 종목 (K1 · 실적 괜찮은데 5일 밀림)"),
-        k1Rule ? erChip(k1Rule.live.state, k1Rule.live.n, data.alarm_min_n) : null),
-      h("div", { class: "right" },
-        h("span", { class: "status-pill is-ok" },
-          k1Rule?.live.all_raw_mean != null ? `실전 평균 ${erPct(k1Rule.live.all_raw_mean)}` : "실전 채점 중"))),
-    pendingBlock,
-    waitingBlock,
-    openBlock);
-}
-
-/* ----------------------------------------------------- 2. X1·X3 추격 금지 */
+/* ----------------------------------------------------- 1. X1·X3 추격 금지 */
 function erRenderAvoidResult() {
   const host = $("#er-avoid-result");
   const clearBtn = $("#er-avoid-clear");
@@ -254,21 +169,23 @@ function erAvoidBoard(data) {
   return card;
 }
 
-/* ----------------------------------------------------- 3. 규칙 성적표 카드 */
+/* ----------------------------------------------------- 2. 규칙 성적표 카드 */
 function erCard(r, need) {
   const lv = r.live;
-  const buy = r.side === "buy";
+  const buy = r.side === "buy", record = erRecordOnly(r.code);
   const hasRaw = lv.all_raw_mean != null;
   const rawMean = lv.all_raw_mean;
   const rawMedian = lv.all_raw_median;
   const rawWin = lv.all_raw_win;
   const lossRate = rawWin == null ? null : 1 - rawWin;
 
-  const verdict = lv.state === "alarm"
-    ? (buy ? "실제 수익 부진 → 경보 중단" : "손실 방어 약화 → 경보 중단")
-    : lv.state === "holding"
-      ? (buy ? "실전 플러스 흐름 유지 중" : "높은 손실 비율 · 추격 방지 유효")
-      : `종료 ${need}건 모이면 경보 판정`;
+  const verdict = record
+    ? `매수에 쓰지 않아요 · ${ER_RECORD_VERDICT[lv.state]}`
+    : lv.state === "alarm"
+      ? "손실 방어 약화 → 경보 중단"
+      : lv.state === "holding"
+        ? "높은 손실 비율 · 추격 방지 유효"
+        : `종료 ${need}건 모이면 경보 판정`;
 
   const meanTone = rawMean == null ? "" : cls(rawMean);
   const rateTone = rawWin == null ? "" : (buy ? cls(rawWin - 0.5) : cls(0.5 - rawWin));
@@ -280,12 +197,12 @@ function erCard(r, need) {
         h("div", { class: "er-ratio-loss", style: `width:${Math.round(lossRate * 100)}%` }))
     : null;
 
-  return h("section", { class: `card er-rule side-${r.side} st-${lv.state} is-core` },
+  return h("section", { class: `card er-rule${record ? "" : ` st-${lv.state} is-core`}` },
     h("header", {},
       h("span", { class: "er-code" }, r.code),
       h("h3", {}, r.label),
-      h("span", { class: `er-side ${r.side}` }, ER_SIDE[r.side]),
-      erChip(lv.state, lv.n, need)),
+      h("span", { class: `er-side${record ? "" : " avoid"}` }, record ? "기록만" : "매수 금지"),
+      record ? null : erChip(lv.state, lv.n, need)),
     h("div", { class: "er-cond-chips" },
       r.conditions.map((c) => h("span", { class: "tag" }, ER_COND_CHIP[c] || c)),
       h("span", { class: "tag" }, ER_HORIZON_SHORT[r.horizon] || r.horizon)),
@@ -303,7 +220,7 @@ function erCard(r, need) {
         h("strong", { class: cls(lv.peer_median) }, erPct(lv.peer_median)),
         h("p", {}, `동료 ${erRate(lv.peer_win)}`))),
     ratioBar,
-    h("p", { class: `er-verdict st-${lv.state}` }, verdict),
+    h("p", { class: `er-verdict${record ? "" : ` st-${lv.state}`}` }, verdict),
     h("details", { class: "er-research-toggle" },
       h("summary", {}, `2026 연구 (${erRate(x.win)} · ${x.n}건)`),
       h("p", {},
@@ -311,7 +228,7 @@ function erCard(r, need) {
         `대형주 ${erRate(x.big[0])}(${x.big[1]}건) · 2025 ${erRate(x.y2025[0])}`)));
 }
 
-/* ----------------------------------------------------- 4. 접이식 원장 기록 */
+/* ----------------------------------------------------- 3. 접이식 원장 기록 */
 function erRenderCases() {
   const host = $("#er-cases-host");
   if (host && ER.data) mount(host, erCases(ER.data));
@@ -327,7 +244,7 @@ function erCases(data) {
   const allRows = [];
   for (const r of data.rules) {
     for (const row of r[statusKey]) {
-      allRows.push({ ...row, code: r.code, label: r.label, side: r.side });
+      allRows.push({ ...row, code: r.code });
     }
   }
   allRows.sort((a, b) => (b.entry_date || b.reaction || "").localeCompare(a.entry_date || a.reaction || ""));
@@ -337,7 +254,7 @@ function erCases(data) {
   const closedTotal = data.rules.reduce((s, r) => s + r.closed.length, 0);
   const visible = ER.caseFilter === "all" ? allRows : allRows.filter((r) => r.code === ER.caseFilter);
 
-  const filters = [...data.rules.map((r) => [r.code, `${r.code} ${r.side === "buy" ? "매수" : "금지"}`]), ["all", "전체"]];
+  const filters = [...data.rules.map((r) => [r.code, `${r.code} ${erRecordOnly(r.code) ? "기록" : "금지"}`]), ["all", "전체"]];
   const isClosed = statusKey === "closed";
 
   return h("div", { class: "er-archive-part" },
@@ -356,8 +273,8 @@ function erCases(data) {
       ? erTable([
           ["규칙", "er-rc"], ["종목", "er-tk"], ["반영일"], ["진입일"], ["조건", true],
           [isClosed ? "실제 수익(확정)" : "실제 수익"], ["SPY 대비"], ["경과"], ["출처"],
-        ], visible.map((row) => h("tr", { class: row.side === "buy" ? "er-hit" : "er-avoid" },
-          h("td", { class: "er-rc" }, h("span", { class: `er-tag ${row.side}` }, row.code)),
+        ], visible.map((row) => h("tr", { class: erRecordOnly(row.code) ? "" : "er-avoid" },
+          h("td", { class: "er-rc" }, erTag(row.code)),
           h("td", { class: "er-tk" }, erTicker(row)),
           h("td", {}, md(row.reaction)),
           h("td", {}, md(row.entry_date)),
@@ -377,7 +294,6 @@ function erRecent(data) {
     type: "button", role: "switch", "aria-checked": String(on),
     class: `er-toggle ${on ? "on" : ""}`, onclick: set,
   }, label);
-  const side = (c) => (c.startsWith("X") ? "avoid" : "buy");
 
   return h("div", { class: "er-archive-part" },
     h("div", { class: "er-filter-bar" },
@@ -387,12 +303,12 @@ function erRecent(data) {
         seg("AI 관련주만", ER.onlyAI, () => { ER.onlyAI = !ER.onlyAI; erRenderRecent(); }))),
     rows.length
       ? erTable([["종목", "er-tk"], ["반영일"], ["실적날 SPY대비"], ["규칙", "er-rc"], ["수치", true]],
-          rows.map((row) => h("tr", { class: row.hits.some((c) => c.startsWith("K")) ? "er-hit" : "" },
+          rows.map((row) => h("tr", {},
             h("td", { class: "er-tk" }, erTicker(row)),
             h("td", {}, md(row.reaction)),
             h("td", { class: cls(row.r0_x) }, erPct(row.r0_x)),
             h("td", { class: "er-rc" },
-              row.hits.map((c) => h("span", { class: `er-tag ${side(c)}` }, c)),
+              row.hits.map(erTag),
               row.waits.map((c) => h("span", { class: "er-tag wait" }, `${c} 대기`))),
             h("td", { class: "er-feat" }, erFeat(row)))), true)
       : h("p", { class: "er-empty-sm" }, "조건에 맞는 최근 발표가 없어요."));
@@ -405,6 +321,7 @@ function erRender() {
   const need = data.alarm_min_n;
   const closedTotal = data.rules.reduce((s, r) => s + r.closed.length, 0);
   const chip = (label, value) => h("span", { class: "chip" }, label, " ", h("b", null, value));
+  const cards = [...data.rules].sort((a, b) => erRecordOnly(a.code) - erRecordOnly(b.code)); // 운영 규칙 먼저, 기록만은 뒤
 
   mount(root,
     h("section", { class: "page-heading" },
@@ -412,7 +329,7 @@ function erRender() {
         h("div", { class: "heading-thumb" }, h("img", { src: "/static/img/earnings-pulse.svg", alt: "실적 뒤 흐름 차트 일러스트" })),
         h("div", {},
           h("h1", {}, "실적 뒤 흐름"),
-          h("p", {}, `매수 K1 · 추격 금지 X1·X3만 남긴 실전 자동 채점 (${md(data.live_start)}~)`))),
+          h("p", {}, `추격 금지 X1·X3 확인 · K1은 매수에 쓰지 않고 기록만 (${md(data.live_start)}~ 자동 채점)`))),
       h("div", { class: "page-meta" },
         h("div", { class: "chips", "aria-label": "갱신 상태" },
           chip("종가", md(data.latest_close)),
@@ -422,19 +339,17 @@ function erRender() {
     data.warning && h("div", { class: "banner", role: "status" },
       h("span", { class: "ico", "aria-hidden": "true" }, "!"), h("span", {}, data.warning)),
 
-    erBuyBoard(data),
-
     h("div", { id: "er-avoid-host" }, erAvoidBoard(data)),
 
     h("section", { class: "zone", id: "er-rules" },
       h("div", { class: "zone-head" },
         h("span", { class: "zone-step" }, "성적"),
-        h("div", {}, h("h2", {}, "3개 규칙 실전 성적표 (살아있는지 점검)"))),
-      h("div", { class: "er-rules" }, data.rules.map((r) => erCard(r, need)))),
+        h("div", {}, h("h2", {}, "실전 성적표 (X1·X3 점검 · K1 기록)"))),
+      h("div", { class: "er-rules" }, cards.map((r) => erCard(r, need)))),
 
     h("details", { class: "card er-archive" },
       h("summary", {},
-        "과거 종료 기록 · 전체 실적 원장 보기",
+        "K1 기록 · 과거 종료 · 전체 실적 원장 보기",
         h("span", { class: "status-pill is-subtle" }, `종료 ${closedTotal}건 · 최근 발표 ${data.recent.length}건`)),
       h("div", { id: "er-cases-host", style: "margin-top:14px" }, erCases(data)),
       h("div", { id: "er-recent-host", style: "margin-top:18px" }, erRecent(data))),
@@ -443,7 +358,8 @@ function erRender() {
       h("summary", {}, "계산 방법 · 경보 · 삭제 기준 자세히 보기"),
       h("ul", {},
         h("li", {}, data.method),
-        h("li", {}, `경보 기준: 종료 ${need}건 이상일 때 매수(K1)는 실제 수익 평균 ≤ 0% 또는 수익 비율 < 50%, 추격 금지(X1·X3)는 실제 수익 평균 > 0% 이면서 수익 비율 > 50%면 중단해요.`),
+        h("li", {}, `경보 기준: 종료 ${need}건 이상일 때 추격 금지(X1·X3)는 실제 수익 평균 > 0% 이면서 수익 비율 > 50%면 중단해요. 기록만 하는 K1은 실제 수익 평균 ≤ 0% 또는 수익 비율 < 50%면 ‘기준 미달’로 표시해요.`),
+        h("li", {}, "2026-12-16 정리: K1은 10월부터 종료 22건 중 36%만 플러스였고 같은 날 발표한 종목보다도 뒤처져 매수 목록에서 뺐어요. 기록은 계속 쌓고 2027년 1~2월 실적 시즌 뒤에 다시 봐요."),
         h("li", {}, "2026-12-08 정리: 실전 계좌 수익 점검에서 K2·K3·K4·K5·X2를 삭제하고 K1·X1·X3만 남겼어요."),
         h("li", {}, "참고 도구이며 매수 수량이나 비중은 정하지 않아요."))));
 }

@@ -1,6 +1,8 @@
 """실적 뒤 흐름(§15) — 가격 특징·조건 판정(3개 규칙 K1·X1·X3)·시가 진입 실제/초과 수익·경보·반응일·원장 갱신(네트워크 없음)."""
 from __future__ import annotations
 
+import contextlib
+import io
 import tempfile
 import unittest
 from pathlib import Path
@@ -69,7 +71,7 @@ class JudgeTests(unittest.TestCase):
         self.assertEqual(erules.judge("X3", {}, "Finance"), "wait")
         self.assertEqual(erules.judge("X3", {"d5_x": 3.0}, "Technology"), "no")
 
-    def test_only_three_surviving_rules_active(self) -> None:
+    def test_only_three_surviving_rules_tracked(self) -> None:
         self.assertEqual(sorted(erules.RULES), ["K1", "X1", "X3"])
         for code, rule in erules.RULES.items():
             self.assertTrue(set(rule["preds"]) <= set(erules.PRED), code)
@@ -262,10 +264,11 @@ class LedgerTests(unittest.TestCase):
         self.assertEqual((len(k1["open"]), len(k1["closed"])), (0, 1))
         self.assertEqual(data["events_n"], 1)
         self.assertEqual(data["upcoming"], [])
-        self.assertEqual((data["core"]["buy"], data["core"]["avoid"]), (["K1"], ["X1", "X3"]))
-        self.assertEqual(data["core"]["entries"], [])
+        self.assertEqual(data["core"], {"avoid": ["X1", "X3"], "avoid_now": []})
 
-    def test_core_entries_and_avoid_collect_all_active_rules(self) -> None:
+    @staticmethod
+    def mixed_state() -> dict:
+        """K1 채점 시작 전 1건·진행 중 1건, X1·X3 진행 중 각 1건."""
         st = erules.empty_state()
         pending = {k: {"entered": False, "closed": False, "raw": None, "x": None, "days": 0} for k in erules.OUTCOMES}
         running = {k: {"entered": True, "closed": False, "raw": -3.0, "x": -2.0, "days": 5} for k in erules.OUTCOMES}
@@ -275,13 +278,34 @@ class LedgerTests(unittest.TestCase):
             "AAA|2026-10-28": {**base, "ticker": "AAA", "reaction": "2026-10-28", "hits": ["K1", "K2"], "out": pending},
             "BBB|2026-10-28": {**base, "ticker": "BBB", "reaction": "2026-10-28", "hits": ["X1"], "out": running},
             "CCC|2026-10-28": {**base, "sector": "Finance", "ticker": "CCC", "reaction": "2026-10-28", "hits": ["X3"], "out": running},
+            "DDD|2026-10-28": {**base, "ticker": "DDD", "reaction": "2026-10-28", "hits": ["K1"], "out": running},
         }
-        data = erules.payload(state=st)
-        self.assertEqual([(r["ticker"], r["code"]) for r in data["core"]["entries"]], [("AAA", "K1")])
-        self.assertEqual(data["core"]["entries"][0]["entry_date"], "2026-11-05")
+        return st
+
+    def test_k1_is_recorded_but_not_listed_as_a_buy(self) -> None:
+        data = erules.payload(state=self.mixed_state())
+        # 매수 목록은 자료에 아예 없고, 운영 목록에는 추격 금지 X1·X3만 있다(2026-12-16 사용자 결정)
+        self.assertEqual(set(data["core"]), {"avoid", "avoid_now"})
         self.assertEqual(sorted((r["ticker"], r["code"]) for r in data["core"]["avoid_now"]), [("BBB", "X1"), ("CCC", "X3")])
-        self.assertEqual(len(data["upcoming"]), 1)
-        self.assertEqual([r["code"] for r in data["rules"]], ["K1", "X1", "X3"])
+        self.assertEqual({r["code"]: r["core"] for r in data["rules"]}, {"K1": False, "X1": True, "X3": True})
+        # K1 기록과 채점은 이어진다
+        k1 = next(r for r in data["rules"] if r["code"] == "K1")
+        self.assertEqual([(r["ticker"], r["raw"]) for r in k1["open"]], [("DDD", -3.0)])
+        self.assertEqual((k1["live"]["all_n"], k1["live"]["all_raw_mean"]), (1, -3.0))
+        self.assertEqual([(r["ticker"], r["code"], r["entry_date"]) for r in data["upcoming"]], [("AAA", "K1", "2026-11-05")])
+
+    def test_summary_marks_k1_record_only(self) -> None:
+        data = erules.payload(state=self.mixed_state())
+        with mock.patch.object(erules, "payload", return_value=data), contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(erules.main(["summary"]), 0)
+        self.assertIn("K1 실적 괜찮은데 5일 밀림(매수 제외·기록만)", out.getvalue())
+        self.assertIn("채점 시작 2026-11-05 시가 · K1 AAA", out.getvalue())
+        self.assertNotIn("진입 예정", out.getvalue())
+
+    def test_screen_has_no_buy_list(self) -> None:
+        text = (erules.config.STATIC / "erules.js").read_text(encoding="utf-8")
+        buy_words = ("매수 볼 종목", "매수 후보", "매수 예정일", "시가 매수", "core.entries")
+        self.assertEqual([w for w in buy_words if w in text], [])
 
     def test_read_state_rejects_other_version(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

@@ -1,9 +1,9 @@
-"""실적 뒤 흐름 — 계좌 수익 검증을 통과한 실적 후 조건부 규칙 3개(매수 K1, 추격 주의 X1·X3)를 자동으로 쌓고 채점한다(desk_system.md §15).
+"""실적 뒤 흐름 — 실적 후 조건부 규칙을 자동으로 쌓고 채점한다(desk_system.md §15). 운영은 추격 주의 X1·X3, K1은 기록만 한다.
 
 근거 연구: data/derived/analysis/earnings_trend/rules_report.md §7(엄선) + 2026-12-08 실전 복기(review_2026-12-07.md 및
 계좌 수익 점검). 2026-10-01~12-07 실전에서 손실이 크거나 근거가 사라진 5개 규칙(K2·K3·K4·K5·X2)을 사용자 결정으로
-삭제하고 K1(매수) + X1·X3(추격 주의)만 남겼다. 관찰 화면이다: 매수 추천·목표 비중·주문 수량을 만들지 않고
-7종목 엔진에 들어가지 않는다.
+삭제했다. 남긴 매수 쪽 K1도 실전 성적이 나빠 2026-12-16 사용자 결정으로 매수 목록에서 빼고 기록·채점만 잇는다.
+관찰 화면이다: 매수 추천·목표 비중·주문 수량을 만들지 않고 7종목 엔진에 들어가지 않는다.
 
 흐름: 나스닥 실적 달력(누가 언제 발표) → SEC 8-K 2.02 접수 시각(장전·장후, 없으면 나스닥·yfinance 시각)
       → 반응일 종가까지의 가격 특징(연구 events_wide.py와 같은 정의) → 규칙 판정(EPS 조건은 필요한 종목만 yfinance로)
@@ -89,7 +89,8 @@ def _research(n, win, base, median, seasons, big, y2025):
     return {"n": n, "win": win, "base": base, "median": median, "seasons": seasons, "big": big, "y2025": y2025}
 
 
-# 규칙 정본(2026-12-08 사용자 결정으로 8개 중 실전 계좌 수익 검증을 통과한 3개만 유지: 매수 K1, 추격 주의 X1·X3).
+# 규칙 정본(2026-12-08 사용자 결정으로 8개 중 실전 계좌 수익 검증을 통과한 K1·X1·X3만 유지). side = 규칙이 예상하는 방향이며
+# 채점·경보 방향을 정한다("buy" = 오른다, "avoid" = 내린다). 화면에서 운영하는지는 아래 CORE_AVOID가 정한다.
 # 삭제된 규칙(K2·K3·K4·K5·X2)과 근거는 docs/desk_system.md §15와 docs/operations_changelog.md에 기록한다.
 # seasons = 2026 1~3월·4~6월·7~9월 [승률, 건수], big = 사건 시점 시총 100억 달러 이상만 [승률, 건수], y2025 = [승률, 기준](참고).
 RULES = {
@@ -103,11 +104,10 @@ RULES = {
            "horizon": "다음 실적 반응일 전날 종가까지",
            "research": _research(139, 0.201, 0.439, -8.06, [[0.22, 59], [0.409, 22], [0.103, 58]], [0.161, 62], [0.451, 0.474])},
 }
-# 사용자 결정(2026-12-08): 매수는 K1, 추격 주의는 X1·X3만 운영한다.
-CORE_BUY = ("K1",)
+# 운영하는 규칙은 추격 주의 X1·X3뿐이다(2026-12-16 사용자 결정). 여기 없는 K1은 core=False로, 매수에 쓰지 않고 기록·채점만 한다.
 CORE_AVOID = ("X1", "X3")
 for _code, _rule in RULES.items():
-    _rule["core"] = _code in CORE_BUY + CORE_AVOID
+    _rule["core"] = _code in CORE_AVOID
     _rule["conditions"] = [PRED[p][0] for p in _rule["preds"]]
     _rule["entry"] = ENTRY_TEXT[OUTCOMES[_rule["out"]][0]]
     _rule["needs_eps"] = any(p in EPS_PREDS for p in _rule["preds"])
@@ -702,8 +702,7 @@ def payload(force: bool = False, path: Path = STATE, state: dict | None = None) 
         rules.append({"code": code, **{k: v for k, v in rule.items() if k != "preds"}, "live": rule_stats(events, code),
                       "open": [r for r in rows if r["entered"] and not r["closed"]],
                       "closed": [r for r in rows if r["closed"]]})
-    # 핵심 규칙: 매수 K1 진입 예정(아직 진입일 시가 전), 추격 주의 X1·X3에 걸려 아직 기간이 끝나지 않은 종목
-    core_buy = [u for u in upcoming if u["code"] in CORE_BUY]
+    # 추격 주의 X1·X3에 걸려 아직 기간이 끝나지 않은 종목. K1은 rules·upcoming·recent에 기록으로만 나간다
     core_avoid = [
         {**row, "code": r["code"], "label": r["label"]}
         for r in rules if r["code"] in CORE_AVOID for row in r["open"]
@@ -717,9 +716,8 @@ def payload(force: bool = False, path: Path = STATE, state: dict | None = None) 
     return {"live_start": state.get("live_start", LIVE_START), "updated_at": state.get("updated_at"),
             "latest_close": state.get("latest_close"), "events_n": len(events), "status_counts": status,
             "calendar_days": len(state.get("calendar", {})), "unknown_timing": state.get("unknown_timing", []),
-            "rules": rules, "upcoming": sorted(upcoming, key=lambda r: (r["entry_date"] or "", r["side"] != "buy")),
-            "core": {"buy": list(CORE_BUY), "avoid": list(CORE_AVOID),
-                     "entries": sorted(core_buy, key=lambda r: (r["entry_date"] or "", r["code"])),
+            "rules": rules, "upcoming": sorted(upcoming, key=lambda r: (r["entry_date"] or "", not r["core"])),
+            "core": {"avoid": list(CORE_AVOID),
                      "avoid_now": sorted(core_avoid, key=lambda r: (r["reaction"], r["code"]), reverse=True)},
             "recent": recent, "warning": warning or ("; ".join(state.get("warnings") or []) or None),
             "alarm_min_n": ALARM_MIN_N,
@@ -727,7 +725,7 @@ def payload(force: bool = False, path: Path = STATE, state: dict | None = None) 
                       "특징·조건은 연구(rules_report.md)와 같은 정의이고, EPS 서프라이즈는 연구와 같은 yfinance 값이다. "
                       "성적은 진입일(반응 6거래일째) 정규장 시가에 사서 끝날 종가까지의 실제 종목 수익률(배당·분할 반영)을 우선 보고, "
                       "같은 시가·종가의 SPY 대비 초과수익과 같은 날 발표 동료 대비를 함께 표시한다. "
-                      "2026-12-08 실전 계좌 수익 점검에서 손실이 크거나 근거가 사라진 K2·K3·K4·K5·X2를 삭제하고 K1·X1·X3만 운영한다."}
+                      "운영하는 규칙은 추격 금지 X1·X3이고, K1은 매수에 쓰지 않고 같은 방식으로 기록·채점만 한다."}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -750,9 +748,10 @@ def main(argv: list[str] | None = None) -> int:
                 raw_m = f"{lv['all_raw_mean']:+.2f}%" if lv.get("all_raw_mean") is not None else "—"
                 raw_w = f"{lv['all_raw_win'] * 100:.0f}%" if lv.get("all_raw_win") is not None else "—"
                 spy_w = f"{lv['win'] * 100:.0f}%" if lv["win"] is not None else "—"
-                print(f"  {r['code']} {r['label']}: 전체 {lv['all_n']}건 실제수익 평균 {raw_m}(플러스 {raw_w}) · 닫힘 {lv['n']}건(SPY 승률 {spy_w}) · 보유 중 {len(r['open'])}건 · {lv['state']}")
+                note = "" if r["core"] else "(매수 제외·기록만)"
+                print(f"  {r['code']} {r['label']}{note}: 전체 {lv['all_n']}건 실제수익 평균 {raw_m}(플러스 {raw_w}) · 닫힘 {lv['n']}건(SPY 승률 {spy_w}) · 진행 중 {len(r['open'])}건 · {lv['state']}")
             for u in data["upcoming"]:
-                print(f"  진입 예정 {u['entry_date']} 시가 · {u['code']} {u['ticker']}")
+                print(f"  채점 시작 {u['entry_date']} 시가 · {u['code']} {u['ticker']}")
         return 0
     except (ErulesError, OSError, json.JSONDecodeError) as exc:
         print(f"실적 뒤 흐름 오류: {exc}")
