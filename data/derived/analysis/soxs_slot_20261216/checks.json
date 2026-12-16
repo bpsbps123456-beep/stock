@@ -1,0 +1,173 @@
+{
+  "hash": "7785c65f87d0",
+  "original": {
+    "r1_main": 139,
+    "v3_main": 99,
+    "low_main": 29,
+    "gap_main": 45,
+    "day_main": 59,
+    "r1_regular": 81,
+    "v3_regular": 68,
+    "low_regular": 29,
+    "gap_regular": 45,
+    "day_regular": 59
+  },
+  "volatility": {
+    "minutes": 165346,
+    "bars": 11110,
+    "atr_crosschecks": 11003,
+    "missing_rank_minutes": 0
+  },
+  "chart": {
+    "r1": {
+      "archived": 142,
+      "new": 3,
+      "old_signal_diff": 0,
+      "old_exit_diff": 0
+    },
+    "v3": {
+      "archived": 103,
+      "new": 1,
+      "old_signal_diff": 0,
+      "old_exit_diff": 0
+    },
+    "low": {
+      "archived": 55,
+      "new": 2,
+      "old_signal_diff": 0,
+      "old_exit_diff": 0
+    },
+    "gap": {
+      "archived": 45,
+      "new": 1,
+      "old_signal_diff": 0,
+      "old_exit_diff": 0
+    },
+    "day": {
+      "archived": 59,
+      "new": 1,
+      "old_signal_diff": 0,
+      "old_exit_diff": 0
+    }
+  },
+  "selection": {
+    "r1": {
+      "fixed": "wide",
+      "rolling": [
+        "base",
+        "base",
+        "base"
+      ]
+    },
+    "v3": {
+      "fixed": "base",
+      "rolling": [
+        "base",
+        "base",
+        "base"
+      ]
+    },
+    "low": {
+      "fixed": "base",
+      "rolling": [
+        "base",
+        "base",
+        "base"
+      ]
+    },
+    "gap": {
+      "fixed": "base",
+      "rolling": [
+        "base",
+        "base",
+        "base"
+      ]
+    },
+    "day": {
+      "fixed": "base",
+      "rolling": [
+        "base",
+        "base",
+        "base"
+      ]
+    }
+  },
+  "truncated_training_rows": 64,
+  "overfit": {
+    "Q3_main": {
+      "line": "PBO 7%(표본 밖 백분위 중앙 93%, 조합 70) · 유효 시행 10/31 · DSR 1.00 · 같은 창 탐색 22세대",
+      "best": "v3_main_double",
+      "days": 64,
+      "distinct": 28,
+      "return_pbo": {
+        "pbo": 0.05714285714285714,
+        "median_oos_percentile": 0.9333333333333333,
+        "splits": 70,
+        "configs": 31,
+        "blocks": 8,
+        "metric": "return"
+      }
+    },
+    "Q3_stress": {
+      "line": "PBO 14%(표본 밖 백분위 중앙 89%, 조합 70) · 유효 시행 27/124 · DSR 0.99 · 같은 창 탐색 22세대",
+      "best": "v3_main_double",
+      "days": 64,
+      "distinct": 101,
+      "return_pbo": {
+        "pbo": 0.15714285714285714,
+        "median_oos_percentile": 0.9146341463414633,
+        "splits": 70,
+        "configs": 124,
+        "blocks": 8,
+        "metric": "return"
+      }
+    },
+    "Q4_main": {
+      "line": "PBO 17%(표본 밖 백분위 중앙 73%, 조합 70) · 유효 시행 13/31 · DSR 0.53 · 같은 창 탐색 22세대",
+      "best": "r1_main_double",
+      "days": 53,
+      "distinct": 26,
+      "return_pbo": {
+        "pbo": 0.37142857142857144,
+        "median_oos_percentile": 0.6166666666666667,
+        "splits": 70,
+        "configs": 31,
+        "blocks": 8,
+        "metric": "return"
+      }
+    },
+    "Q4_stress": {
+      "line": "PBO 7%(표본 밖 백분위 중앙 74%, 조합 70) · 유효 시행 22/124 · DSR 0.67 · 같은 창 탐색 22세대",
+      "best": "r1_lag0_wide",
+      "days": 53,
+      "distinct": 92,
+      "return_pbo": {
+        "pbo": 0.14285714285714285,
+        "median_oos_percentile": 0.7886178861788617,
+        "splits": 70,
+        "configs": 124,
+        "blocks": 8,
+        "metric": "return"
+      }
+    }
+  },
+  "post": {
+    "replicated": {
+      "r1": 142,
+      "v3": 103,
+      "low": 55,
+      "gap": 45,
+      "day": 59
+    },
+    "Q3": {
+      "line": "PBO 16%(표본 밖 백분위 중앙 87%, 조합 70) · 유효 시행 27/151 · DSR 0.99 · 같은 창 탐색 22세대",
+      "best": "v3_main_double",
+      "distinct": 116
+    },
+    "Q4": {
+      "line": "PBO 14%(표본 밖 백분위 중앙 71%, 조합 70) · 유효 시행 22/151 · DSR 0.61 · 같은 창 탐색 22세대",
+      "best": "r1_main_all2",
+      "distinct": 107
+    }
+  }
+}
