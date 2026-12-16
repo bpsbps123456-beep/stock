@@ -1,0 +1,94 @@
+{
+  "input": "ede721a1f621",
+  "bars": 10819,
+  "baseline": {
+    "r1_main": 139,
+    "v3_main": 99,
+    "low_main": 29,
+    "gap_main": 45,
+    "day_main": 59,
+    "r1_regular": 81,
+    "v3_regular": 68,
+    "low_regular": 29,
+    "gap_regular": 45,
+    "day_regular": 59
+  },
+  "training_medians": {
+    "r1": 0.03652814445094092,
+    "v3": 0.031979035486192436,
+    "low": 0.053318745868948164,
+    "gap": 0.03164478250944218,
+    "day": 0.032572773394830674
+  },
+  "selections": {
+    "r1": {
+      "q3": "wider",
+      "rolling": [
+        "base",
+        "base",
+        "base"
+      ]
+    },
+    "v3": {
+      "q3": "base",
+      "rolling": [
+        "base",
+        "base",
+        "base"
+      ]
+    },
+    "low": {
+      "q3": "base",
+      "rolling": [
+        "base",
+        "base",
+        "base"
+      ]
+    },
+    "gap": {
+      "q3": "base",
+      "rolling": [
+        "base",
+        "base",
+        "base"
+      ]
+    },
+    "day": {
+      "q3": "base",
+      "rolling": [
+        "base",
+        "entry",
+        "base"
+      ]
+    }
+  },
+  "quote_input": "0f5f7300507e",
+  "bias": {
+    "core": {
+      "line": "PBO 34%(표본 밖 백분위 중앙 60%, 조합 70) · 유효 시행 8/31 · DSR 0.80 · 같은 창 탐색 20세대",
+      "by_return": {
+        "pbo": 0.2714285714285714,
+        "median_oos_percentile": 0.7166666666666666,
+        "splits": 70,
+        "configs": 31,
+        "blocks": 8,
+        "metric": "return"
+      },
+      "best": "r1_main_base",
+      "distinct": 25
+    },
+    "all": {
+      "line": "PBO 43%(표본 밖 백분위 중앙 56%, 조합 70) · 유효 시행 13/141 · DSR 0.88 · 같은 창 탐색 20세대",
+      "by_return": {
+        "pbo": 0.3,
+        "median_oos_percentile": 0.75,
+        "splits": 70,
+        "configs": 141,
+        "blocks": 8,
+        "metric": "return"
+      },
+      "best": "r1_chart_wider",
+      "distinct": 84
+    }
+  }
+}
