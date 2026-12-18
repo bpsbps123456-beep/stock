@@ -6,7 +6,9 @@
 
 - `py -m desk observe`: 월초 바구니 집계(없을 때만)와 다음 세션 개장 전 관찰 기록(없을 때만)을 한 번 한다. 이미 있으면
   아무것도 쓰지 않는다. 실패하면 종료 코드 1.
-- `py -m desk scheduled`: observe 뒤, 한국 거래일 21:30 이후이고 오늘 성공 브리핑이 없으면 `py gbrc.py briefing`.
+- `py -m desk scheduled`: observe 뒤 반도체 2일 가속 상위 3 잠금·채점(`desk/semi_accel.py`, 진입 시가 전 기록을 한 번만
+  잠그고 청산이 지난 기록을 종이 원장에 덧붙인다), 그다음 한국 거래일 21:30 이후이고 오늘 성공 브리핑이 없으면
+  `py gbrc.py briefing`. 관찰이나 가속 잠금이 실패해도 브리핑은 시도하고, 종료 코드는 1.
   Windows 작업 스케줄러가 하루 여러 번(07:00·12:00·18:00·22:00·23:30 한국시간, 깨우기·놓치면 바로 실행) 부른다.
   등록은 `py -m desk schedule-install`. 실행마다 config.CACHE/run_log.jsonl에 한 줄을 덧붙인다.
 - 놓친 날: 마지막 성공 브리핑 뒤 지나간 한국 거래일 수. 2일 이상이면 데스크 첫 화면 경고와 브리핑 머리에 띄운다.
@@ -98,6 +100,11 @@ def run_scheduled(argv: list[str]) -> int:
         entry["observe_ok"], entry["observe_issue"] = observe()
     except Exception as exc:  # 관찰이 실패해도 브리핑은 시도한다
         entry["observe_ok"], entry["observe_issue"] = False, f"{type(exc).__name__}: {exc}"
+    try:  # 반도체 가속 상위 3 개장 전 잠금·채점(실패해도 브리핑은 시도한다)
+        from . import semi_accel
+        entry["semi_ok"], entry["semi_issue"] = semi_accel.scheduled()
+    except Exception as exc:
+        entry["semi_ok"], entry["semi_issue"] = False, f"{type(exc).__name__}: {exc}"
     if briefing_due(started):
         proc = subprocess.run([sys.executable, str(config.ROOT / "gbrc.py"), "briefing"], cwd=config.ROOT,
                               capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=1800)
@@ -106,7 +113,7 @@ def run_scheduled(argv: list[str]) -> int:
         entry["briefing_exit"] = None  # 시각 전·휴장일·오늘 이미 성공
     _log(entry)
     print(json.dumps(entry, ensure_ascii=False))
-    return 0 if entry["observe_ok"] and entry["briefing_exit"] in (None, 0) else 1
+    return 0 if entry["observe_ok"] and entry["semi_ok"] and entry["briefing_exit"] in (None, 0) else 1
 
 
 def install_script(python: str = sys.executable, root: Path = config.ROOT) -> str:

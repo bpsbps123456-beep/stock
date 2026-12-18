@@ -640,8 +640,10 @@ main [id] { scroll-margin-top: calc(var(--bar-height) + 70px); }
   .topbar { padding: 10px 14px; gap: 9px; display: grid; grid-template-columns: 1fr auto; }
   .brand small { display: none; }
   .tools { grid-column: 2; grid-row: 1; width: auto; margin-left: 0; }
-  .tabs { grid-column: 1 / -1; width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
-  .tab { padding: 7px 6px; text-align: center; font-size: 12.5px; }
+  /* 탭 5개: 3 + 2 (6칸 격자에서 앞 셋은 2칸, 뒤 둘은 3칸) */
+  .tabs { grid-column: 1 / -1; width: 100%; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+  .tab { grid-column: span 2; padding: 7px 4px; text-align: center; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; }
+  .tab:nth-child(n + 4) { grid-column: span 3; }
   .desk-bar-right { width: 100%; justify-content: space-between; }
   .page-banners { padding: 0 14px; }
   main { padding: 14px 14px 56px; gap: 14px; }

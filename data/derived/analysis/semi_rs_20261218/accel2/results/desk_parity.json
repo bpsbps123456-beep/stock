@@ -1,0 +1,155 @@
+{
+ "generated_at": "2026-12-18T20:31:30+09:00",
+ "desk_module": "desk/semi_accel.py (rank_signals, sessions_ending, opens, score)",
+ "reference": "data/derived/analysis/semi_rs_20261218/accel2/code/indep/run.py (build, signals strict, backtest)",
+ "slice": "결정일로 끝나는 XNYS 7세션, 세션마다 [09:30, 마감] 봉(라이브 fetch 창); 시가는 [09:30, 10:00] 창",
+ "universe_n": 51,
+ "s2_tol": 1e-09,
+ "years": {
+  "2026": {
+   "calendar": {
+    "first": "2026-05-01",
+    "last": "2026-12-17",
+    "sessions": 160,
+    "xnys_equal_spy_days": true,
+    "slot_counts": [
+     42,
+     78
+    ],
+    "early_closes": [
+     "2026-11-27"
+    ],
+    "half": [
+     "2026-11-27"
+    ],
+    "early_equal_half": true
+   },
+   "tickers_in_cache": 51,
+   "absent": [],
+   "decision_dates": 156,
+   "top3_compared": 155,
+   "top3_mismatch": 0,
+   "max_abs_s2_diff_top3": 1.249000902703301e-16,
+   "max_abs_s0_diff_top3": 1.3183898417423734e-16,
+   "full": {
+    "pairs": 7947,
+    "signal_set_mismatch": 0,
+    "max_abs_s2_diff": 6.245004513516506e-17,
+    "max_abs_s0_diff": 8.326672684688674e-17
+   },
+   "prices": {
+    "rows": 927,
+    "mismatch": 0,
+    "max_abs_diff": 0.0
+   },
+   "returns": {
+    "n": 154,
+    "max_abs_ew_diff": 4.986090658409825e-09,
+    "max_abs_strategy_diff": 4.9756340020357115e-09
+   }
+  },
+  "2025": {
+   "calendar": {
+    "first": "2025-03-03",
+    "last": "2025-12-31",
+    "sessions": 211,
+    "xnys_equal_spy_days": true,
+    "slot_counts": [
+     42,
+     78
+    ],
+    "early_closes": [
+     "2025-07-03",
+     "2025-11-28",
+     "2025-12-24"
+    ],
+    "half": [
+     "2025-07-03",
+     "2025-11-28",
+     "2025-12-24"
+    ],
+    "early_equal_half": true
+   },
+   "tickers_in_cache": 50,
+   "absent": [
+    "CBRS"
+   ],
+   "decision_dates": 206,
+   "top3_compared": 206,
+   "top3_mismatch": 0,
+   "max_abs_s2_diff_top3": 1.249000902703301e-16,
+   "max_abs_s0_diff_top3": 1.249000902703301e-16,
+   "full": {
+    "pairs": 10300,
+    "signal_set_mismatch": 0,
+    "max_abs_s2_diff": 8.326672684688674e-17,
+    "max_abs_s0_diff": 6.938893903907228e-17
+   },
+   "prices": {
+    "rows": 1233,
+    "mismatch": 0,
+    "max_abs_diff": 0.0
+   },
+   "returns": {
+    "n": 205,
+    "max_abs_ew_diff": 4.9799183145238235e-09,
+    "max_abs_strategy_diff": 4.9948946020950125e-09
+   }
+  }
+ },
+ "mismatches": [],
+ "2026-12-17": {
+  "top10": [
+   "AAOI",
+   "ALAB",
+   "CRDO",
+   "NVDA",
+   "AXTI",
+   "COHR",
+   "AEHR",
+   "SNDK",
+   "STX",
+   "TSEM"
+  ],
+  "expected": [
+   "AAOI",
+   "ALAB",
+   "CRDO",
+   "NVDA",
+   "AXTI",
+   "COHR",
+   "AEHR",
+   "SNDK",
+   "STX",
+   "TSEM"
+  ],
+  "match": true,
+  "n_signals": 51,
+  "missing": [],
+  "top10_s2": {
+   "AAOI": 0.080941,
+   "ALAB": 0.051476,
+   "CRDO": 0.05014,
+   "NVDA": 0.047068,
+   "AXTI": 0.041478,
+   "COHR": 0.033792,
+   "AEHR": 0.030934,
+   "SNDK": 0.028113,
+   "STX": 0.026374,
+   "TSEM": 0.023538
+  }
+ },
+ "totals": {
+  "decision_dates": 362,
+  "top3_mismatch": 0,
+  "signal_set_mismatch": 0,
+  "max_abs_s2_diff": 1.249000902703301e-16,
+  "max_abs_s0_diff": 1.3183898417423734e-16,
+  "price_mismatch": 0,
+  "max_abs_ew_diff": 4.986090658409825e-09,
+  "max_abs_strategy_diff": 4.9948946020950125e-09
+ },
+ "pass": true,
+ "note": "EW·전략 차이는 returns_*.parquet와 desk score()의 소수 8자리 반올림 차이(5e-9 이하)만 허용한다",
+ "elapsed_sec": 63.5
+}

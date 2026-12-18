@@ -17,7 +17,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from . import config, erules, finviz_score, journal, season
+from . import config, erules, finviz_score, journal, season, semi_accel
 from .common import clean
 from .state import Desk
 
@@ -69,7 +69,7 @@ class Handler(BaseHTTPRequestHandler):
     def _guard(self, fn) -> None:
         try:
             fn()
-        except (journal.JournalError, erules.ErulesError, season.SeasonError) as exc:
+        except (journal.JournalError, erules.ErulesError, season.SeasonError, semi_accel.SemiAccelError) as exc:
             self._json({"error": str(exc)}, 400)
         except Exception as exc:
             traceback.print_exc()
@@ -89,6 +89,9 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/season":  # 시즌 계기판(§11.2): 60분 캐시, 7종목 계산을 함께 쓴다. ?refresh=1이면 다시 계산
             force = parse_qs(urlparse(self.path).query).get("refresh") == ["1"]
             return self._guard(lambda: self._json(season.payload(DESK, force=force)))
+        if path == "/api/semi-accel":  # 반도체 2일 가속 상위 3(종이 기록): 20분 캐시, 개장 전 잠금·채점 포함. ?refresh=1이면 다시 받음
+            force = parse_qs(urlparse(self.path).query).get("refresh") == ["1"]
+            return self._guard(lambda: self._json(semi_accel.payload(force=force)))
         if path.startswith("/static/"):
             target = (config.STATIC / path[len("/static/"):]).resolve()
             if config.STATIC.resolve() in target.parents and target.is_file():
