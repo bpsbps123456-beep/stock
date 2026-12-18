@@ -69,6 +69,7 @@
 | 한 종목 빼기 | 2026 11/2~12/17: CBRS를 빼면 +11.84, INTC 빼면 +13.40%p(음수 0개). 2025: AAOI를 빼면 +83.21 → +16.64%p로 크게 줄어든다 |
 | 무작위 3종목 백분위 | 5~6월 95.6, 11/2~12/17 98.0, 7~10월 76.9, 2025 93.2 |
 | 핵심 40종목(광·HDD·KEYS 제외) | 5~6월 +22.62, 7~12월 +17.94, 11/2~12/17 +11.98%p |
+| 2일 선두 추격을 가속 부호로 나누기(12/18 사용자 질문, [chase_split.py](code/main/chase_split.py)) | 2일 상대수익 상위 3 중 가속 < 0(감속 선두)은 2026 5/8~12/17 −26.45, 4분기 −8.87, 11/2~ −14.37, 2025 −44.04%p로 모두 EW에 졌다. 가속 > 0(가속 선두)은 +55.99, +28.93, +15.84, +138.92%p다. 그냥 추격은 +10.64, +17.13, +8.94, +193.31%p. 이미 본 구간에서 4개를 더 시험한 것이라 규칙 후보가 아니다 |
 
 ## 민감도 (본값 아님)
 
@@ -107,7 +108,7 @@
 
 ## 파일
 
-- 2025 엔진 실행 [code/main/run_engine_2025.py](code/main/run_engine_2025.py), 판정 [code/main/judge.py](code/main/judge.py), 선택편향 [code/main/overfit_line.py](code/main/overfit_line.py), 민감도 [code/main/spread_sens.py](code/main/spread_sens.py)
+- 2025 엔진 실행 [code/main/run_engine_2025.py](code/main/run_engine_2025.py), 판정 [code/main/judge.py](code/main/judge.py), 선택편향 [code/main/overfit_line.py](code/main/overfit_line.py), 민감도 [code/main/spread_sens.py](code/main/spread_sens.py), 추격 나누기 [code/main/chase_split.py](code/main/chase_split.py)
 - 독립 재구현 [code/indep/run.py](code/indep/run.py), 대조·반증 [code/verify/verify.py](code/verify/verify.py), 차트 [code/chart.py](code/chart.py)
 - 결과 [results/main/summary.json](results/main/summary.json), [monthly.csv](results/main/monthly.csv), [verify.json](results/verify/verify.json), 종목 목록 [picks_2026.csv](results/indep/picks_2026.csv)·[picks_2025.csv](results/indep/picks_2025.csv)
 - 2025 분봉 캐시 `../cache/sip5m_2025/`(Git 제외, `py ../code/fetch.py 2025-03-01 2026-01-01 _2025`(끝 날짜 미포함)로 다시 받는다)
