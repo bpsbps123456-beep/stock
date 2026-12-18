@@ -1,4 +1,5 @@
-"""wide/compare.html: 유니버스 6개 가속 상위 3 누적수익(비용 0%), 2026 전체와 2025(보조) 두 판 + 표 보기.
+"""wide/compare.html: 유니버스 6개 가속 상위 3 누적수익(비용 0%). 7월 이후·11월 이후가 주 판(2026-12-19 사용자 결정),
+2026 전체는 참고 판. 표 보기 포함.
 인라인 SVG, 마우스를 올리면 그날 값(세로선 + 말풍선). 색은 dataviz 기본 범주 순서(검증 통과, 라이트 대비 경고 → 표 보기 제공).
 실행: py chart.py"""
 import json
@@ -13,8 +14,10 @@ RES = os.path.join(W, "results", "main")
 NAMES = {"U51": "반도체 51(지금 규칙)", "U115": "AI 115", "N100": "나스닥 거래대금 상위 100",
          "N500": "나스닥 상위 500", "NLIQ": "나스닥 전체(≥$5·≥$10M)", "NALL": "나스닥 거의 전체(≥$1·≥$1M)"}
 ORDER = list(NAMES)
-PANELS = [("2026년 1/2~12/17 진입 (회색 = 가장 최근 분기 10/1~)", "2026-01-02", "2026-12-17", "2026-10-01"),
-          ("2025년 3/10~12/31 진입 (보조)", "2025-03-10", "2025-12-31", None)]
+PANELS = [("7월 이후 — 7/1~12/17 진입 (회색 = 11월 이후)", "2026-07-01", "2026-12-17", "2026-11-02"),
+          ("11월 이후 — 11/2~12/17 진입", "2026-11-02", "2026-12-17", None),
+          ("참고: 2026 전체 1/2~12/17 (상반기 반도체 폭등장 포함, 판정에 안 씀)", "2026-01-02", "2026-12-17", "2026-07-01")]
+REC = os.path.join(W, "results", "recent")
 
 
 def series(a, b):
@@ -32,15 +35,17 @@ def svg_panel(pid, title, a, b, shade):
     s = series(a, b)
     dates = list(s["U51"].index)
     Wd, H, L, T, B = 900, 360, 56, 18, 30
-    lo = float(np.floor(min(v.min() for v in s.values()) / 50) * 50)
-    hi = float(np.ceil(max(v.max() for v in s.values()) / 50) * 50)
+    mn, mx = min(v.min() for v in s.values()), max(v.max() for v in s.values())
+    step = 10 if mx - mn <= 120 else 25 if mx - mn <= 300 else 50
+    lo = float(np.floor(mn / step) * step)
+    hi = float(np.ceil(mx / step) * step)
     x = lambda i: L + (Wd - L - 10) * i / (len(dates) - 1)
     y = lambda v: T + (H - T - B) * (hi - v) / (hi - lo)
     g = [f'<h2>{title}</h2><div class="wrap"><svg id="{pid}" viewBox="0 0 {Wd} {H}" width="100%" role="img" aria-label="{title}">']
     if shade:
         i0 = dates.index(next(d for d in dates if d >= shade))
         g.append(f'<rect x="{x(i0):.1f}" y="{T}" width="{Wd - 10 - x(i0):.1f}" height="{H - T - B}" class="shade"/>')
-    for v in np.arange(lo, hi + 1, 50):
+    for v in np.arange(lo, hi + 1, step):
         g.append(f'<line x1="{L}" x2="{Wd - 10}" y1="{y(v):.1f}" y2="{y(v):.1f}" class="{"zero" if v == 0 else "grid"}"/>'
                  f'<text x="{L - 6}" y="{y(v) + 4:.1f}" class="ax" text-anchor="end">{v:+.0f}%</text>')
     for i, d in enumerate(dates):
@@ -67,11 +72,31 @@ def svg_panel(pid, title, a, b, shade):
     return "".join(g), data
 
 
+def table_recent():
+    rs = json.load(open(os.path.join(REC, "summary.json"), encoding="utf-8"))
+    per = [("H2", "7월 이후 7/1~12/17"), ("N2", "11월 이후 11/2~12/17"), ("Q3", "7~9월"), ("Q4", "10/1~12/17"),
+           ("H1", "참고: 1~6월(판정 안 씀)")]
+    h = ['<h2>표 보기 — 최근 장세 누적수익 %(괄호: 반도체 51 대비 %p)</h2><table><tr><th>구간</th>']
+    h += [f"<th>{NAMES[u]}</th>" for u in ORDER] + ["<th>QQQ</th></tr>"]
+    for p, nm in per:
+        row = rs["table"][p]
+        h.append(f"<tr><td>{nm}</td>")
+        for u in ORDER:
+            v = row[u]
+            h.append(f'<td>{v["cum"]:+.1f}' + ("" if u == "U51" else f' <small>({v["delta_vs_U51_pp"]:+.1f})</small>') + "</td>")
+        h.append(f'<td>{row["QQQ"]:+.1f}</td></tr>')
+    h.append("</table>")
+    crit = rs["criteria"]
+    h.append('<p class="note">최근 장세 판정 6개(7월 이후·11월 이후·7~9월과 10월 이후 둘 다·7월 이후 최고의 하루 빼기·1위 종목 빼기·11월 이후 최고의 하루 빼기) — '
+             + " · ".join(f'{NAMES[u]} {crit[u]["n_pass"]}/6' for u in ORDER[1:]) + "</p>")
+    return "".join(h)
+
+
 def table():
     sm = json.load(open(os.path.join(RES, "summary.json"), encoding="utf-8"))
     per = [("P1", "1~4월(처음 보는 구간)"), ("P2", "5~6월"), ("P3", "7~10월"), ("P4", "11/2~12/17"), ("Q4", "가장 최근 분기"),
            ("Y26", "2026 전체"), ("Y25", "2025(보조)")]
-    h = ['<h2>표 보기 — 누적수익 %(괄호: 반도체 51 대비 %p)</h2><table><tr><th>구간</th>']
+    h = ['<h2>참고 표 — 처음 판정(2026 전체·1~4월·2025 포함, 2026-12-19 사용자 결정으로 판정에 안 씀)</h2><table><tr><th>구간</th>']
     h += [f"<th>{NAMES[u]}</th>" for u in ORDER] + ["<th>QQQ</th></tr>"]
     for p, nm in per:
         row = sm["periods"][p]
@@ -83,7 +108,7 @@ def table():
     h.append("</table>")
     crit = sm["criteria"]
     h.append('<p class="note">사전 판정 6개(2026 전체·가장 최근 분기·1~4월·2025·최고의 하루 빼기·월별 7/12) — '
-             + " · ".join(f'{NAMES[u]} {sum(crit[u]["pass"])}/6' for u in ORDER[1:]) + " → 다섯 모두 '확대 이득 없음'.</p>")
+             + " · ".join(f'{NAMES[u]} {sum(crit[u]["pass"])}/6' for u in ORDER[1:]) + ".</p>")
     return "".join(h)
 
 
@@ -158,10 +183,11 @@ def main():
     html = f"""<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>가속 상위 3 — 유니버스를 넓히면?</title><style>{CSS}</style><body><div class="viz-root">
 <h1>반도체 '2일 가속' 상위 3을 나스닥 전체로 넓히면? — 같은 규칙, 유니버스만 바꿈(비용 0%)</h1>
-<p>규칙 S2|60m|W2|K3: t일 종가에 판단 → t+1 시가 매수 → t+2 시가 매도. 상대강도 기준은 각 유니버스 평균. 입력 {manifest.sha12(man)}. 마우스를 올리면 그날 값.</p>
+<p>규칙 S2|60m|W2|K3: t일 종가에 판단 → t+1 시가 매수 → t+2 시가 매도. 유니버스 평균은 순위에서 지워지므로 순위는 종목 자체의 가속이고, 유니버스는 후보 명단만 바꾼다. 입력 {manifest.sha12(man)}. 마우스를 올리면 그날 값.</p>
 {''.join(parts)}
+{table_recent()}
 {table()}
-<p>넓힐수록 고른 종목이 작고 들뜬 종목이 된다(나스닥 거의 전체: 고른 날 거래대금 중앙값 ${pp["NALL"]["median_dv20_musd"]}M, 하루 ±30% 넘는 거래 {pp["NALL"]["abs_ret_gt_30pct"]}건 · 반도체 51은 ${pp["U51"]["median_dv20_musd"]}M·{pp["U51"]["abs_ret_gt_30pct"]}건). 가장 최근 분기엔 거래대금 상위 100·500이 반도체를 앞섰지만 1~4월과 2025년엔 크게 졌다.</p>
+<p>넓힐수록 고른 종목이 작고 들뜬 종목이 된다(나스닥 거의 전체: 고른 날 거래대금 중앙값 ${pp["NALL"]["median_dv20_musd"]}M, 하루 ±30% 넘는 거래 {pp["NALL"]["abs_ret_gt_30pct"]}건 · 반도체 51은 ${pp["U51"]["median_dv20_musd"]}M·{pp["U51"]["abs_ret_gt_30pct"]}건). 7~9월엔 반도체 51이 앞섰고, 10월부터 거래대금 상위 100·500·AI 115가 앞섰다.</p>
 </div><script>{JS.replace('__DATA__', json.dumps(data, ensure_ascii=False))}</script></body></html>"""
     open(os.path.join(W, "compare.html"), "w", encoding="utf-8").write(html)
     print("ok", {k: v["vals"]["U51"][-1] for k, v in data.items()})
