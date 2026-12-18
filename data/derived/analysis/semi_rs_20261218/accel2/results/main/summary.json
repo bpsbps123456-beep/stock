@@ -1,0 +1,889 @@
+{
+ "brief": "accel2/BRIEF.md",
+ "cost": "0% (본값만)",
+ "rep": "S2|60m|W2|K3|TOP",
+ "family": [
+  "S2|15m|W2|K1|TOP",
+  "S2|15m|W2|K3|TOP",
+  "S2|15m|W2|K5|TOP",
+  "S2|40m|W2|K1|TOP",
+  "S2|40m|W2|K3|TOP",
+  "S2|40m|W2|K5|TOP",
+  "S2|60m|W2|K1|TOP",
+  "S2|60m|W2|K3|TOP",
+  "S2|60m|W2|K5|TOP",
+  "S2|240m|W2|K1|TOP",
+  "S2|240m|W2|K3|TOP",
+  "S2|240m|W2|K5|TOP"
+ ],
+ "matrices": {
+  "2026": "results/engine/config_returns_u51_open.parquet (2026-05-05~12-17, 158행)",
+  "2025": "accel2/results/main/config_returns_2025_u51_open.parquet (2025-03-05~2025-12-31, 209행)"
+ },
+ "rep_first_held_entry": {
+  "2026": "2026-05-08",
+  "2025": "2025-03-10"
+ },
+ "windows": {
+  "26_MayJun": {
+   "rep": {
+    "n_days": 37,
+    "first": "2026-05-07",
+    "last": "2026-06-30",
+    "cum": 44.42,
+    "cum_EW": 15.01,
+    "excess": 29.41,
+    "hit_vs_EW": 48.6,
+    "cum_SOXX": 22.65,
+    "cash_days": 1
+   },
+   "family": {
+    "n_days": 37,
+    "first": "2026-05-07",
+    "last": "2026-06-30",
+    "cum": 37.81,
+    "cum_EW": 15.01,
+    "excess": 22.79,
+    "hit_vs_EW": 54.1,
+    "cash_days": 1
+   }
+  },
+  "26_JulOct": {
+   "rep": {
+    "n_days": 86,
+    "first": "2026-07-01",
+    "last": "2026-10-30",
+    "cum": -19.04,
+    "cum_EW": -26.71,
+    "excess": 7.68,
+    "hit_vs_EW": 51.2,
+    "cum_SOXX": -22.74,
+    "cash_days": 0
+   },
+   "family": {
+    "n_days": 86,
+    "first": "2026-07-01",
+    "last": "2026-10-30",
+    "cum": -18.02,
+    "cum_EW": -26.71,
+    "excess": 8.69,
+    "hit_vs_EW": 48.8,
+    "cash_days": 0
+   }
+  },
+  "26_back_1102_1217": {
+   "rep": {
+    "n_days": 33,
+    "first": "2026-11-02",
+    "last": "2026-12-17",
+    "cum": 16.13,
+    "cum_EW": -5.23,
+    "excess": 21.36,
+    "hit_vs_EW": 54.5,
+    "cum_SOXX": -6.33,
+    "cash_days": 0
+   },
+   "family": {
+    "n_days": 33,
+    "first": "2026-11-02",
+    "last": "2026-12-17",
+    "cum": 27.52,
+    "cum_EW": -5.23,
+    "excess": 32.75,
+    "hit_vs_EW": 57.6,
+    "cash_days": 0
+   }
+  },
+  "26_Q4": {
+   "rep": {
+    "n_days": 55,
+    "first": "2026-10-01",
+    "last": "2026-12-17",
+    "cum": -11.07,
+    "cum_EW": -23.02,
+    "excess": 11.96,
+    "hit_vs_EW": 49.1,
+    "cum_SOXX": -21.57,
+    "cash_days": 0
+   },
+   "family": {
+    "n_days": 55,
+    "first": "2026-10-01",
+    "last": "2026-12-17",
+    "cum": -1.16,
+    "cum_EW": -23.02,
+    "excess": 21.86,
+    "hit_vs_EW": 50.9,
+    "cash_days": 0
+   }
+  },
+  "26_Dec": {
+   "rep": {
+    "n_days": 13,
+    "first": "2026-12-01",
+    "last": "2026-12-17",
+    "cum": 13.2,
+    "cum_EW": 5.28,
+    "excess": 7.92,
+    "hit_vs_EW": 61.5,
+    "cum_SOXX": 5.56,
+    "cash_days": 0
+   },
+   "family": {
+    "n_days": 13,
+    "first": "2026-12-01",
+    "last": "2026-12-17",
+    "cum": 20.64,
+    "cum_EW": 5.28,
+    "excess": 15.36,
+    "hit_vs_EW": 69.2,
+    "cash_days": 0
+   }
+  },
+  "26_JulDec": {
+   "rep": {
+    "n_days": 119,
+    "first": "2026-07-01",
+    "last": "2026-12-17",
+    "cum": -5.98,
+    "cum_EW": -30.54,
+    "excess": 24.56,
+    "hit_vs_EW": 52.1,
+    "cum_SOXX": -27.63,
+    "cash_days": 0
+   },
+   "family": {
+    "n_days": 119,
+    "first": "2026-07-01",
+    "last": "2026-12-17",
+    "cum": 4.54,
+    "cum_EW": -30.54,
+    "excess": 35.09,
+    "hit_vs_EW": 51.3,
+    "cash_days": 0
+   }
+  },
+  "26_MayJun_live_only": {
+   "rep": {
+    "n_days": 36,
+    "first": "2026-05-08",
+    "last": "2026-06-30",
+    "cum": 44.42,
+    "cum_EW": 15.1,
+    "excess": 29.32,
+    "hit_vs_EW": 47.2,
+    "cum_SOXX": 22.33,
+    "cash_days": 0
+   },
+   "family": {
+    "n_days": 36,
+    "first": "2026-05-08",
+    "last": "2026-06-30",
+    "cum": 37.81,
+    "cum_EW": 15.1,
+    "excess": 22.71,
+    "hit_vs_EW": 52.8,
+    "cash_days": 0
+   }
+  },
+  "25_full": {
+   "rep": {
+    "n_days": 209,
+    "first": "2025-03-05",
+    "last": "2025-12-31",
+    "cum": 185.97,
+    "cum_EW": 95.79,
+    "excess": 90.17,
+    "hit_vs_EW": 51.2,
+    "cum_SOXX": 47.23,
+    "cash_days": 3
+   },
+   "family": {
+    "n_days": 209,
+    "first": "2025-03-05",
+    "last": "2025-12-31",
+    "cum": 207.03,
+    "cum_EW": 95.79,
+    "excess": 111.24,
+    "hit_vs_EW": 52.2,
+    "cash_days": 3
+   }
+  },
+  "25_H1_MarJun": {
+   "rep": {
+    "n_days": 81,
+    "first": "2025-03-05",
+    "last": "2025-06-30",
+    "cum": 34.79,
+    "cum_EW": 23.84,
+    "excess": 10.95,
+    "hit_vs_EW": 50.6,
+    "cum_SOXX": 15.72,
+    "cash_days": 3
+   },
+   "family": {
+    "n_days": 81,
+    "first": "2025-03-05",
+    "last": "2025-06-30",
+    "cum": 43.68,
+    "cum_EW": 23.84,
+    "excess": 19.85,
+    "hit_vs_EW": 53.1,
+    "cash_days": 3
+   }
+  },
+  "25_H2_JulDec": {
+   "rep": {
+    "n_days": 128,
+    "first": "2025-07-01",
+    "last": "2025-12-31",
+    "cum": 112.16,
+    "cum_EW": 58.1,
+    "excess": 54.06,
+    "hit_vs_EW": 51.6,
+    "cum_SOXX": 27.22,
+    "cash_days": 0
+   },
+   "family": {
+    "n_days": 128,
+    "first": "2025-07-01",
+    "last": "2025-12-31",
+    "cum": 113.69,
+    "cum_EW": 58.1,
+    "excess": 55.58,
+    "hit_vs_EW": 51.6,
+    "cash_days": 0
+   }
+  },
+  "25_full_live_only": {
+   "rep": {
+    "n_days": 206,
+    "first": "2025-03-10",
+    "last": "2025-12-31",
+    "cum": 185.97,
+    "cum_EW": 102.76,
+    "excess": 83.21,
+    "hit_vs_EW": 50.5,
+    "cum_SOXX": 51.47,
+    "cash_days": 0
+   },
+   "family": {
+    "n_days": 206,
+    "first": "2025-03-10",
+    "last": "2025-12-31",
+    "cum": 207.03,
+    "cum_EW": 102.76,
+    "excess": 104.28,
+    "hit_vs_EW": 51.5,
+    "cash_days": 0
+   }
+  },
+  "25_H1_live_only": {
+   "rep": {
+    "n_days": 78,
+    "first": "2025-03-10",
+    "last": "2025-06-30",
+    "cum": 34.79,
+    "cum_EW": 28.24,
+    "excess": 6.54,
+    "hit_vs_EW": 48.7,
+    "cum_SOXX": 19.06,
+    "cash_days": 0
+   },
+   "family": {
+    "n_days": 78,
+    "first": "2025-03-10",
+    "last": "2025-06-30",
+    "cum": 43.68,
+    "cum_EW": 28.24,
+    "excess": 15.44,
+    "hit_vs_EW": 51.3,
+    "cash_days": 0
+   }
+  }
+ },
+ "windows_2026_variants": {
+  "u51_10": {
+   "26_MayJun": {
+    "rep_excess": -14.23,
+    "family_excess": -19.63
+   },
+   "26_JulOct": {
+    "rep_excess": 4.28,
+    "family_excess": 10.65
+   },
+   "26_back_1102_1217": {
+    "rep_excess": 10.12,
+    "family_excess": 10.16
+   },
+   "26_Q4": {
+    "rep_excess": 9.33,
+    "family_excess": 9.17
+   },
+   "26_Dec": {
+    "rep_excess": 10.71,
+    "family_excess": 13.16
+   },
+   "26_JulDec": {
+    "rep_excess": 11.8,
+    "family_excess": 18.61
+   },
+   "26_MayJun_live_only": {
+    "rep_excess": -11.23,
+    "family_excess": -16.63
+   }
+  },
+  "core40_open": {
+   "26_MayJun": {
+    "rep_excess": 22.62,
+    "family_excess": 11.27
+   },
+   "26_JulOct": {
+    "rep_excess": 8.54,
+    "family_excess": 14.47
+   },
+   "26_back_1102_1217": {
+    "rep_excess": 11.98,
+    "family_excess": 23.0
+   },
+   "26_Q4": {
+    "rep_excess": 2.61,
+    "family_excess": 13.94
+   },
+   "26_Dec": {
+    "rep_excess": 5.27,
+    "family_excess": 12.68
+   },
+   "26_JulDec": {
+    "rep_excess": 17.94,
+    "family_excess": 33.99
+   },
+   "26_MayJun_live_only": {
+    "rep_excess": 22.62,
+    "family_excess": 11.27
+   }
+  }
+ },
+ "gen1_median_reproduction_u51_open": {
+  "brief_says": [
+   7.7,
+   22.3,
+   11.8,
+   12.2
+  ],
+  "recomputed": {
+   "26_JulOct": 7.7,
+   "26_back_1102_1217": 22.25,
+   "26_Q4": 11.77,
+   "26_Dec": 12.22
+  }
+ },
+ "monthly": {
+  "2026-05": {
+   "rep_excess": 25.89,
+   "family_excess": 12.87,
+   "n_days": 18
+  },
+  "2026-06": {
+   "rep_excess": -2.64,
+   "family_excess": 2.71,
+   "n_days": 21
+  },
+  "2026-07": {
+   "rep_excess": 1.68,
+   "family_excess": 5.19,
+   "n_days": 22
+  },
+  "2026-08": {
+   "rep_excess": 18.61,
+   "family_excess": 13.33,
+   "n_days": 21
+  },
+  "2026-09": {
+   "rep_excess": -3.3,
+   "family_excess": -3.15,
+   "n_days": 21
+  },
+  "2026-10": {
+   "rep_excess": -4.64,
+   "family_excess": -3.72,
+   "n_days": 22
+  },
+  "2026-11": {
+   "rep_excess": 12.57,
+   "family_excess": 15.69,
+   "n_days": 20
+  },
+  "2026-12": {
+   "rep_excess": 7.92,
+   "family_excess": 15.36,
+   "n_days": 13
+  },
+  "2025-03": {
+   "rep_excess": 6.19,
+   "family_excess": 13.27,
+   "n_days": 19
+  },
+  "2025-04": {
+   "rep_excess": -5.19,
+   "family_excess": -5.9,
+   "n_days": 21
+  },
+  "2025-05": {
+   "rep_excess": -5.54,
+   "family_excess": -3.99,
+   "n_days": 21
+  },
+  "2025-06": {
+   "rep_excess": 15.39,
+   "family_excess": 13.69,
+   "n_days": 20
+  },
+  "2025-07": {
+   "rep_excess": 18.28,
+   "family_excess": 12.98,
+   "n_days": 22
+  },
+  "2025-08": {
+   "rep_excess": -15.74,
+   "family_excess": -19.44,
+   "n_days": 21
+  },
+  "2025-09": {
+   "rep_excess": -10.72,
+   "family_excess": -0.6,
+   "n_days": 21
+  },
+  "2025-10": {
+   "rep_excess": 18.39,
+   "family_excess": 20.7,
+   "n_days": 23
+  },
+  "2025-11": {
+   "rep_excess": -4.39,
+   "family_excess": -4.1,
+   "n_days": 19
+  },
+  "2025-12": {
+   "rep_excess": 35.02,
+   "family_excess": 33.07,
+   "n_days": 22
+  }
+ },
+ "robustness": {
+  "rolling33_share_positive": {
+   "2026_JulDec": {
+    "rep": {
+     "windows": 87,
+     "share_positive": 0.667,
+     "median_log_excess_pct": 8.2,
+     "min_log_excess_pct": -13.6
+    },
+    "family": {
+     "windows": 87,
+     "share_positive": 0.667,
+     "median_log_excess_pct": 5.79,
+     "min_log_excess_pct": -13.03
+    }
+   },
+   "2025_full": {
+    "rep": {
+     "windows": 177,
+     "share_positive": 0.621,
+     "median_log_excess_pct": 5.52,
+     "min_log_excess_pct": -35.4
+    },
+    "family": {
+     "windows": 177,
+     "share_positive": 0.599,
+     "median_log_excess_pct": 5.22,
+     "min_log_excess_pct": -35.8
+    }
+   }
+  },
+  "best_day_removed_1102_1217": {
+   "rep": {
+    "best_day": "2026-11-02",
+    "best_day_excess": 4.61,
+    "excess": 21.36,
+    "excess_wo_best": 16.6
+   },
+   "family": {
+    "best_day": "2026-11-09",
+    "best_day_excess": 6.85,
+    "excess": 32.75,
+    "excess_wo_best": 23.86
+   }
+  },
+  "best_day_removed_other": {
+   "26_MayJun_rep": {
+    "best_day": "2026-05-20",
+    "best_day_excess": 6.92,
+    "excess": 29.41,
+    "excess_wo_best": 19.84
+   },
+   "25_full_rep": {
+    "best_day": "2025-10-13",
+    "best_day_excess": 13.42,
+    "excess": 90.17,
+    "excess_wo_best": 56.45
+   }
+  },
+  "random3_percentile": {
+   "rule": "연도별 default_rng(20261218), (1000×행×종목) 균등 난수, 진입·청산가 있는 종목 중 최소 3개 같은 비중",
+   "26_MayJun": {
+    "rep": {
+     "cum": 44.42,
+     "percentile": 95.6,
+     "rand_p50": 13.5,
+     "rand_p90": 36.55
+    },
+    "family": {
+     "cum": 37.81,
+     "percentile": 91.3,
+     "rand_p50": 13.5,
+     "rand_p90": 36.55
+    }
+   },
+   "26_back_1102_1217": {
+    "rep": {
+     "cum": 16.13,
+     "percentile": 98.0,
+     "rand_p50": -5.53,
+     "rand_p90": 7.16
+    },
+    "family": {
+     "cum": 27.52,
+     "percentile": 99.9,
+     "rand_p50": -5.53,
+     "rand_p90": 7.16
+    }
+   },
+   "26_JulOct": {
+    "rep": {
+     "cum": -19.04,
+     "percentile": 76.9,
+     "rand_p50": -28.77,
+     "rand_p90": -10.82
+    },
+    "family": {
+     "cum": -18.02,
+     "percentile": 78.7,
+     "rand_p50": -28.77,
+     "rand_p90": -10.82
+    }
+   },
+   "25_full": {
+    "rep": {
+     "cum": 185.97,
+     "percentile": 93.2,
+     "rand_p50": 87.68,
+     "rand_p90": 167.08
+    },
+    "family": {
+     "cum": 207.03,
+     "percentile": 95.7,
+     "rand_p50": 87.68,
+     "rand_p90": 167.08
+    }
+   }
+  },
+  "beta20_prior_closes": {
+   "26_MayJun": {
+    "n_days": 20,
+    "picks_mean_beta": 1.126,
+    "universe_mean_beta": 1.005,
+    "share_days_picks_beta_above_universe": 0.6
+   },
+   "26_JulDec": {
+    "n_days": 119,
+    "picks_mean_beta": 1.101,
+    "universe_mean_beta": 1.0,
+    "share_days_picks_beta_above_universe": 0.588
+   },
+   "25_full": {
+    "n_days": 190,
+    "picks_mean_beta": 1.354,
+    "universe_mean_beta": 1.0,
+    "share_days_picks_beta_above_universe": 0.7
+   }
+  },
+  "updown_split_EW_sign": {
+   "26_MayJun": {
+    "rep": {
+     "up_days": 20,
+     "up_mean_excess_pct_per_day": 1.348,
+     "up_cum_excess": 55.36,
+     "down_days": 17,
+     "down_mean_excess_pct_per_day": -0.108,
+     "down_cum_excess": -1.52
+    },
+    "family": {
+     "up_days": 20,
+     "up_mean_excess_pct_per_day": 1.177,
+     "up_cum_excess": 47.32,
+     "down_days": 17,
+     "down_mean_excess_pct_per_day": -0.166,
+     "down_cum_excess": -2.33
+    }
+   },
+   "26_JulDec": {
+    "rep": {
+     "up_days": 57,
+     "up_mean_excess_pct_per_day": 0.514,
+     "up_cum_excess": 164.95,
+     "down_days": 62,
+     "down_mean_excess_pct_per_day": 0.105,
+     "down_cum_excess": 0.62
+    },
+    "family": {
+     "up_days": 57,
+     "up_mean_excess_pct_per_day": 0.634,
+     "up_cum_excess": 214.93,
+     "down_days": 62,
+     "down_mean_excess_pct_per_day": 0.17,
+     "down_cum_excess": 1.15
+    }
+   },
+   "25_full": {
+    "rep": {
+     "up_days": 126,
+     "up_mean_excess_pct_per_day": 0.613,
+     "up_cum_excess": 1138.21,
+     "down_days": 83,
+     "down_mean_excess_pct_per_day": -0.347,
+     "down_cum_excess": -5.02
+    },
+    "family": {
+     "up_days": 126,
+     "up_mean_excess_pct_per_day": 0.718,
+     "up_cum_excess": 1395.85,
+     "down_days": 83,
+     "down_mean_excess_pct_per_day": -0.377,
+     "down_cum_excess": -5.5
+    }
+   }
+  }
+ },
+ "neighbors_S2_TOP_median_excess": {
+  "2025": {
+   "W1": {
+    "n_configs": 9,
+    "bars": [
+     "15m",
+     "40m",
+     "60m"
+    ],
+    "25_full": {
+     "median_excess": 161.85,
+     "share_positive": 0.667
+    },
+    "25_H1_MarJun": {
+     "median_excess": 7.96,
+     "share_positive": 0.667
+    },
+    "25_H2_JulDec": {
+     "median_excess": 113.06,
+     "share_positive": 0.889
+    }
+   },
+   "W2": {
+    "n_configs": 12,
+    "bars": [
+     "15m",
+     "240m",
+     "40m",
+     "60m"
+    ],
+    "25_full": {
+     "median_excess": 97.55,
+     "share_positive": 0.917
+    },
+    "25_H1_MarJun": {
+     "median_excess": 16.77,
+     "share_positive": 0.917
+    },
+    "25_H2_JulDec": {
+     "median_excess": 57.57,
+     "share_positive": 0.917
+    }
+   },
+   "W3": {
+    "n_configs": 15,
+    "bars": [
+     "15m",
+     "1d",
+     "240m",
+     "40m",
+     "60m"
+    ],
+    "25_full": {
+     "median_excess": 4.14,
+     "share_positive": 0.667
+    },
+    "25_H1_MarJun": {
+     "median_excess": -0.72,
+     "share_positive": 0.4
+    },
+    "25_H2_JulDec": {
+     "median_excess": 12.4,
+     "share_positive": 0.667
+    }
+   },
+   "W5": {
+    "n_configs": 15,
+    "bars": [
+     "15m",
+     "1d",
+     "240m",
+     "40m",
+     "60m"
+    ],
+    "25_full": {
+     "median_excess": 22.41,
+     "share_positive": 0.667
+    },
+    "25_H1_MarJun": {
+     "median_excess": -10.33,
+     "share_positive": 0.267
+    },
+    "25_H2_JulDec": {
+     "median_excess": 28.63,
+     "share_positive": 0.867
+    }
+   }
+  },
+  "2026": {
+   "W1": {
+    "n_configs": 9,
+    "bars": [
+     "15m",
+     "40m",
+     "60m"
+    ],
+    "26_MayJun": {
+     "median_excess": -26.32,
+     "share_positive": 0.0
+    },
+    "26_JulOct": {
+     "median_excess": -15.3,
+     "share_positive": 0.0
+    },
+    "26_back_1102_1217": {
+     "median_excess": -17.2,
+     "share_positive": 0.111
+    }
+   },
+   "W2": {
+    "n_configs": 12,
+    "bars": [
+     "15m",
+     "240m",
+     "40m",
+     "60m"
+    ],
+    "26_MayJun": {
+     "median_excess": 26.04,
+     "share_positive": 1.0
+    },
+    "26_JulOct": {
+     "median_excess": 7.7,
+     "share_positive": 0.917
+    },
+    "26_back_1102_1217": {
+     "median_excess": 22.25,
+     "share_positive": 1.0
+    }
+   },
+   "W3": {
+    "n_configs": 15,
+    "bars": [
+     "15m",
+     "1d",
+     "240m",
+     "40m",
+     "60m"
+    ],
+    "26_MayJun": {
+     "median_excess": 18.02,
+     "share_positive": 0.933
+    },
+    "26_JulOct": {
+     "median_excess": -8.77,
+     "share_positive": 0.067
+    },
+    "26_back_1102_1217": {
+     "median_excess": 3.37,
+     "share_positive": 0.8
+    }
+   },
+   "W5": {
+    "n_configs": 15,
+    "bars": [
+     "15m",
+     "1d",
+     "240m",
+     "40m",
+     "60m"
+    ],
+    "26_MayJun": {
+     "median_excess": -25.61,
+     "share_positive": 0.0
+    },
+    "26_JulOct": {
+     "median_excess": 3.36,
+     "share_positive": 0.6
+    },
+    "26_back_1102_1217": {
+     "median_excess": 3.47,
+     "share_positive": 0.667
+    }
+   }
+  }
+ },
+ "criteria": {
+  "1_rep_beats_EW_2026_0507_0630": {
+   "rep_excess": 29.41,
+   "live_only_excess": 29.32,
+   "pass": true,
+   "live_only_same_sign": true
+  },
+  "2_rep_beats_EW_2025_full": {
+   "rep_excess": 90.17,
+   "live_only_excess": 83.21,
+   "pass": true,
+   "live_only_same_sign": true
+  },
+  "3_family_beats_EW_in_1_and_2": {
+   "family_excess_26_MayJun": 22.79,
+   "family_excess_25_full": 111.24,
+   "live_only": [
+    22.71,
+    104.28
+   ],
+   "pass": true
+  },
+  "4_rep_2026_JulDec_monthly_pos_ge4of6": {
+   "monthly_excess_07_12": [
+    1.68,
+    18.61,
+    -3.3,
+    -4.64,
+    12.57,
+    7.92
+   ],
+   "positive_months": 4,
+   "pass": true
+  },
+  "5_rep_1102_1217_excess_wo_best_day_pos": {
+   "best_day": "2026-11-02",
+   "best_day_excess": 4.61,
+   "excess": 21.36,
+   "excess_wo_best": 16.6,
+   "pass": true
+  }
+ },
+ "all_pass": true,
+ "verdict": "관찰 후보 — 종이 기록",
+ "verdict_note": "사후 발견(3세대, 같은 11~12월 창 34번째 탐색)이라 통과해도 주문 규칙이 아니다(BRIEF)."
+}

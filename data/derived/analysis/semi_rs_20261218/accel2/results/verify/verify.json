@@ -1,0 +1,995 @@
+{
+ "cost": "0%",
+ "role": "verify (reconcile + adversarial); 엔진·indep 코드 미열람, BRIEF 부록으로 세 번째 구현",
+ "data": {
+  "2026": {
+   "sessions": 160,
+   "first": "2026-05-01",
+   "last": "2026-12-17",
+   "early_close": [
+    "2026-11-27"
+   ],
+   "absent": [],
+   "n_tickers": 51
+  },
+  "2025": {
+   "sessions": 211,
+   "first": "2025-03-03",
+   "last": "2025-12-31",
+   "early_close": [
+    "2025-07-03",
+    "2025-11-28",
+    "2025-12-24"
+   ],
+   "absent": [
+    "CBRS"
+   ],
+   "n_tickers": 50
+  }
+ },
+ "reconcile": {
+  "indep_vs_engine_2026_rep": {
+   "common": 155,
+   "max_abs_diff": 0.0,
+   "mismatch_days_gt_1e12": 0,
+   "only_left": [],
+   "only_right": [
+    "2026-05-05",
+    "2026-05-06",
+    "2026-05-07"
+   ],
+   "right_values_on_only_right_days": {
+    "2026-05-05": 0.0,
+    "2026-05-06": 0.0,
+    "2026-05-07": 0.0
+   }
+  },
+  "indep_vs_engine_2026_EW": {
+   "common": 155,
+   "max_abs_diff": 4.163336342344337e-17,
+   "mismatch_days_gt_1e12": 0,
+   "only_left": [],
+   "only_right": [
+    "2026-05-05",
+    "2026-05-06",
+    "2026-05-07"
+   ],
+   "right_values_on_only_right_days": {
+    "2026-05-05": 0.051618,
+    "2026-05-06": -0.001479,
+    "2026-05-07": -0.000733
+   }
+  },
+  "indep_vs_main_2025_rep": {
+   "common": 206,
+   "max_abs_diff": 0.0,
+   "mismatch_days_gt_1e12": 0,
+   "only_left": [],
+   "only_right": [
+    "2025-03-05",
+    "2025-03-06",
+    "2025-03-07"
+   ],
+   "right_values_on_only_right_days": {
+    "2025-03-05": 0.0,
+    "2025-03-06": 0.0,
+    "2025-03-07": 0.0
+   }
+  },
+  "indep_vs_main_2025_EW": {
+   "common": 206,
+   "max_abs_diff": 2.7755575615628914e-17,
+   "mismatch_days_gt_1e12": 0,
+   "only_left": [],
+   "only_right": [
+    "2025-03-05",
+    "2025-03-06",
+    "2025-03-07"
+   ],
+   "right_values_on_only_right_days": {
+    "2025-03-05": -0.019474,
+    "2025-03-06": -0.008608,
+    "2025-03-07": -0.006621
+   }
+  },
+  "picks_indep_vs_engine_2026": {
+   "days": 155,
+   "common": 155,
+   "ordered_equal": 155,
+   "set_equal": 155,
+   "first_diff": []
+  },
+  "picks_indep_vs_main_2025": {
+   "days": 206,
+   "common": 206,
+   "ordered_equal": 206,
+   "set_equal": 206,
+   "first_diff": []
+  },
+  "third_impl": {
+   "2026|S2|15m|W2|K1|TOP": {
+    "common": 158,
+    "max_abs_diff": 0.0,
+    "mismatch_days_gt_1e12": 0,
+    "only_right": []
+   },
+   "2025|S2|15m|W2|K1|TOP": {
+    "common": 209,
+    "max_abs_diff": 0.0,
+    "mismatch_days_gt_1e12": 0,
+    "only_right": []
+   },
+   "2026|S2|15m|W2|K3|TOP": {
+    "common": 158,
+    "max_abs_diff": 0.0,
+    "mismatch_days_gt_1e12": 0,
+    "only_right": []
+   },
+   "2025|S2|15m|W2|K3|TOP": {
+    "common": 209,
+    "max_abs_diff": 0.0,
+    "mismatch_days_gt_1e12": 0,
+    "only_right": []
+   },
+   "2026|S2|15m|W2|K5|TOP": {
+    "common": 158,
+    "max_abs_diff": 0.0,
+    "mismatch_days_gt_1e12": 0,
+    "only_right": []
+   },
+   "2025|S2|15m|W2|K5|TOP": {
+    "common": 209,
+    "max_abs_diff": 0.0,
+    "mismatch_days_gt_1e12": 0,
+    "only_right": []
+   },
+   "2026|S2|40m|W2|K1|TOP": {
+    "common": 158,
+    "max_abs_diff": 0.0,
+    "mismatch_days_gt_1e12": 0,
+    "only_right": []
+   },
+   "2025|S2|40m|W2|K1|TOP": {
+    "common": 209,
+    "max_abs_diff": 0.0,
+    "mismatch_days_gt_1e12": 0,
+    "only_right": []
+   },
+   "2026|S2|40m|W2|K3|TOP": {
+    "common": 158,
+    "max_abs_diff": 0.0,
+    "mismatch_days_gt_1e12": 0,
+    "only_right": []
+   },
+   "2025|S2|40m|W2|K3|TOP": {
+    "common": 209,
+    "max_abs_diff": 0.0,
+    "mismatch_days_gt_1e12": 0,
+    "only_right": []
+   },
+   "2026|S2|40m|W2|K5|TOP": {
+    "common": 158,
+    "max_abs_diff": 0.0,
+    "mismatch_days_gt_1e12": 0,
+    "only_right": []
+   },
+   "2025|S2|40m|W2|K5|TOP": {
+    "common": 209,
+    "max_abs_diff": 0.0,
+    "mismatch_days_gt_1e12": 0,
+    "only_right": []
+   },
+   "2026|S2|60m|W2|K1|TOP": {
+    "common": 158,
+    "max_abs_diff": 0.0,
+    "mismatch_days_gt_1e12": 0,
+    "only_right": []
+   },
+   "2025|S2|60m|W2|K1|TOP": {
+    "common": 209,
+    "max_abs_diff": 0.0,
+    "mismatch_days_gt_1e12": 0,
+    "only_right": []
+   },
+   "2026|S2|60m|W2|K3|TOP": {
+    "common": 158,
+    "max_abs_diff": 0.0,
+    "mismatch_days_gt_1e12": 0,
+    "only_right": []
+   },
+   "2025|S2|60m|W2|K3|TOP": {
+    "common": 209,
+    "max_abs_diff": 0.0,
+    "mismatch_days_gt_1e12": 0,
+    "only_right": []
+   },
+   "2026|S2|60m|W2|K5|TOP": {
+    "common": 158,
+    "max_abs_diff": 0.0,
+    "mismatch_days_gt_1e12": 0,
+    "only_right": []
+   },
+   "2025|S2|60m|W2|K5|TOP": {
+    "common": 209,
+    "max_abs_diff": 0.0,
+    "mismatch_days_gt_1e12": 0,
+    "only_right": []
+   },
+   "2026|S2|240m|W2|K1|TOP": {
+    "common": 158,
+    "max_abs_diff": 0.0,
+    "mismatch_days_gt_1e12": 0,
+    "only_right": []
+   },
+   "2025|S2|240m|W2|K1|TOP": {
+    "common": 209,
+    "max_abs_diff": 0.0,
+    "mismatch_days_gt_1e12": 0,
+    "only_right": []
+   },
+   "2026|S2|240m|W2|K3|TOP": {
+    "common": 158,
+    "max_abs_diff": 0.0,
+    "mismatch_days_gt_1e12": 0,
+    "only_right": []
+   },
+   "2025|S2|240m|W2|K3|TOP": {
+    "common": 209,
+    "max_abs_diff": 0.0,
+    "mismatch_days_gt_1e12": 0,
+    "only_right": []
+   },
+   "2026|S2|240m|W2|K5|TOP": {
+    "common": 158,
+    "max_abs_diff": 0.0,
+    "mismatch_days_gt_1e12": 0,
+    "only_right": []
+   },
+   "2025|S2|240m|W2|K5|TOP": {
+    "common": 209,
+    "max_abs_diff": 0.0,
+    "mismatch_days_gt_1e12": 0,
+    "only_right": []
+   },
+   "2026|EW": {
+    "common": 158,
+    "max_abs_diff": 4.163336342344337e-17,
+    "mismatch_days_gt_1e12": 0,
+    "only_right": []
+   },
+   "2025|EW": {
+    "common": 209,
+    "max_abs_diff": 2.7755575615628914e-17,
+    "mismatch_days_gt_1e12": 0,
+    "only_right": []
+   },
+   "2026_10:00|S2|60m|W2|K3|TOP": {
+    "common": 158,
+    "max_abs_diff": 0.0,
+    "mismatch_days_gt_1e12": 0,
+    "only_right": []
+   },
+   "2026_10:00|EW": {
+    "common": 158,
+    "max_abs_diff": 4.163336342344337e-17,
+    "mismatch_days_gt_1e12": 0,
+    "only_right": []
+   },
+   "vs_indep_2026_rep": {
+    "common": 155,
+    "max_abs_diff": 0.0,
+    "mismatch_days_gt_1e12": 0,
+    "only_left": [],
+    "only_right": [
+     "2026-05-04",
+     "2026-05-05",
+     "2026-05-06",
+     "2026-05-07"
+    ],
+    "right_values_on_only_right_days": {
+     "2026-05-04": 0.0,
+     "2026-05-05": 0.0,
+     "2026-05-06": 0.0,
+     "2026-05-07": 0.0
+    }
+   },
+   "vs_indep_2025_rep": {
+    "common": 206,
+    "max_abs_diff": 0.0,
+    "mismatch_days_gt_1e12": 0,
+    "only_left": [],
+    "only_right": [
+     "2025-03-04",
+     "2025-03-05",
+     "2025-03-06",
+     "2025-03-07"
+    ],
+    "right_values_on_only_right_days": {
+     "2025-03-04": 0.0,
+     "2025-03-05": 0.0,
+     "2025-03-06": 0.0,
+     "2025-03-07": 0.0
+    }
+   },
+   "picks_vs_engine_2026": {
+    "days": 155,
+    "common": 155,
+    "ordered_equal": 155,
+    "set_equal": 155,
+    "first_diff": []
+   },
+   "picks_vs_main_2025": {
+    "days": 206,
+    "common": 206,
+    "ordered_equal": 206,
+    "set_equal": 206,
+    "first_diff": []
+   },
+   "stock_ret_open_2026": {
+    "max_abs_diff": 0.0,
+    "nan_pattern_mismatch": 0
+   },
+   "stock_ret_open_2025": {
+    "max_abs_diff": 0.0,
+    "nan_pattern_mismatch": 0
+   }
+  },
+  "third_impl_max_abs_diff_all_family_and_EW": 4.163336342344337e-17
+ },
+ "judgment_engine": {
+  "windows": {
+   "26_MayJun": {
+    "n": 37,
+    "first": "2026-05-07",
+    "last": "2026-06-30",
+    "rep_excess": 29.41,
+    "fam_excess": 22.79,
+    "rep_cum": 44.42,
+    "ew_cum": 15.01
+   },
+   "26_JulOct": {
+    "n": 86,
+    "first": "2026-07-01",
+    "last": "2026-10-30",
+    "rep_excess": 7.68,
+    "fam_excess": 8.69,
+    "rep_cum": -19.04,
+    "ew_cum": -26.71
+   },
+   "26_back": {
+    "n": 33,
+    "first": "2026-11-02",
+    "last": "2026-12-17",
+    "rep_excess": 21.36,
+    "fam_excess": 32.75,
+    "rep_cum": 16.13,
+    "ew_cum": -5.23
+   },
+   "26_Q4": {
+    "n": 55,
+    "first": "2026-10-01",
+    "last": "2026-12-17",
+    "rep_excess": 11.96,
+    "fam_excess": 21.86,
+    "rep_cum": -11.07,
+    "ew_cum": -23.02
+   },
+   "26_Dec": {
+    "n": 13,
+    "first": "2026-12-01",
+    "last": "2026-12-17",
+    "rep_excess": 7.92,
+    "fam_excess": 15.36,
+    "rep_cum": 13.2,
+    "ew_cum": 5.28
+   },
+   "26_JulDec": {
+    "n": 119,
+    "first": "2026-07-01",
+    "last": "2026-12-17",
+    "rep_excess": 24.56,
+    "fam_excess": 35.09,
+    "rep_cum": -5.98,
+    "ew_cum": -30.54
+   },
+   "25_full": {
+    "n": 209,
+    "first": "2025-03-05",
+    "last": "2025-12-31",
+    "rep_excess": 90.17,
+    "fam_excess": 111.24,
+    "rep_cum": 185.97,
+    "ew_cum": 95.79
+   },
+   "25_H1": {
+    "n": 81,
+    "first": "2025-03-05",
+    "last": "2025-06-30",
+    "rep_excess": 10.95,
+    "fam_excess": 19.85,
+    "rep_cum": 34.79,
+    "ew_cum": 23.84
+   },
+   "25_H2": {
+    "n": 128,
+    "first": "2025-07-01",
+    "last": "2025-12-31",
+    "rep_excess": 54.06,
+    "fam_excess": 55.58,
+    "rep_cum": 112.16,
+    "ew_cum": 58.1
+   }
+  },
+  "monthly_2026": {
+   "2026-07": 1.68,
+   "2026-08": 18.61,
+   "2026-09": -3.3,
+   "2026-10": -4.64,
+   "2026-11": 12.57,
+   "2026-12": 7.92
+  },
+  "months_positive": 4,
+  "best_day_by_excess": {
+   "day": "2026-11-02",
+   "day_excess_pp": 4.61,
+   "excess_without": 16.6
+  },
+  "best_day_by_rep_return": {
+   "day": "2026-11-25",
+   "excess_without": 20.66
+  },
+  "criteria": {
+   "1_rep_2026_MayJun": true,
+   "2_rep_2025": true,
+   "3_family_both": true,
+   "4_months_pos_ge4": true,
+   "5_back_ex_best_day": true
+  },
+  "all_pass": true,
+  "verdict": "관찰 후보 — 종이 기록",
+  "source": "engine matrices",
+  "2025_from_0303_note": {
+   "engine_matrix_first_entry": "2025-03-05",
+   "my_series_first_entry": "2025-03-04",
+   "excess_with_0303_0304_EW": 99.23,
+   "ew_0303": -6.45,
+   "ew_0304": 1.94
+  }
+ },
+ "judgment_third_impl": {
+  "windows": {
+   "26_MayJun": {
+    "n": 37,
+    "first": "2026-05-07",
+    "last": "2026-06-30",
+    "rep_excess": 29.41,
+    "fam_excess": 22.79,
+    "rep_cum": 44.42,
+    "ew_cum": 15.01
+   },
+   "26_JulOct": {
+    "n": 86,
+    "first": "2026-07-01",
+    "last": "2026-10-30",
+    "rep_excess": 7.68,
+    "fam_excess": 8.69,
+    "rep_cum": -19.04,
+    "ew_cum": -26.71
+   },
+   "26_back": {
+    "n": 33,
+    "first": "2026-11-02",
+    "last": "2026-12-17",
+    "rep_excess": 21.36,
+    "fam_excess": 32.75,
+    "rep_cum": 16.13,
+    "ew_cum": -5.23
+   },
+   "26_Q4": {
+    "n": 55,
+    "first": "2026-10-01",
+    "last": "2026-12-17",
+    "rep_excess": 11.96,
+    "fam_excess": 21.86,
+    "rep_cum": -11.07,
+    "ew_cum": -23.02
+   },
+   "26_Dec": {
+    "n": 13,
+    "first": "2026-12-01",
+    "last": "2026-12-17",
+    "rep_excess": 7.92,
+    "fam_excess": 15.36,
+    "rep_cum": 13.2,
+    "ew_cum": 5.28
+   },
+   "26_JulDec": {
+    "n": 119,
+    "first": "2026-07-01",
+    "last": "2026-12-17",
+    "rep_excess": 24.56,
+    "fam_excess": 35.09,
+    "rep_cum": -5.98,
+    "ew_cum": -30.54
+   },
+   "25_full": {
+    "n": 210,
+    "first": "2025-03-04",
+    "last": "2025-12-31",
+    "rep_excess": 86.37,
+    "fam_excess": 107.43,
+    "rep_cum": 185.97,
+    "ew_cum": 99.6
+   },
+   "25_H1": {
+    "n": 82,
+    "first": "2025-03-04",
+    "last": "2025-06-30",
+    "rep_excess": 8.54,
+    "fam_excess": 17.44,
+    "rep_cum": 34.79,
+    "ew_cum": 26.25
+   },
+   "25_H2": {
+    "n": 128,
+    "first": "2025-07-01",
+    "last": "2025-12-31",
+    "rep_excess": 54.06,
+    "fam_excess": 55.58,
+    "rep_cum": 112.16,
+    "ew_cum": 58.1
+   }
+  },
+  "monthly_2026": {
+   "2026-07": 1.68,
+   "2026-08": 18.61,
+   "2026-09": -3.3,
+   "2026-10": -4.64,
+   "2026-11": 12.57,
+   "2026-12": 7.92
+  },
+  "months_positive": 4,
+  "best_day_by_excess": {
+   "day": "2026-11-02",
+   "day_excess_pp": 4.61,
+   "excess_without": 16.6
+  },
+  "best_day_by_rep_return": {
+   "day": "2026-11-25",
+   "excess_without": 20.66
+  },
+  "criteria": {
+   "1_rep_2026_MayJun": true,
+   "2_rep_2025": true,
+   "3_family_both": true,
+   "4_months_pos_ge4": true,
+   "5_back_ex_best_day": true
+  },
+  "all_pass": true,
+  "verdict": "관찰 후보 — 종이 기록",
+  "source": "third implementation"
+ },
+ "probes": {
+  "label": "POST-HOC PROBES (설명용, 판정 아님). 비용 0%.",
+  "decomposition_2026": {
+   "window": "2026-05-08..2026-12-17",
+   "K": 3,
+   "results": {
+    "S2_60m_W2 (rep)": {
+     "n": 155,
+     "cum": 35.79,
+     "ew": -20.06,
+     "excess_pp": 55.84,
+     "mean_daily_excess_bp": 39.3,
+     "t": 1.88,
+     "hit": 51.0,
+     "avg_overlap_with_rep_picks_of3": 3.0
+    },
+    "S0_W2 = 2d momentum log(C_t/C_t-2)": {
+     "n": 155,
+     "cum": -15.01,
+     "ew": -20.06,
+     "excess_pp": 5.05,
+     "mean_daily_excess_bp": 7.9,
+     "t": 0.39,
+     "hit": 51.6,
+     "avg_overlap_with_rep_picks_of3": 1.12
+    },
+    "-S0 prior = -log(C_t-2/C_t-4) (reversal)": {
+     "n": 155,
+     "cum": 23.71,
+     "ew": -20.06,
+     "excess_pp": 43.77,
+     "mean_daily_excess_bp": 34.5,
+     "t": 1.58,
+     "hit": 52.9,
+     "avg_overlap_with_rep_picks_of3": 0.95
+    },
+    "difference (2d ret accel, no slope)": {
+     "n": 155,
+     "cum": 6.17,
+     "ew": -20.06,
+     "excess_pp": 26.23,
+     "mean_daily_excess_bp": 23.3,
+     "t": 1.19,
+     "hit": 51.0,
+     "avg_overlap_with_rep_picks_of3": 1.45
+    },
+    "S1_60m recent W2 alone": {
+     "n": 155,
+     "cum": -28.74,
+     "ew": -20.06,
+     "excess_pp": -8.68,
+     "mean_daily_excess_bp": -1.3,
+     "t": -0.06,
+     "hit": 49.7,
+     "avg_overlap_with_rep_picks_of3": 1.5
+    },
+    "-S1_60m prior W2 alone": {
+     "n": 155,
+     "cum": 28.63,
+     "ew": -20.06,
+     "excess_pp": 48.69,
+     "mean_daily_excess_bp": 37.3,
+     "t": 1.7,
+     "hit": 54.2,
+     "avg_overlap_with_rep_picks_of3": 1.24
+    },
+    "S2 residual after mom2 & negprior": {
+     "n": 155,
+     "cum": -41.1,
+     "ew": -20.06,
+     "excess_pp": -21.04,
+     "mean_daily_excess_bp": -15.5,
+     "t": -0.76,
+     "hit": 47.1,
+     "avg_overlap_with_rep_picks_of3": 1.17
+    }
+   },
+   "mean_daily_spearman_S2_vs": {
+    "mom2": 0.482,
+    "negprior": 0.509,
+    "diff": 0.727
+   }
+  },
+  "dispersion_2026": {
+   "ex_post_same_holding_day": {
+    "median_sd_pct": 3.13,
+    "high": {
+     "n": 77,
+     "cum": 46.42,
+     "ew": 7.82,
+     "excess_pp": 38.6,
+     "mean_daily_excess_bp": 48.3,
+     "t": 1.33,
+     "hit": 48.1
+    },
+    "low": {
+     "n": 78,
+     "cum": -7.26,
+     "ew": -25.86,
+     "excess_pp": 18.6,
+     "mean_daily_excess_bp": 30.3,
+     "t": 1.42,
+     "hit": 53.8
+    }
+   },
+   "ex_ante_decision_day": {
+    "median_sd_pct": 3.32,
+    "high": {
+     "n": 77,
+     "cum": 60.85,
+     "ew": -2.15,
+     "excess_pp": 63.0,
+     "mean_daily_excess_bp": 70.4,
+     "t": 2.1,
+     "hit": 54.5
+    },
+    "low": {
+     "n": 78,
+     "cum": -15.58,
+     "ew": -18.3,
+     "excess_pp": 2.72,
+     "mean_daily_excess_bp": 8.6,
+     "t": 0.34,
+     "hit": 47.4
+    }
+   }
+  },
+  "leave_one_ticker_out_2026": {
+   "2026-11-02..2026-12-17": {
+    "baseline": 21.36,
+    "worst": [
+     [
+      "CBRS",
+      11.84
+     ],
+     [
+      "INTC",
+      13.4
+     ],
+     [
+      "NVDA",
+      16.45
+     ]
+    ],
+    "best": [
+     [
+      "NVTS",
+      25.4
+     ],
+     [
+      "AXTI",
+      29.47
+     ]
+    ],
+    "n_negative": 0
+   }
+  },
+  "decomposition_2025": {
+   "window": "2025-03-10..2025-12-31",
+   "K": 3,
+   "results": {
+    "S2_60m_W2 (rep)": {
+     "n": 206,
+     "cum": 185.97,
+     "ew": 102.76,
+     "excess_pp": 83.21,
+     "mean_daily_excess_bp": 21.9,
+     "t": 1.2,
+     "hit": 50.5,
+     "avg_overlap_with_rep_picks_of3": 3.0
+    },
+    "S0_W2 = 2d momentum log(C_t/C_t-2)": {
+     "n": 206,
+     "cum": 296.06,
+     "ew": 102.76,
+     "excess_pp": 193.31,
+     "mean_daily_excess_bp": 38.7,
+     "t": 1.85,
+     "hit": 52.9,
+     "avg_overlap_with_rep_picks_of3": 1.24
+    },
+    "-S0 prior = -log(C_t-2/C_t-4) (reversal)": {
+     "n": 206,
+     "cum": 124.58,
+     "ew": 102.76,
+     "excess_pp": 21.82,
+     "mean_daily_excess_bp": 10.5,
+     "t": 0.56,
+     "hit": 46.1,
+     "avg_overlap_with_rep_picks_of3": 1.08
+    },
+    "difference (2d ret accel, no slope)": {
+     "n": 206,
+     "cum": 441.37,
+     "ew": 102.76,
+     "excess_pp": 338.61,
+     "mean_daily_excess_bp": 53.7,
+     "t": 2.66,
+     "hit": 58.3,
+     "avg_overlap_with_rep_picks_of3": 1.68
+    },
+    "S1_60m recent W2 alone": {
+     "n": 206,
+     "cum": 196.09,
+     "ew": 102.76,
+     "excess_pp": 93.33,
+     "mean_daily_excess_bp": 23.9,
+     "t": 1.21,
+     "hit": 50.0,
+     "avg_overlap_with_rep_picks_of3": 1.51
+    },
+    "-S1_60m prior W2 alone": {
+     "n": 206,
+     "cum": 283.26,
+     "ew": 102.76,
+     "excess_pp": 180.51,
+     "mean_daily_excess_bp": 36.1,
+     "t": 2.01,
+     "hit": 52.4,
+     "avg_overlap_with_rep_picks_of3": 1.37
+    },
+    "S2 residual after mom2 & negprior": {
+     "n": 206,
+     "cum": 145.24,
+     "ew": 102.76,
+     "excess_pp": 42.48,
+     "mean_daily_excess_bp": 13.8,
+     "t": 0.78,
+     "hit": 47.1,
+     "avg_overlap_with_rep_picks_of3": 1.24
+    }
+   },
+   "mean_daily_spearman_S2_vs": {
+    "mom2": 0.499,
+    "negprior": 0.495,
+    "diff": 0.722
+   }
+  },
+  "dispersion_2025": {
+   "ex_post_same_holding_day": {
+    "median_sd_pct": 2.67,
+    "high": {
+     "n": 103,
+     "cum": 218.54,
+     "ew": 87.52,
+     "excess_pp": 131.02,
+     "mean_daily_excess_bp": 60.4,
+     "t": 1.85,
+     "hit": 52.4
+    },
+    "low": {
+     "n": 103,
+     "cum": -10.23,
+     "ew": 8.12,
+     "excess_pp": -18.35,
+     "mean_daily_excess_bp": -16.6,
+     "t": -1.08,
+     "hit": 48.5
+    }
+   },
+   "ex_ante_decision_day": {
+    "median_sd_pct": 2.51,
+    "high": {
+     "n": 103,
+     "cum": 123.19,
+     "ew": 61.49,
+     "excess_pp": 61.7,
+     "mean_daily_excess_bp": 39.0,
+     "t": 1.25,
+     "hit": 53.4
+    },
+    "low": {
+     "n": 103,
+     "cum": 28.12,
+     "ew": 25.55,
+     "excess_pp": 2.57,
+     "mean_daily_excess_bp": 4.8,
+     "t": 0.26,
+     "hit": 47.6
+    }
+   }
+  },
+  "leave_one_ticker_out_2025": {
+   "2025-03-10..2025-12-31": {
+    "baseline": 83.21,
+    "worst": [
+     [
+      "AAOI",
+      16.64
+     ],
+     [
+      "ENTG",
+      67.92
+     ],
+     [
+      "ON",
+      68.34
+     ]
+    ],
+    "best": [
+     [
+      "SNDK",
+      121.99
+     ],
+     [
+      "NVTS",
+      186.78
+     ]
+    ],
+    "n_negative": 0
+   },
+   "2025-03-03..2025-12-31": {
+    "baseline": 86.37,
+    "worst": [
+     [
+      "AAOI",
+      19.36
+     ],
+     [
+      "ENTG",
+      71.37
+     ],
+     [
+      "CRDO",
+      71.41
+     ]
+    ],
+    "best": [
+     [
+      "SNDK",
+      125.47
+     ],
+     [
+      "NVTS",
+      190.35
+     ]
+    ],
+    "n_negative": 0
+   }
+  },
+  "monthly_2025_rep_excess": {
+   "values": {
+    "2025-03": 4.41,
+    "2025-04": -5.19,
+    "2025-05": -5.54,
+    "2025-06": 15.39,
+    "2025-07": 18.28,
+    "2025-08": -15.74,
+    "2025-09": -10.72,
+    "2025-10": 18.39,
+    "2025-11": -4.39,
+    "2025-12": 35.02
+   },
+   "positive": 5,
+   "of": 10,
+   "note": "3월은 03-05~03-07 현금일(0%) 포함, 03-03·03-04 진입 없음"
+  },
+  "monthly_2025_family_excess": {
+   "values": {
+    "2025-03": 11.48,
+    "2025-04": -5.9,
+    "2025-05": -3.99,
+    "2025-06": 13.69,
+    "2025-07": 12.98,
+    "2025-08": -19.44,
+    "2025-09": -0.6,
+    "2025-10": 20.7,
+    "2025-11": -4.1,
+    "2025-12": 33.07
+   },
+   "positive": 5
+  },
+  "execution_10am": {
+   "rule": "진입·청산 = 09:30~09:55 마지막 5분봉 종가, 마지막 진입일은 16:00 종가",
+   "windows": {
+    "26_MayJun": {
+     "rep_excess": -14.23,
+     "fam_excess": -19.63,
+     "n": 37
+    },
+    "26_JulOct": {
+     "rep_excess": 4.28,
+     "fam_excess": 10.65,
+     "n": 86
+    },
+    "26_back": {
+     "rep_excess": 10.12,
+     "fam_excess": 10.16,
+     "n": 33
+    },
+    "26_Q4": {
+     "rep_excess": 9.33,
+     "fam_excess": 9.17,
+     "n": 55
+    },
+    "26_Dec": {
+     "rep_excess": 10.71,
+     "fam_excess": 13.16,
+     "n": 13
+    },
+    "26_JulDec": {
+     "rep_excess": 11.8,
+     "fam_excess": 18.61,
+     "n": 119
+    },
+    "25_full": {
+     "rep_excess": 73.82,
+     "fam_excess": 62.37,
+     "n": 210
+    },
+    "25_H1": {
+     "rep_excess": 17.77,
+     "fam_excess": 23.05,
+     "n": 82
+    },
+    "25_H2": {
+     "rep_excess": 31.93,
+     "fam_excess": 17.51,
+     "n": 128
+    }
+   }
+  }
+ }
+}
