@@ -1,0 +1,644 @@
+{
+ "interpretation": [
+  "Bar grid: 60m slot k = [09:30+60k, 09:30+60(k+1)); 7 slots, 4 on early-close days. A bar belongs to the slot of its start time and only if start < session close (16:00, 13:00 early).",
+  "Yahoo 60m bar = 'no trade' only if Volume==0 (NaN counts as 0) AND High==Low (flat placeholder, e.g. ANT IPO-day 09:30). Volume==0 with High>Low is a real trade (Yahoo volume fault, e.g. SWKS 2026-12-07 09:30) and is kept everywhere: signal closes, presence, entry/exit opens, last close, N eligibility. Bars with NaN Open/Close are dropped. Alpaca 30m bars (delisted names, patch days) need Volume>0.",
+  "Patch days 2025-07-03, 2025-11-28, 2025-12-24, 2026-11-27 (early, 09:30-13:00, 4 slots) and 2026-11-05 (full, 7 slots): every ticker's Yahoo (or delisted Alpaca) bars on these dates are dropped and replaced by alp30m_patch.parquet bars (Volume>0), aggregated to 09:30-aligned 60m slots (open = first 30m open in the slot, close = last 30m close). No patch rows -> no bars that day.",
+  "Close grid: traded slot closes, forward-filled across all bars (crossing sessions, also across a skipped session), then every bar of a session with zero trades for that ticker is set missing. r = c/c_prev - 1 on the grid; r is missing if either close is missing (so the first bar after a missing session has no r).",
+  "B = arithmetic mean of simple r over universe members having r on that bar; x = log1p(r) - log1p(B). Fixed lists (U51/U115): every list ticker with r on the bar counts in B, even if its own signal is missing. Dynamic lists: B uses the members chosen on decision day t, for all 4 window sessions.",
+  "S1(a,b) = OLS slope of L_k = cumsum(x_1..x_k) on k = 1..n over all bars of sessions a,b (n=14, fewer with an early close) times 7. S2 = S1(t-1,t) - S1(t-3,t-2). S0W2 = sum of x over t-1,t.",
+  "Strict rule: any missing x among the window bars (t-3..t) -> no signal. Rank S2 desc, S0W2 desc, ticker asc.",
+  "Price filter P_t = Alpaca SIP daily Close on t from alp1d_wide_raw.parquet (adjustment=raw, the actual price on t); if the raw row is missing on t, fall back to the ticker's last traded Yahoo 60m close on t (counted).",
+  "DV = raw-file Volume*VWAP (VWAP missing -> Close). Session calendar for DV20 = SPY Alpaca daily dates before the first Yahoo session, then SPY Yahoo sessions. 'Listing' = first Alpaca daily row of the symbol with Volume>0 (Alpaca ships zero-volume filler rows for some symbols before they trade); if that is the first calendar day (2025-02-03) the symbol counts as listed before. Sessions before listing are excluded from the median; sessions after listing with no Alpaca row count as 0. DV20 = median of the last <=20 such sessions ending at t. Symbols absent from the Alpaca daily file have DV20 = 0.",
+  "N eligibility: src in {nasdaq_active, nasdaq_inactive}, at least one traded (Volume>0) regular bar in each of sessions t-4..t, then price/DV20 filters; top-N by DV20 desc, ticker asc.",
+  "Fixed-list members on t (for EW and n_members) = list tickers with a traded regular bar on session t.",
+  "Entry = t+1 09:30 bar open with Volume>0, else the stock is not bought (no replacement). Day return = mean of bought names, 0 if none. Exit = t+2 09:30 bar open; else t+2 first traded bar open (exit_fallback=1); else t+1 last traded regular close (exit_fallback=2, 'substitute sell').",
+  "EW = mean return of all members on t that have a t+1 09:30 entry open, same exit rules.",
+  "For entry 2026-12-17 the exit session is 2026-12-18 (only its first bar(s) exist in the cache).",
+  "Yahoo first, Alpaca 30m only for the 9 delisted names (when both exist, Yahoo is used); Alpaca 30m pairs are merged: open = first 30m bar in the slot, close = last, volume = sum."
+ ],
+ "universes": {
+  "U51": {
+   "periods": {
+    "P1": {
+     "n_days": 82,
+     "top3_pct": 70.1543,
+     "ew_pct": 90.7687
+    },
+    "P2": {
+     "n_days": 41,
+     "top3_pct": 57.0581,
+     "ew_pct": 24.8363
+    },
+    "P3": {
+     "n_days": 86,
+     "top3_pct": -21.801,
+     "ew_pct": -26.678
+    },
+    "P4": {
+     "n_days": 33,
+     "top3_pct": 11.9029,
+     "ew_pct": -7.1227
+    },
+    "Q4": {
+     "n_days": 55,
+     "top3_pct": -17.6281,
+     "ew_pct": -24.559
+    },
+    "Y26": {
+     "n_days": 242,
+     "top3_pct": 133.8544,
+     "ew_pct": 62.1779
+    },
+    "Y25": {
+     "n_days": 206,
+     "top3_pct": 215.3905,
+     "ew_pct": 108.8824
+    }
+   },
+   "n_decisions": 448,
+   "members": {
+    "min": 50,
+    "median": 50.0,
+    "max": 51
+   },
+   "valid_signals": {
+    "min": 50,
+    "median": 50.0,
+    "max": 51
+   },
+   "picks_not_held": 0,
+   "exit_fallback_first_bar": 0,
+   "exit_fallback_prev_close": 0,
+   "ew_exit_fallback_first_bar": 0,
+   "ew_exit_fallback_prev_close": 0,
+   "distinct_tickers": 51,
+   "decision_2026-12-17": [
+    {
+     "rank": 1,
+     "ticker": "AAOI",
+     "S2": 0.08105538025435577,
+     "S0W2": 0.005980911401194626,
+     "entry_px": 35.58000183105469
+    },
+    {
+     "rank": 2,
+     "ticker": "ALAB",
+     "S2": 0.05144559677610272,
+     "S0W2": 0.08229585753489721,
+     "entry_px": 232.77999877929688
+    },
+    {
+     "rank": 3,
+     "ticker": "CRDO",
+     "S2": 0.049464012414953906,
+     "S0W2": 0.08551958378853705,
+     "entry_px": 103.50499725341797
+    }
+   ]
+  },
+  "U115": {
+   "periods": {
+    "P1": {
+     "n_days": 82,
+     "top3_pct": 48.1085,
+     "ew_pct": 48.7709
+    },
+    "P2": {
+     "n_days": 41,
+     "top3_pct": 81.9392,
+     "ew_pct": 18.8466
+    },
+    "P3": {
+     "n_days": 86,
+     "top3_pct": -22.2062,
+     "ew_pct": -15.1431
+    },
+    "P4": {
+     "n_days": 33,
+     "top3_pct": 24.1363,
+     "ew_pct": -6.3653
+    },
+    "Q4": {
+     "n_days": 55,
+     "top3_pct": 1.3036,
+     "ew_pct": -20.7802
+    },
+    "Y26": {
+     "n_days": 242,
+     "top3_pct": 160.2258,
+     "ew_pct": 40.4847
+    },
+    "Y25": {
+     "n_days": 206,
+     "top3_pct": 79.391,
+     "ew_pct": 91.8676
+    }
+   },
+   "n_decisions": 448,
+   "members": {
+    "min": 110,
+    "median": 112.0,
+    "max": 115
+   },
+   "valid_signals": {
+    "min": 110,
+    "median": 112.0,
+    "max": 115
+   },
+   "picks_not_held": 0,
+   "exit_fallback_first_bar": 0,
+   "exit_fallback_prev_close": 0,
+   "ew_exit_fallback_first_bar": 1,
+   "ew_exit_fallback_prev_close": 0,
+   "distinct_tickers": 110,
+   "decision_2026-12-17": [
+    {
+     "rank": 1,
+     "ticker": "AAOI",
+     "S2": 0.10482139843528862,
+     "S0W2": 0.04657302388452728,
+     "entry_px": 35.58000183105469
+    },
+    {
+     "rank": 2,
+     "ticker": "CIFR",
+     "S2": 0.0883655275752521,
+     "S0W2": 0.05290212712629528,
+     "entry_px": 7.292500019073486
+    },
+    {
+     "rank": 3,
+     "ticker": "ALAB",
+     "S2": 0.07521161495703554,
+     "S0W2": 0.12288797001822988,
+     "entry_px": 232.77999877929688
+    }
+   ]
+  },
+  "N100": {
+   "periods": {
+    "P1": {
+     "n_days": 82,
+     "top3_pct": -37.7716,
+     "ew_pct": 12.6788
+    },
+    "P2": {
+     "n_days": 41,
+     "top3_pct": 13.6071,
+     "ew_pct": 9.6396
+    },
+    "P3": {
+     "n_days": 86,
+     "top3_pct": -35.1978,
+     "ew_pct": -10.3918
+    },
+    "P4": {
+     "n_days": 33,
+     "top3_pct": 41.8158,
+     "ew_pct": -6.5614
+    },
+    "Q4": {
+     "n_days": 55,
+     "top3_pct": 23.6029,
+     "ew_pct": -15.0555
+    },
+    "Y26": {
+     "n_days": 242,
+     "top3_pct": -35.0306,
+     "ew_pct": 3.4389
+    },
+    "Y25": {
+     "n_days": 206,
+     "top3_pct": 115.5228,
+     "ew_pct": 36.1057
+    }
+   },
+   "n_decisions": 448,
+   "members": {
+    "min": 100,
+    "median": 100.0,
+    "max": 100
+   },
+   "valid_signals": {
+    "min": 100,
+    "median": 100.0,
+    "max": 100
+   },
+   "picks_not_held": 0,
+   "exit_fallback_first_bar": 0,
+   "exit_fallback_prev_close": 0,
+   "ew_exit_fallback_first_bar": 0,
+   "ew_exit_fallback_prev_close": 0,
+   "distinct_tickers": 158,
+   "decision_2026-12-17": [
+    {
+     "rank": 1,
+     "ticker": "MRNA",
+     "S2": 0.10248984829186482,
+     "S0W2": 0.029450278282260222,
+     "entry_px": 242.11500549316406
+    },
+    {
+     "rank": 2,
+     "ticker": "ALAB",
+     "S2": 0.09291801917679314,
+     "S0W2": 0.1656157587949426,
+     "entry_px": 232.77999877929688
+    },
+    {
+     "rank": 3,
+     "ticker": "CRDO",
+     "S2": 0.09093643481564434,
+     "S0W2": 0.16883948504858245,
+     "entry_px": 103.50499725341797
+    }
+   ]
+  },
+  "N500": {
+   "periods": {
+    "P1": {
+     "n_days": 82,
+     "top3_pct": 19.7172,
+     "ew_pct": 7.7082
+    },
+    "P2": {
+     "n_days": 41,
+     "top3_pct": 1.9686,
+     "ew_pct": 8.3156
+    },
+    "P3": {
+     "n_days": 86,
+     "top3_pct": -30.9621,
+     "ew_pct": -6.5141
+    },
+    "P4": {
+     "n_days": 33,
+     "top3_pct": 25.774,
+     "ew_pct": -2.5583
+    },
+    "Q4": {
+     "n_days": 55,
+     "top3_pct": 40.9004,
+     "ew_pct": -5.0862
+    },
+    "Y26": {
+     "n_days": 242,
+     "top3_pct": 5.9989,
+     "ew_pct": 6.2749
+    },
+    "Y25": {
+     "n_days": 206,
+     "top3_pct": -52.4251,
+     "ew_pct": 26.4292
+    }
+   },
+   "n_decisions": 448,
+   "members": {
+    "min": 500,
+    "median": 500.0,
+    "max": 500
+   },
+   "valid_signals": {
+    "min": 500,
+    "median": 500.0,
+    "max": 500
+   },
+   "picks_not_held": 0,
+   "exit_fallback_first_bar": 1,
+   "exit_fallback_prev_close": 1,
+   "ew_exit_fallback_first_bar": 15,
+   "ew_exit_fallback_prev_close": 4,
+   "distinct_tickers": 452,
+   "decision_2026-12-17": [
+    {
+     "rank": 1,
+     "ticker": "SLS",
+     "S2": 0.16357290907242544,
+     "S0W2": -0.04053095529546467,
+     "entry_px": 10.979999542236328
+    },
+    {
+     "rank": 2,
+     "ticker": "AAOI",
+     "S2": 0.13637542283517382,
+     "S0W2": 0.11335953480109291,
+     "entry_px": 35.58000183105469
+    },
+    {
+     "rank": 3,
+     "ticker": "CIFR",
+     "S2": 0.11991955197513729,
+     "S0W2": 0.11968863804286087,
+     "entry_px": 7.292500019073486
+    }
+   ]
+  },
+  "NLIQ": {
+   "periods": {
+    "P1": {
+     "n_days": 82,
+     "top3_pct": 2.5995,
+     "ew_pct": 7.1941
+    },
+    "P2": {
+     "n_days": 41,
+     "top3_pct": -5.2301,
+     "ew_pct": 9.9439
+    },
+    "P3": {
+     "n_days": 86,
+     "top3_pct": -65.492,
+     "ew_pct": -5.9048
+    },
+    "P4": {
+     "n_days": 33,
+     "top3_pct": -15.398,
+     "ew_pct": -2.752
+    },
+    "Q4": {
+     "n_days": 55,
+     "top3_pct": -25.6933,
+     "ew_pct": -3.7596
+    },
+    "Y26": {
+     "n_days": 242,
+     "top3_pct": -71.6132,
+     "ew_pct": 7.8425
+    },
+    "Y25": {
+     "n_days": 206,
+     "top3_pct": -84.7656,
+     "ew_pct": 25.1609
+    }
+   },
+   "n_decisions": 448,
+   "members": {
+    "min": 743,
+    "median": 917.0,
+    "max": 1051
+   },
+   "valid_signals": {
+    "min": 743,
+    "median": 917.0,
+    "max": 1051
+   },
+   "picks_not_held": 0,
+   "exit_fallback_first_bar": 2,
+   "exit_fallback_prev_close": 1,
+   "ew_exit_fallback_first_bar": 63,
+   "ew_exit_fallback_prev_close": 8,
+   "distinct_tickers": 575,
+   "decision_2026-12-17": [
+    {
+     "rank": 1,
+     "ticker": "ABSI",
+     "S2": 0.3862451535370346,
+     "S0W2": 0.21513520109440706,
+     "entry_px": 8.998000144958496
+    },
+    {
+     "rank": 2,
+     "ticker": "SLS",
+     "S2": 0.16552161757324477,
+     "S0W2": -0.034552647038186945,
+     "entry_px": 10.979999542236328
+    },
+    {
+     "rank": 3,
+     "ticker": "AAOI",
+     "S2": 0.1383241313359932,
+     "S0W2": 0.11933784305837064,
+     "entry_px": 35.58000183105469
+    }
+   ]
+  },
+  "NALL": {
+   "periods": {
+    "P1": {
+     "n_days": 82,
+     "top3_pct": -68.1181,
+     "ew_pct": 5.1537
+    },
+    "P2": {
+     "n_days": 41,
+     "top3_pct": -58.5127,
+     "ew_pct": 7.9317
+    },
+    "P3": {
+     "n_days": 86,
+     "top3_pct": -46.6519,
+     "ew_pct": -10.1126
+    },
+    "P4": {
+     "n_days": 33,
+     "top3_pct": -35.9022,
+     "ew_pct": -6.9373
+    },
+    "Q4": {
+     "n_days": 55,
+     "top3_pct": -55.4664,
+     "ew_pct": -10.5345
+    },
+    "Y26": {
+     "n_days": 242,
+     "top3_pct": -95.4771,
+     "ew_pct": -5.0602
+    },
+    "Y25": {
+     "n_days": 206,
+     "top3_pct": -99.0449,
+     "ew_pct": 31.1654
+    }
+   },
+   "n_decisions": 448,
+   "members": {
+    "min": 1373,
+    "median": 1659.0,
+    "max": 1813
+   },
+   "valid_signals": {
+    "min": 1373,
+    "median": 1659.0,
+    "max": 1813
+   },
+   "picks_not_held": 2,
+   "exit_fallback_first_bar": 0,
+   "exit_fallback_prev_close": 0,
+   "ew_exit_fallback_first_bar": 1056,
+   "ew_exit_fallback_prev_close": 56,
+   "distinct_tickers": 740,
+   "decision_2026-12-17": [
+    {
+     "rank": 1,
+     "ticker": "ABSI",
+     "S2": 0.38154308365412254,
+     "S0W2": 0.21417806179909732,
+     "entry_px": 8.998000144958496
+    },
+    {
+     "rank": 2,
+     "ticker": "BGIN",
+     "S2": 0.35371888214624614,
+     "S0W2": 0.23971495937267706,
+     "entry_px": 5.849999904632568
+    },
+    {
+     "rank": 3,
+     "ticker": "SPWR",
+     "S2": 0.3345586466267163,
+     "S0W2": 0.15254678599977384,
+     "entry_px": 6.239999771118164
+    }
+   ]
+  }
+ },
+ "data": {
+  "sessions": 454,
+  "first_session": "2025-03-03",
+  "last_session": "2026-12-18",
+  "early_closes_detected": [
+   "2025-07-03",
+   "2025-11-28",
+   "2025-12-24",
+   "2026-11-27"
+  ],
+  "early_closes_expected": [
+   "2025-07-03",
+   "2025-11-28",
+   "2025-12-24",
+   "2026-11-27"
+  ],
+  "spy_sessions_not_7_slots": {
+   "2025-07-03": [
+    0,
+    1,
+    2
+   ],
+   "2025-11-28": [
+    0,
+    1,
+    2
+   ],
+   "2025-12-24": [
+    0,
+    1,
+    2
+   ],
+   "2026-11-05": [
+    0,
+    1,
+    2,
+    4,
+    5,
+    6
+   ],
+   "2026-11-27": [
+    0,
+    1,
+    2
+   ],
+   "2026-12-18": [
+    0,
+    1
+   ]
+  },
+  "tickers_with_bars": 3472,
+  "symbols_without_bar_file": 618,
+  "delisted_from_alpaca30m": [
+   "AZPN",
+   "CHAC",
+   "COEP",
+   "GV",
+   "IAC",
+   "PHH",
+   "RDUS",
+   "RSLS",
+   "SWIN"
+  ],
+  "grid_stats": {
+   "bars_in": 8806940,
+   "vol0_flat_dropped": 13615,
+   "vol0_flat_0930": 4019,
+   "vol0_range_kept": 33842,
+   "vol0_range_kept_0930": 14776,
+   "alpaca_vol0_dropped": 837,
+   "nan_px_dropped": 0,
+   "off_calendar": 0,
+   "off_slot": 11770,
+   "dup_slot_bars": 68211,
+   "patch_day_bars_replaced": 52786,
+   "patch_bars_in": 131986
+  },
+  "vol0_range_kept_examples": [
+   "AACG 2025-11-07T15:30",
+   "AACG 2025-11-10T15:30",
+   "AACI 2026-05-29T14:30",
+   "AACI 2026-06-01T09:30",
+   "AACO 2026-04-14T09:30",
+   "AACP 2026-05-28T09:30",
+   "AACP 2026-05-28T12:30",
+   "AAL 2025-11-07T12:30",
+   "AAL 2025-11-12T14:30",
+   "AAME 2025-05-01T15:30",
+   "AAME 2025-09-03T15:30",
+   "AAOI 2026-01-13T12:30",
+   "AAOI 2026-01-27T13:30",
+   "AAON 2026-10-21T09:30",
+   "AAON 2026-10-26T09:30",
+   "AAPG 2025-03-03T09:30",
+   "AAPG 2025-03-14T09:30",
+   "AAPL 2025-12-03T15:30",
+   "AAPL 2025-12-29T13:30",
+   "AARD 2025-03-03T09:30"
+  ],
+  "patch_days": [
+   "2025-07-03",
+   "2025-11-28",
+   "2025-12-24",
+   "2026-11-05",
+   "2026-11-27"
+  ],
+  "patch_tickers_with_rows": 3448,
+  "patch_symbols_without_bar_file": [],
+  "daily_file": "alp1d_wide_raw.parquet",
+  "price_src": "alpaca",
+  "early_close_session_end": "13:30",
+  "daily_calendar_mismatch_vs_spy_alpaca": [],
+  "tickers_without_alpaca_daily": 1,
+  "price_fallback_to_yahoo": {
+   "count": 2573,
+   "examples": [
+    "2025-03-07:ACFN",
+    "2025-03-07:ALMU",
+    "2025-03-07:BKYI",
+    "2025-03-10:ACFN",
+    "2025-03-10:ALMU",
+    "2025-03-10:BKYI",
+    "2025-03-11:ACFN",
+    "2025-03-11:ALMU",
+    "2025-03-11:BKYI",
+    "2025-03-12:ACFN",
+    "2025-03-12:ALMU",
+    "2025-03-12:BKYI",
+    "2025-03-13:ACFN",
+    "2025-03-13:ALMU",
+    "2025-03-13:BKYI"
+   ]
+  },
+  "price_diag": {
+   "alp_vs_yahoo_gt2pct": 181590,
+   "checked": 1275217,
+   "member_diff_if_yahoo_price": {
+    "N100": 5,
+    "N500": 250,
+    "NLIQ": 436,
+    "NALL": 448
+   }
+  },
+  "eval_decisions": 448,
+  "first_decision": "2025-03-07",
+  "last_decision": "2026-12-16",
+  "runtime_sec": 22.0
+ },
+ "data_thin_slots": []
+}
