@@ -1,0 +1,73 @@
+{
+  "role": "independent reimplementation from BRIEF text only (no engine code read)",
+  "script": "zero/code/indep/run_indep.py",
+  "inputs_manifest_verify": "ok ffb8e763b1cd",
+  "n_universe": 51,
+  "n_sessions": 160,
+  "first_entry_date": "2026-05-04",
+  "last_entry_date": "2026-12-17",
+  "cumulative_returns": {
+    "2026-11-02..2026-12-17": {
+      "n_days": 33,
+      "O15|M1|K3|F0|X2": 0.183938,
+      "O15|M1|K3|F0|X1": 0.005929,
+      "O15|M1|K1|F0|X2": -0.046019,
+      "O40|M1|K3|F0|X2": 0.004127,
+      "O60|M1|K3|F0|X2": 0.105011,
+      "P|M1|K3|F0|X2": 0.046755,
+      "G15|M1|K3|F0|X2": -0.068631,
+      "O15|M3|K3|F1|X2": -0.192571,
+      "O15|M2|K3|F0|X2": -0.003979,
+      "O30|M4|K5|F2|X2": 0.083312,
+      "EW|O15|X2": -0.016746,
+      "SOXX|O15|X2": -0.052884,
+      "EW|O15|X1": -0.151528,
+      "SOXX|O15|X1": -0.153875,
+      "EW|P|X2": -0.011847,
+      "SOXX|P|X2": -0.031485
+    },
+    "2026-07-01..2026-10-30": {
+      "n_days": 86,
+      "O15|M1|K3|F0|X2": -0.356045,
+      "O15|M1|K3|F0|X1": -0.270982,
+      "O15|M1|K1|F0|X2": -0.238622,
+      "O40|M1|K3|F0|X2": -0.267703,
+      "O60|M1|K3|F0|X2": -0.093622,
+      "P|M1|K3|F0|X2": -0.459929,
+      "G15|M1|K3|F0|X2": -0.417158,
+      "O15|M3|K3|F1|X2": -0.235561,
+      "O15|M2|K3|F0|X2": -0.116205,
+      "O30|M4|K5|F2|X2": -0.20049,
+      "EW|O15|X2": -0.195064,
+      "SOXX|O15|X2": -0.194887,
+      "EW|O15|X1": -0.188642,
+      "SOXX|O15|X1": -0.156149,
+      "EW|P|X2": -0.237433,
+      "SOXX|P|X2": -0.224034
+    }
+  },
+  "interpretations": [
+    "Sessions = SPY days with any 09:30-15:55 bar (160). 11/27 regular slots = 09:30..12:55 (BRIEF says so; SPY/SOXX have post-13:00 bars that are ignored).",
+    "C-1 = previous session's last regular-slot close, forward-filled (15:55; 12:55 on 11/27). Missing if the ticker had no regular bar that session.",
+    "O = 09:30 open, else first bar open 09:30-09:55; if none the ticker is excluded that day (all windows, incl. P).",
+    "Window bars: closes forward-filled within the regular session; empty slots before the first actual regular bar take the window base (O for O-windows, C-1 for G-windows) so the product of bar returns equals the window return. Signal missing if no actual regular bar starts at or before the last window slot.",
+    "SOXX uses the identical window/bar definitions (its own O and C-1). If SOXX window missing -> cash.",
+    "M2 ties (and M3/M4 ties) broken by M1 desc then ticker asc; M1 ties by ticker.",
+    "M3 day with no SOXX up bar in the window -> cash (BRIEF). M3 uses simple returns.",
+    "M4 = OLS slope of L_k (k=1..n) on k, L = cumsum(log(1+r)-log(1+r_SOXX)); no per-day scaling.",
+    "Entry fallback '10분 안 다음 봉' = first existing bar among entry_start, +5, +10 min; else the pick is dropped (not replaced) and the rest share equally. If no pick is held the day is cash 0.",
+    "X2 exit = next session O (09:30 open, fallback first bar open 09:30-09:55). X1 = same-day last regular slot close (ffilled). Entry 2026-12-17 X2 sold at 12/17 close.",
+    "F2 = candidates restricted to M1>0 for the same window; fewer than K -> hold fewer.",
+    "EW = equal weight of all 51 tickers that have an entry VWAP (same fallback) and an exit price, same timing. SOXX column = SOXX bought at the same entry bar VWAP and sold at the same exit.",
+    "Returns index starts at the 2nd session (2026-05-04) because G/P need C-1. Cost 0."
+  ],
+  "counts": {
+    "P_missing_pm_volume_lt_300": 380,
+    "cash_days|O15|M3|K3|F1|X2|F1_soxx_window_le_0": 76,
+    "ticker_day_excluded_no_open": 9
+  },
+  "data_gaps_2026_07_01_on": {
+    "open_from_fallback_bar": 1
+  },
+  "picks_columns": "tickers = ranked top-K (rank order); held = tickers actually bought (entry and exit price available)"
+}
