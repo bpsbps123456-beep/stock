@@ -1,0 +1,4412 @@
+{
+ "meta": {
+  "rule": "S2|60m|W2, t 종가 결정 → t+1 시가 매수 → t+2 시가 매도",
+  "cost_base": "0%",
+  "spread_sensitivity": "편도 0.1%·0.25%, 바뀐 비중(새 종목/K)×2×스프레드를 그날 수익에서 뺌",
+  "windows": {
+   "H2": [
+    "2026-07-01",
+    "2026-12-17"
+   ],
+   "N2": [
+    "2026-11-02",
+    "2026-12-17"
+   ],
+   "Q3": [
+    "2026-07-01",
+    "2026-09-30"
+   ],
+   "Q4": [
+    "2026-10-01",
+    "2026-12-17"
+   ],
+   "H1": [
+    "2026-01-02",
+    "2026-06-30"
+   ],
+   "Y25": [
+    "2025-03-10",
+    "2025-12-31"
+   ]
+  },
+  "main_windows": [
+   "H2",
+   "N2",
+   "Q3",
+   "Q4"
+  ],
+  "risk_reference_only": [
+   "H1",
+   "Y25"
+  ],
+  "search": "같은 2026 창 6세대 탐색, 설정 K 10개(1·3·5·10은 이미 봄), 이동 전방 검증 L 3개 × K후보 3개",
+  "moving_k": "K∈{1,3,5} 중 지난 L 진입일 로그누적 최대(그날 제외, 동점 작은 K), L∈{21,42,63} 평균·최악",
+  "bootstrap": "원형 이동 5일 블록 5000회, 시드 20261219, 두 계열 같은 날 묶음",
+  "newey_west_lag": 5,
+  "inputs_sha12": "b6d7b355f94a",
+  "inputs": {
+   "created_at": "2026-12-19T01:42:26+00:00",
+   "provider": "semi_rs_20261218/wide results/main(엔진 산출)",
+   "fetched_at": null,
+   "files": [
+    {
+     "path": "data/derived/analysis/semi_rs_20261218/wide/results/main/bench.parquet",
+     "bytes": 18107,
+     "rows": 453,
+     "sha256": "10bc342fd982b7fee2722d704a63bb085b07b682ab0c709a3be0f7b21d6d7e32"
+    },
+    {
+     "path": "data/derived/analysis/semi_rs_20261218/wide/results/main/picks_N100.csv",
+     "bytes": 609586,
+     "rows": 4491,
+     "sha256": "3cc8f3ed7faca462797ed635e45078df085d2db6fd0d81438f48bfd68c63f6ed"
+    },
+    {
+     "path": "data/derived/analysis/semi_rs_20261218/wide/results/main/picks_N100_openfix.csv",
+     "bytes": 182205,
+     "rows": 1348,
+     "sha256": "ba96638d8c79affe17c48beadbb621e2bd1369b78f2b7857501ca5c7c2e43697"
+    },
+    {
+     "path": "data/derived/analysis/semi_rs_20261218/wide/results/main/picks_U51.csv",
+     "bytes": 609940,
+     "rows": 4491,
+     "sha256": "686d274fe47c00272d9c0054ee68c2cc050b679605535c113fc1af05956f984c"
+    },
+    {
+     "path": "data/derived/analysis/semi_rs_20261218/wide/results/main/picks_U51_openfix.csv",
+     "bytes": 182140,
+     "rows": 1348,
+     "sha256": "3f7f25563692c68577d3cc2a10a91f57206ec75863c6992f1eb8dc3bc0c4dade"
+    },
+    {
+     "path": "data/derived/analysis/semi_rs_20261218/wide/results/main/rows_N100.csv",
+     "bytes": 27581,
+     "rows": 450,
+     "sha256": "1b3403af41d6d2c1c43c0c738536dabe1ca4ffe03e0a2d82c17332b35b644531"
+    },
+    {
+     "path": "data/derived/analysis/semi_rs_20261218/wide/results/main/rows_U51.csv",
+     "bytes": 26119,
+     "rows": 450,
+     "sha256": "0bfba53989c6e49e012efc992ece73b27cb54db61c70fd7d76985d74d5ccfffe"
+    }
+   ],
+   "combined_sha256": "b6d7b355f94a90f5c2bd3f4f29ae58ddb75fcead976e82cee645ccb809a3a2a5"
+  }
+ },
+ "universes": {
+  "N100": {
+   "k_table": {
+    "1": {
+     "H2": {
+      "n_days": 119,
+      "cum_pct": 21.49,
+      "mdd_pct": -38.1,
+      "worst_day_pct": -17.68,
+      "best_day_pct": 43.11,
+      "sd_day_pct": 6.57,
+      "mean_day_pct": 0.364,
+      "t_mean": 0.61,
+      "hit_pct": 56.3,
+      "cum_wo_best1_pct": -15.11,
+      "cum_wo_best3_pct": -33.33,
+      "avg_new_names_per_day": 0.96,
+      "cum_spread_s10bp_pct": -3.32,
+      "cum_spread_s25bp_pct": -31.42
+     },
+     "N2": {
+      "n_days": 33,
+      "cum_pct": 66.02,
+      "mdd_pct": -10.66,
+      "worst_day_pct": -10.42,
+      "best_day_pct": 15.55,
+      "sd_day_pct": 5.17,
+      "mean_day_pct": 1.675,
+      "t_mean": 1.86,
+      "hit_pct": 72.7,
+      "cum_wo_best1_pct": 43.68,
+      "cum_wo_best3_pct": 19.98,
+      "avg_new_names_per_day": 0.91,
+      "cum_spread_s10bp_pct": 56.45,
+      "cum_spread_s25bp_pct": 43.08
+     },
+     "Q3": {
+      "n_days": 64,
+      "cum_pct": -11.53,
+      "mdd_pct": -30.82,
+      "worst_day_pct": -16.07,
+      "best_day_pct": 43.11,
+      "sd_day_pct": 7.36,
+      "mean_day_pct": 0.049,
+      "t_mean": 0.05,
+      "hit_pct": 51.6,
+      "cum_wo_best1_pct": -38.18,
+      "cum_wo_best3_pct": -48.88,
+      "avg_new_names_per_day": 0.98,
+      "cum_spread_s10bp_pct": -22.05,
+      "cum_spread_s25bp_pct": -35.57
+     },
+     "Q4": {
+      "n_days": 55,
+      "cum_pct": 37.32,
+      "mdd_pct": -31.36,
+      "worst_day_pct": -17.68,
+      "best_day_pct": 15.55,
+      "sd_day_pct": 5.54,
+      "mean_day_pct": 0.731,
+      "t_mean": 0.98,
+      "hit_pct": 61.8,
+      "cum_wo_best1_pct": 18.84,
+      "cum_wo_best3_pct": -1.64,
+      "avg_new_names_per_day": 0.93,
+      "cum_spread_s10bp_pct": 24.04,
+      "cum_spread_s25bp_pct": 6.44
+     },
+     "H1": {
+      "n_days": 123,
+      "cum_pct": 34.46,
+      "mdd_pct": -40.81,
+      "worst_day_pct": -15.76,
+      "best_day_pct": 22.51,
+      "sd_day_pct": 5.61,
+      "mean_day_pct": 0.396,
+      "t_mean": 0.78,
+      "hit_pct": 55.3,
+      "cum_wo_best1_pct": 9.75,
+      "cum_wo_best3_pct": -13.64,
+      "avg_new_names_per_day": 0.95,
+      "cum_spread_s10bp_pct": 6.41,
+      "cum_spread_s25bp_pct": -25.15
+     },
+     "Y25": {
+      "n_days": 206,
+      "cum_pct": -6.75,
+      "mdd_pct": -46.32,
+      "worst_day_pct": -19.45,
+      "best_day_pct": 17.69,
+      "sd_day_pct": 5.31,
+      "mean_day_pct": 0.106,
+      "t_mean": 0.29,
+      "hit_pct": 45.1,
+      "cum_wo_best1_pct": -20.77,
+      "cum_wo_best3_pct": -40.55,
+      "avg_new_names_per_day": 0.96,
+      "cum_spread_s10bp_pct": -37.17,
+      "cum_spread_s25bp_pct": -65.29
+     }
+    },
+    "2": {
+     "H2": {
+      "n_days": 119,
+      "cum_pct": -6.83,
+      "mdd_pct": -49.19,
+      "worst_day_pct": -13.96,
+      "best_day_pct": 21.16,
+      "sd_day_pct": 4.59,
+      "mean_day_pct": 0.045,
+      "t_mean": 0.11,
+      "hit_pct": 53.8,
+      "cum_wo_best1_pct": -23.1,
+      "cum_wo_best3_pct": -35.5,
+      "avg_new_names_per_day": 1.91,
+      "cum_spread_s10bp_pct": -25.79,
+      "cum_spread_s25bp_pct": -47.29
+     },
+     "N2": {
+      "n_days": 33,
+      "cum_pct": 35.13,
+      "mdd_pct": -19.25,
+      "worst_day_pct": -12.53,
+      "best_day_pct": 9.41,
+      "sd_day_pct": 4.57,
+      "mean_day_pct": 1.019,
+      "t_mean": 1.28,
+      "hit_pct": 69.7,
+      "cum_wo_best1_pct": 23.5,
+      "cum_wo_best3_pct": 5.29,
+      "avg_new_names_per_day": 1.88,
+      "cum_spread_s10bp_pct": 27.05,
+      "cum_spread_s25bp_pct": 15.8
+     },
+     "Q3": {
+      "n_days": 64,
+      "cum_pct": -25.09,
+      "mdd_pct": -33.62,
+      "worst_day_pct": -13.96,
+      "best_day_pct": 21.16,
+      "sd_day_pct": 4.66,
+      "mean_day_pct": -0.346,
+      "t_mean": -0.59,
+      "hit_pct": 45.3,
+      "cum_wo_best1_pct": -38.17,
+      "cum_wo_best3_pct": -45.79,
+      "avg_new_names_per_day": 1.94,
+      "cum_spread_s10bp_pct": -33.88,
+      "cum_spread_s25bp_pct": -45.19
+     },
+     "Q4": {
+      "n_days": 55,
+      "cum_pct": 24.38,
+      "mdd_pct": -30.48,
+      "worst_day_pct": -12.53,
+      "best_day_pct": 9.41,
+      "sd_day_pct": 4.52,
+      "mean_day_pct": 0.499,
+      "t_mean": 0.82,
+      "hit_pct": 63.6,
+      "cum_wo_best1_pct": 13.68,
+      "cum_wo_best3_pct": -3.08,
+      "avg_new_names_per_day": 1.87,
+      "cum_spread_s10bp_pct": 12.24,
+      "cum_spread_s25bp_pct": -3.83
+     },
+     "H1": {
+      "n_days": 123,
+      "cum_pct": -36.65,
+      "mdd_pct": -54.24,
+      "worst_day_pct": -24.25,
+      "best_day_pct": 15.03,
+      "sd_day_pct": 5.42,
+      "mean_day_pct": -0.221,
+      "t_mean": -0.45,
+      "hit_pct": 46.3,
+      "cum_wo_best1_pct": -44.93,
+      "cum_wo_best3_pct": -56.5,
+      "avg_new_names_per_day": 1.86,
+      "cum_spread_s10bp_pct": -49.67,
+      "cum_spread_s25bp_pct": -64.39
+     },
+     "Y25": {
+      "n_days": 206,
+      "cum_pct": 61.99,
+      "mdd_pct": -27.6,
+      "worst_day_pct": -15.46,
+      "best_day_pct": 13.59,
+      "sd_day_pct": 4.5,
+      "mean_day_pct": 0.335,
+      "t_mean": 1.07,
+      "hit_pct": 50.0,
+      "cum_wo_best1_pct": 42.61,
+      "cum_wo_best3_pct": 13.61,
+      "avg_new_names_per_day": 1.84,
+      "cum_spread_s10bp_pct": 10.98,
+      "cum_spread_s25bp_pct": -37.16
+     }
+    },
+    "3": {
+     "H2": {
+      "n_days": 119,
+      "cum_pct": -8.1,
+      "mdd_pct": -44.85,
+      "worst_day_pct": -13.75,
+      "best_day_pct": 18.75,
+      "sd_day_pct": 4.25,
+      "mean_day_pct": 0.018,
+      "t_mean": 0.05,
+      "hit_pct": 49.6,
+      "cum_wo_best1_pct": -22.61,
+      "cum_wo_best3_pct": -33.32,
+      "avg_new_names_per_day": 2.84,
+      "cum_spread_s10bp_pct": -26.68,
+      "cum_spread_s25bp_pct": -47.79
+     },
+     "N2": {
+      "n_days": 33,
+      "cum_pct": 41.82,
+      "mdd_pct": -20.17,
+      "worst_day_pct": -13.75,
+      "best_day_pct": 7.5,
+      "sd_day_pct": 4.31,
+      "mean_day_pct": 1.157,
+      "t_mean": 1.54,
+      "hit_pct": 66.7,
+      "cum_wo_best1_pct": 31.92,
+      "cum_wo_best3_pct": 16.3,
+      "avg_new_names_per_day": 2.82,
+      "cum_spread_s10bp_pct": 33.36,
+      "cum_spread_s25bp_pct": 21.57
+     },
+     "Q3": {
+      "n_days": 64,
+      "cum_pct": -25.65,
+      "mdd_pct": -29.71,
+      "worst_day_pct": -12.15,
+      "best_day_pct": 18.75,
+      "sd_day_pct": 4.36,
+      "mean_day_pct": -0.37,
+      "t_mean": -0.68,
+      "hit_pct": 40.6,
+      "cum_wo_best1_pct": -37.39,
+      "cum_wo_best3_pct": -45.53,
+      "avg_new_names_per_day": 2.88,
+      "cum_spread_s10bp_pct": -34.28,
+      "cum_spread_s25bp_pct": -45.42
+     },
+     "Q4": {
+      "n_days": 55,
+      "cum_pct": 23.6,
+      "mdd_pct": -27.36,
+      "worst_day_pct": -13.75,
+      "best_day_pct": 7.5,
+      "sd_day_pct": 4.1,
+      "mean_day_pct": 0.47,
+      "t_mean": 0.85,
+      "hit_pct": 60.0,
+      "cum_wo_best1_pct": 14.98,
+      "cum_wo_best3_pct": 1.37,
+      "avg_new_names_per_day": 2.8,
+      "cum_spread_s10bp_pct": 11.57,
+      "cum_spread_s25bp_pct": -4.35
+     },
+     "H1": {
+      "n_days": 123,
+      "cum_pct": -29.3,
+      "mdd_pct": -43.64,
+      "worst_day_pct": -15.81,
+      "best_day_pct": 9.82,
+      "sd_day_pct": 4.38,
+      "mean_day_pct": -0.185,
+      "t_mean": -0.47,
+      "hit_pct": 48.0,
+      "cum_wo_best1_pct": -35.62,
+      "cum_wo_best3_pct": -45.76,
+      "avg_new_names_per_day": 2.74,
+      "cum_spread_s10bp_pct": -43.58,
+      "cum_spread_s25bp_pct": -59.8
+     },
+     "Y25": {
+      "n_days": 206,
+      "cum_pct": 115.52,
+      "mdd_pct": -26.94,
+      "worst_day_pct": -15.27,
+      "best_day_pct": 14.24,
+      "sd_day_pct": 4.11,
+      "mean_day_pct": 0.457,
+      "t_mean": 1.6,
+      "hit_pct": 51.0,
+      "cum_wo_best1_pct": 88.66,
+      "cum_wo_best3_pct": 51.58,
+      "avg_new_names_per_day": 2.72,
+      "cum_spread_s10bp_pct": 48.44,
+      "cum_spread_s25bp_pct": -15.26
+     }
+    },
+    "4": {
+     "H2": {
+      "n_days": 119,
+      "cum_pct": -16.96,
+      "mdd_pct": -47.52,
+      "worst_day_pct": -14.39,
+      "best_day_pct": 18.27,
+      "sd_day_pct": 4.16,
+      "mean_day_pct": -0.07,
+      "t_mean": -0.18,
+      "hit_pct": 48.7,
+      "cum_wo_best1_pct": -29.79,
+      "cum_wo_best3_pct": -41.85,
+      "avg_new_names_per_day": 3.71,
+      "cum_spread_s10bp_pct": -33.43,
+      "cum_spread_s25bp_pct": -52.26
+     },
+     "N2": {
+      "n_days": 33,
+      "cum_pct": 34.47,
+      "mdd_pct": -20.1,
+      "worst_day_pct": -14.39,
+      "best_day_pct": 8.38,
+      "sd_day_pct": 4.34,
+      "mean_day_pct": 0.996,
+      "t_mean": 1.32,
+      "hit_pct": 60.6,
+      "cum_wo_best1_pct": 24.07,
+      "cum_wo_best3_pct": 8.87,
+      "avg_new_names_per_day": 3.64,
+      "cum_spread_s10bp_pct": 26.69,
+      "cum_spread_s25bp_pct": 15.84
+     },
+     "Q3": {
+      "n_days": 64,
+      "cum_pct": -26.65,
+      "mdd_pct": -31.9,
+      "worst_day_pct": -11.41,
+      "best_day_pct": 18.27,
+      "sd_day_pct": 4.15,
+      "mean_day_pct": -0.4,
+      "t_mean": -0.77,
+      "hit_pct": 42.2,
+      "cum_wo_best1_pct": -37.98,
+      "cum_wo_best3_pct": -46.92,
+      "avg_new_names_per_day": 3.75,
+      "cum_spread_s10bp_pct": -35.0,
+      "cum_spread_s25bp_pct": -45.79
+     },
+     "Q4": {
+      "n_days": 55,
+      "cum_pct": 13.22,
+      "mdd_pct": -27.91,
+      "worst_day_pct": -14.39,
+      "best_day_pct": 8.38,
+      "sd_day_pct": 4.18,
+      "mean_day_pct": 0.313,
+      "t_mean": 0.56,
+      "hit_pct": 56.4,
+      "cum_wo_best1_pct": 4.46,
+      "cum_wo_best3_pct": -8.34,
+      "avg_new_names_per_day": 3.65,
+      "cum_spread_s10bp_pct": 2.4,
+      "cum_spread_s25bp_pct": -11.95
+     },
+     "H1": {
+      "n_days": 123,
+      "cum_pct": -15.42,
+      "mdd_pct": -39.2,
+      "worst_day_pct": -13.04,
+      "best_day_pct": 11.62,
+      "sd_day_pct": 4.19,
+      "mean_day_pct": -0.048,
+      "t_mean": -0.13,
+      "hit_pct": 48.0,
+      "cum_wo_best1_pct": -24.22,
+      "cum_wo_best3_pct": -37.48,
+      "avg_new_names_per_day": 3.62,
+      "cum_spread_s10bp_pct": -32.33,
+      "cum_spread_s25bp_pct": -51.62
+     },
+     "Y25": {
+      "n_days": 206,
+      "cum_pct": 106.54,
+      "mdd_pct": -24.69,
+      "worst_day_pct": -14.83,
+      "best_day_pct": 13.97,
+      "sd_day_pct": 3.88,
+      "mean_day_pct": 0.427,
+      "t_mean": 1.58,
+      "hit_pct": 53.9,
+      "cum_wo_best1_pct": 81.23,
+      "cum_wo_best3_pct": 43.2,
+      "avg_new_names_per_day": 3.58,
+      "cum_spread_s10bp_pct": 43.01,
+      "cum_spread_s25bp_pct": -17.71
+     }
+    },
+    "5": {
+     "H2": {
+      "n_days": 119,
+      "cum_pct": -14.58,
+      "mdd_pct": -45.35,
+      "worst_day_pct": -14.8,
+      "best_day_pct": 16.19,
+      "sd_day_pct": 4.0,
+      "mean_day_pct": -0.053,
+      "t_mean": -0.14,
+      "hit_pct": 51.3,
+      "cum_wo_best1_pct": -26.48,
+      "cum_wo_best3_pct": -39.4,
+      "avg_new_names_per_day": 4.61,
+      "cum_spread_s10bp_pct": -31.44,
+      "cum_spread_s25bp_pct": -50.74
+     },
+     "N2": {
+      "n_days": 33,
+      "cum_pct": 24.43,
+      "mdd_pct": -21.98,
+      "worst_day_pct": -14.8,
+      "best_day_pct": 7.77,
+      "sd_day_pct": 4.35,
+      "mean_day_pct": 0.759,
+      "t_mean": 1.0,
+      "hit_pct": 66.7,
+      "cum_wo_best1_pct": 15.46,
+      "cum_wo_best3_pct": 0.86,
+      "avg_new_names_per_day": 4.58,
+      "cum_spread_s10bp_pct": 17.17,
+      "cum_spread_s25bp_pct": 7.04
+     },
+     "Q3": {
+      "n_days": 64,
+      "cum_pct": -19.19,
+      "mdd_pct": -25.3,
+      "worst_day_pct": -10.5,
+      "best_day_pct": 16.19,
+      "sd_day_pct": 4.01,
+      "mean_day_pct": -0.255,
+      "t_mean": -0.51,
+      "hit_pct": 43.8,
+      "cum_wo_best1_pct": -30.45,
+      "cum_wo_best3_pct": -41.27,
+      "avg_new_names_per_day": 4.64,
+      "cum_spread_s10bp_pct": -28.28,
+      "cum_spread_s25bp_pct": -40.07
+     },
+     "Q4": {
+      "n_days": 55,
+      "cum_pct": 5.7,
+      "mdd_pct": -29.81,
+      "worst_day_pct": -14.8,
+      "best_day_pct": 7.77,
+      "sd_day_pct": 4.0,
+      "mean_day_pct": 0.181,
+      "t_mean": 0.34,
+      "hit_pct": 60.0,
+      "cum_wo_best1_pct": -1.92,
+      "cum_wo_best3_pct": -14.32,
+      "avg_new_names_per_day": 4.56,
+      "cum_spread_s10bp_pct": -4.4,
+      "cum_spread_s25bp_pct": -17.8
+     },
+     "H1": {
+      "n_days": 123,
+      "cum_pct": 19.27,
+      "mdd_pct": -32.23,
+      "worst_day_pct": -13.15,
+      "best_day_pct": 16.34,
+      "sd_day_pct": 4.3,
+      "mean_day_pct": 0.235,
+      "t_mean": 0.6,
+      "hit_pct": 49.6,
+      "cum_wo_best1_pct": 2.52,
+      "cum_wo_best3_pct": -18.7,
+      "avg_new_names_per_day": 4.39,
+      "cum_spread_s10bp_pct": -3.91,
+      "cum_spread_s25bp_pct": -30.56
+     },
+     "Y25": {
+      "n_days": 206,
+      "cum_pct": 89.66,
+      "mdd_pct": -25.07,
+      "worst_day_pct": -14.84,
+      "best_day_pct": 14.11,
+      "sd_day_pct": 3.7,
+      "mean_day_pct": 0.379,
+      "t_mean": 1.47,
+      "hit_pct": 56.3,
+      "cum_wo_best1_pct": 66.21,
+      "cum_wo_best3_pct": 32.67,
+      "avg_new_names_per_day": 4.35,
+      "cum_spread_s10bp_pct": 32.58,
+      "cum_spread_s25bp_pct": -22.61
+     }
+    },
+    "6": {
+     "H2": {
+      "n_days": 119,
+      "cum_pct": -21.78,
+      "mdd_pct": -44.77,
+      "worst_day_pct": -14.54,
+      "best_day_pct": 12.28,
+      "sd_day_pct": 3.89,
+      "mean_day_pct": -0.13,
+      "t_mean": -0.37,
+      "hit_pct": 48.7,
+      "cum_wo_best1_pct": -30.33,
+      "cum_wo_best3_pct": -41.38,
+      "avg_new_names_per_day": 5.39,
+      "cum_spread_s10bp_pct": -36.88,
+      "cum_spread_s25bp_pct": -54.27
+     },
+     "N2": {
+      "n_days": 33,
+      "cum_pct": 20.05,
+      "mdd_pct": -20.9,
+      "worst_day_pct": -14.54,
+      "best_day_pct": 7.22,
+      "sd_day_pct": 4.26,
+      "mean_day_pct": 0.646,
+      "t_mean": 0.87,
+      "hit_pct": 63.6,
+      "cum_wo_best1_pct": 11.96,
+      "cum_wo_best3_pct": -1.53,
+      "avg_new_names_per_day": 5.36,
+      "cum_spread_s10bp_pct": 13.19,
+      "cum_spread_s25bp_pct": 3.6
+     },
+     "Q3": {
+      "n_days": 64,
+      "cum_pct": -22.8,
+      "mdd_pct": -24.86,
+      "worst_day_pct": -10.85,
+      "best_day_pct": 12.28,
+      "sd_day_pct": 3.88,
+      "mean_day_pct": -0.33,
+      "t_mean": -0.68,
+      "hit_pct": 40.6,
+      "cum_wo_best1_pct": -31.25,
+      "cum_wo_best3_pct": -41.85,
+      "avg_new_names_per_day": 5.42,
+      "cum_spread_s10bp_pct": -31.28,
+      "cum_spread_s25bp_pct": -42.3
+     },
+     "Q4": {
+      "n_days": 55,
+      "cum_pct": 1.33,
+      "mdd_pct": -28.47,
+      "worst_day_pct": -14.54,
+      "best_day_pct": 7.22,
+      "sd_day_pct": 3.92,
+      "mean_day_pct": 0.102,
+      "t_mean": 0.19,
+      "hit_pct": 58.2,
+      "cum_wo_best1_pct": -5.5,
+      "cum_wo_best3_pct": -16.89,
+      "avg_new_names_per_day": 5.35,
+      "cum_spread_s10bp_pct": -8.14,
+      "cum_spread_s25bp_pct": -20.75
+     },
+     "H1": {
+      "n_days": 123,
+      "cum_pct": 22.94,
+      "mdd_pct": -30.26,
+      "worst_day_pct": -12.26,
+      "best_day_pct": 15.31,
+      "sd_day_pct": 4.04,
+      "mean_day_pct": 0.248,
+      "t_mean": 0.68,
+      "hit_pct": 51.2,
+      "cum_wo_best1_pct": 6.62,
+      "cum_wo_best3_pct": -13.66,
+      "avg_new_names_per_day": 5.2,
+      "cum_spread_s10bp_pct": -0.65,
+      "cum_spread_s25bp_pct": -27.87
+     },
+     "Y25": {
+      "n_days": 206,
+      "cum_pct": 86.9,
+      "mdd_pct": -26.32,
+      "worst_day_pct": -14.3,
+      "best_day_pct": 14.43,
+      "sd_day_pct": 3.6,
+      "mean_day_pct": 0.368,
+      "t_mean": 1.47,
+      "hit_pct": 57.8,
+      "cum_wo_best1_pct": 63.32,
+      "cum_wo_best3_pct": 31.26,
+      "avg_new_names_per_day": 5.09,
+      "cum_spread_s10bp_pct": 31.86,
+      "cum_spread_s25bp_pct": -21.95
+     }
+    },
+    "7": {
+     "H2": {
+      "n_days": 119,
+      "cum_pct": -20.18,
+      "mdd_pct": -41.63,
+      "worst_day_pct": -14.29,
+      "best_day_pct": 12.95,
+      "sd_day_pct": 3.93,
+      "mean_day_pct": -0.112,
+      "t_mean": -0.31,
+      "hit_pct": 48.7,
+      "cum_wo_best1_pct": -29.33,
+      "cum_wo_best3_pct": -40.94,
+      "avg_new_names_per_day": 6.19,
+      "cum_spread_s10bp_pct": -35.39,
+      "cum_spread_s25bp_pct": -52.97
+     },
+     "N2": {
+      "n_days": 33,
+      "cum_pct": 12.95,
+      "mdd_pct": -19.98,
+      "worst_day_pct": -14.29,
+      "best_day_pct": 7.47,
+      "sd_day_pct": 4.29,
+      "mean_day_pct": 0.462,
+      "t_mean": 0.62,
+      "hit_pct": 60.6,
+      "cum_wo_best1_pct": 5.11,
+      "cum_wo_best3_pct": -6.8,
+      "avg_new_names_per_day": 6.27,
+      "cum_spread_s10bp_pct": 6.47,
+      "cum_spread_s25bp_pct": -2.58
+     },
+     "Q3": {
+      "n_days": 64,
+      "cum_pct": -17.02,
+      "mdd_pct": -22.37,
+      "worst_day_pct": -10.6,
+      "best_day_pct": 12.95,
+      "sd_day_pct": 3.97,
+      "mean_day_pct": -0.214,
+      "t_mean": -0.43,
+      "hit_pct": 43.8,
+      "cum_wo_best1_pct": -26.53,
+      "cum_wo_best3_pct": -38.13,
+      "avg_new_names_per_day": 6.16,
+      "cum_spread_s10bp_pct": -25.89,
+      "cum_spread_s25bp_pct": -37.48
+     },
+     "Q4": {
+      "n_days": 55,
+      "cum_pct": -3.81,
+      "mdd_pct": -29.27,
+      "worst_day_pct": -14.29,
+      "best_day_pct": 7.47,
+      "sd_day_pct": 3.91,
+      "mean_day_pct": 0.007,
+      "t_mean": 0.01,
+      "hit_pct": 54.5,
+      "cum_wo_best1_pct": -10.5,
+      "cum_wo_best3_pct": -20.63,
+      "avg_new_names_per_day": 6.24,
+      "cum_spread_s10bp_pct": -12.81,
+      "cum_spread_s25bp_pct": -24.78
+     },
+     "H1": {
+      "n_days": 123,
+      "cum_pct": 27.12,
+      "mdd_pct": -30.79,
+      "worst_day_pct": -13.12,
+      "best_day_pct": 14.12,
+      "sd_day_pct": 3.89,
+      "mean_day_pct": 0.27,
+      "t_mean": 0.77,
+      "hit_pct": 49.6,
+      "cum_wo_best1_pct": 11.39,
+      "cum_wo_best3_pct": -8.43,
+      "avg_new_names_per_day": 5.97,
+      "cum_spread_s10bp_pct": 3.06,
+      "cum_spread_s25bp_pct": -24.81
+     },
+     "Y25": {
+      "n_days": 206,
+      "cum_pct": 92.0,
+      "mdd_pct": -25.62,
+      "worst_day_pct": -13.13,
+      "best_day_pct": 14.87,
+      "sd_day_pct": 3.48,
+      "mean_day_pct": 0.377,
+      "t_mean": 1.55,
+      "hit_pct": 55.3,
+      "cum_wo_best1_pct": 67.15,
+      "cum_wo_best3_pct": 36.03,
+      "avg_new_names_per_day": 5.84,
+      "cum_spread_s10bp_pct": 36.22,
+      "cum_spread_s25bp_pct": -18.7
+     }
+    },
+    "8": {
+     "H2": {
+      "n_days": 119,
+      "cum_pct": -9.08,
+      "mdd_pct": -32.95,
+      "worst_day_pct": -14.23,
+      "best_day_pct": 12.62,
+      "sd_day_pct": 3.84,
+      "mean_day_pct": -0.006,
+      "t_mean": -0.02,
+      "hit_pct": 50.4,
+      "cum_wo_best1_pct": -19.27,
+      "cum_wo_best3_pct": -32.51,
+      "avg_new_names_per_day": 6.95,
+      "cum_spread_s10bp_pct": -26.1,
+      "cum_spread_s25bp_pct": -45.88
+     },
+     "N2": {
+      "n_days": 33,
+      "cum_pct": 20.56,
+      "mdd_pct": -17.86,
+      "worst_day_pct": -14.23,
+      "best_day_pct": 7.5,
+      "sd_day_pct": 4.1,
+      "mean_day_pct": 0.653,
+      "t_mean": 0.91,
+      "hit_pct": 60.6,
+      "cum_wo_best1_pct": 12.14,
+      "cum_wo_best3_pct": -1.08,
+      "avg_new_names_per_day": 7.0,
+      "cum_spread_s10bp_pct": 13.82,
+      "cum_spread_s25bp_pct": 4.39
+     },
+     "Q3": {
+      "n_days": 64,
+      "cum_pct": -15.45,
+      "mdd_pct": -22.08,
+      "worst_day_pct": -10.42,
+      "best_day_pct": 12.62,
+      "sd_day_pct": 3.88,
+      "mean_day_pct": -0.188,
+      "t_mean": -0.39,
+      "hit_pct": 45.3,
+      "cum_wo_best1_pct": -24.93,
+      "cum_wo_best3_pct": -36.96,
+      "avg_new_names_per_day": 6.95,
+      "cum_spread_s10bp_pct": -24.39,
+      "cum_spread_s25bp_pct": -36.08
+     },
+     "Q4": {
+      "n_days": 55,
+      "cum_pct": 7.54,
+      "mdd_pct": -20.87,
+      "worst_day_pct": -14.23,
+      "best_day_pct": 7.5,
+      "sd_day_pct": 3.81,
+      "mean_day_pct": 0.205,
+      "t_mean": 0.4,
+      "hit_pct": 56.4,
+      "cum_wo_best1_pct": 0.03,
+      "cum_wo_best3_pct": -11.77,
+      "avg_new_names_per_day": 6.95,
+      "cum_spread_s10bp_pct": -2.26,
+      "cum_spread_s25bp_pct": -15.33
+     },
+     "H1": {
+      "n_days": 123,
+      "cum_pct": 30.85,
+      "mdd_pct": -28.77,
+      "worst_day_pct": -12.65,
+      "best_day_pct": 14.68,
+      "sd_day_pct": 3.76,
+      "mean_day_pct": 0.289,
+      "t_mean": 0.85,
+      "hit_pct": 48.0,
+      "cum_wo_best1_pct": 14.1,
+      "cum_wo_best3_pct": -5.11,
+      "avg_new_names_per_day": 6.77,
+      "cum_spread_s10bp_pct": 6.25,
+      "cum_spread_s25bp_pct": -22.31
+     },
+     "Y25": {
+      "n_days": 206,
+      "cum_pct": 106.52,
+      "mdd_pct": -25.64,
+      "worst_day_pct": -12.77,
+      "best_day_pct": 13.7,
+      "sd_day_pct": 3.36,
+      "mean_day_pct": 0.409,
+      "t_mean": 1.75,
+      "hit_pct": 58.3,
+      "cum_wo_best1_pct": 81.63,
+      "cum_wo_best3_pct": 48.0,
+      "avg_new_names_per_day": 6.61,
+      "cum_spread_s10bp_pct": 47.08,
+      "cum_spread_s25bp_pct": -11.7
+     }
+    },
+    "9": {
+     "H2": {
+      "n_days": 119,
+      "cum_pct": -10.7,
+      "mdd_pct": -31.54,
+      "worst_day_pct": -14.27,
+      "best_day_pct": 12.04,
+      "sd_day_pct": 3.73,
+      "mean_day_pct": -0.025,
+      "t_mean": -0.07,
+      "hit_pct": 50.4,
+      "cum_wo_best1_pct": -20.3,
+      "cum_wo_best3_pct": -33.47,
+      "avg_new_names_per_day": 7.68,
+      "cum_spread_s10bp_pct": -27.16,
+      "cum_spread_s25bp_pct": -46.37
+     },
+     "N2": {
+      "n_days": 33,
+      "cum_pct": 12.53,
+      "mdd_pct": -18.79,
+      "worst_day_pct": -14.27,
+      "best_day_pct": 7.17,
+      "sd_day_pct": 4.05,
+      "mean_day_pct": 0.44,
+      "t_mean": 0.63,
+      "hit_pct": 57.6,
+      "cum_wo_best1_pct": 5.0,
+      "cum_wo_best3_pct": -6.96,
+      "avg_new_names_per_day": 7.79,
+      "cum_spread_s10bp_pct": 6.29,
+      "cum_spread_s25bp_pct": -2.44
+     },
+     "Q3": {
+      "n_days": 64,
+      "cum_pct": -9.11,
+      "mdd_pct": -20.77,
+      "worst_day_pct": -10.36,
+      "best_day_pct": 12.04,
+      "sd_day_pct": 3.76,
+      "mean_day_pct": -0.08,
+      "t_mean": -0.17,
+      "hit_pct": 46.9,
+      "cum_wo_best1_pct": -18.88,
+      "cum_wo_best3_pct": -31.79,
+      "avg_new_names_per_day": 7.67,
+      "cum_spread_s10bp_pct": -18.53,
+      "cum_spread_s25bp_pct": -30.9
+     },
+     "Q4": {
+      "n_days": 55,
+      "cum_pct": -1.75,
+      "mdd_pct": -23.68,
+      "worst_day_pct": -14.27,
+      "best_day_pct": 7.17,
+      "sd_day_pct": 3.73,
+      "mean_day_pct": 0.038,
+      "t_mean": 0.08,
+      "hit_pct": 54.5,
+      "cum_wo_best1_pct": -8.32,
+      "cum_wo_best3_pct": -18.77,
+      "avg_new_names_per_day": 7.69,
+      "cum_spread_s10bp_pct": -10.58,
+      "cum_spread_s25bp_pct": -22.39
+     },
+     "H1": {
+      "n_days": 123,
+      "cum_pct": 28.62,
+      "mdd_pct": -28.9,
+      "worst_day_pct": -12.23,
+      "best_day_pct": 14.43,
+      "sd_day_pct": 3.63,
+      "mean_day_pct": 0.27,
+      "t_mean": 0.82,
+      "hit_pct": 49.6,
+      "cum_wo_best1_pct": 12.4,
+      "cum_wo_best3_pct": -5.91,
+      "avg_new_names_per_day": 7.54,
+      "cum_spread_s10bp_pct": 4.65,
+      "cum_spread_s25bp_pct": -23.24
+     },
+     "Y25": {
+      "n_days": 206,
+      "cum_pct": 106.7,
+      "mdd_pct": -26.25,
+      "worst_day_pct": -13.07,
+      "best_day_pct": 13.16,
+      "sd_day_pct": 3.26,
+      "mean_day_pct": 0.406,
+      "t_mean": 1.79,
+      "hit_pct": 56.8,
+      "cum_wo_best1_pct": 82.67,
+      "cum_wo_best3_pct": 49.81,
+      "avg_new_names_per_day": 7.38,
+      "cum_spread_s10bp_pct": 47.57,
+      "cum_spread_s25bp_pct": -11.08
+     }
+    },
+    "10": {
+     "H2": {
+      "n_days": 119,
+      "cum_pct": -12.77,
+      "mdd_pct": -32.53,
+      "worst_day_pct": -14.54,
+      "best_day_pct": 12.8,
+      "sd_day_pct": 3.71,
+      "mean_day_pct": -0.046,
+      "t_mean": -0.13,
+      "hit_pct": 52.9,
+      "cum_wo_best1_pct": -22.67,
+      "cum_wo_best3_pct": -35.08,
+      "avg_new_names_per_day": 8.51,
+      "cum_spread_s10bp_pct": -28.81,
+      "cum_spread_s25bp_pct": -47.55
+     },
+     "N2": {
+      "n_days": 33,
+      "cum_pct": 8.24,
+      "mdd_pct": -20.12,
+      "worst_day_pct": -14.54,
+      "best_day_pct": 7.6,
+      "sd_day_pct": 4.07,
+      "mean_day_pct": 0.324,
+      "t_mean": 0.46,
+      "hit_pct": 60.6,
+      "cum_wo_best1_pct": 0.6,
+      "cum_wo_best3_pct": -10.72,
+      "avg_new_names_per_day": 8.55,
+      "cum_spread_s10bp_pct": 2.31,
+      "cum_spread_s25bp_pct": -6.0
+     },
+     "Q3": {
+      "n_days": 64,
+      "cum_pct": -6.93,
+      "mdd_pct": -20.54,
+      "worst_day_pct": -10.4,
+      "best_day_pct": 12.8,
+      "sd_day_pct": 3.73,
+      "mean_day_pct": -0.044,
+      "t_mean": -0.09,
+      "hit_pct": 48.4,
+      "cum_wo_best1_pct": -17.49,
+      "cum_wo_best3_pct": -29.89,
+      "avg_new_names_per_day": 8.5,
+      "cum_spread_s10bp_pct": -16.55,
+      "cum_spread_s25bp_pct": -29.18
+     },
+     "Q4": {
+      "n_days": 55,
+      "cum_pct": -6.28,
+      "mdd_pct": -25.38,
+      "worst_day_pct": -14.54,
+      "best_day_pct": 7.6,
+      "sd_day_pct": 3.73,
+      "mean_day_pct": -0.048,
+      "t_mean": -0.1,
+      "hit_pct": 58.2,
+      "cum_wo_best1_pct": -12.89,
+      "cum_wo_best3_pct": -22.7,
+      "avg_new_names_per_day": 8.53,
+      "cum_spread_s10bp_pct": -14.69,
+      "cum_spread_s25bp_pct": -25.94
+     },
+     "H1": {
+      "n_days": 123,
+      "cum_pct": 34.1,
+      "mdd_pct": -24.59,
+      "worst_day_pct": -11.89,
+      "best_day_pct": 14.04,
+      "sd_day_pct": 3.48,
+      "mean_day_pct": 0.299,
+      "t_mean": 0.95,
+      "hit_pct": 49.6,
+      "cum_wo_best1_pct": 17.6,
+      "cum_wo_best3_pct": -1.63,
+      "avg_new_names_per_day": 8.35,
+      "cum_spread_s10bp_pct": 9.21,
+      "cum_spread_s25bp_pct": -19.79
+     },
+     "Y25": {
+      "n_days": 206,
+      "cum_pct": 99.27,
+      "mdd_pct": -25.74,
+      "worst_day_pct": -12.44,
+      "best_day_pct": 12.84,
+      "sd_day_pct": 3.18,
+      "mean_day_pct": 0.386,
+      "t_mean": 1.74,
+      "hit_pct": 56.8,
+      "cum_wo_best1_pct": 76.6,
+      "cum_wo_best3_pct": 46.09,
+      "avg_new_names_per_day": 8.13,
+      "cum_spread_s10bp_pct": 42.68,
+      "cum_spread_s25bp_pct": -13.64
+     }
+    }
+   },
+   "bench_cum_pct": {
+    "H2": {
+     "QQQ": -8.82,
+     "SOXX": -29.16,
+     "ew": -16.27
+    },
+    "N2": {
+     "QQQ": -4.38,
+     "SOXX": -8.31,
+     "ew": -6.56
+    },
+    "Q3": {
+     "QQQ": 1.83,
+     "SOXX": -7.72,
+     "ew": -1.43
+    },
+    "Q4": {
+     "QQQ": -10.46,
+     "SOXX": -23.23,
+     "ew": -15.06
+    },
+    "H1": {
+     "QQQ": 17.61,
+     "SOXX": 98.65,
+     "ew": 23.54
+    },
+    "Y25": {
+     "QQQ": 28.24,
+     "SOXX": 56.17,
+     "ew": 36.11
+    }
+   },
+   "rank_means": {
+    "1": {
+     "H2": {
+      "mean_pct": 0.364,
+      "t": 0.61,
+      "cum_pct": 21.49
+     },
+     "N2": {
+      "mean_pct": 1.675,
+      "t": 1.86,
+      "cum_pct": 66.02
+     },
+     "Q3": {
+      "mean_pct": 0.049,
+      "t": 0.05,
+      "cum_pct": -11.53
+     },
+     "Q4": {
+      "mean_pct": 0.731,
+      "t": 0.98,
+      "cum_pct": 37.32
+     },
+     "H1": {
+      "mean_pct": 0.396,
+      "t": 0.78,
+      "cum_pct": 34.46
+     },
+     "Y25": {
+      "mean_pct": 0.106,
+      "t": 0.29,
+      "cum_pct": -6.75
+     }
+    },
+    "2": {
+     "H2": {
+      "mean_pct": -0.275,
+      "t": -0.63,
+      "cum_pct": -36.99
+     },
+     "N2": {
+      "mean_pct": 0.362,
+      "t": 0.36,
+      "cum_pct": 6.82
+     },
+     "Q3": {
+      "mean_pct": -0.74,
+      "t": -1.41,
+      "cum_pct": -41.23
+     },
+     "Q4": {
+      "mean_pct": 0.267,
+      "t": 0.37,
+      "cum_pct": 7.21
+     },
+     "H1": {
+      "mean_pct": -0.838,
+      "t": -1.22,
+      "cum_pct": -76.55
+     },
+     "Y25": {
+      "mean_pct": 0.564,
+      "t": 1.45,
+      "cum_pct": 133.05
+     }
+    },
+    "3": {
+     "H2": {
+      "mean_pct": -0.034,
+      "t": -0.07,
+      "cum_pct": -17.71
+     },
+     "N2": {
+      "mean_pct": 1.432,
+      "t": 1.53,
+      "cum_pct": 52.64
+     },
+     "Q3": {
+      "mean_pct": -0.418,
+      "t": -0.64,
+      "cum_pct": -29.96
+     },
+     "Q4": {
+      "mean_pct": 0.412,
+      "t": 0.62,
+      "cum_pct": 17.5
+     },
+     "H1": {
+      "mean_pct": -0.112,
+      "t": -0.23,
+      "cum_pct": -27.28
+     },
+     "Y25": {
+      "mean_pct": 0.701,
+      "t": 2.02,
+      "cum_pct": 228.93
+     }
+    },
+    "4": {
+     "H2": {
+      "mean_pct": -0.337,
+      "t": -0.69,
+      "cum_pct": -43.18
+     },
+     "N2": {
+      "mean_pct": 0.513,
+      "t": 0.54,
+      "cum_pct": 12.89
+     },
+     "Q3": {
+      "mean_pct": -0.492,
+      "t": -0.78,
+      "cum_pct": -32.45
+     },
+     "Q4": {
+      "mean_pct": -0.157,
+      "t": -0.21,
+      "cum_pct": -15.88
+     },
+     "H1": {
+      "mean_pct": 0.36,
+      "t": 0.7,
+      "cum_pct": 28.63
+     },
+     "Y25": {
+      "mean_pct": 0.337,
+      "t": 1.02,
+      "cum_pct": 59.32
+     }
+    },
+    "5": {
+     "H2": {
+      "mean_pct": 0.017,
+      "t": 0.04,
+      "cum_pct": -11.85
+     },
+     "N2": {
+      "mean_pct": -0.185,
+      "t": -0.19,
+      "cum_pct": -10.62
+     },
+     "Q3": {
+      "mean_pct": 0.328,
+      "t": 0.49,
+      "cum_pct": 13.12
+     },
+     "Q4": {
+      "mean_pct": -0.346,
+      "t": -0.57,
+      "cum_pct": -22.08
+     },
+     "H1": {
+      "mean_pct": 1.367,
+      "t": 2.11,
+      "cum_pct": 299.74
+     },
+     "Y25": {
+      "mean_pct": 0.187,
+      "t": 0.57,
+      "cum_pct": 17.54
+     }
+    },
+    "6": {
+     "H2": {
+      "mean_pct": -0.518,
+      "t": -1.09,
+      "cum_pct": -54.07
+     },
+     "N2": {
+      "mean_pct": 0.081,
+      "t": 0.1,
+      "cum_pct": -1.16
+     },
+     "Q3": {
+      "mean_pct": -0.707,
+      "t": -0.99,
+      "cum_pct": -42.68
+     },
+     "Q4": {
+      "mean_pct": -0.298,
+      "t": -0.48,
+      "cum_pct": -19.88
+     },
+     "H1": {
+      "mean_pct": 0.316,
+      "t": 0.69,
+      "cum_pct": 26.94
+     },
+     "Y25": {
+      "mean_pct": 0.314,
+      "t": 1.02,
+      "cum_pct": 56.38
+     }
+    },
+    "7": {
+     "H2": {
+      "mean_pct": -0.001,
+      "t": -0.0,
+      "cum_pct": -15.92
+     },
+     "N2": {
+      "mean_pct": -0.643,
+      "t": -0.63,
+      "cum_pct": -23.7
+     },
+     "Q3": {
+      "mean_pct": 0.483,
+      "t": 0.69,
+      "cum_pct": 23.62
+     },
+     "Q4": {
+      "mean_pct": -0.563,
+      "t": -0.81,
+      "cum_pct": -31.98
+     },
+     "H1": {
+      "mean_pct": 0.4,
+      "t": 0.87,
+      "cum_pct": 39.67
+     },
+     "Y25": {
+      "mean_pct": 0.431,
+      "t": 1.34,
+      "cum_pct": 95.64
+     }
+    },
+    "8": {
+     "H2": {
+      "mean_pct": 0.732,
+      "t": 1.35,
+      "cum_pct": 96.95
+     },
+     "N2": {
+      "mean_pct": 1.986,
+      "t": 1.3,
+      "cum_pct": 71.68
+     },
+     "Q3": {
+      "mean_pct": -0.011,
+      "t": -0.02,
+      "cum_pct": -5.71
+     },
+     "Q4": {
+      "mean_pct": 1.595,
+      "t": 1.59,
+      "cum_pct": 108.88
+     },
+     "H1": {
+      "mean_pct": 0.419,
+      "t": 1.04,
+      "cum_pct": 48.53
+     },
+     "Y25": {
+      "mean_pct": 0.627,
+      "t": 2.32,
+      "cum_pct": 212.18
+     }
+    },
+    "9": {
+     "H2": {
+      "mean_pct": -0.177,
+      "t": -0.43,
+      "cum_pct": -28.41
+     },
+     "N2": {
+      "mean_pct": -1.256,
+      "t": -1.48,
+      "cum_pct": -36.7
+     },
+     "Q3": {
+      "mean_pct": 0.787,
+      "t": 1.45,
+      "cum_pct": 55.91
+     },
+     "Q4": {
+      "mean_pct": -1.3,
+      "t": -2.12,
+      "cum_pct": -54.08
+     },
+     "H1": {
+      "mean_pct": 0.121,
+      "t": 0.33,
+      "cum_pct": 4.88
+     },
+     "Y25": {
+      "mean_pct": 0.385,
+      "t": 1.35,
+      "cum_pct": 86.24
+     }
+    },
+    "10": {
+     "H2": {
+      "mean_pct": -0.23,
+      "t": -0.5,
+      "cum_pct": -34.28
+     },
+     "N2": {
+      "mean_pct": -0.728,
+      "t": -0.78,
+      "cum_pct": -25.09
+     },
+     "Q3": {
+      "mean_pct": 0.278,
+      "t": 0.43,
+      "cum_pct": 10.27
+     },
+     "Q4": {
+      "mean_pct": -0.82,
+      "t": -1.27,
+      "cum_pct": -40.4
+     },
+     "H1": {
+      "mean_pct": 0.556,
+      "t": 1.33,
+      "cum_pct": 74.06
+     },
+     "Y25": {
+      "mean_pct": 0.203,
+      "t": 0.78,
+      "cum_pct": 31.42
+     }
+    }
+   },
+   "pairs": {
+    "K1_vs_K3": {
+     "H2": {
+      "n": 119,
+      "mean_diff_pct": 0.346,
+      "t": 0.99,
+      "nw_t": 1.24,
+      "cum_a_pct": 21.49,
+      "cum_b_pct": -8.1,
+      "cum_gap_pp": 29.59,
+      "p_boot_cum_a_gt_b": 0.8234,
+      "days_a_better_pct": 52.9
+     },
+     "N2": {
+      "n": 33,
+      "mean_diff_pct": 0.519,
+      "t": 0.91,
+      "nw_t": 1.02,
+      "cum_a_pct": 66.02,
+      "cum_b_pct": 41.82,
+      "cum_gap_pp": 24.2,
+      "p_boot_cum_a_gt_b": 0.8138,
+      "days_a_better_pct": 57.6
+     },
+     "Q3": {
+      "n": 64,
+      "mean_diff_pct": 0.419,
+      "t": 0.83,
+      "nw_t": 1.05,
+      "cum_a_pct": -11.53,
+      "cum_b_pct": -25.65,
+      "cum_gap_pp": 14.12,
+      "p_boot_cum_a_gt_b": 0.7914,
+      "days_a_better_pct": 53.1
+     },
+     "Q4": {
+      "n": 55,
+      "mean_diff_pct": 0.261,
+      "t": 0.55,
+      "nw_t": 0.68,
+      "cum_a_pct": 37.32,
+      "cum_b_pct": 23.6,
+      "cum_gap_pp": 13.72,
+      "p_boot_cum_a_gt_b": 0.691,
+      "days_a_better_pct": 52.7
+     },
+     "H1": {
+      "n": 123,
+      "mean_diff_pct": 0.58,
+      "t": 1.63,
+      "nw_t": 1.46,
+      "cum_a_pct": 34.46,
+      "cum_b_pct": -29.3,
+      "cum_gap_pp": 63.76,
+      "p_boot_cum_a_gt_b": 0.9066,
+      "days_a_better_pct": 58.5
+     },
+     "Y25": {
+      "n": 206,
+      "mean_diff_pct": -0.351,
+      "t": -1.45,
+      "nw_t": -1.47,
+      "cum_a_pct": -6.75,
+      "cum_b_pct": 115.52,
+      "cum_gap_pp": -122.28,
+      "p_boot_cum_a_gt_b": 0.042,
+      "days_a_better_pct": 45.6
+     }
+    },
+    "K3_vs_K5": {
+     "H2": {
+      "n": 119,
+      "mean_diff_pct": 0.071,
+      "t": 0.54,
+      "nw_t": 0.59,
+      "cum_a_pct": -8.1,
+      "cum_b_pct": -14.58,
+      "cum_gap_pp": 6.48,
+      "p_boot_cum_a_gt_b": 0.7046,
+      "days_a_better_pct": 58.0
+     },
+     "N2": {
+      "n": 33,
+      "mean_diff_pct": 0.397,
+      "t": 1.9,
+      "nw_t": 2.72,
+      "cum_a_pct": 41.82,
+      "cum_b_pct": 24.43,
+      "cum_gap_pp": 17.38,
+      "p_boot_cum_a_gt_b": 0.9908,
+      "days_a_better_pct": 63.6
+     },
+     "Q3": {
+      "n": 64,
+      "mean_diff_pct": -0.115,
+      "t": -0.57,
+      "nw_t": -0.67,
+      "cum_a_pct": -25.65,
+      "cum_b_pct": -19.19,
+      "cum_gap_pp": -6.46,
+      "p_boot_cum_a_gt_b": 0.2346,
+      "days_a_better_pct": 54.7
+     },
+     "Q4": {
+      "n": 55,
+      "mean_diff_pct": 0.289,
+      "t": 1.85,
+      "nw_t": 2.1,
+      "cum_a_pct": 23.6,
+      "cum_b_pct": 5.7,
+      "cum_gap_pp": 17.91,
+      "p_boot_cum_a_gt_b": 0.9784,
+      "days_a_better_pct": 61.8
+     },
+     "H1": {
+      "n": 123,
+      "mean_diff_pct": -0.419,
+      "t": -2.52,
+      "nw_t": -2.1,
+      "cum_a_pct": -29.3,
+      "cum_b_pct": 19.27,
+      "cum_gap_pp": -48.57,
+      "p_boot_cum_a_gt_b": 0.0108,
+      "days_a_better_pct": 43.1
+     },
+     "Y25": {
+      "n": 206,
+      "mean_diff_pct": 0.078,
+      "t": 0.84,
+      "nw_t": 0.91,
+      "cum_a_pct": 115.52,
+      "cum_b_pct": 89.66,
+      "cum_gap_pp": 25.86,
+      "p_boot_cum_a_gt_b": 0.7902,
+      "days_a_better_pct": 51.9
+     }
+    },
+    "K1_vs_K5": {
+     "H2": {
+      "n": 119,
+      "mean_diff_pct": 0.417,
+      "t": 1.07,
+      "nw_t": 1.36,
+      "cum_a_pct": 21.49,
+      "cum_b_pct": -14.58,
+      "cum_gap_pp": 36.08,
+      "p_boot_cum_a_gt_b": 0.8538,
+      "days_a_better_pct": 52.9
+     },
+     "N2": {
+      "n": 33,
+      "mean_diff_pct": 0.916,
+      "t": 1.43,
+      "nw_t": 1.5,
+      "cum_a_pct": 66.02,
+      "cum_b_pct": 24.43,
+      "cum_gap_pp": 41.59,
+      "p_boot_cum_a_gt_b": 0.9142,
+      "days_a_better_pct": 63.6
+     },
+     "Q3": {
+      "n": 64,
+      "mean_diff_pct": 0.303,
+      "t": 0.54,
+      "nw_t": 0.72,
+      "cum_a_pct": -11.53,
+      "cum_b_pct": -19.19,
+      "cum_gap_pp": 7.66,
+      "p_boot_cum_a_gt_b": 0.654,
+      "days_a_better_pct": 51.6
+     },
+     "Q4": {
+      "n": 55,
+      "mean_diff_pct": 0.55,
+      "t": 1.03,
+      "nw_t": 1.24,
+      "cum_a_pct": 37.32,
+      "cum_b_pct": 5.7,
+      "cum_gap_pp": 31.63,
+      "p_boot_cum_a_gt_b": 0.8514,
+      "days_a_better_pct": 54.5
+     },
+     "H1": {
+      "n": 123,
+      "mean_diff_pct": 0.161,
+      "t": 0.42,
+      "nw_t": 0.42,
+      "cum_a_pct": 34.46,
+      "cum_b_pct": 19.27,
+      "cum_gap_pp": 15.19,
+      "p_boot_cum_a_gt_b": 0.616,
+      "days_a_better_pct": 54.5
+     },
+     "Y25": {
+      "n": 206,
+      "mean_diff_pct": -0.273,
+      "t": -1.07,
+      "nw_t": -1.08,
+      "cum_a_pct": -6.75,
+      "cum_b_pct": 89.66,
+      "cum_gap_pp": -96.42,
+      "p_boot_cum_a_gt_b": 0.0892,
+      "days_a_better_pct": 46.6
+     }
+    }
+   },
+   "moving_k": {
+    "H2": {
+     "by_L": {
+      "21": -13.77,
+      "42": 4.89,
+      "63": 12.45
+     },
+     "mean_cum_pct": 1.19,
+     "worst_cum_pct": -13.77,
+     "best_cum_pct": 12.45,
+     "fixed": {
+      "K1": 21.49,
+      "K3": -8.1,
+      "K5": -14.58
+     },
+     "share_K_by_L": {
+      "21": {
+       "1": 55.5,
+       "3": 21.0,
+       "5": 23.5
+      },
+      "42": {
+       "1": 50.4,
+       "3": 11.8,
+       "5": 37.8
+      },
+      "63": {
+       "1": 57.1,
+       "3": 0.0,
+       "5": 42.9
+      }
+     },
+     "mdd_by_L": {
+      "21": -48.93,
+      "42": -45.53,
+      "63": -44.34
+     }
+    },
+    "N2": {
+     "by_L": {
+      "21": 53.64,
+      "42": 58.74,
+      "63": 66.02
+     },
+     "mean_cum_pct": 59.47,
+     "worst_cum_pct": 53.64,
+     "best_cum_pct": 66.02,
+     "fixed": {
+      "K1": 66.02,
+      "K3": 41.82,
+      "K5": 24.43
+     },
+     "share_K_by_L": {
+      "21": {
+       "1": 78.8,
+       "3": 18.2,
+       "5": 3.0
+      },
+      "42": {
+       "1": 60.6,
+       "3": 39.4,
+       "5": 0.0
+      },
+      "63": {
+       "1": 100.0,
+       "3": 0.0,
+       "5": 0.0
+      }
+     },
+     "mdd_by_L": {
+      "21": -15.54,
+      "42": -15.03,
+      "63": -10.66
+     }
+    },
+    "Q3": {
+     "by_L": {
+      "21": -21.6,
+      "42": -17.22,
+      "63": -18.11
+     },
+     "mean_cum_pct": -18.98,
+     "worst_cum_pct": -21.6,
+     "best_cum_pct": -17.22,
+     "fixed": {
+      "K1": -11.53,
+      "K3": -25.65,
+      "K5": -19.19
+     },
+     "share_K_by_L": {
+      "21": {
+       "1": 54.7,
+       "3": 7.8,
+       "5": 37.5
+      },
+      "42": {
+       "1": 31.2,
+       "3": 0.0,
+       "5": 68.8
+      },
+      "63": {
+       "1": 20.3,
+       "3": 0.0,
+       "5": 79.7
+      }
+     },
+     "mdd_by_L": {
+      "21": -33.38,
+      "42": -24.63,
+      "63": -25.44
+     }
+    },
+    "Q4": {
+     "by_L": {
+      "21": 9.98,
+      "42": 26.72,
+      "63": 37.32
+     },
+     "mean_cum_pct": 24.67,
+     "worst_cum_pct": 9.98,
+     "best_cum_pct": 37.32,
+     "fixed": {
+      "K1": 37.32,
+      "K3": 23.6,
+      "K5": 5.7
+     },
+     "share_K_by_L": {
+      "21": {
+       "1": 56.4,
+       "3": 36.4,
+       "5": 7.3
+      },
+      "42": {
+       "1": 72.7,
+       "3": 25.5,
+       "5": 1.8
+      },
+      "63": {
+       "1": 100.0,
+       "3": 0.0,
+       "5": 0.0
+      }
+     },
+     "mdd_by_L": {
+      "21": -36.52,
+      "42": -33.55,
+      "63": -31.36
+     }
+    },
+    "H1": {
+     "by_L": {
+      "21": 5.21,
+      "42": -10.3,
+      "63": 8.26
+     },
+     "mean_cum_pct": 1.06,
+     "worst_cum_pct": -10.3,
+     "best_cum_pct": 8.26,
+     "fixed": {
+      "K1": 34.46,
+      "K3": -29.3,
+      "K5": 19.27
+     },
+     "share_K_by_L": {
+      "21": {
+       "1": 49.6,
+       "3": 6.5,
+       "5": 43.9
+      },
+      "42": {
+       "1": 54.5,
+       "3": 0.8,
+       "5": 44.7
+      },
+      "63": {
+       "1": 38.2,
+       "3": 4.1,
+       "5": 57.7
+      }
+     },
+     "mdd_by_L": {
+      "21": -37.84,
+      "42": -45.11,
+      "63": -37.84
+     }
+    },
+    "Y25": {
+     "by_L": {
+      "21": 46.41,
+      "42": 42.43,
+      "63": 10.71
+     },
+     "mean_cum_pct": 33.18,
+     "worst_cum_pct": 10.71,
+     "best_cum_pct": 46.41,
+     "fixed": {
+      "K1": -6.75,
+      "K3": 115.52,
+      "K5": 89.66
+     },
+     "share_K_by_L": {
+      "21": {
+       "1": 25.7,
+       "3": 30.6,
+       "5": 33.5
+      },
+      "42": {
+       "1": 19.4,
+       "3": 42.2,
+       "5": 18.0
+      },
+      "63": {
+       "1": 8.7,
+       "3": 52.9,
+       "5": 7.8
+      }
+     },
+     "mdd_by_L": {
+      "21": -33.29,
+      "42": -27.31,
+      "63": -30.32
+     }
+    }
+   },
+   "concentration_K1": {
+    "H2": {
+     "cum_pct": 21.49,
+     "best_days": [
+      {
+       "entry": "2026-08-03",
+       "ticker": "AAOI",
+       "ret_pct": 43.11
+      },
+      {
+       "entry": "2026-11-25",
+       "ticker": "AAOI",
+       "ret_pct": 15.55
+      },
+      {
+       "entry": "2026-07-30",
+       "ticker": "TER",
+       "ret_pct": 10.2
+      }
+     ],
+     "wo_best1_pct": -15.11,
+     "wo_best2_pct": -26.53,
+     "wo_best3_pct": -33.33,
+     "top_tickers": [
+      {
+       "ticker": "AAOI",
+       "days": 6,
+       "logsum_pct": 36.47,
+       "cum_without_pct": -15.63
+      },
+      {
+       "ticker": "MRNA",
+       "days": 4,
+       "logsum_pct": 14.36,
+       "cum_without_pct": 5.24
+      },
+      {
+       "ticker": "IREN",
+       "days": 4,
+       "logsum_pct": 11.82,
+       "cum_without_pct": 7.94
+      }
+     ],
+     "n_unique_tickers": 58,
+     "K3_wo_best3_pct": -33.32
+    },
+    "N2": {
+     "cum_pct": 66.02,
+     "best_days": [
+      {
+       "entry": "2026-11-25",
+       "ticker": "AAOI",
+       "ret_pct": 15.55
+      },
+      {
+       "entry": "2026-11-06",
+       "ticker": "APP",
+       "ret_pct": 9.68
+      },
+      {
+       "entry": "2026-12-09",
+       "ticker": "CBRS",
+       "ret_pct": 9.18
+      }
+     ],
+     "wo_best1_pct": 43.68,
+     "wo_best2_pct": 30.99,
+     "wo_best3_pct": 19.98,
+     "top_tickers": [
+      {
+       "ticker": "AAOI",
+       "days": 1,
+       "logsum_pct": 14.45,
+       "cum_without_pct": 43.68
+      },
+      {
+       "ticker": "CBRS",
+       "days": 2,
+       "logsum_pct": 13.88,
+       "cum_without_pct": 44.5
+      },
+      {
+       "ticker": "APP",
+       "days": 2,
+       "logsum_pct": 10.24,
+       "cum_without_pct": 49.86
+      }
+     ],
+     "n_unique_tickers": 25,
+     "K3_wo_best3_pct": 16.3
+    },
+    "Q3": {
+     "cum_pct": -11.53,
+     "best_days": [
+      {
+       "entry": "2026-08-03",
+       "ticker": "AAOI",
+       "ret_pct": 43.11
+      },
+      {
+       "entry": "2026-07-30",
+       "ticker": "TER",
+       "ret_pct": 10.2
+      },
+      {
+       "entry": "2026-09-02",
+       "ticker": "IREN",
+       "ret_pct": 9.74
+      }
+     ],
+     "wo_best1_pct": -38.18,
+     "wo_best2_pct": -43.9,
+     "wo_best3_pct": -48.88,
+     "top_tickers": [
+      {
+       "ticker": "AAOI",
+       "days": 4,
+       "logsum_pct": 15.89,
+       "cum_without_pct": -24.53
+      },
+      {
+       "ticker": "TER",
+       "days": 1,
+       "logsum_pct": 9.71,
+       "cum_without_pct": -19.71
+      },
+      {
+       "ticker": "MRNA",
+       "days": 1,
+       "logsum_pct": 7.91,
+       "cum_without_pct": -18.26
+      }
+     ],
+     "n_unique_tickers": 37,
+     "K3_wo_best3_pct": -45.53
+    },
+    "Q4": {
+     "cum_pct": 37.32,
+     "best_days": [
+      {
+       "entry": "2026-11-25",
+       "ticker": "AAOI",
+       "ret_pct": 15.55
+      },
+      {
+       "entry": "2026-10-20",
+       "ticker": "AXTI",
+       "ret_pct": 10.16
+      },
+      {
+       "entry": "2026-11-06",
+       "ticker": "APP",
+       "ret_pct": 9.68
+      }
+     ],
+     "wo_best1_pct": 18.84,
+     "wo_best2_pct": 7.89,
+     "wo_best3_pct": -1.64,
+     "top_tickers": [
+      {
+       "ticker": "AAOI",
+       "days": 2,
+       "logsum_pct": 20.58,
+       "cum_without_pct": 11.78
+      },
+      {
+       "ticker": "CBRS",
+       "days": 3,
+       "logsum_pct": 13.0,
+       "cum_without_pct": 20.58
+      },
+      {
+       "ticker": "APP",
+       "days": 2,
+       "logsum_pct": 10.24,
+       "cum_without_pct": 23.96
+      }
+     ],
+     "n_unique_tickers": 37,
+     "K3_wo_best3_pct": 1.37
+    },
+    "H1": {
+     "cum_pct": 34.46,
+     "best_days": [
+      {
+       "entry": "2026-04-09",
+       "ticker": "AXTI",
+       "ret_pct": 22.51
+      },
+      {
+       "entry": "2026-03-19",
+       "ticker": "AAOI",
+       "ret_pct": 14.37
+      },
+      {
+       "entry": "2026-06-29",
+       "ticker": "CBRS",
+       "ret_pct": 11.13
+      }
+     ],
+     "wo_best1_pct": 9.75,
+     "wo_best2_pct": -4.03,
+     "wo_best3_pct": -13.64,
+     "top_tickers": [
+      {
+       "ticker": "APLD",
+       "days": 4,
+       "logsum_pct": 19.64,
+       "cum_without_pct": 10.48
+      },
+      {
+       "ticker": "TEAM",
+       "days": 3,
+       "logsum_pct": 17.48,
+       "cum_without_pct": 12.89
+      },
+      {
+       "ticker": "ONDS",
+       "days": 3,
+       "logsum_pct": 12.04,
+       "cum_without_pct": 19.21
+      }
+     ],
+     "n_unique_tickers": 58,
+     "K3_wo_best3_pct": -45.76
+    },
+    "Y25": {
+     "cum_pct": -6.75,
+     "best_days": [
+      {
+       "entry": "2025-09-02",
+       "ticker": "IREN",
+       "ret_pct": 17.69
+      },
+      {
+       "entry": "2025-05-19",
+       "ticker": "CRWV",
+       "ret_pct": 15.66
+      },
+      {
+       "entry": "2025-04-09",
+       "ticker": "APP",
+       "ret_pct": 15.23
+      }
+     ],
+     "wo_best1_pct": -20.77,
+     "wo_best2_pct": -31.5,
+     "wo_best3_pct": -40.55,
+     "top_tickers": [
+      {
+       "ticker": "QBTS",
+       "days": 9,
+       "logsum_pct": 25.12,
+       "cum_without_pct": -27.47
+      },
+      {
+       "ticker": "TEM",
+       "days": 4,
+       "logsum_pct": 20.98,
+       "cum_without_pct": -24.4
+      },
+      {
+       "ticker": "OPEN",
+       "days": 8,
+       "logsum_pct": 19.3,
+       "cum_without_pct": -23.12
+      }
+     ],
+     "n_unique_tickers": 83,
+     "K3_wo_best3_pct": 51.58
+    }
+   },
+   "openfix": {
+    "K1": {
+     "H2": {
+      "base_cum_pct": 21.49,
+      "openfix_cum_pct": 24.61,
+      "openfix_mdd_pct": -38.1,
+      "openfix_worst_day_pct": -17.68
+     },
+     "N2": {
+      "base_cum_pct": 66.02,
+      "openfix_cum_pct": 70.29,
+      "openfix_mdd_pct": -10.66,
+      "openfix_worst_day_pct": -10.42
+     },
+     "Q3": {
+      "base_cum_pct": -11.53,
+      "openfix_cum_pct": -11.53,
+      "openfix_mdd_pct": -30.82,
+      "openfix_worst_day_pct": -16.07
+     },
+     "Q4": {
+      "base_cum_pct": 37.32,
+      "openfix_cum_pct": 40.85,
+      "openfix_mdd_pct": -31.36,
+      "openfix_worst_day_pct": -17.68
+     },
+     "H1": {
+      "base_cum_pct": 34.46,
+      "openfix_cum_pct": 28.97,
+      "openfix_mdd_pct": -40.81,
+      "openfix_worst_day_pct": -15.76
+     },
+     "Y25": {
+      "base_cum_pct": -6.75,
+      "openfix_cum_pct": -6.75,
+      "openfix_mdd_pct": -46.32,
+      "openfix_worst_day_pct": -19.45
+     }
+    },
+    "K2": {
+     "H2": {
+      "base_cum_pct": -6.83,
+      "openfix_cum_pct": -5.64,
+      "openfix_mdd_pct": -49.19,
+      "openfix_worst_day_pct": -13.96
+     },
+     "N2": {
+      "base_cum_pct": 35.13,
+      "openfix_cum_pct": 36.84,
+      "openfix_mdd_pct": -19.25,
+      "openfix_worst_day_pct": -12.53
+     },
+     "Q3": {
+      "base_cum_pct": -25.09,
+      "openfix_cum_pct": -25.09,
+      "openfix_mdd_pct": -33.62,
+      "openfix_worst_day_pct": -13.96
+     },
+     "Q4": {
+      "base_cum_pct": 24.38,
+      "openfix_cum_pct": 25.96,
+      "openfix_mdd_pct": -30.48,
+      "openfix_worst_day_pct": -12.53
+     },
+     "H1": {
+      "base_cum_pct": -36.65,
+      "openfix_cum_pct": -41.07,
+      "openfix_mdd_pct": -56.39,
+      "openfix_worst_day_pct": -24.25
+     },
+     "Y25": {
+      "base_cum_pct": 61.99,
+      "openfix_cum_pct": 55.84,
+      "openfix_mdd_pct": -27.6,
+      "openfix_worst_day_pct": -15.46
+     }
+    },
+    "K3": {
+     "H2": {
+      "base_cum_pct": -8.1,
+      "openfix_cum_pct": -7.3,
+      "openfix_mdd_pct": -44.85,
+      "openfix_worst_day_pct": -13.75
+     },
+     "N2": {
+      "base_cum_pct": 41.82,
+      "openfix_cum_pct": 43.05,
+      "openfix_mdd_pct": -20.17,
+      "openfix_worst_day_pct": -13.75
+     },
+     "Q3": {
+      "base_cum_pct": -25.65,
+      "openfix_cum_pct": -25.65,
+      "openfix_mdd_pct": -29.71,
+      "openfix_worst_day_pct": -12.15
+     },
+     "Q4": {
+      "base_cum_pct": 23.6,
+      "openfix_cum_pct": 24.68,
+      "openfix_mdd_pct": -27.36,
+      "openfix_worst_day_pct": -13.75
+     },
+     "H1": {
+      "base_cum_pct": -29.3,
+      "openfix_cum_pct": -32.17,
+      "openfix_mdd_pct": -45.02,
+      "openfix_worst_day_pct": -15.81
+     },
+     "Y25": {
+      "base_cum_pct": 115.52,
+      "openfix_cum_pct": 110.0,
+      "openfix_mdd_pct": -26.94,
+      "openfix_worst_day_pct": -15.27
+     }
+    }
+   }
+  },
+  "U51": {
+   "k_table": {
+    "1": {
+     "H2": {
+      "n_days": 119,
+      "cum_pct": 30.21,
+      "mdd_pct": -36.44,
+      "worst_day_pct": -16.07,
+      "best_day_pct": 22.42,
+      "sd_day_pct": 6.01,
+      "mean_day_pct": 0.398,
+      "t_mean": 0.72,
+      "hit_pct": 42.9,
+      "cum_wo_best1_pct": 6.37,
+      "cum_wo_best3_pct": -21.0,
+      "avg_new_names_per_day": 0.95,
+      "cum_spread_s10bp_pct": 3.84,
+      "cum_spread_s25bp_pct": -26.11
+     },
+     "N2": {
+      "n_days": 33,
+      "cum_pct": 42.53,
+      "mdd_pct": -17.64,
+      "worst_day_pct": -13.3,
+      "best_day_pct": 16.52,
+      "sd_day_pct": 6.93,
+      "mean_day_pct": 1.31,
+      "t_mean": 1.09,
+      "hit_pct": 48.5,
+      "cum_wo_best1_pct": 22.33,
+      "cum_wo_best3_pct": -4.43,
+      "avg_new_names_per_day": 0.88,
+      "cum_spread_s10bp_pct": 34.54,
+      "cum_spread_s25bp_pct": 23.35
+     },
+     "Q3": {
+      "n_days": 64,
+      "cum_pct": 6.03,
+      "mdd_pct": -30.02,
+      "worst_day_pct": -16.07,
+      "best_day_pct": 22.42,
+      "sd_day_pct": 5.81,
+      "mean_day_pct": 0.253,
+      "t_mean": 0.35,
+      "hit_pct": 39.1,
+      "cum_wo_best1_pct": -13.39,
+      "cum_wo_best3_pct": -32.9,
+      "avg_new_names_per_day": 0.98,
+      "cum_spread_s10bp_pct": -6.54,
+      "cum_spread_s25bp_pct": -22.7
+     },
+     "Q4": {
+      "n_days": 55,
+      "cum_pct": 22.81,
+      "mdd_pct": -35.51,
+      "worst_day_pct": -13.3,
+      "best_day_pct": 16.52,
+      "sd_day_pct": 6.29,
+      "mean_day_pct": 0.566,
+      "t_mean": 0.67,
+      "hit_pct": 47.3,
+      "cum_wo_best1_pct": 5.4,
+      "cum_wo_best3_pct": -17.65,
+      "avg_new_names_per_day": 0.91,
+      "cum_spread_s10bp_pct": 11.11,
+      "cum_spread_s25bp_pct": -4.41
+     },
+     "H1": {
+      "n_days": 123,
+      "cum_pct": 149.48,
+      "mdd_pct": -40.05,
+      "worst_day_pct": -19.16,
+      "best_day_pct": 30.13,
+      "sd_day_pct": 7.75,
+      "mean_day_pct": 1.037,
+      "t_mean": 1.48,
+      "hit_pct": 55.3,
+      "cum_wo_best1_pct": 91.71,
+      "cum_wo_best3_pct": 31.42,
+      "avg_new_names_per_day": 0.92,
+      "cum_spread_s10bp_pct": 99.44,
+      "cum_spread_s25bp_pct": 42.44
+     },
+     "Y25": {
+      "n_days": 206,
+      "cum_pct": 190.98,
+      "mdd_pct": -39.74,
+      "worst_day_pct": -21.99,
+      "best_day_pct": 44.35,
+      "sd_day_pct": 6.99,
+      "mean_day_pct": 0.746,
+      "t_mean": 1.53,
+      "hit_pct": 53.9,
+      "cum_wo_best1_pct": 101.58,
+      "cum_wo_best3_pct": 21.82,
+      "avg_new_names_per_day": 0.88,
+      "cum_spread_s10bp_pct": 102.58,
+      "cum_spread_s25bp_pct": 17.52
+     }
+    },
+    "2": {
+     "H2": {
+      "n_days": 119,
+      "cum_pct": -14.01,
+      "mdd_pct": -43.66,
+      "worst_day_pct": -14.91,
+      "best_day_pct": 28.19,
+      "sd_day_pct": 5.58,
+      "mean_day_pct": 0.023,
+      "t_mean": 0.04,
+      "hit_pct": 43.7,
+      "cum_wo_best1_pct": -32.92,
+      "cum_wo_best3_pct": -47.19,
+      "avg_new_names_per_day": 1.84,
+      "cum_spread_s10bp_pct": -30.96,
+      "cum_spread_s25bp_pct": -50.38
+     },
+     "N2": {
+      "n_days": 33,
+      "cum_pct": 17.22,
+      "mdd_pct": -20.43,
+      "worst_day_pct": -14.91,
+      "best_day_pct": 11.4,
+      "sd_day_pct": 5.69,
+      "mean_day_pct": 0.642,
+      "t_mean": 0.65,
+      "hit_pct": 54.5,
+      "cum_wo_best1_pct": 5.23,
+      "cum_wo_best3_pct": -11.15,
+      "avg_new_names_per_day": 1.79,
+      "cum_spread_s10bp_pct": 10.52,
+      "cum_spread_s25bp_pct": 1.16
+     },
+     "Q3": {
+      "n_days": 64,
+      "cum_pct": -0.95,
+      "mdd_pct": -26.88,
+      "worst_day_pct": -11.2,
+      "best_day_pct": 28.19,
+      "sd_day_pct": 5.81,
+      "mean_day_pct": 0.141,
+      "t_mean": 0.19,
+      "hit_pct": 39.1,
+      "cum_wo_best1_pct": -22.73,
+      "cum_wo_best3_pct": -38.49,
+      "avg_new_names_per_day": 1.91,
+      "cum_spread_s10bp_pct": -12.35,
+      "cum_spread_s25bp_pct": -27.06
+     },
+     "Q4": {
+      "n_days": 55,
+      "cum_pct": -13.19,
+      "mdd_pct": -40.47,
+      "worst_day_pct": -14.91,
+      "best_day_pct": 11.4,
+      "sd_day_pct": 5.34,
+      "mean_day_pct": -0.115,
+      "t_mean": -0.16,
+      "hit_pct": 49.1,
+      "cum_wo_best1_pct": -22.07,
+      "cum_wo_best3_pct": -34.2,
+      "avg_new_names_per_day": 1.76,
+      "cum_spread_s10bp_pct": -21.24,
+      "cum_spread_s25bp_pct": -31.97
+     },
+     "H1": {
+      "n_days": 123,
+      "cum_pct": 288.58,
+      "mdd_pct": -19.62,
+      "worst_day_pct": -12.52,
+      "best_day_pct": 22.25,
+      "sd_day_pct": 6.27,
+      "mean_day_pct": 1.301,
+      "t_mean": 2.3,
+      "hit_pct": 59.3,
+      "cum_wo_best1_pct": 217.86,
+      "cum_wo_best3_pct": 131.47,
+      "avg_new_names_per_day": 1.75,
+      "cum_spread_s10bp_pct": 213.95,
+      "cum_spread_s25bp_pct": 127.83
+     },
+     "Y25": {
+      "n_days": 206,
+      "cum_pct": 259.43,
+      "mdd_pct": -39.46,
+      "worst_day_pct": -13.88,
+      "best_day_pct": 20.33,
+      "sd_day_pct": 5.01,
+      "mean_day_pct": 0.745,
+      "t_mean": 2.13,
+      "hit_pct": 52.9,
+      "cum_wo_best1_pct": 198.71,
+      "cum_wo_best3_pct": 115.41,
+      "avg_new_names_per_day": 1.74,
+      "cum_spread_s10bp_pct": 151.68,
+      "cum_spread_s25bp_pct": 47.28
+     }
+    },
+    "3": {
+     "H2": {
+      "n_days": 119,
+      "cum_pct": -12.49,
+      "mdd_pct": -41.99,
+      "worst_day_pct": -13.5,
+      "best_day_pct": 22.24,
+      "sd_day_pct": 5.32,
+      "mean_day_pct": 0.026,
+      "t_mean": 0.05,
+      "hit_pct": 43.7,
+      "cum_wo_best1_pct": -28.42,
+      "cum_wo_best3_pct": -42.3,
+      "avg_new_names_per_day": 2.66,
+      "cum_spread_s10bp_pct": -29.15,
+      "cum_spread_s25bp_pct": -48.43
+     },
+     "N2": {
+      "n_days": 33,
+      "cum_pct": 11.9,
+      "mdd_pct": -21.58,
+      "worst_day_pct": -13.5,
+      "best_day_pct": 9.7,
+      "sd_day_pct": 5.6,
+      "mean_day_pct": 0.496,
+      "t_mean": 0.51,
+      "hit_pct": 54.5,
+      "cum_wo_best1_pct": 2.01,
+      "cum_wo_best3_pct": -13.91,
+      "avg_new_names_per_day": 2.61,
+      "cum_spread_s10bp_pct": 5.67,
+      "cum_spread_s25bp_pct": -3.05
+     },
+     "Q3": {
+      "n_days": 64,
+      "cum_pct": 6.23,
+      "mdd_pct": -25.79,
+      "worst_day_pct": -10.48,
+      "best_day_pct": 22.24,
+      "sd_day_pct": 5.41,
+      "mean_day_pct": 0.233,
+      "t_mean": 0.35,
+      "hit_pct": 37.5,
+      "cum_wo_best1_pct": -13.1,
+      "cum_wo_best3_pct": -29.95,
+      "avg_new_names_per_day": 2.66,
+      "cum_spread_s10bp_pct": -5.15,
+      "cum_spread_s25bp_pct": -20.01
+     },
+     "Q4": {
+      "n_days": 55,
+      "cum_pct": -17.63,
+      "mdd_pct": -41.99,
+      "worst_day_pct": -13.5,
+      "best_day_pct": 9.7,
+      "sd_day_pct": 5.24,
+      "mean_day_pct": -0.215,
+      "t_mean": -0.3,
+      "hit_pct": 50.9,
+      "cum_wo_best1_pct": -24.91,
+      "cum_wo_best3_pct": -36.63,
+      "avg_new_names_per_day": 2.65,
+      "cum_spread_s10bp_pct": -25.31,
+      "cum_spread_s25bp_pct": -35.53
+     },
+     "H1": {
+      "n_days": 123,
+      "cum_pct": 167.24,
+      "mdd_pct": -19.58,
+      "worst_day_pct": -13.67,
+      "best_day_pct": 20.06,
+      "sd_day_pct": 5.65,
+      "mean_day_pct": 0.958,
+      "t_mean": 1.88,
+      "hit_pct": 57.7,
+      "cum_wo_best1_pct": 122.59,
+      "cum_wo_best3_pct": 70.58,
+      "avg_new_names_per_day": 2.55,
+      "cum_spread_s10bp_pct": 117.01,
+      "cum_spread_s25bp_pct": 58.68
+     },
+     "Y25": {
+      "n_days": 206,
+      "cum_pct": 215.39,
+      "mdd_pct": -39.98,
+      "worst_day_pct": -13.03,
+      "best_day_pct": 15.14,
+      "sd_day_pct": 4.2,
+      "mean_day_pct": 0.646,
+      "t_mean": 2.21,
+      "hit_pct": 53.4,
+      "cum_wo_best1_pct": 173.92,
+      "cum_wo_best3_pct": 115.66,
+      "avg_new_names_per_day": 2.55,
+      "cum_spread_s10bp_pct": 122.41,
+      "cum_spread_s25bp_pct": 31.56
+     }
+    },
+    "4": {
+     "H2": {
+      "n_days": 119,
+      "cum_pct": -15.9,
+      "mdd_pct": -45.17,
+      "worst_day_pct": -13.44,
+      "best_day_pct": 19.96,
+      "sd_day_pct": 5.23,
+      "mean_day_pct": -0.011,
+      "t_mean": -0.02,
+      "hit_pct": 47.9,
+      "cum_wo_best1_pct": -29.89,
+      "cum_wo_best3_pct": -43.58,
+      "avg_new_names_per_day": 3.39,
+      "cum_spread_s10bp_pct": -31.29,
+      "cum_spread_s25bp_pct": -49.3
+     },
+     "N2": {
+      "n_days": 33,
+      "cum_pct": 8.07,
+      "mdd_pct": -23.67,
+      "worst_day_pct": -13.44,
+      "best_day_pct": 11.48,
+      "sd_day_pct": 5.81,
+      "mean_day_pct": 0.402,
+      "t_mean": 0.4,
+      "hit_pct": 57.6,
+      "cum_wo_best1_pct": -3.06,
+      "cum_wo_best3_pct": -18.41,
+      "avg_new_names_per_day": 3.45,
+      "cum_spread_s10bp_pct": 2.08,
+      "cum_spread_s25bp_pct": -6.3
+     },
+     "Q3": {
+      "n_days": 64,
+      "cum_pct": 5.9,
+      "mdd_pct": -26.17,
+      "worst_day_pct": -11.54,
+      "best_day_pct": 19.96,
+      "sd_day_pct": 5.17,
+      "mean_day_pct": 0.218,
+      "t_mean": 0.34,
+      "hit_pct": 42.2,
+      "cum_wo_best1_pct": -11.72,
+      "cum_wo_best3_pct": -27.6,
+      "avg_new_names_per_day": 3.27,
+      "cum_spread_s10bp_pct": -4.61,
+      "cum_spread_s25bp_pct": -18.48
+     },
+     "Q4": {
+      "n_days": 55,
+      "cum_pct": -20.59,
+      "mdd_pct": -45.17,
+      "worst_day_pct": -13.44,
+      "best_day_pct": 11.48,
+      "sd_day_pct": 5.33,
+      "mean_day_pct": -0.277,
+      "t_mean": -0.39,
+      "hit_pct": 54.5,
+      "cum_wo_best1_pct": -28.77,
+      "cum_wo_best3_pct": -40.05,
+      "avg_new_names_per_day": 3.53,
+      "cum_spread_s10bp_pct": -27.98,
+      "cum_spread_s25bp_pct": -37.81
+     },
+     "H1": {
+      "n_days": 123,
+      "cum_pct": 186.66,
+      "mdd_pct": -17.66,
+      "worst_day_pct": -11.32,
+      "best_day_pct": 18.55,
+      "sd_day_pct": 5.2,
+      "mean_day_pct": 0.991,
+      "t_mean": 2.11,
+      "hit_pct": 55.3,
+      "cum_wo_best1_pct": 141.79,
+      "cum_wo_best3_pct": 86.26,
+      "avg_new_names_per_day": 3.33,
+      "cum_spread_s10bp_pct": 133.75,
+      "cum_spread_s25bp_pct": 72.01
+     },
+     "Y25": {
+      "n_days": 206,
+      "cum_pct": 250.43,
+      "mdd_pct": -36.24,
+      "worst_day_pct": -12.64,
+      "best_day_pct": 16.68,
+      "sd_day_pct": 3.99,
+      "mean_day_pct": 0.689,
+      "t_mean": 2.48,
+      "hit_pct": 57.8,
+      "cum_wo_best1_pct": 200.33,
+      "cum_wo_best3_pct": 143.67,
+      "avg_new_names_per_day": 3.34,
+      "cum_spread_s10bp_pct": 148.66,
+      "cum_spread_s25bp_pct": 48.46
+     }
+    },
+    "5": {
+     "H2": {
+      "n_days": 119,
+      "cum_pct": -23.09,
+      "mdd_pct": -45.84,
+      "worst_day_pct": -14.04,
+      "best_day_pct": 18.76,
+      "sd_day_pct": 5.21,
+      "mean_day_pct": -0.086,
+      "t_mean": -0.18,
+      "hit_pct": 48.7,
+      "cum_wo_best1_pct": -35.24,
+      "cum_wo_best3_pct": -47.67,
+      "avg_new_names_per_day": 4.21,
+      "cum_spread_s10bp_pct": -37.1,
+      "cum_spread_s25bp_pct": -53.51
+     },
+     "N2": {
+      "n_days": 33,
+      "cum_pct": 4.85,
+      "mdd_pct": -28.16,
+      "worst_day_pct": -14.04,
+      "best_day_pct": 10.88,
+      "sd_day_pct": 5.81,
+      "mean_day_pct": 0.311,
+      "t_mean": 0.31,
+      "hit_pct": 51.5,
+      "cum_wo_best1_pct": -5.44,
+      "cum_wo_best3_pct": -20.3,
+      "avg_new_names_per_day": 4.24,
+      "cum_spread_s10bp_pct": -0.86,
+      "cum_spread_s25bp_pct": -8.88
+     },
+     "Q3": {
+      "n_days": 64,
+      "cum_pct": -3.76,
+      "mdd_pct": -25.46,
+      "worst_day_pct": -11.41,
+      "best_day_pct": 18.76,
+      "sd_day_pct": 5.19,
+      "mean_day_pct": 0.07,
+      "t_mean": 0.11,
+      "hit_pct": 46.9,
+      "cum_wo_best1_pct": -18.96,
+      "cum_wo_best3_pct": -34.52,
+      "avg_new_names_per_day": 4.11,
+      "cum_spread_s10bp_pct": -13.39,
+      "cum_spread_s25bp_pct": -26.07
+     },
+     "Q4": {
+      "n_days": 55,
+      "cum_pct": -20.08,
+      "mdd_pct": -45.84,
+      "worst_day_pct": -14.04,
+      "best_day_pct": 10.88,
+      "sd_day_pct": 5.28,
+      "mean_day_pct": -0.267,
+      "t_mean": -0.38,
+      "hit_pct": 50.9,
+      "cum_wo_best1_pct": -27.92,
+      "cum_wo_best3_pct": -39.25,
+      "avg_new_names_per_day": 4.33,
+      "cum_spread_s10bp_pct": -27.38,
+      "cum_spread_s25bp_pct": -37.12
+     },
+     "H1": {
+      "n_days": 123,
+      "cum_pct": 247.98,
+      "mdd_pct": -16.58,
+      "worst_day_pct": -11.7,
+      "best_day_pct": 15.53,
+      "sd_day_pct": 4.98,
+      "mean_day_pct": 1.14,
+      "t_mean": 2.54,
+      "hit_pct": 63.4,
+      "cum_wo_best1_pct": 201.21,
+      "cum_wo_best3_pct": 136.39,
+      "avg_new_names_per_day": 4.14,
+      "cum_spread_s10bp_pct": 184.25,
+      "cum_spread_s25bp_pct": 109.72
+     },
+     "Y25": {
+      "n_days": 206,
+      "cum_pct": 247.28,
+      "mdd_pct": -32.75,
+      "worst_day_pct": -11.39,
+      "best_day_pct": 16.45,
+      "sd_day_pct": 3.73,
+      "mean_day_pct": 0.675,
+      "t_mean": 2.59,
+      "hit_pct": 54.4,
+      "cum_wo_best1_pct": 198.21,
+      "cum_wo_best3_pct": 147.32,
+      "avg_new_names_per_day": 4.1,
+      "cum_spread_s10bp_pct": 148.03,
+      "cum_spread_s25bp_pct": 49.55
+     }
+    },
+    "6": {
+     "H2": {
+      "n_days": 119,
+      "cum_pct": -22.05,
+      "mdd_pct": -45.32,
+      "worst_day_pct": -14.57,
+      "best_day_pct": 20.27,
+      "sd_day_pct": 5.16,
+      "mean_day_pct": -0.078,
+      "t_mean": -0.16,
+      "hit_pct": 47.1,
+      "cum_wo_best1_pct": -35.19,
+      "cum_wo_best3_pct": -47.47,
+      "avg_new_names_per_day": 4.94,
+      "cum_spread_s10bp_pct": -35.97,
+      "cum_spread_s25bp_pct": -52.36
+     },
+     "N2": {
+      "n_days": 33,
+      "cum_pct": 3.3,
+      "mdd_pct": -28.01,
+      "worst_day_pct": -14.57,
+      "best_day_pct": 10.57,
+      "sd_day_pct": 5.77,
+      "mean_day_pct": 0.264,
+      "t_mean": 0.26,
+      "hit_pct": 51.5,
+      "cum_wo_best1_pct": -6.58,
+      "cum_wo_best3_pct": -21.0,
+      "avg_new_names_per_day": 4.94,
+      "cum_spread_s10bp_pct": -2.17,
+      "cum_spread_s25bp_pct": -9.86
+     },
+     "Q3": {
+      "n_days": 64,
+      "cum_pct": -3.14,
+      "mdd_pct": -25.75,
+      "worst_day_pct": -11.02,
+      "best_day_pct": 20.27,
+      "sd_day_pct": 5.15,
+      "mean_day_pct": 0.078,
+      "t_mean": 0.12,
+      "hit_pct": 45.3,
+      "cum_wo_best1_pct": -19.46,
+      "cum_wo_best3_pct": -34.35,
+      "avg_new_names_per_day": 4.81,
+      "cum_spread_s10bp_pct": -12.6,
+      "cum_spread_s25bp_pct": -25.12
+     },
+     "Q4": {
+      "n_days": 55,
+      "cum_pct": -19.53,
+      "mdd_pct": -45.32,
+      "worst_day_pct": -14.57,
+      "best_day_pct": 10.57,
+      "sd_day_pct": 5.2,
+      "mean_day_pct": -0.259,
+      "t_mean": -0.37,
+      "hit_pct": 49.1,
+      "cum_wo_best1_pct": -27.23,
+      "cum_wo_best3_pct": -38.46,
+      "avg_new_names_per_day": 5.09,
+      "cum_spread_s10bp_pct": -26.74,
+      "cum_spread_s25bp_pct": -36.39
+     },
+     "H1": {
+      "n_days": 123,
+      "cum_pct": 218.58,
+      "mdd_pct": -15.72,
+      "worst_day_pct": -12.03,
+      "best_day_pct": 13.84,
+      "sd_day_pct": 4.76,
+      "mean_day_pct": 1.058,
+      "t_mean": 2.46,
+      "hit_pct": 61.8,
+      "cum_wo_best1_pct": 179.84,
+      "cum_wo_best3_pct": 122.65,
+      "avg_new_names_per_day": 4.83,
+      "cum_spread_s10bp_pct": 161.68,
+      "cum_spread_s25bp_pct": 94.69
+     },
+     "Y25": {
+      "n_days": 206,
+      "cum_pct": 283.59,
+      "mdd_pct": -32.44,
+      "worst_day_pct": -12.2,
+      "best_day_pct": 15.34,
+      "sd_day_pct": 3.69,
+      "mean_day_pct": 0.722,
+      "t_mean": 2.81,
+      "hit_pct": 55.8,
+      "cum_wo_best1_pct": 232.56,
+      "cum_wo_best3_pct": 171.56,
+      "avg_new_names_per_day": 4.8,
+      "cum_spread_s10bp_pct": 176.32,
+      "cum_spread_s25bp_pct": 68.77
+     }
+    },
+    "7": {
+     "H2": {
+      "n_days": 119,
+      "cum_pct": -19.92,
+      "mdd_pct": -44.05,
+      "worst_day_pct": -14.15,
+      "best_day_pct": 21.04,
+      "sd_day_pct": 5.09,
+      "mean_day_pct": -0.059,
+      "t_mean": -0.13,
+      "hit_pct": 47.9,
+      "cum_wo_best1_pct": -33.84,
+      "cum_wo_best3_pct": -46.84,
+      "avg_new_names_per_day": 5.63,
+      "cum_spread_s10bp_pct": -33.91,
+      "cum_spread_s25bp_pct": -50.48
+     },
+     "N2": {
+      "n_days": 33,
+      "cum_pct": -0.14,
+      "mdd_pct": -28.31,
+      "worst_day_pct": -14.15,
+      "best_day_pct": 11.03,
+      "sd_day_pct": 5.67,
+      "mean_day_pct": 0.155,
+      "t_mean": 0.16,
+      "hit_pct": 51.5,
+      "cum_wo_best1_pct": -10.06,
+      "cum_wo_best3_pct": -23.26,
+      "avg_new_names_per_day": 5.73,
+      "cum_spread_s10bp_pct": -5.4,
+      "cum_spread_s25bp_pct": -12.79
+     },
+     "Q3": {
+      "n_days": 64,
+      "cum_pct": -0.19,
+      "mdd_pct": -24.65,
+      "worst_day_pct": -10.76,
+      "best_day_pct": 21.04,
+      "sd_day_pct": 5.16,
+      "mean_day_pct": 0.124,
+      "t_mean": 0.19,
+      "hit_pct": 48.4,
+      "cum_wo_best1_pct": -17.54,
+      "cum_wo_best3_pct": -32.43,
+      "avg_new_names_per_day": 5.48,
+      "cum_spread_s10bp_pct": -9.72,
+      "cum_spread_s25bp_pct": -22.37
+     },
+     "Q4": {
+      "n_days": 55,
+      "cum_pct": -19.77,
+      "mdd_pct": -44.05,
+      "worst_day_pct": -14.15,
+      "best_day_pct": 11.03,
+      "sd_day_pct": 5.05,
+      "mean_day_pct": -0.272,
+      "t_mean": -0.4,
+      "hit_pct": 47.3,
+      "cum_wo_best1_pct": -27.74,
+      "cum_wo_best3_pct": -38.34,
+      "avg_new_names_per_day": 5.8,
+      "cum_spread_s10bp_pct": -26.79,
+      "cum_spread_s25bp_pct": -36.21
+     },
+     "H1": {
+      "n_days": 123,
+      "cum_pct": 232.86,
+      "mdd_pct": -16.22,
+      "worst_day_pct": -11.74,
+      "best_day_pct": 16.9,
+      "sd_day_pct": 4.71,
+      "mean_day_pct": 1.091,
+      "t_mean": 2.57,
+      "hit_pct": 61.0,
+      "cum_wo_best1_pct": 184.75,
+      "cum_wo_best3_pct": 129.24,
+      "avg_new_names_per_day": 5.5,
+      "cum_spread_s10bp_pct": 174.7,
+      "cum_spread_s25bp_pct": 105.82
+     },
+     "Y25": {
+      "n_days": 206,
+      "cum_pct": 240.56,
+      "mdd_pct": -31.78,
+      "worst_day_pct": -11.84,
+      "best_day_pct": 15.13,
+      "sd_day_pct": 3.56,
+      "mean_day_pct": 0.659,
+      "t_mean": 2.65,
+      "hit_pct": 55.8,
+      "cum_wo_best1_pct": 195.81,
+      "cum_wo_best3_pct": 146.14,
+      "avg_new_names_per_day": 5.54,
+      "cum_spread_s10bp_pct": 146.18,
+      "cum_spread_s25bp_pct": 51.15
+     }
+    },
+    "8": {
+     "H2": {
+      "n_days": 119,
+      "cum_pct": -21.36,
+      "mdd_pct": -43.79,
+      "worst_day_pct": -14.03,
+      "best_day_pct": 20.52,
+      "sd_day_pct": 5.01,
+      "mean_day_pct": -0.078,
+      "t_mean": -0.17,
+      "hit_pct": 46.2,
+      "cum_wo_best1_pct": -34.75,
+      "cum_wo_best3_pct": -47.93,
+      "avg_new_names_per_day": 6.33,
+      "cum_spread_s10bp_pct": -34.9,
+      "cum_spread_s25bp_pct": -50.99
+     },
+     "N2": {
+      "n_days": 33,
+      "cum_pct": 1.5,
+      "mdd_pct": -28.37,
+      "worst_day_pct": -14.03,
+      "best_day_pct": 12.02,
+      "sd_day_pct": 5.64,
+      "mean_day_pct": 0.203,
+      "t_mean": 0.21,
+      "hit_pct": 45.5,
+      "cum_wo_best1_pct": -9.4,
+      "cum_wo_best3_pct": -22.11,
+      "avg_new_names_per_day": 6.42,
+      "cum_spread_s10bp_pct": -3.74,
+      "cum_spread_s25bp_pct": -11.12
+     },
+     "Q3": {
+      "n_days": 64,
+      "cum_pct": -3.71,
+      "mdd_pct": -25.48,
+      "worst_day_pct": -10.64,
+      "best_day_pct": 20.52,
+      "sd_day_pct": 5.04,
+      "mean_day_pct": 0.063,
+      "t_mean": 0.1,
+      "hit_pct": 46.9,
+      "cum_wo_best1_pct": -20.11,
+      "cum_wo_best3_pct": -34.42,
+      "avg_new_names_per_day": 6.22,
+      "cum_spread_s10bp_pct": -12.86,
+      "cum_spread_s25bp_pct": -24.99
+     },
+     "Q4": {
+      "n_days": 55,
+      "cum_pct": -18.33,
+      "mdd_pct": -43.79,
+      "worst_day_pct": -14.03,
+      "best_day_pct": 12.02,
+      "sd_day_pct": 5.02,
+      "mean_day_pct": -0.242,
+      "t_mean": -0.36,
+      "hit_pct": 45.5,
+      "cum_wo_best1_pct": -27.09,
+      "cum_wo_best3_pct": -37.33,
+      "avg_new_names_per_day": 6.45,
+      "cum_spread_s10bp_pct": -25.29,
+      "cum_spread_s25bp_pct": -34.65
+     },
+     "H1": {
+      "n_days": 123,
+      "cum_pct": 199.7,
+      "mdd_pct": -15.93,
+      "worst_day_pct": -10.91,
+      "best_day_pct": 16.48,
+      "sd_day_pct": 4.46,
+      "mean_day_pct": 0.994,
+      "t_mean": 2.47,
+      "hit_pct": 61.0,
+      "cum_wo_best1_pct": 157.29,
+      "cum_wo_best3_pct": 108.93,
+      "avg_new_names_per_day": 6.16,
+      "cum_spread_s10bp_pct": 148.27,
+      "cum_spread_s25bp_pct": 87.08
+     },
+     "Y25": {
+      "n_days": 206,
+      "cum_pct": 221.35,
+      "mdd_pct": -31.0,
+      "worst_day_pct": -12.26,
+      "best_day_pct": 14.36,
+      "sd_day_pct": 3.44,
+      "mean_day_pct": 0.627,
+      "t_mean": 2.61,
+      "hit_pct": 55.8,
+      "cum_wo_best1_pct": 181.01,
+      "cum_wo_best3_pct": 136.34,
+      "avg_new_names_per_day": 6.19,
+      "cum_spread_s10bp_pct": 133.96,
+      "cum_spread_s25bp_pct": 45.2
+     }
+    },
+    "9": {
+     "H2": {
+      "n_days": 119,
+      "cum_pct": -21.18,
+      "mdd_pct": -42.23,
+      "worst_day_pct": -14.0,
+      "best_day_pct": 19.11,
+      "sd_day_pct": 4.95,
+      "mean_day_pct": -0.079,
+      "t_mean": -0.17,
+      "hit_pct": 46.2,
+      "cum_wo_best1_pct": -33.83,
+      "cum_wo_best3_pct": -47.26,
+      "avg_new_names_per_day": 6.88,
+      "cum_spread_s10bp_pct": -34.33,
+      "cum_spread_s25bp_pct": -50.09
+     },
+     "N2": {
+      "n_days": 33,
+      "cum_pct": 0.47,
+      "mdd_pct": -26.71,
+      "worst_day_pct": -14.0,
+      "best_day_pct": 12.42,
+      "sd_day_pct": 5.64,
+      "mean_day_pct": 0.171,
+      "t_mean": 0.17,
+      "hit_pct": 45.5,
+      "cum_wo_best1_pct": -10.63,
+      "cum_wo_best3_pct": -23.0,
+      "avg_new_names_per_day": 7.09,
+      "cum_spread_s10bp_pct": -4.63,
+      "cum_spread_s25bp_pct": -11.81
+     },
+     "Q3": {
+      "n_days": 64,
+      "cum_pct": -4.46,
+      "mdd_pct": -24.59,
+      "worst_day_pct": -10.66,
+      "best_day_pct": 19.11,
+      "sd_day_pct": 4.96,
+      "mean_day_pct": 0.047,
+      "t_mean": 0.08,
+      "hit_pct": 46.9,
+      "cum_wo_best1_pct": -19.79,
+      "cum_wo_best3_pct": -34.37,
+      "avg_new_names_per_day": 6.73,
+      "cum_spread_s10bp_pct": -13.21,
+      "cum_spread_s25bp_pct": -24.87
+     },
+     "Q4": {
+      "n_days": 55,
+      "cum_pct": -17.5,
+      "mdd_pct": -42.23,
+      "worst_day_pct": -14.0,
+      "best_day_pct": 12.42,
+      "sd_day_pct": 4.99,
+      "mean_day_pct": -0.225,
+      "t_mean": -0.33,
+      "hit_pct": 45.5,
+      "cum_wo_best1_pct": -26.61,
+      "cum_wo_best3_pct": -36.77,
+      "avg_new_names_per_day": 7.05,
+      "cum_spread_s10bp_pct": -24.34,
+      "cum_spread_s25bp_pct": -33.57
+     },
+     "H1": {
+      "n_days": 123,
+      "cum_pct": 192.74,
+      "mdd_pct": -15.81,
+      "worst_day_pct": -10.11,
+      "best_day_pct": 15.6,
+      "sd_day_pct": 4.31,
+      "mean_day_pct": 0.968,
+      "t_mean": 2.49,
+      "hit_pct": 59.3,
+      "cum_wo_best1_pct": 153.22,
+      "cum_wo_best3_pct": 107.16,
+      "avg_new_names_per_day": 6.77,
+      "cum_spread_s10bp_pct": 143.56,
+      "cum_spread_s25bp_pct": 84.74
+     },
+     "Y25": {
+      "n_days": 206,
+      "cum_pct": 232.75,
+      "mdd_pct": -30.69,
+      "worst_day_pct": -12.1,
+      "best_day_pct": 14.53,
+      "sd_day_pct": 3.37,
+      "mean_day_pct": 0.641,
+      "t_mean": 2.73,
+      "hit_pct": 55.3,
+      "cum_wo_best1_pct": 190.55,
+      "cum_wo_best3_pct": 143.54,
+      "avg_new_names_per_day": 6.8,
+      "cum_spread_s10bp_pct": 144.12,
+      "cum_spread_s25bp_pct": 53.26
+     }
+    },
+    "10": {
+     "H2": {
+      "n_days": 119,
+      "cum_pct": -23.42,
+      "mdd_pct": -42.47,
+      "worst_day_pct": -13.88,
+      "best_day_pct": 17.08,
+      "sd_day_pct": 4.83,
+      "mean_day_pct": -0.108,
+      "t_mean": -0.24,
+      "hit_pct": 47.9,
+      "cum_wo_best1_pct": -34.59,
+      "cum_wo_best3_pct": -47.37,
+      "avg_new_names_per_day": 7.5,
+      "cum_spread_s10bp_pct": -35.97,
+      "cum_spread_s25bp_pct": -51.06
+     },
+     "N2": {
+      "n_days": 33,
+      "cum_pct": -0.12,
+      "mdd_pct": -25.65,
+      "worst_day_pct": -13.88,
+      "best_day_pct": 12.02,
+      "sd_day_pct": 5.61,
+      "mean_day_pct": 0.152,
+      "t_mean": 0.16,
+      "hit_pct": 45.5,
+      "cum_wo_best1_pct": -10.84,
+      "cum_wo_best3_pct": -23.34,
+      "avg_new_names_per_day": 7.76,
+      "cum_spread_s10bp_pct": -5.11,
+      "cum_spread_s25bp_pct": -12.14
+     },
+     "Q3": {
+      "n_days": 64,
+      "cum_pct": -8.19,
+      "mdd_pct": -25.36,
+      "worst_day_pct": -10.21,
+      "best_day_pct": 17.08,
+      "sd_day_pct": 4.75,
+      "mean_day_pct": -0.024,
+      "t_mean": -0.04,
+      "hit_pct": 48.4,
+      "cum_wo_best1_pct": -21.58,
+      "cum_wo_best3_pct": -35.82,
+      "avg_new_names_per_day": 7.34,
+      "cum_spread_s10bp_pct": -16.44,
+      "cum_spread_s25bp_pct": -27.47
+     },
+     "Q4": {
+      "n_days": 55,
+      "cum_pct": -16.59,
+      "mdd_pct": -41.97,
+      "worst_day_pct": -13.88,
+      "best_day_pct": 12.02,
+      "sd_day_pct": 4.97,
+      "mean_day_pct": -0.206,
+      "t_mean": -0.31,
+      "hit_pct": 47.3,
+      "cum_wo_best1_pct": -25.54,
+      "cum_wo_best3_pct": -35.99,
+      "avg_new_names_per_day": 7.67,
+      "cum_spread_s10bp_pct": -23.37,
+      "cum_spread_s25bp_pct": -32.53
+     },
+     "H1": {
+      "n_days": 123,
+      "cum_pct": 188.02,
+      "mdd_pct": -15.76,
+      "worst_day_pct": -9.51,
+      "best_day_pct": 15.09,
+      "sd_day_pct": 4.2,
+      "mean_day_pct": 0.951,
+      "t_mean": 2.51,
+      "hit_pct": 61.0,
+      "cum_wo_best1_pct": 150.25,
+      "cum_wo_best3_pct": 106.89,
+      "avg_new_names_per_day": 7.43,
+      "cum_spread_s10bp_pct": 140.16,
+      "cum_spread_s25bp_pct": 82.76
+     },
+     "Y25": {
+      "n_days": 206,
+      "cum_pct": 203.33,
+      "mdd_pct": -31.29,
+      "worst_day_pct": -13.03,
+      "best_day_pct": 14.58,
+      "sd_day_pct": 3.32,
+      "mean_day_pct": 0.595,
+      "t_mean": 2.57,
+      "hit_pct": 54.4,
+      "cum_wo_best1_pct": 164.74,
+      "cum_wo_best3_pct": 122.83,
+      "avg_new_names_per_day": 7.43,
+      "cum_spread_s10bp_pct": 123.64,
+      "cum_spread_s25bp_pct": 41.45
+     }
+    }
+   },
+   "bench_cum_pct": {
+    "H2": {
+     "QQQ": -8.82,
+     "SOXX": -29.16,
+     "ew": -31.9
+    },
+    "N2": {
+     "QQQ": -4.38,
+     "SOXX": -8.31,
+     "ew": -7.12
+    },
+    "Q3": {
+     "QQQ": 1.83,
+     "SOXX": -7.72,
+     "ew": -9.73
+    },
+    "Q4": {
+     "QQQ": -10.46,
+     "SOXX": -23.23,
+     "ew": -24.56
+    },
+    "H1": {
+     "QQQ": 17.61,
+     "SOXX": 98.65,
+     "ew": 138.15
+    },
+    "Y25": {
+     "QQQ": 28.24,
+     "SOXX": 56.17,
+     "ew": 108.88
+    }
+   },
+   "rank_means": {
+    "1": {
+     "H2": {
+      "mean_pct": 0.398,
+      "t": 0.72,
+      "cum_pct": 30.21
+     },
+     "N2": {
+      "mean_pct": 1.31,
+      "t": 1.09,
+      "cum_pct": 42.53
+     },
+     "Q3": {
+      "mean_pct": 0.253,
+      "t": 0.35,
+      "cum_pct": 6.03
+     },
+     "Q4": {
+      "mean_pct": 0.566,
+      "t": 0.67,
+      "cum_pct": 22.81
+     },
+     "H1": {
+      "mean_pct": 1.037,
+      "t": 1.48,
+      "cum_pct": 149.48
+     },
+     "Y25": {
+      "mean_pct": 0.746,
+      "t": 1.53,
+      "cum_pct": 190.98
+     }
+    },
+    "2": {
+     "H2": {
+      "mean_pct": -0.352,
+      "t": -0.59,
+      "cum_pct": -48.01
+     },
+     "N2": {
+      "mean_pct": -0.026,
+      "t": -0.03,
+      "cum_pct": -5.98
+     },
+     "Q3": {
+      "mean_pct": 0.029,
+      "t": 0.03,
+      "cum_pct": -12.61
+     },
+     "Q4": {
+      "mean_pct": -0.796,
+      "t": -1.11,
+      "cum_pct": -40.51
+     },
+     "H1": {
+      "mean_pct": 1.565,
+      "t": 2.41,
+      "cum_pct": 398.72
+     },
+     "Y25": {
+      "mean_pct": 0.744,
+      "t": 1.98,
+      "cum_pct": 244.01
+     }
+    },
+    "3": {
+     "H2": {
+      "mean_pct": 0.033,
+      "t": 0.06,
+      "cum_pct": -15.14
+     },
+     "N2": {
+      "mean_pct": 0.204,
+      "t": 0.18,
+      "cum_pct": 0.14
+     },
+     "Q3": {
+      "mean_pct": 0.418,
+      "t": 0.57,
+      "cum_pct": 17.41
+     },
+     "Q4": {
+      "mean_pct": -0.415,
+      "t": -0.52,
+      "cum_pct": -27.73
+     },
+     "H1": {
+      "mean_pct": 0.274,
+      "t": 0.45,
+      "cum_pct": 6.39
+     },
+     "Y25": {
+      "mean_pct": 0.449,
+      "t": 1.42,
+      "cum_pct": 104.29
+     }
+    },
+    "4": {
+     "H2": {
+      "mean_pct": -0.122,
+      "t": -0.22,
+      "cum_pct": -29.81
+     },
+     "N2": {
+      "mean_pct": 0.119,
+      "t": 0.09,
+      "cum_pct": -4.43
+     },
+     "Q3": {
+      "mean_pct": 0.171,
+      "t": 0.25,
+      "cum_pct": 1.2
+     },
+     "Q4": {
+      "mean_pct": -0.462,
+      "t": -0.54,
+      "cum_pct": -30.64
+     },
+     "H1": {
+      "mean_pct": 1.091,
+      "t": 1.95,
+      "cum_pct": 205.14
+     },
+     "Y25": {
+      "mean_pct": 0.818,
+      "t": 2.49,
+      "cum_pct": 328.15
+     }
+    },
+    "5": {
+     "H2": {
+      "mean_pct": -0.386,
+      "t": -0.65,
+      "cum_pct": -50.87
+     },
+     "N2": {
+      "mean_pct": -0.052,
+      "t": -0.04,
+      "cum_pct": -9.38
+     },
+     "Q3": {
+      "mean_pct": -0.521,
+      "t": -0.63,
+      "cum_pct": -37.84
+     },
+     "Q4": {
+      "mean_pct": -0.229,
+      "t": -0.27,
+      "cum_pct": -20.97
+     },
+     "H1": {
+      "mean_pct": 1.735,
+      "t": 2.97,
+      "cum_pct": 549.92
+     },
+     "Y25": {
+      "mean_pct": 0.617,
+      "t": 2.15,
+      "cum_pct": 200.1
+     }
+    },
+    "6": {
+     "H2": {
+      "mean_pct": -0.038,
+      "t": -0.07,
+      "cum_pct": -20.15
+     },
+     "N2": {
+      "mean_pct": 0.027,
+      "t": 0.03,
+      "cum_pct": -4.82
+     },
+     "Q3": {
+      "mean_pct": 0.117,
+      "t": 0.16,
+      "cum_pct": -2.84
+     },
+     "Q4": {
+      "mean_pct": -0.218,
+      "t": -0.31,
+      "cum_pct": -17.81
+     },
+     "H1": {
+      "mean_pct": 0.647,
+      "t": 1.15,
+      "cum_pct": 76.32
+     },
+     "Y25": {
+      "mean_pct": 0.957,
+      "t": 2.35,
+      "cum_pct": 423.08
+     }
+    },
+    "7": {
+     "H2": {
+      "mean_pct": 0.054,
+      "t": 0.1,
+      "cum_pct": -11.47
+     },
+     "N2": {
+      "mean_pct": -0.496,
+      "t": -0.52,
+      "cum_pct": -19.19
+     },
+     "Q3": {
+      "mean_pct": 0.404,
+      "t": 0.51,
+      "cum_pct": 14.23
+     },
+     "Q4": {
+      "mean_pct": -0.353,
+      "t": -0.56,
+      "cum_pct": -22.5
+     },
+     "H1": {
+      "mean_pct": 1.29,
+      "t": 2.33,
+      "cum_pct": 290.13
+     },
+     "Y25": {
+      "mean_pct": 0.283,
+      "t": 0.95,
+      "cum_pct": 49.63
+     }
+    },
+    "8": {
+     "H2": {
+      "mean_pct": -0.21,
+      "t": -0.41,
+      "cum_pct": -35.17
+     },
+     "N2": {
+      "mean_pct": 0.537,
+      "t": 0.47,
+      "cum_pct": 11.43
+     },
+     "Q3": {
+      "mean_pct": -0.367,
+      "t": -0.54,
+      "cum_pct": -28.14
+     },
+     "Q4": {
+      "mean_pct": -0.028,
+      "t": -0.04,
+      "cum_pct": -9.79
+     },
+     "H1": {
+      "mean_pct": 0.316,
+      "t": 0.73,
+      "cum_pct": 28.29
+     },
+     "Y25": {
+      "mean_pct": 0.399,
+      "t": 1.47,
+      "cum_pct": 94.66
+     }
+    },
+    "9": {
+     "H2": {
+      "mean_pct": -0.086,
+      "t": -0.18,
+      "cum_pct": -23.61
+     },
+     "N2": {
+      "mean_pct": -0.08,
+      "t": -0.07,
+      "cum_pct": -8.49
+     },
+     "Q3": {
+      "mean_pct": -0.082,
+      "t": -0.12,
+      "cum_pct": -13.15
+     },
+     "Q4": {
+      "mean_pct": -0.091,
+      "t": -0.12,
+      "cum_pct": -12.04
+     },
+     "H1": {
+      "mean_pct": 0.761,
+      "t": 1.71,
+      "cum_pct": 120.11
+     },
+     "Y25": {
+      "mean_pct": 0.757,
+      "t": 2.49,
+      "cum_pct": 293.72
+     }
+    },
+    "10": {
+     "H2": {
+      "mean_pct": -0.375,
+      "t": -0.85,
+      "cum_pct": -44.31
+     },
+     "N2": {
+      "mean_pct": -0.023,
+      "t": -0.02,
+      "cum_pct": -6.51
+     },
+     "Q3": {
+      "mean_pct": -0.665,
+      "t": -1.31,
+      "cum_pct": -38.03
+     },
+     "Q4": {
+      "mean_pct": -0.039,
+      "t": -0.05,
+      "cum_pct": -10.13
+     },
+     "H1": {
+      "mean_pct": 0.792,
+      "t": 1.69,
+      "cum_pct": 125.04
+     },
+     "Y25": {
+      "mean_pct": 0.175,
+      "t": 0.62,
+      "cum_pct": 20.86
+     }
+    }
+   },
+   "pairs": {
+    "K1_vs_K3": {
+     "H2": {
+      "n": 119,
+      "mean_diff_pct": 0.372,
+      "t": 1.37,
+      "nw_t": 1.55,
+      "cum_a_pct": 30.21,
+      "cum_b_pct": -12.49,
+      "cum_gap_pp": 42.7,
+      "p_boot_cum_a_gt_b": 0.9118,
+      "days_a_better_pct": 57.1
+     },
+     "N2": {
+      "n": 33,
+      "mean_diff_pct": 0.814,
+      "t": 1.66,
+      "nw_t": 1.88,
+      "cum_a_pct": 42.53,
+      "cum_b_pct": 11.9,
+      "cum_gap_pp": 30.63,
+      "p_boot_cum_a_gt_b": 0.962,
+      "days_a_better_pct": 63.6
+     },
+     "Q3": {
+      "n": 64,
+      "mean_diff_pct": 0.02,
+      "t": 0.05,
+      "nw_t": 0.06,
+      "cum_a_pct": 6.03,
+      "cum_b_pct": 6.23,
+      "cum_gap_pp": -0.21,
+      "p_boot_cum_a_gt_b": 0.511,
+      "days_a_better_pct": 46.9
+     },
+     "Q4": {
+      "n": 55,
+      "mean_diff_pct": 0.781,
+      "t": 2.33,
+      "nw_t": 2.8,
+      "cum_a_pct": 22.81,
+      "cum_b_pct": -17.63,
+      "cum_gap_pp": 40.44,
+      "p_boot_cum_a_gt_b": 0.9964,
+      "days_a_better_pct": 69.1
+     },
+     "H1": {
+      "n": 123,
+      "mean_diff_pct": 0.078,
+      "t": 0.18,
+      "nw_t": 0.2,
+      "cum_a_pct": 149.48,
+      "cum_b_pct": 167.24,
+      "cum_gap_pp": -17.76,
+      "p_boot_cum_a_gt_b": 0.4366,
+      "days_a_better_pct": 51.2
+     },
+     "Y25": {
+      "n": 206,
+      "mean_diff_pct": 0.1,
+      "t": 0.31,
+      "nw_t": 0.38,
+      "cum_a_pct": 190.98,
+      "cum_b_pct": 215.39,
+      "cum_gap_pp": -24.41,
+      "p_boot_cum_a_gt_b": 0.4332,
+      "days_a_better_pct": 49.0
+     }
+    },
+    "K3_vs_K5": {
+     "H2": {
+      "n": 119,
+      "mean_diff_pct": 0.112,
+      "t": 0.92,
+      "nw_t": 0.97,
+      "cum_a_pct": -12.49,
+      "cum_b_pct": -23.09,
+      "cum_gap_pp": 10.59,
+      "p_boot_cum_a_gt_b": 0.8248,
+      "days_a_better_pct": 52.9
+     },
+     "N2": {
+      "n": 33,
+      "mean_diff_pct": 0.185,
+      "t": 0.8,
+      "nw_t": 0.83,
+      "cum_a_pct": 11.9,
+      "cum_b_pct": 4.85,
+      "cum_gap_pp": 7.05,
+      "p_boot_cum_a_gt_b": 0.8082,
+      "days_a_better_pct": 54.5
+     },
+     "Q3": {
+      "n": 64,
+      "mean_diff_pct": 0.163,
+      "t": 0.93,
+      "nw_t": 1.02,
+      "cum_a_pct": 6.23,
+      "cum_b_pct": -3.76,
+      "cum_gap_pp": 10.0,
+      "p_boot_cum_a_gt_b": 0.8354,
+      "days_a_better_pct": 53.1
+     },
+     "Q4": {
+      "n": 55,
+      "mean_diff_pct": 0.052,
+      "t": 0.31,
+      "nw_t": 0.32,
+      "cum_a_pct": -17.63,
+      "cum_b_pct": -20.08,
+      "cum_gap_pp": 2.45,
+      "p_boot_cum_a_gt_b": 0.6226,
+      "days_a_better_pct": 52.7
+     },
+     "H1": {
+      "n": 123,
+      "mean_diff_pct": -0.182,
+      "t": -1.05,
+      "nw_t": -1.05,
+      "cum_a_pct": 167.24,
+      "cum_b_pct": 247.98,
+      "cum_gap_pp": -80.73,
+      "p_boot_cum_a_gt_b": 0.1056,
+      "days_a_better_pct": 47.2
+     },
+     "Y25": {
+      "n": 206,
+      "mean_diff_pct": -0.029,
+      "t": -0.31,
+      "nw_t": -0.33,
+      "cum_a_pct": 215.39,
+      "cum_b_pct": 247.28,
+      "cum_gap_pp": -31.89,
+      "p_boot_cum_a_gt_b": 0.3008,
+      "days_a_better_pct": 49.0
+     }
+    },
+    "K1_vs_K5": {
+     "H2": {
+      "n": 119,
+      "mean_diff_pct": 0.484,
+      "t": 1.58,
+      "nw_t": 1.78,
+      "cum_a_pct": 30.21,
+      "cum_b_pct": -23.09,
+      "cum_gap_pp": 53.3,
+      "p_boot_cum_a_gt_b": 0.9388,
+      "days_a_better_pct": 50.4
+     },
+     "N2": {
+      "n": 33,
+      "mean_diff_pct": 0.999,
+      "t": 1.7,
+      "nw_t": 1.89,
+      "cum_a_pct": 42.53,
+      "cum_b_pct": 4.85,
+      "cum_gap_pp": 37.68,
+      "p_boot_cum_a_gt_b": 0.9504,
+      "days_a_better_pct": 54.5
+     },
+     "Q3": {
+      "n": 64,
+      "mean_diff_pct": 0.183,
+      "t": 0.4,
+      "nw_t": 0.47,
+      "cum_a_pct": 6.03,
+      "cum_b_pct": -3.76,
+      "cum_gap_pp": 9.79,
+      "p_boot_cum_a_gt_b": 0.6476,
+      "days_a_better_pct": 42.2
+     },
+     "Q4": {
+      "n": 55,
+      "mean_diff_pct": 0.833,
+      "t": 2.09,
+      "nw_t": 2.43,
+      "cum_a_pct": 22.81,
+      "cum_b_pct": -20.08,
+      "cum_gap_pp": 42.89,
+      "p_boot_cum_a_gt_b": 0.9916,
+      "days_a_better_pct": 60.0
+     },
+     "H1": {
+      "n": 123,
+      "mean_diff_pct": -0.103,
+      "t": -0.21,
+      "nw_t": -0.23,
+      "cum_a_pct": 149.48,
+      "cum_b_pct": 247.98,
+      "cum_gap_pp": -98.5,
+      "p_boot_cum_a_gt_b": 0.2854,
+      "days_a_better_pct": 48.8
+     },
+     "Y25": {
+      "n": 206,
+      "mean_diff_pct": 0.071,
+      "t": 0.2,
+      "nw_t": 0.24,
+      "cum_a_pct": 190.98,
+      "cum_b_pct": 247.28,
+      "cum_gap_pp": -56.3,
+      "p_boot_cum_a_gt_b": 0.3772,
+      "days_a_better_pct": 45.6
+     }
+    }
+   },
+   "moving_k": {
+    "H2": {
+     "by_L": {
+      "21": 4.74,
+      "42": 0.12,
+      "63": -21.84
+     },
+     "mean_cum_pct": -5.66,
+     "worst_cum_pct": -21.84,
+     "best_cum_pct": 4.74,
+     "fixed": {
+      "K1": 30.21,
+      "K3": -12.49,
+      "K5": -23.09
+     },
+     "share_K_by_L": {
+      "21": {
+       "1": 63.0,
+       "3": 27.7,
+       "5": 9.2
+      },
+      "42": {
+       "1": 60.5,
+       "3": 20.2,
+       "5": 19.3
+      },
+      "63": {
+       "1": 51.3,
+       "3": 22.7,
+       "5": 26.1
+      }
+     },
+     "mdd_by_L": {
+      "21": -43.06,
+      "42": -42.19,
+      "63": -52.23
+     }
+    },
+    "N2": {
+     "by_L": {
+      "21": 32.98,
+      "42": 42.53,
+      "63": 35.95
+     },
+     "mean_cum_pct": 37.15,
+     "worst_cum_pct": 32.98,
+     "best_cum_pct": 42.53,
+     "fixed": {
+      "K1": 42.53,
+      "K3": 11.9,
+      "K5": 4.85
+     },
+     "share_K_by_L": {
+      "21": {
+       "1": 97.0,
+       "3": 0.0,
+       "5": 3.0
+      },
+      "42": {
+       "1": 100.0,
+       "3": 0.0,
+       "5": 0.0
+      },
+      "63": {
+       "1": 93.9,
+       "3": 0.0,
+       "5": 6.1
+      }
+     },
+     "mdd_by_L": {
+      "21": -17.64,
+      "42": -17.64,
+      "63": -16.86
+     }
+    },
+    "Q3": {
+     "by_L": {
+      "21": -2.7,
+      "42": -8.76,
+      "63": -22.39
+     },
+     "mean_cum_pct": -11.28,
+     "worst_cum_pct": -22.39,
+     "best_cum_pct": -2.7,
+     "fixed": {
+      "K1": 6.03,
+      "K3": 6.23,
+      "K5": -3.76
+     },
+     "share_K_by_L": {
+      "21": {
+       "1": 40.6,
+       "3": 51.6,
+       "5": 7.8
+      },
+      "42": {
+       "1": 51.6,
+       "3": 28.1,
+       "5": 20.3
+      },
+      "63": {
+       "1": 45.3,
+       "3": 9.4,
+       "5": 45.3
+      }
+     },
+     "mdd_by_L": {
+      "21": -30.02,
+      "42": -31.17,
+      "63": -29.68
+     }
+    },
+    "Q4": {
+     "by_L": {
+      "21": 7.64,
+      "42": 9.74,
+      "63": 0.7
+     },
+     "mean_cum_pct": 6.03,
+     "worst_cum_pct": 0.7,
+     "best_cum_pct": 9.74,
+     "fixed": {
+      "K1": 22.81,
+      "K3": -17.63,
+      "K5": -20.08
+     },
+     "share_K_by_L": {
+      "21": {
+       "1": 89.1,
+       "3": 0.0,
+       "5": 10.9
+      },
+      "42": {
+       "1": 70.9,
+       "3": 10.9,
+       "5": 18.2
+      },
+      "63": {
+       "1": 58.2,
+       "3": 38.2,
+       "5": 3.6
+      }
+     },
+     "mdd_by_L": {
+      "21": -36.33,
+      "42": -40.37,
+      "63": -42.09
+     }
+    },
+    "H1": {
+     "by_L": {
+      "21": 206.38,
+      "42": 90.98,
+      "63": 115.26
+     },
+     "mean_cum_pct": 137.54,
+     "worst_cum_pct": 90.98,
+     "best_cum_pct": 206.38,
+     "fixed": {
+      "K1": 149.48,
+      "K3": 167.24,
+      "K5": 247.98
+     },
+     "share_K_by_L": {
+      "21": {
+       "1": 35.0,
+       "3": 12.2,
+       "5": 52.8
+      },
+      "42": {
+       "1": 33.3,
+       "3": 4.9,
+       "5": 61.8
+      },
+      "63": {
+       "1": 13.8,
+       "3": 5.7,
+       "5": 80.5
+      }
+     },
+     "mdd_by_L": {
+      "21": -30.69,
+      "42": -30.69,
+      "63": -20.41
+     }
+    },
+    "Y25": {
+     "by_L": {
+      "21": 71.11,
+      "42": 182.85,
+      "63": 130.08
+     },
+     "mean_cum_pct": 128.01,
+     "worst_cum_pct": 71.11,
+     "best_cum_pct": 182.85,
+     "fixed": {
+      "K1": 190.98,
+      "K3": 215.39,
+      "K5": 247.28
+     },
+     "share_K_by_L": {
+      "21": {
+       "1": 32.5,
+       "3": 23.3,
+       "5": 34.0
+      },
+      "42": {
+       "1": 21.4,
+       "3": 15.5,
+       "5": 42.7
+      },
+      "63": {
+       "1": 17.0,
+       "3": 15.0,
+       "5": 37.4
+      }
+     },
+     "mdd_by_L": {
+      "21": -40.65,
+      "42": -30.71,
+      "63": -32.52
+     }
+    }
+   },
+   "concentration_K1": {
+    "H2": {
+     "cum_pct": 30.21,
+     "best_days": [
+      {
+       "entry": "2026-07-08",
+       "ticker": "AEHR",
+       "ret_pct": 22.42
+      },
+      {
+       "entry": "2026-11-09",
+       "ticker": "AOSL",
+       "ret_pct": 16.52
+      },
+      {
+       "entry": "2026-11-25",
+       "ticker": "AAOI",
+       "ret_pct": 15.55
+      }
+     ],
+     "wo_best1_pct": 6.37,
+     "wo_best2_pct": -8.71,
+     "wo_best3_pct": -21.0,
+     "top_tickers": [
+      {
+       "ticker": "AXTI",
+       "days": 13,
+       "logsum_pct": 28.25,
+       "cum_without_pct": -1.83
+      },
+      {
+       "ticker": "AOSL",
+       "days": 3,
+       "logsum_pct": 21.54,
+       "cum_without_pct": 4.97
+      },
+      {
+       "ticker": "AAOI",
+       "days": 4,
+       "logsum_pct": 18.05,
+       "cum_without_pct": 8.71
+      }
+     ],
+     "n_unique_tickers": 39,
+     "K3_wo_best3_pct": -42.3
+    },
+    "N2": {
+     "cum_pct": 42.53,
+     "best_days": [
+      {
+       "entry": "2026-11-09",
+       "ticker": "AOSL",
+       "ret_pct": 16.52
+      },
+      {
+       "entry": "2026-11-25",
+       "ticker": "AAOI",
+       "ret_pct": 15.55
+      },
+      {
+       "entry": "2026-11-12",
+       "ticker": "NVDA",
+       "ret_pct": 10.77
+      }
+     ],
+     "wo_best1_pct": 22.33,
+     "wo_best2_pct": 5.86,
+     "wo_best3_pct": -4.43,
+     "top_tickers": [
+      {
+       "ticker": "CBRS",
+       "days": 6,
+       "logsum_pct": 29.78,
+       "cum_without_pct": 5.82
+      },
+      {
+       "ticker": "AOSL",
+       "days": 3,
+       "logsum_pct": 21.54,
+       "cum_without_pct": 14.91
+      },
+      {
+       "ticker": "AAOI",
+       "days": 1,
+       "logsum_pct": 14.45,
+       "cum_without_pct": 23.35
+      }
+     ],
+     "n_unique_tickers": 19,
+     "K3_wo_best3_pct": -13.91
+    },
+    "Q3": {
+     "cum_pct": 6.03,
+     "best_days": [
+      {
+       "entry": "2026-07-08",
+       "ticker": "AEHR",
+       "ret_pct": 22.42
+      },
+      {
+       "entry": "2026-08-07",
+       "ticker": "AXTI",
+       "ret_pct": 13.95
+      },
+      {
+       "entry": "2026-08-03",
+       "ticker": "AXTI",
+       "ret_pct": 13.27
+      }
+     ],
+     "wo_best1_pct": -13.39,
+     "wo_best2_pct": -23.99,
+     "wo_best3_pct": -32.9,
+     "top_tickers": [
+      {
+       "ticker": "AXTI",
+       "days": 8,
+       "logsum_pct": 26.26,
+       "cum_without_pct": -18.46
+      },
+      {
+       "ticker": "AEHR",
+       "days": 8,
+       "logsum_pct": 14.97,
+       "cum_without_pct": -8.71
+      },
+      {
+       "ticker": "SWKS",
+       "days": 4,
+       "logsum_pct": 12.78,
+       "cum_without_pct": -6.69
+      }
+     ],
+     "n_unique_tickers": 31,
+     "K3_wo_best3_pct": -29.95
+    },
+    "Q4": {
+     "cum_pct": 22.81,
+     "best_days": [
+      {
+       "entry": "2026-11-09",
+       "ticker": "AOSL",
+       "ret_pct": 16.52
+      },
+      {
+       "entry": "2026-11-25",
+       "ticker": "AAOI",
+       "ret_pct": 15.55
+      },
+      {
+       "entry": "2026-11-12",
+       "ticker": "NVDA",
+       "ret_pct": 10.77
+      }
+     ],
+     "wo_best1_pct": 5.4,
+     "wo_best2_pct": -8.79,
+     "wo_best3_pct": -17.65,
+     "top_tickers": [
+      {
+       "ticker": "CBRS",
+       "days": 8,
+       "logsum_pct": 25.57,
+       "cum_without_pct": -4.9
+      },
+      {
+       "ticker": "AOSL",
+       "days": 3,
+       "logsum_pct": 21.54,
+       "cum_without_pct": -0.99
+      },
+      {
+       "ticker": "AAOI",
+       "days": 2,
+       "logsum_pct": 20.58,
+       "cum_without_pct": -0.03
+      }
+     ],
+     "n_unique_tickers": 25,
+     "K3_wo_best3_pct": -36.63
+    },
+    "H1": {
+     "cum_pct": 149.48,
+     "best_days": [
+      {
+       "entry": "2026-03-19",
+       "ticker": "AXTI",
+       "ret_pct": 30.13
+      },
+      {
+       "entry": "2026-04-09",
+       "ticker": "AXTI",
+       "ret_pct": 22.51
+      },
+      {
+       "entry": "2026-05-11",
+       "ticker": "NVTS",
+       "ret_pct": 19.08
+      }
+     ],
+     "wo_best1_pct": 91.71,
+     "wo_best2_pct": 56.49,
+     "wo_best3_pct": 31.42,
+     "top_tickers": [
+      {
+       "ticker": "ALAB",
+       "days": 4,
+       "logsum_pct": 19.05,
+       "cum_without_pct": 106.2
+      },
+      {
+       "ticker": "SNDK",
+       "days": 5,
+       "logsum_pct": 16.12,
+       "cum_without_pct": 112.34
+      },
+      {
+       "ticker": "MRVL",
+       "days": 2,
+       "logsum_pct": 14.63,
+       "cum_without_pct": 115.52
+      }
+     ],
+     "n_unique_tickers": 31,
+     "K3_wo_best3_pct": 70.58
+    },
+    "Y25": {
+     "cum_pct": 190.98,
+     "best_days": [
+      {
+       "entry": "2025-10-13",
+       "ticker": "NVTS",
+       "ret_pct": 44.35
+      },
+      {
+       "entry": "2025-03-13",
+       "ticker": "AAOI",
+       "ret_pct": 39.92
+      },
+      {
+       "entry": "2025-07-21",
+       "ticker": "NVTS",
+       "ret_pct": 18.26
+      }
+     ],
+     "wo_best1_pct": 101.58,
+     "wo_best2_pct": 44.07,
+     "wo_best3_pct": 21.82,
+     "top_tickers": [
+      {
+       "ticker": "NVTS",
+       "days": 29,
+       "logsum_pct": 37.6,
+       "cum_without_pct": 99.8
+      },
+      {
+       "ticker": "AXTI",
+       "days": 22,
+       "logsum_pct": 26.65,
+       "cum_without_pct": 122.9
+      },
+      {
+       "ticker": "AAOI",
+       "days": 28,
+       "logsum_pct": 20.6,
+       "cum_without_pct": 136.81
+      }
+     ],
+     "n_unique_tickers": 41,
+     "K3_wo_best3_pct": 115.66
+    }
+   },
+   "openfix": {
+    "K1": {
+     "H2": {
+      "base_cum_pct": 30.21,
+      "openfix_cum_pct": 35.82,
+      "openfix_mdd_pct": -36.44,
+      "openfix_worst_day_pct": -16.07
+     },
+     "N2": {
+      "base_cum_pct": 42.53,
+      "openfix_cum_pct": 48.67,
+      "openfix_mdd_pct": -17.64,
+      "openfix_worst_day_pct": -13.3
+     },
+     "Q3": {
+      "base_cum_pct": 6.03,
+      "openfix_cum_pct": 6.03,
+      "openfix_mdd_pct": -30.02,
+      "openfix_worst_day_pct": -16.07
+     },
+     "Q4": {
+      "base_cum_pct": 22.81,
+      "openfix_cum_pct": 28.1,
+      "openfix_mdd_pct": -35.51,
+      "openfix_worst_day_pct": -13.3
+     },
+     "H1": {
+      "base_cum_pct": 149.48,
+      "openfix_cum_pct": 127.97,
+      "openfix_mdd_pct": -40.05,
+      "openfix_worst_day_pct": -19.16
+     },
+     "Y25": {
+      "base_cum_pct": 190.98,
+      "openfix_cum_pct": 190.98,
+      "openfix_mdd_pct": -39.74,
+      "openfix_worst_day_pct": -21.99
+     }
+    },
+    "K2": {
+     "H2": {
+      "base_cum_pct": -14.01,
+      "openfix_cum_pct": -12.21,
+      "openfix_mdd_pct": -43.66,
+      "openfix_worst_day_pct": -14.91
+     },
+     "N2": {
+      "base_cum_pct": 17.22,
+      "openfix_cum_pct": 19.67,
+      "openfix_mdd_pct": -20.43,
+      "openfix_worst_day_pct": -14.91
+     },
+     "Q3": {
+      "base_cum_pct": -0.95,
+      "openfix_cum_pct": -0.95,
+      "openfix_mdd_pct": -26.88,
+      "openfix_worst_day_pct": -11.2
+     },
+     "Q4": {
+      "base_cum_pct": -13.19,
+      "openfix_cum_pct": -11.37,
+      "openfix_mdd_pct": -40.47,
+      "openfix_worst_day_pct": -14.91
+     },
+     "H1": {
+      "base_cum_pct": 288.58,
+      "openfix_cum_pct": 277.22,
+      "openfix_mdd_pct": -19.62,
+      "openfix_worst_day_pct": -12.52
+     },
+     "Y25": {
+      "base_cum_pct": 259.43,
+      "openfix_cum_pct": 250.26,
+      "openfix_mdd_pct": -39.46,
+      "openfix_worst_day_pct": -13.88
+     }
+    },
+    "K3": {
+     "H2": {
+      "base_cum_pct": -12.49,
+      "openfix_cum_pct": -11.53,
+      "openfix_mdd_pct": -41.99,
+      "openfix_worst_day_pct": -13.5
+     },
+     "N2": {
+      "base_cum_pct": 11.9,
+      "openfix_cum_pct": 13.14,
+      "openfix_mdd_pct": -21.58,
+      "openfix_worst_day_pct": -13.5
+     },
+     "Q3": {
+      "base_cum_pct": 6.23,
+      "openfix_cum_pct": 6.23,
+      "openfix_mdd_pct": -25.79,
+      "openfix_worst_day_pct": -10.48
+     },
+     "Q4": {
+      "base_cum_pct": -17.63,
+      "openfix_cum_pct": -16.72,
+      "openfix_mdd_pct": -41.99,
+      "openfix_worst_day_pct": -13.5
+     },
+     "H1": {
+      "base_cum_pct": 167.24,
+      "openfix_cum_pct": 168.48,
+      "openfix_mdd_pct": -19.58,
+      "openfix_worst_day_pct": -13.67
+     },
+     "Y25": {
+      "base_cum_pct": 215.39,
+      "openfix_cum_pct": 212.33,
+      "openfix_mdd_pct": -39.53,
+      "openfix_worst_day_pct": -13.03
+     }
+    }
+   }
+  }
+ }
+}
