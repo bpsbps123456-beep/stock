@@ -1,6 +1,12 @@
-"""반도체 2일 가속 상위 3 관찰 탭(2026-12-18 사용자 결정, 연구 data/derived/analysis/semi_rs_20261218/accel2/).
+"""2일 가속 상위 3 관찰 탭 — 공식 나스닥 상위 100(2026-12-19 사용자 채택), 비교 반도체 51(2026-12-18 사용자 결정).
 
 종이 기록 전용이다. 주문 수량·비중(같은 1/3 말고)을 내지 않고, 7종목 주문 규칙(desk/rule_log.py)을 바꾸지 않는다.
+
+트랙 두 개가 같은 계산(rank_signals·score)을 쓰고 기록 폴더만 다르다:
+- N100(공식, 2026-12-18 결정분부터, n100/picks·n100/paper_ledger.jsonl): 결정일마다 나스닥 상위 100을 다시 뽑는다
+  (연구 data/derived/analysis/semi_rs_20261218/wide/ code/engine.py member_fns 'N100'과 같은 거름, n100_members).
+  같은 잠긴 순위로 상위 1·3·5를 함께 채점한다(공식은 3, 1·5는 종목 수를 정하려는 비교 — 2026-12-19 사용자 질문).
+- U51(비교, 2026-12-17 결정분부터, picks·paper_ledger.jsonl): 아래 고정 51종목. 이전 공식 규칙을 같은 방식으로 이어 기록한다.
 
 규칙 `S2|60m|W2|K3`(연구 code/indep/run.py와 같은 계산):
 - 정규장 09:30~마감 5분 칸(전일 78칸, 조기 폐장 42칸). 있는 세션 안의 빈 칸은 직전 종가로 채우고(세션을 넘어),
@@ -34,11 +40,13 @@ import argparse
 import csv
 import hashlib
 import json
+import re
 import threading
 import time as _time
 import warnings
 from concurrent.futures import ThreadPoolExecutor
-from datetime import timedelta
+from dataclasses import dataclass
+from datetime import date, timedelta
 from pathlib import Path
 from typing import Iterable, Mapping, Sequence
 
@@ -46,7 +54,7 @@ import numpy as np
 import pandas as pd
 
 from . import config, ledger
-from .common import read_cache, write_atomic, write_once
+from .common import read_cache, replacing, write_atomic, write_once
 
 RULE_NAME = "반도체 2일 가속 상위 3"
 RULE_CODE = "S2|60m|W2|K3"
@@ -68,12 +76,32 @@ KST = "Asia/Seoul"
 NY = "America/New_York"
 
 FOLDER = config.CACHE / "semi_accel"
-PICKS = config.record_dir(FOLDER / "picks")
+PICKS = config.record_dir(FOLDER / "picks")                          # 반도체 51 비교 기록(2026-12-17~)
 LEDGER = config.record_dir(FOLDER / "paper_ledger.jsonl")
 PAYLOAD = config.record_dir(FOLDER / "cache" / "payload.json")
+N100_PICKS = config.record_dir(FOLDER / "n100" / "picks")            # 나스닥 상위 100 공식 기록(2026-12-18~)
+N100_LEDGER = config.record_dir(FOLDER / "n100" / "paper_ledger.jsonl")
+MEMBERS_CACHE = config.record_dir(FOLDER / "cache" / "n100_members")  # 결정일별 멤버(다시 만들 수 있음, Git 제외)
+LIST_CACHE = config.record_dir(FOLDER / "cache" / "nasdaqlisted")     # 날짜별 나스닥 상장 목록 원문(Git 제외)
 RESEARCH = config.ROOT / "data" / "derived" / "analysis" / "semi_rs_20261218" / "accel2"
 RESEARCH_REPORT = "data/derived/analysis/semi_rs_20261218/accel2/report.md"
 RESEARCH_KEY = "가속 상위3(대표)"
+WIDE = config.ROOT / "data" / "derived" / "analysis" / "semi_rs_20261218" / "wide"
+WIDE_REPORT = "data/derived/analysis/semi_rs_20261218/wide/report.md"
+
+# 나스닥 상위 100(연구 wide/code/engine.py member_fns 'N100'·filter_inputs, symbols.py와 같은 정의):
+# 나스닥 상장 보통주 중 결정일 t 포함 최근 5세션 모두 거래가 있고, t일 실제 종가(분할 미반영) ≥ $5인 종목을
+# DV20(거래량 × VWAP의 t−19..t 중앙값, 상장 뒤 거래 없는 날 0, 상장 전 제외) 내림차순(동점 티커)으로 100개.
+NASDAQ_LIST_URL = "https://www.nasdaqtrader.com/dynamic/SymDir/nasdaqlisted.txt"
+_BAD_NAME = re.compile(r"warrant|\bunits?\b|\brights?\b|preferred|depositary shares,? each representing a 1/|notes due|%|"
+                       r"subordinated|debenture|\bsubunit", re.I)   # 연구 symbols.py BAD와 같다
+N_TOP, MIN_PRICE, DV_WIN, PRESENT_WIN = 100, 5.0, 20, 5
+DAILY_LOOKBACK = 40             # 일봉을 받는 세션 수(DV20 20세션 + 상장 첫 거래를 가릴 여유)
+DAILY_CHUNK = 200               # 일봉 한 요청에 묶는 종목 수(200 × 40봉 < 한 쪽 10,000봉)
+MIN_LISTED = 1000               # 이보다 적으면 상장 목록이 잘린 것으로 본다(2026-12-18 목록 3,300여 개)
+MIN_DAILY = 2000                # 결정일 일봉이 있는 상장 종목이 이보다 적으면 일봉이 덜 모인 것으로 보고 다시 시도
+LIST_MAX_AGE_DAYS = 7           # 목록을 못 받으면 이 일수 안의 저장본을 쓴다
+MEMBERS_AFTER = timedelta(hours=4) + DATA_DELAY   # 결정일 일봉 확정: 장후 거래 끝(마감 + 4시간) + 16분
 
 # 규칙 유니버스(고정): 연구 code/universe.py가 2026-12-18에 watchlist.AI_UNIVERSE에서 뽑은 51종목과 소분류.
 # 연구 입력 목록(inputs_manifest.json의 sip5m 파일 이름에서 SOXX·SPY·QQQ를 뺀 것)과 같은지 테스트가 확인한다.
@@ -100,6 +128,34 @@ UNIVERSE = {T: sub for sub, syms in _UNIVERSE_BY_SUB.items() for T in syms}
 UNIVERSE_SHA = "891107e1c16e"   # universe_sha(UNIVERSE) — 정렬 티커를 쉼표로 이은 sha256 앞 12자리
 
 _LOCK = threading.Lock()
+
+
+@dataclass(frozen=True)
+class Track:
+    """기록 트랙 하나. 계산은 같고 유니버스·시행일·기록 폴더·함께 채점할 K·참고 지수만 다르다."""
+    key: str
+    name: str
+    code: str
+    label: str                      # 유니버스 짧은 이름(화면)
+    start: str                      # 첫 결정일
+    min_signals: int                # 이보다 적게 계산되면 자료 문제로 보고 잠그지 않는다
+    ks: tuple = ()                  # 같은 잠긴 순위로 함께 채점할 상위 K(비면 공식 3종목만)
+    benches: tuple = (BENCH,)       # 채점 줄에 같이 적는 참고 지수(소문자 키)
+    official: bool = False
+
+
+U51 = Track("u51", RULE_NAME, RULE_CODE, "반도체 51", START, MIN_SIGNALS)
+N100 = Track("n100", "나스닥 상위 100 2일 가속 상위 3", "S2|60m|W2|K3|N100", "나스닥 상위 100", "2026-12-18", 90,
+             ks=(1, 3, 5), benches=("QQQ", BENCH), official=True)
+TRACKS = {"n100": N100, "u51": U51}
+
+
+def _picks(track: Track) -> Path:
+    return N100_PICKS if track.key == "n100" else PICKS
+
+
+def _ledger(track: Track) -> Path:
+    return N100_LEDGER if track.key == "n100" else LEDGER
 
 
 class SemiAccelError(Exception):
@@ -276,39 +332,65 @@ def fallback_exit(bars: Mapping[str, pd.DataFrame], entry_day: str, exit_day: st
     return out
 
 
+def tracked(record: dict, ks: Sequence[int] = ()) -> list[str]:
+    """채점에 쓰는 종목: 고른 3종목 + 함께 채점할 상위 max(ks)(순위 순). 청산 시가가 없으면 대체 가격을 받을 대상."""
+    names = [p["ticker"] for p in record["picks"]]
+    if ks:
+        ranked = [r["ticker"] for r in sorted(record["ranking"], key=lambda r: r.get("rank", 0))]
+        names += [T for T in ranked[:max(ks)] if T not in names]
+    return names
+
+
 def score(record: dict, entry_open: Mapping[str, float], exit_open: Mapping[str, float],
-          fallback: Mapping[str, tuple[float, str]] | None = None) -> dict | None:
+          fallback: Mapping[str, tuple[float, str]] | None = None, ks: Sequence[int] = (),
+          benches: Sequence[str] = (BENCH,)) -> dict | None:
     """잠긴 기록 하나의 성적. 가격이 하나도 없거나, 진입했는데 청산 시가도 대체 가격도 없는 종목이 있으면 None(아직 채점 안 함).
 
     전략 = 진입 가격이 있는 종목 평균(없는 종목은 빼고, 셋 다 없으면 현금 0%). EW = 두 가격이 다 있는 유니버스 평균.
-    fallback(fallback_exit)은 진입했는데 청산 시가가 없는 고른 종목에만 쓰고, 그 가격을 EW 줄에도 같이 넣는다."""
+    fallback(fallback_exit)은 진입했는데 청산 시가가 없는 채점 종목(tracked)에만 쓰고, 그 가격을 EW 줄에도 같이 넣는다.
+    ks를 주면 같은 순위의 상위 K마다 같은 방식의 수익을 k_ret에 더한다(연구 engine.daily_k와 같은 식)."""
     fallback = fallback or {}
     uni = sorted({r["ticker"] for r in record["ranking"]} | set(record.get("missing", [])))
     rets = {T: exit_open[T] / entry_open[T] - 1 for T in uni if T in entry_open and T in exit_open}
     if not rets:
         return None
+    kinds = {}
+    for T in tracked(record, ks):
+        e, x = entry_open.get(T), exit_open.get(T)
+        if e is None:
+            continue
+        kinds[T] = "open"
+        if x is None:
+            if T not in fallback:
+                return None
+            x, kinds[T] = fallback[T]
+            rets[T] = x / e - 1
     picks, held = [], []
     for p in record["picks"]:
         T = p["ticker"]
-        e, x = entry_open.get(T), exit_open.get(T)
-        kind = None if e is None else "open"
-        if e is not None and x is None:
-            if T not in fallback:
-                return None
-            x, kind = fallback[T]
-            rets[T] = x / e - 1
-        r = x / e - 1 if e is not None else None
+        e = entry_open.get(T)
+        x = exit_open.get(T, fallback.get(T, (None,))[0]) if e is not None else exit_open.get(T)
+        r = rets.get(T) if e is not None else None
         if r is not None:
             held.append(r)
-        picks.append({"ticker": T, "entry": e, "exit": x, "ret": _r(r), "exit_type": kind})
+        picks.append({"ticker": T, "entry": e, "exit": x, "ret": _r(r), "exit_type": kinds.get(T)})
     ret = float(np.mean(held)) if held else 0.0
     ew = float(np.mean(list(rets.values())))
-    soxx = (exit_open[BENCH] / entry_open[BENCH] - 1) if BENCH in entry_open and BENCH in exit_open else None
     fell_back = any(p["exit_type"] not in (None, "open") for p in picks)
-    return {"decision_date": record["decision_date"], "entry_date": record["entry_date"],
-            "exit_date": record["exit_date"], "tickers": [p["ticker"] for p in picks], "picks": picks,
-            "ret": _r(ret), "ew": _r(ew), "excess_pp": _r((ret - ew) * 100), "soxx": _r(soxx), "n_ew": len(rets),
-            "exit_type": "fallback" if fell_back else "open"}
+    out = {"decision_date": record["decision_date"], "entry_date": record["entry_date"],
+           "exit_date": record["exit_date"], "tickers": [p["ticker"] for p in picks], "picks": picks,
+           "ret": _r(ret), "ew": _r(ew), "excess_pp": _r((ret - ew) * 100)}
+    for b in benches:
+        out[b.lower()] = _r(exit_open[b] / entry_open[b] - 1) if b in entry_open and b in exit_open else None
+    out.update({"n_ew": len(rets), "exit_type": "fallback" if fell_back else "open"})
+    if ks:
+        ranked = [r["ticker"] for r in sorted(record["ranking"], key=lambda r: r.get("rank", 0))]
+        k_ret = {}
+        for k in ks:
+            got = [rets[T] for T in ranked[:k] if T in entry_open and T in rets]
+            k_ret[str(k)] = _r(float(np.mean(got))) if got else 0.0
+        out["k_ret"] = k_ret
+    return out
 
 
 def transition(holding: Sequence[str] | None, picks: Sequence[str]) -> dict:
@@ -319,7 +401,8 @@ def transition(holding: Sequence[str] | None, picks: Sequence[str]) -> dict:
 
 
 def summarize(closed: list[dict]) -> dict:
-    """마감 회차(결정일 순) 누적. 누적 = Π(1+r)−1, 초과 %p = (전략 누적 − EW 누적)×100, wins = EW를 이긴 회차."""
+    """마감 회차(결정일 순) 누적. 누적 = Π(1+r)−1, 초과 %p = (전략 누적 − EW 누적)×100, wins = EW를 이긴 회차.
+    줄에 k_ret(상위 K별 수익)이 있으면 K별 누적 k_cum도 더한다."""
     closed = sorted(closed, key=lambda r: r["decision_date"])
     cs = ce = 1.0
     curve = []
@@ -330,9 +413,13 @@ def summarize(closed: list[dict]) -> dict:
     n = len(closed)
     excess = (cs - ce) * 100
     verdict = "building" if n < REVIEW_AT else ("holding" if excess > 0 else "review")
-    return {"summary": {"n_closed": n, "cum_ret": _r(cs - 1), "cum_ew": _r(ce - 1), "cum_excess_pp": _r(excess),
-                        "wins": sum(r["ret"] > r["ew"] for r in closed), "review_at": REVIEW_AT, "verdict": verdict},
-            "curve": curve}
+    summary = {"n_closed": n, "cum_ret": _r(cs - 1), "cum_ew": _r(ce - 1), "cum_excess_pp": _r(excess),
+               "wins": sum(r["ret"] > r["ew"] for r in closed), "review_at": REVIEW_AT, "verdict": verdict}
+    ks = sorted({k for r in closed for k in (r.get("k_ret") or {})}, key=int)
+    if ks and all(set(ks) <= set(r.get("k_ret") or {}) for r in closed):
+        summary["k_cum"] = {k: _r(float(np.prod([1 + r["k_ret"][k] for r in closed])) - 1) for k in ks}
+        summary["k_wins"] = {k: sum(r["k_ret"][k] > r["ew"] for r in closed) for k in ks}
+    return {"summary": summary, "curve": curve}
 
 
 def _r(x, nd: int = 8):
@@ -397,10 +484,12 @@ def _utc(ts) -> str:
     return pd.Timestamp(ts).tz_convert("UTC").strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def _fetch_window(symbols: list[str], start, end, headers: dict) -> dict[str, list]:
+def _fetch_window(symbols: list[str], start, end, headers: dict, timeframe: str = "5Min",
+                  adjustment: str = "split") -> dict[str, list]:
     import requests
-    params = {"symbols": ",".join(symbols), "timeframe": "5Min", "start": _utc(start), "end": _utc(end),
-              "adjustment": "split", "feed": "sip", "limit": 10000, "sort": "asc"}
+    kind = "5분봉" if timeframe == "5Min" else "일봉"
+    params = {"symbols": ",".join(symbols), "timeframe": timeframe, "start": _utc(start), "end": _utc(end),
+              "adjustment": adjustment, "feed": "sip", "limit": 10000, "sort": "asc"}
     out: dict[str, list] = {}
     with requests.Session() as session:
         while True:
@@ -410,18 +499,18 @@ def _fetch_window(symbols: list[str], start, end, headers: dict) -> dict[str, li
                     resp = session.get(BARS_URL, headers=headers, params=params, timeout=30)
                 except requests.RequestException as exc:
                     if attempt == 4:
-                        raise SemiAccelError(f"Alpaca 5분봉 접속 실패: {type(exc).__name__}") from exc
+                        raise SemiAccelError(f"Alpaca {kind} 접속 실패: {type(exc).__name__}") from exc
                     _time.sleep(1.5 * 2 ** attempt)
                     continue
                 if resp.status_code == 429 or resp.status_code >= 500:
                     if attempt == 4:
-                        raise SemiAccelError(f"Alpaca 5분봉 응답 오류 {resp.status_code}(재시도 초과)")
+                        raise SemiAccelError(f"Alpaca {kind} 응답 오류 {resp.status_code}(재시도 초과)")
                     _time.sleep(1.5 * 2 ** attempt)
                     continue
                 if resp.status_code == 403:
-                    raise SemiAccelError("Alpaca가 5분봉 요청을 거절했습니다(403, 무료 키는 최근 15분 자료를 주지 않습니다)")
+                    raise SemiAccelError(f"Alpaca가 {kind} 요청을 거절했습니다(403, 무료 키는 최근 15분 자료를 주지 않습니다)")
                 if resp.status_code != 200:
-                    raise SemiAccelError(f"Alpaca 5분봉 응답 오류 {resp.status_code}")
+                    raise SemiAccelError(f"Alpaca {kind} 응답 오류 {resp.status_code}")
                 try:   # 200인데 JSON이 아닌 본문(중계 서버 안내 쪽, 잘린 응답)은 재시도 뒤 SemiAccelError
                     data = resp.json()
                 except (ValueError, requests.RequestException):
@@ -429,11 +518,11 @@ def _fetch_window(symbols: list[str], start, end, headers: dict) -> dict[str, li
                 if isinstance(data, dict) and isinstance(data.get("bars") or {}, dict):
                     break
                 if attempt == 4:
-                    raise SemiAccelError("Alpaca 5분봉 응답을 읽지 못했습니다(JSON 형식이 아님, 재시도 초과)")
+                    raise SemiAccelError(f"Alpaca {kind} 응답을 읽지 못했습니다(JSON 형식이 아님, 재시도 초과)")
                 _time.sleep(1.5 * 2 ** attempt)
             for sym, rows in (data.get("bars") or {}).items():
                 if not isinstance(rows, list):
-                    raise SemiAccelError(f"Alpaca 5분봉 응답 형식이 다릅니다({sym})")
+                    raise SemiAccelError(f"Alpaca {kind} 응답 형식이 다릅니다({sym})")
                 out.setdefault(sym, []).extend(rows)
             token = data.get("next_page_token")
             if not token:
@@ -470,6 +559,152 @@ def fetch_bars(symbols: list[str], windows: list[tuple], now=None) -> dict[str, 
     return out
 
 
+def fetch_daily(symbols: list[str], first_day: str, last_day: str, now=None) -> pd.DataFrame:
+    """Alpaca SIP 일봉(분할 미반영 = 그날 실제 가격·거래량, VWAP). 열 symbol·date(ET 'YYYY-MM-DD')·close·volume·vwap.
+    끝은 지금 − 16분으로 자른다. 실패하면 SemiAccelError."""
+    cols = ["symbol", "date", "close", "volume", "vwap"]
+    start = pd.Timestamp(f"{first_day} 00:00", tz=NY)
+    end = min(pd.Timestamp(f"{last_day} 23:59", tz=NY), _ts(now) - DATA_DELAY)
+    if end <= start or not symbols:
+        return pd.DataFrame(columns=cols)
+    headers = _headers()
+    chunks = [list(symbols[i:i + DAILY_CHUNK]) for i in range(0, len(symbols), DAILY_CHUNK)]
+    with ThreadPoolExecutor(max_workers=min(4, len(chunks))) as pool:
+        parts = list(pool.map(lambda c: _fetch_window(c, start, end, headers, "1Day", "raw"), chunks))
+    rows = []
+    for part in parts:
+        for sym, bars in part.items():
+            for b in bars:
+                try:
+                    rows.append((sym, pd.Timestamp(b["t"]).tz_convert(NY).date().isoformat(), float(b["c"]),
+                                 float(b["v"]), float(b["vw"]) if b.get("vw") is not None else np.nan))
+                except (KeyError, TypeError, ValueError) as exc:
+                    raise SemiAccelError(f"Alpaca 일봉 응답 형식이 다릅니다({sym}: {type(exc).__name__})") from exc
+    d = pd.DataFrame(rows, columns=cols)
+    return d.drop_duplicates(["symbol", "date"], keep="last").reset_index(drop=True)
+
+
+def parse_nasdaq_list(text: str) -> tuple[list[str], str]:
+    """nasdaqlisted.txt → (보통주 티커 정렬 목록, 파일 생성 시각 문자열). 연구 symbols.py와 같은 거름:
+    ETF = N, 시험 종목 = N, 이름이 워런트·유닛·권리·우선주·예탁 분할·채권류가 아닌 것. 형식이 다르면 SemiAccelError."""
+    lines = [l for l in text.splitlines() if l.strip()]
+    if not lines or not lines[0].startswith("Symbol|Security Name|"):
+        raise SemiAccelError("나스닥 상장 목록 형식이 다릅니다(머리 줄)")
+    head = lines[0].split("|")
+    need = ("Symbol", "Security Name", "Test Issue", "ETF")
+    if any(n not in head for n in need):
+        raise SemiAccelError("나스닥 상장 목록에 필요한 열이 없습니다")
+    col = {n: head.index(n) for n in need}
+    created = next((l.split("|")[0].split(":", 1)[1].strip() for l in lines if l.startswith("File Creation Time")), None)
+    if not created:
+        raise SemiAccelError("나스닥 상장 목록이 잘렸습니다(생성 시각 줄 없음)")
+    out = set()
+    for line in lines[1:]:
+        f = line.split("|")
+        if line.startswith("File Creation Time") or len(f) != len(head) or not f[col["Symbol"]]:
+            continue
+        if f[col["ETF"]] == "N" and f[col["Test Issue"]] == "N" and not _BAD_NAME.search(f[col["Security Name"]]):
+            out.add(f[col["Symbol"]])
+    if len(out) < MIN_LISTED:
+        raise SemiAccelError(f"나스닥 상장 보통주가 {len(out)}개뿐이라 목록을 믿을 수 없습니다(기준 {MIN_LISTED})")
+    return sorted(out), created
+
+
+def _get_nasdaq_list() -> str:
+    import requests
+    last = None
+    for attempt in range(3):
+        try:
+            resp = requests.get(NASDAQ_LIST_URL, timeout=30, headers={"User-Agent": "Mozilla/5.0"})
+            if resp.status_code == 200:
+                return resp.text
+            last = f"응답 {resp.status_code}"
+        except requests.RequestException as exc:
+            last = type(exc).__name__
+        _time.sleep(1.5 * 2 ** attempt)
+    raise SemiAccelError(f"나스닥 상장 목록 받기 실패({last})")
+
+
+def nasdaq_listed(now=None) -> tuple[list[str], dict]:
+    """나스닥 상장 보통주 목록과 출처(생성 시각·sha 12자리·종목 수·파일). 미국 날짜마다 한 번 받아 LIST_CACHE에 두고,
+    못 받으면 LIST_MAX_AGE_DAYS 안의 저장본을 쓴다. 그것도 없으면 SemiAccelError."""
+    day = _ts(now).tz_convert(NY).date()
+    path = LIST_CACHE / f"{day.isoformat()}.txt"
+    if path.exists():
+        text, src = path.read_text(encoding="utf-8"), path
+    else:
+        try:
+            text, src = _get_nasdaq_list(), path
+            parse_nasdaq_list(text)   # 확인한 목록만 저장
+            with replacing(path) as temp:
+                Path(temp).write_text(text, encoding="utf-8", newline="\n")
+        except SemiAccelError as exc:
+            older = sorted(p for p in LIST_CACHE.glob("????-??-??.txt")
+                           if 0 <= (day - date.fromisoformat(p.stem)).days <= LIST_MAX_AGE_DAYS)
+            if not older:
+                raise
+            text, src = older[-1].read_text(encoding="utf-8"), older[-1]
+    syms, created = parse_nasdaq_list(text)
+    return syms, {"created": created, "sha12": hashlib.sha256(text.encode("utf-8")).hexdigest()[:12],
+                  "n": len(syms), "file": src.name}
+
+
+def n100_members(daily: pd.DataFrame, listed: Iterable[str], sessions: Sequence[str]) -> list[dict]:
+    """결정일 = sessions[-1]의 나스닥 상위 100(입출력 없음). daily = fetch_daily 꼴, sessions = 오래된 것부터.
+    반환: DV20 내림차순(동점 티커) [{ticker, dv20(달러), close}]."""
+    sessions = [str(s)[:10] for s in sessions]
+    d = daily[daily["symbol"].isin(set(listed)) & daily["date"].isin(sessions)]
+    if d.empty:
+        return []
+    vw = d["vwap"].where(d["vwap"].notna(), d["close"])
+    d = d.assign(dv=(d["volume"] * vw).where(d["volume"] > 0, 0.0))
+    dv = d.pivot(index="date", columns="symbol", values="dv").reindex(sessions)
+    vol = d.pivot(index="date", columns="symbol", values="volume").reindex(sessions)
+    close = d.pivot(index="date", columns="symbol", values="close").reindex(sessions)
+    listed_yet = (dv > 0).cummax()                      # 첫 거래 전(상장 전)은 빼고, 그 뒤 거래 없는 날은 0
+    filled = dv.fillna(0.0).where(listed_yet)
+    med = filled.rolling(DV_WIN, min_periods=1).median().iloc[-1]
+    present = (vol.iloc[-PRESENT_WIN:] > 0).all()
+    px = close.iloc[-1]
+    ok = present & (px >= MIN_PRICE) & med.notna()
+    rows = sorted(((s, float(med[s]), float(px[s])) for s in ok.index[ok.to_numpy()]), key=lambda r: (-r[1], r[0]))
+    return [{"ticker": s, "dv20": round(v, 2), "close": round(p, 4)} for s, v, p in rows[:N_TOP]]
+
+
+def n100_universe(t: dict, now=None) -> tuple[dict[str, str | None], dict]:
+    """결정일 t의 나스닥 상위 100 {티커: 반도체 소분류(51종목이면) 또는 None}과 출처.
+
+    Alpaca 일봉 거래량·VWAP에는 장후 거래(16:00~20:00 ET)가 들어간다(2026-12-18 RKLB 일봉 2,507만 주, 정규장 5분봉
+    합 1,757만 주). 그래서 결정일 마감 + MEMBERS_AFTER(장후 끝 + 16분) 전 계산은 잠정(final=False)으로만 돌려주고
+    캐시하지 않는다(잠금도 기다린다). 그 뒤 계산만 결정일별 MEMBERS_CACHE에 두고 다시 쓴다(연구는 확정 일봉)."""
+    path = MEMBERS_CACHE / f"{t['decision']}.json"
+    meta = read_cache(path)
+    if not (meta and meta.get("decision") == t["decision"] and len(meta.get("members") or []) == N_TOP):
+        now = _ts(now)
+        final_at = t["decision_close"] + MEMBERS_AFTER
+        listed, src = nasdaq_listed(now)
+        cal = config.market_calendar()
+        sessions = [d.date().isoformat() for d in cal.sessions_window(t["decision"], -DAILY_LOOKBACK)]
+        daily = fetch_daily(listed, sessions[0], sessions[-1], now)
+        n_day = int(daily.loc[daily["date"] == t["decision"], "symbol"].nunique()) if len(daily) else 0
+        if n_day < MIN_DAILY:
+            raise SemiAccelError(f"{t['decision']} 일봉이 상장 종목 {n_day}개에만 있어(기준 {MIN_DAILY}) 나스닥 상위 100을 "
+                                 "아직 정하지 않았습니다")
+        members = n100_members(daily, listed, sessions)
+        if len(members) < N_TOP:
+            raise SemiAccelError(f"나스닥 상위 100 조건을 만족한 종목이 {len(members)}개뿐입니다")
+        meta = {"decision": t["decision"], "members": members, "nasdaq_list": src, "n_daily": n_day,
+                "sessions": [sessions[-DV_WIN], sessions[-1]], "computed_at": _kst(now),
+                "final": bool(now >= final_at), "final_at": _kst(final_at)}
+        if meta["final"]:
+            write_atomic(path, meta)
+    return {m["ticker"]: UNIVERSE.get(m["ticker"]) for m in meta["members"]}, meta
+
+
+def track_universe(track: Track, t: dict, now=None) -> tuple[dict[str, str | None], dict | None]:
+    return n100_universe(t, now) if track.key == "n100" else (universe(), None)
+
+
 def _decision_bars(t: dict, tickers: list[str], now) -> tuple[list, dict]:
     sessions = sessions_ending(t["decision"])
     windows = [(_session_open(d), close) for d, close in sessions]
@@ -501,43 +736,71 @@ def ledger_rows(path: Path | None = None) -> dict[str, dict]:
 
 
 def _row(r: dict, keys=("rank", "ticker", "sub", "s2", "s_recent", "s_prior", "s0", "rel2d", "ret2d")) -> dict:
-    return {k: (_r(r.get(k), 6) if k not in ("rank", "ticker", "sub") else r.get(k)) for k in keys}
+    out = {k: (_r(r.get(k), 6) if k not in ("rank", "ticker", "sub") else r.get(k)) for k in keys}
+    if r.get("dv20_musd") is not None:   # 나스닥 상위 100: 결정일 20일 거래대금 중앙값(백만 달러)
+        out["dv20_musd"] = round(float(r["dv20_musd"]), 1)
+    return out
 
 
-def make_record(result: dict, t: dict, uni: Mapping[str, str], locked_at) -> dict:
-    return {"decision_date": t["decision"], "entry_date": t["entry"], "exit_date": t["exit"],
-            "decision_close_kst": _kst(t["decision_close"]), "entry_open_kst": _kst(t["entry_open"]),
-            "exit_open_kst": _kst(t["exit_open"]), "locked_at": _kst(locked_at),
-            "rule": RULE_CODE, "universe_sha": universe_sha(uni), "universe_n": len(uni),
-            "picks": [_row(r) for r in result["picks"]], "ranking": [_row(r) for r in result["ranking"]],
-            "missing": list(result["missing"]), "n_signals": result["n_signals"], "source": SOURCE}
+def annotate(result: dict, meta: dict | None) -> dict:
+    """나스닥 상위 100 순위 행에 DV20(백만 달러)을 붙인다(멤버 정보가 없으면 그대로)."""
+    if meta:
+        dv = {m["ticker"]: m["dv20"] / 1e6 for m in meta["members"]}
+        for r in result["ranking"]:
+            r["dv20_musd"] = dv.get(r["ticker"])
+        result["picks"] = result["ranking"][:K]
+    return result
 
 
-def try_lock(result: dict, t: dict, uni: Mapping[str, str], lock_now, folder: Path | None = None) -> tuple[dict | None, str | None]:
+def make_record(result: dict, t: dict, uni: Mapping[str, str], locked_at, track: Track | None = None,
+                meta: dict | None = None) -> dict:
+    track = track or U51
+    rec = {"decision_date": t["decision"], "entry_date": t["entry"], "exit_date": t["exit"],
+           "decision_close_kst": _kst(t["decision_close"]), "entry_open_kst": _kst(t["entry_open"]),
+           "exit_open_kst": _kst(t["exit_open"]), "locked_at": _kst(locked_at),
+           "rule": track.code, "universe_sha": universe_sha(uni), "universe_n": len(uni),
+           "picks": [_row(r) for r in result["picks"]], "ranking": [_row(r) for r in result["ranking"]],
+           "missing": list(result["missing"]), "n_signals": result["n_signals"], "source": SOURCE}
+    if track.key == "n100":
+        rec["track"] = track.key
+        rec["universe"] = {"kind": "nasdaq_top100_dv20", "min_price": MIN_PRICE, "dv_win": DV_WIN,
+                           "present_win": PRESENT_WIN, **({k: meta[k] for k in ("nasdaq_list", "n_daily", "sessions", "computed_at",
+                                                                             "members") if k in meta} if meta else {})}
+    return rec
+
+
+def try_lock(result: dict, t: dict, uni: Mapping[str, str], lock_now, folder: Path | None = None,
+             track: Track | None = None, meta: dict | None = None) -> tuple[dict | None, str | None]:
     """조건이 맞으면 기록을 한 번만 쓴다. (기록 또는 None, 쓰지 않은 이유)."""
-    path = Path(folder or PICKS) / f"{t['decision']}.json"
+    track = track or U51
+    path = Path(folder or _picks(track)) / f"{t['decision']}.json"
     if path.exists():
         return _read_json(path), None
-    if t["decision"] < START:
-        return None, f"시행일({START}) 전 결정이라 기록하지 않습니다"
+    if t["decision"] < track.start:
+        return None, f"시행일({track.start}) 전 결정이라 기록하지 않습니다"
     if pd.Timestamp(lock_now) >= t["entry_open"]:
         return None, None   # missed — 늦은 기록은 쓰지 않는다
-    if universe_sha(uni) != UNIVERSE_SHA:
+    if track.key == "u51" and universe_sha(uni) != UNIVERSE_SHA:
         return None, (f"유니버스({len(uni)}종목, {universe_sha(uni)})가 연구 고정 유니버스({UNIVERSE_SHA})와 달라 "
                       "기록하지 않았습니다")
-    if result["n_signals"] < MIN_SIGNALS:
-        return None, (f"신호가 {result['n_signals']}종목뿐이라(기준 {MIN_SIGNALS}) 기록하지 않았습니다 — "
+    if meta is not None and meta.get("final") is False:
+        return None, None   # 결정일 일봉 확정(장후 끝 + 16분) 전 — 잠금 대기(문제 아님, 다음 실행이 잠근다)
+    if track.key == "n100" and len(uni) != N_TOP:
+        return None, f"나스닥 상위 100 멤버가 {len(uni)}종목이라 기록하지 않았습니다"
+    if result["n_signals"] < track.min_signals:
+        return None, (f"신호가 {result['n_signals']}종목뿐이라(기준 {track.min_signals}) 기록하지 않았습니다 — "
                       "5분봉 자료를 확인하세요")
-    write_once(path, make_record(result, t, uni, lock_now))
+    write_once(path, make_record(result, t, uni, lock_now, track, meta))
     return _read_json(path), None
 
 
 def _score_fallback(rec: dict, entry_px: Mapping[str, float], exit_px: Mapping[str, float],
-                    now: pd.Timestamp) -> tuple[dict | None, str | None]:
+                    now: pd.Timestamp, track: Track | None = None) -> tuple[dict | None, str | None]:
     """청산 시가가 빠진 기록: 청산일 마감 + DATA_DELAY 뒤 대체 청산 가격(fallback_exit)으로 채점한다. (줄 또는 None, 이유)."""
+    track = track or U51
     d = rec["decision_date"]
     uni = {r["ticker"] for r in rec["ranking"]} | set(rec.get("missing", []))
-    gone = [p["ticker"] for p in rec["picks"] if p["ticker"] in entry_px and p["ticker"] not in exit_px]
+    gone = [T for T in tracked(rec, track.ks) if T in entry_px and T not in exit_px]
     if not gone or not any(T in entry_px and T in exit_px for T in uni):
         return None, f"{d} 결정분의 진입·청산 시가를 받지 못해 채점을 미뤘습니다"
     cal = config.market_calendar()
@@ -550,15 +813,18 @@ def _score_fallback(rec: dict, entry_px: Mapping[str, float], exit_px: Mapping[s
         fb = fallback_exit(fetch_bars(gone, windows, now), rec["entry_date"], rec["exit_date"])
     except SemiAccelError as exc:
         return None, f"{d} 결정분: {names} 대체 청산 가격을 받지 못했습니다({exc})"
-    row = score(rec, entry_px, exit_px, fb)
+    row = score(rec, entry_px, exit_px, fb, track.ks, track.benches)
     if row is None:
         return None, f"{d} 결정분: {names} 대체 청산 가격도 없어 채점을 미뤘습니다"
     return row, None
 
 
-def score_pending(now=None, folder: Path | None = None, path: Path | None = None) -> dict:
+def score_pending(now=None, folder: Path | None = None, path: Path | None = None, track: Track | None = None) -> dict:
     """청산 시가 + SCORE_AFTER가 지난 기록을 채점해 원장에 덧붙인다. 보유 중 기록의 진입 가격도 돌려준다."""
+    track = track or U51
     now = _ts(now)
+    folder = folder or _picks(track)
+    path = path or _ledger(track)
     recs = records(folder)
     done = ledger_rows(path)
     todo, hold = [], []
@@ -575,31 +841,31 @@ def score_pending(now=None, folder: Path | None = None, path: Path | None = None
     if not days:
         return result
     tickers = sorted({T for r in todo + hold for T in [x["ticker"] for x in r["ranking"]] + r.get("missing", [])})
-    bars = _open_bars(days, tickers + [BENCH], now)
+    bars = _open_bars(days, tickers + [b for b in track.benches if b not in tickers], now)
     px = {d: opens(bars, d) for d in days}
     rows = []
     for rec in todo:
         entry_px, exit_px = px[rec["entry_date"]], px[rec["exit_date"]]
-        row = score(rec, entry_px, exit_px)
+        row = score(rec, entry_px, exit_px, None, track.ks, track.benches)
         if row is None:
-            row, why = _score_fallback(rec, entry_px, exit_px, now)
+            row, why = _score_fallback(rec, entry_px, exit_px, now, track)
             if why:
                 result["issues"].append(why)
         if row is not None:
             rows.append({**row, "source": SOURCE})
     if rows:
-        result.update(ledger.append(path or LEDGER, rows, key="decision_date"))
+        result.update(ledger.append(path, rows, key="decision_date"))
     result["entry_px"] = {r["decision_date"]: px[r["entry_date"]] for r in hold}
     return result
 
 
-def _missed(t: dict, recs: Mapping[str, dict], now) -> list[str]:
+def _missed(t: dict, recs: Mapping[str, dict], now, start: str = START) -> list[str]:
     """시행일 뒤 진입 시가가 지나도록 기록이 없던 결정일."""
-    if t["decision"] < START:
+    if t["decision"] < start:
         return []
     cal = config.market_calendar()
     out = []
-    for d in cal.sessions_in_range(START, t["decision"]):
+    for d in cal.sessions_in_range(start, t["decision"]):
         day = d.date().isoformat()
         if day not in recs and cal.session_open(cal.next_session(d)) <= now:
             out.append(day)
@@ -613,7 +879,7 @@ def paper(recs: Mapping[str, dict], done: Mapping[str, dict], now, entry_px: Map
         if d in done:
             r = done[d]
             trades.append({k: r.get(k) for k in ("decision_date", "entry_date", "exit_date", "tickers", "ret", "ew",
-                                                  "excess_pp", "soxx", "picks")}
+                                                  "excess_pp", "soxx", "qqq", "k_ret", "picks")}
                           | {"status": "closed", "exit_type": r.get("exit_type", "open")})
             continue
         rec = recs[d]
@@ -621,15 +887,23 @@ def paper(recs: Mapping[str, dict], done: Mapping[str, dict], now, entry_px: Map
         px = entry_px.get(d, {})
         trades.append({"decision_date": d, "entry_date": rec["entry_date"], "exit_date": rec["exit_date"],
                        "tickers": [p["ticker"] for p in rec["picks"]], "status": status,
-                       "ret": None, "ew": None, "excess_pp": None, "soxx": None, "exit_type": None,
+                       "ret": None, "ew": None, "excess_pp": None, "soxx": None, "qqq": None, "k_ret": None,
+                       "exit_type": None,
                        "picks": [{"ticker": p["ticker"], "entry": px.get(p["ticker"]), "exit": None, "ret": None}
                                  for p in rec["picks"]]})
     return {"trades": trades, **summarize(list(done.values()))}
 
 
-def research() -> dict:
-    """연구 판정·구간 초과(%p)·2026 월별(연구 결과 파일에서 읽는다)."""
-    out = {"verdict": "관찰 후보 — 종이 기록", "report": RESEARCH_REPORT, "headline_pp": {}, "monthly": []}
+def research(track: Track | None = None) -> dict:
+    """연구 판정·구간 차이(%p)·월별(연구 결과 파일에서 읽는다).
+
+    반도체 51: 3세대 연구의 51종목 평균 대비 초과. 나스닥 상위 100: 5세대 연구의 같은 규칙 반도체 51 상위 3 대비 차이
+    (판정 주 구간 7월 이후·11월 이후와 분기, 2026-12-19 사용자 결정 — 1~6월·2025는 화면에 두지 않는다)."""
+    if track is not None and track.key == "n100":
+        return _research_n100()
+    out = {"verdict": "관찰 후보 — 종이 기록", "report": RESEARCH_REPORT, "headline_pp": {}, "monthly": [],
+           "headline_label": "구간별 51종목 평균 대비 차이", "monthly_label": "2026 월별 차이(%p)",
+           "monthly_names": ["가속 상위 3", "평균"]}
     try:
         chase = json.loads((RESEARCH / "results" / "main" / "chase_split.json").read_text(encoding="utf-8"))
         out["headline_pp"] = {k: round(float(v), 2) for k, v in chase["excess_pp_vs_EW"][RESEARCH_KEY].items()}
@@ -642,13 +916,34 @@ def research() -> dict:
     return out
 
 
+def _research_n100() -> dict:
+    out = {"verdict": "사용자 채택 2026-12-19 · 연구 판정은 관찰 후보", "report": WIDE_REPORT, "headline_pp": {},
+           "monthly": [], "headline_label": "같은 규칙 반도체 51 상위 3 대비 차이",
+           "monthly_label": "7월 이후 월별 반도체 51 대비 차이(%p)", "monthly_names": ["나스닥 상위 100", "반도체 51"]}
+    try:
+        s = json.loads((WIDE / "results" / "recent" / "summary.json").read_text(encoding="utf-8"))
+        for w in ("H2", "N2", "Q3", "Q4"):
+            a, b = s["windows"][w]
+            out["headline_pp"][f"{a}~{b}"] = round(float(s["table"][w]["N100"]["delta_vs_U51_pp"]), 2)
+        with open(WIDE / "results" / "recent" / "monthly_delta.csv", encoding="utf-8-sig", newline="") as f:
+            for r in csv.DictReader(f):
+                if r["month"] >= "2026-07":
+                    base, gap = float(r["U51_cum"]), float(r["N100"])
+                    out["monthly"].append({"month": r["month"], "rep_cum": round(base + gap, 2), "ew_cum": base,
+                                           "excess_pp": gap})
+    except (OSError, KeyError, ValueError):
+        pass
+    return out
+
+
 # ── 화면 자료 ─────────────────────────────────────────────────────────────────
 
-def build(now=None) -> dict:
-    """잠금·채점을 하고 /api/semi-accel 계약 JSON을 만든다(캐시 없이).
+def build_track(track: Track | None = None, now=None) -> dict:
+    """트랙 하나의 잠금·채점과 화면 JSON(캐시 없이).
 
     now를 주지 않으면(서버·예약 실행) 잠금 직전에 벽시계를 다시 읽어 '진입 시가 전'을 판단한다. now를 주면(시험)
     그 시각에 이 함수 안에서 흐른 시간만 더한다."""
+    track = track or U51
     live = now is None
     started = _time.monotonic()
     now = _ts(now)
@@ -657,31 +952,34 @@ def build(now=None) -> dict:
         return _clock() if live else now + pd.Timedelta(seconds=_time.monotonic() - started)
 
     t = timing(now)
-    uni = universe()
+    uni: Mapping[str, str | None] | None = None
+    meta: dict | None = None
     issues: list[str] = []
-    recs = records()
+    folder, path = _picks(track), _ledger(track)
+    recs = records(folder)
     record = recs.get(t["decision"])
     computed = None
     lock_now = now
     if record is None:
         try:
+            uni, meta = track_universe(track, t, now)
             sessions, bars = _decision_bars(t, sorted(uni), now)
-            computed = rank_signals(bars, sessions, uni)
-        except SemiAccelError as exc:
-            issues.append(str(exc))
+            computed = annotate(rank_signals(bars, sessions, uni), meta)
+        except Exception as exc:   # 목록·캐시 쓰기·pandas 오류도 이 트랙 issue로(화면과 다른 트랙을 막지 않게)
+            issues.append(str(exc) if isinstance(exc, SemiAccelError) else f"{type(exc).__name__}: {exc}")
         lock_now = current()   # 받기가 개장을 넘겼으면 쓰지 않고 'missed'
         if computed is not None:
-            record, why = try_lock(computed, t, uni, lock_now)
+            record, why = try_lock(computed, t, uni, lock_now, folder, track, meta)
             if why:
                 issues.append(why)
             if record is not None:
                 recs[t["decision"]] = record
     try:
-        scored = score_pending(current())
+        scored = score_pending(current(), folder, path, track)
     except SemiAccelError as exc:
         scored = {"issues": [f"채점용 시가를 받지 못했습니다: {exc}"], "entry_px": {}}
     issues += scored["issues"]
-    done = ledger_rows()
+    done = ledger_rows(path)
 
     signal = None
     src = record or computed
@@ -690,6 +988,8 @@ def build(now=None) -> dict:
             lock = {"state": "locked", "locked_at": record.get("locked_at")}
         elif lock_now < t["entry_open"]:
             lock = {"state": "pending", "locked_at": None}
+            if meta is not None and meta.get("final") is False:
+                lock["wait_until"] = meta["final_at"]   # 결정일 일봉 확정 뒤 잠근다
         else:
             lock = {"state": "missed", "locked_at": None}
         signal = {"decision_date": t["decision"], "entry_date": t["entry"], "exit_date": t["exit"],
@@ -704,14 +1004,59 @@ def build(now=None) -> dict:
     picks = [p["ticker"] for p in signal["picks"]] if signal else []
     trans = transition(holding["tickers"] if holding else None, picks) if signal else {"sell": [], "keep": [], "buy": []}
     book = paper(recs, done, lock_now, scored.get("entry_px"))
-    book["missed"] = _missed(t, recs, lock_now)
-    return {"rule": {"name": RULE_NAME, "code": RULE_CODE, "universe_n": len(uni), "start": START, "review_at": REVIEW_AT},
+    book["missed"] = _missed(t, recs, lock_now, track.start)
+    return {"rule": {"key": track.key, "name": track.name, "code": track.code, "label": track.label,
+                     "universe_n": N_TOP if track.key == "n100" else len(UNIVERSE), "start": track.start,
+                     "review_at": REVIEW_AT, "k": K, "ks": list(track.ks), "official": track.official},
             "generated_at": now.floor("s").isoformat(), "signal": signal, "holding": holding, "transition": trans,
-            "paper": book, "research": research(), "issue": " / ".join(issues) if issues else None}
+            "paper": book, "research": research(track), "issue": " / ".join(issues) if issues else None}
+
+
+TRACK_ORDER = ("n100", "u51")   # 공식 트랙이 맨 위 칸, 다음은 compare 칸(시험은 한 트랙만 돌리게 바꿔 끼운다)
+
+
+def build(now=None) -> dict:
+    """/api/semi-accel 계약 JSON: 공식 나스닥 상위 100 트랙이 맨 위 칸, 반도체 51 비교 트랙은 compare 칸(캐시 없이).
+    공식 트랙을 먼저 잠근다(개장 직전에 받기가 길어져도 공식 기록이 먼저)."""
+    main_key, *rest = TRACK_ORDER
+    out, err = _guarded(TRACKS[main_key], now)
+    issues = [out["issue"]] if out and out["issue"] else []
+    compare = None
+    for key in rest[:1]:
+        comp, cerr = _guarded(TRACKS[key], now)
+        label = TRACKS[key].label
+        if comp is None:
+            issues.append(f"{label} 비교: {cerr}")
+            continue
+        if comp["issue"]:
+            issues.append(f"{label} 비교: {comp['issue']}")
+        compare = {k: comp[k] for k in ("rule", "signal", "holding", "transition", "paper", "research")}
+    if out is None:   # 비교 트랙은 위에서 이미 잠갔다. 공식 화면 자료가 없으니 오류로 올린다
+        raise SemiAccelError(" / ".join([err] + issues))
+    if compare is not None:
+        out["compare"] = compare
+    out["issue"] = " / ".join(issues) if issues else None
+    return out
+
+
+def _guarded(track: Track, now) -> tuple[dict | None, str | None]:
+    """build_track을 부르되 기록·원장 읽기·쓰기 같은 예상 밖 오류는 (None, 문구)로 바꾼다(한 트랙 오류가 다른 트랙
+    잠금을 막지 않게, 2026-12-19 검토)."""
+    try:
+        return build_track(track, now), None
+    except Exception as exc:
+        return None, f"{track.label}: {type(exc).__name__}: {exc}"
 
 
 def _cache_key(t: dict, now) -> str:
     return f"{t['decision']}|{now >= t['entry_open']}|{now >= t['entry_open'] + SCORE_AFTER}"
+
+
+def _cache_fresh(cached: dict, t: dict) -> bool:
+    """캐시의 트랙별 잠금 상태가 지금 기록 파일과 같은지(다른 프로세스가 잠갔으면 다시 만든다)."""
+    sigs = [cached.get("signal")] + ([(cached.get("compare") or {}).get("signal")] if len(TRACK_ORDER) > 1 else [])
+    return all(sig and (sig["lock"]["state"] == "locked") == (_picks(TRACKS[key]) / f"{t['decision']}.json").exists()
+               for key, sig in zip(TRACK_ORDER, sigs))
 
 
 def payload(force: bool = False, now=None) -> dict:
@@ -726,8 +1071,7 @@ def payload(force: bool = False, now=None) -> dict:
         if not force:
             cached = read_cache(PAYLOAD)
             if (cached and cached.get("_key") == key and _time.time() - cached.get("_epoch", 0) < CACHE_SEC
-                    and cached.get("signal")
-                    and (cached["signal"]["lock"]["state"] == "locked") == (PICKS / f"{t['decision']}.json").exists()):
+                    and _cache_fresh(cached, t)):
                 return {k: v for k, v in cached.items() if not k.startswith("_")}
         out = build(now)   # None이면 build가 벽시계를 쓴다
         if out["issue"] is None:
@@ -750,7 +1094,7 @@ def _pct(x, signed=True) -> str:
     return "—" if x is None else (f"{x:+.2%}" if signed else f"{x:.2%}")
 
 
-def print_report(p: dict) -> None:
+def _print_track(p: dict, top: int = 10) -> None:
     rule = p["rule"]
     print(f"{rule['name']} ({rule['code']}) | 유니버스 {rule['universe_n']}종목 | 시행 {rule['start']}")
     s = p["signal"]
@@ -758,10 +1102,11 @@ def print_report(p: dict) -> None:
         print(f"결정 {s['decision_date']} → 매수 {s['entry_date']} 시가({s['entry_open_kst']}), "
               f"매도 {s['exit_date']} 시가({s['exit_open_kst']}) | 기록 {_STATE[s['lock']['state']]}"
               + (f" {s['lock']['locked_at']}" if s["lock"]["locked_at"] else ""))
-        for r in s["ranking"][:10]:
+        for r in s["ranking"][:top]:
             mark = "*" if r["rank"] <= K else " "
+            dv = f" DV20 ${r['dv20_musd']:,.0f}M" if r.get("dv20_musd") is not None else ""
             print(f"{mark}{r['rank']:>2} {r['ticker']:<5} {r['sub'] or '':<12} S2 {r['s2']:+.4f} "
-                  f"(최근 {r['s_recent']:+.4f}, 앞 {r['s_prior']:+.4f}) 2일 상대 {_pct(r['rel2d'])}, 2일 {_pct(r['ret2d'])}")
+                  f"(최근 {r['s_recent']:+.4f}, 앞 {r['s_prior']:+.4f}) 2일 상대 {_pct(r['rel2d'])}, 2일 {_pct(r['ret2d'])}{dv}")
         print(f"신호 {len(s['ranking'])}종목, 결측 {len(s['missing'])}: {', '.join(s['missing']) or '없음'}")
     else:
         print("신호 없음")
@@ -772,11 +1117,20 @@ def print_report(p: dict) -> None:
     sm = p["paper"]["summary"]
     print(f"종이 기록: 마감 {sm['n_closed']}회, 누적 {_pct(sm['cum_ret'])} 대 EW {_pct(sm['cum_ew'])} "
           f"({sm['cum_excess_pp']:+.2f}%p), EW 이긴 회차 {sm['wins']}, 판정 {sm['verdict']}({sm['review_at']}회 뒤 점검)")
+    if sm.get("k_cum"):
+        print("같은 순위 상위 K 누적: " + ", ".join(f"상위 {k} {_pct(v)}" for k, v in sm["k_cum"].items()))
     for tr_ in p["paper"]["trades"][:5]:
         print(f"  {tr_['decision_date']} {tr_['status']:<7} {', '.join(tr_['tickers'])} 전략 {_pct(tr_['ret'])} EW {_pct(tr_['ew'])}"
               + (" (대체 청산 가격)" if tr_.get("exit_type") == "fallback" else ""))
     if p["paper"].get("missed"):
         print(f"놓친 결정일: {', '.join(p['paper']['missed'])}")
+
+
+def print_report(p: dict) -> None:
+    _print_track(p)
+    if p.get("compare"):
+        print("\n[비교] ", end="")
+        _print_track(p["compare"], top=5)
     if p["issue"]:
         print(f"문제: {p['issue']}")
 
@@ -789,7 +1143,7 @@ def main(argv: list[str]) -> int:
     try:
         p = payload(force=args.refresh)
     except SemiAccelError as exc:
-        print(f"반도체 가속 관찰 자료 미확인 ({exc})")
+        print(f"가속 관찰 자료 미확인 ({exc})")
         return 1
     if args.json:
         from .common import clean

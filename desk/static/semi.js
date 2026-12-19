@@ -1,15 +1,18 @@
 "use strict";
-/* 반도체 가속(종이 기록) — renders /api/semi-accel.
-   연구 data/derived/analysis/semi_rs_20261218/accel2(관찰 후보)의 '2일 상대강도 가속 상위 3'을 매일 보는 관찰 탭이다.
+/* 나스닥 가속(종이 기록) — renders /api/semi-accel.
+   공식: 나스닥 상위 100 '2일 상대강도 가속 상위 3'(2026-12-19 사용자 채택, 연구 semi_rs_20261218/wide).
+   비교: 반도체 51 같은 규칙(2026-12-18 시작, d.compare). 같은 잠긴 순위로 상위 1·3·5도 함께 채점한다.
    1) 다음 시가에 살 3종목 + 개장 전 기록 잠금 상태   2) 시가 교체(팔기·계속 보유·새로 사기)
-   3) 종이 기록 성적(51종목 평균 대비, 40건 뒤 판정)   4) 가속 순위 전체   5) 연구 근거   6) 계산 방법·주의
+   3) 종이 기록 성적(유니버스 평균 대비, 40건 뒤 판정) + 비교 기록(상위 1·3·5, 반도체 51)
+   4) 가속 순위 전체   5) 연구 근거   6) 계산 방법·주의
    수량·비중은 다루지 않는다(같은 금액 1/3씩만). 7종목 주문 규칙과 따로다.
    Reuses h()/svg()/$/mount/md/pct/cls/table/lineChart/swatch/toast/api from app.js. */
 
 const SA = { data: null, request: 0, open: { more: false, notes: false } };
 const SA_LOCK = {
   locked: ["is-ok", (lock) => `개장 전 기록 잠금 ✓ ${saHM(lock.locked_at)}`],
-  pending: ["is-warn", () => "기록 대기(개장 전 자동)"],
+  // 나스닥 상위 100은 결정일 일봉(장후 거래 포함)이 확정된 뒤 잠근다(wait_until, desk/semi_accel.py MEMBERS_AFTER)
+  pending: ["is-warn", (lock) => (lock.wait_until ? `기록 대기 · ${saHM(lock.wait_until)} 뒤 자동 잠금` : "기록 대기(개장 전 자동)")],
   missed: ["is-alert", () => "개장 전에 기록 못 함 — 성적에서 제외"],
 };
 const SA_STATUS = { closed: ["채점 끝", "is-subtle"], holding: ["보유 중", "is-accent"], waiting: ["매수 전", ""] };
@@ -80,23 +83,29 @@ async function saLoad(refresh = false) {
   } catch (error) {
     if (seq !== SA.request) return;
     const box = h("div", { class: "sa-error", role: "alert" },
-      h("span", {}, "반도체 가속 자료 불러오기 실패: " + error.message),
+      h("span", {}, "가속 자료 불러오기 실패: " + error.message),
       h("button", { class: "btn", type: "button", onclick: () => saLoad() }, "다시 시도"));
     if (SA.data) { saRender(); root.prepend(box); }
     else mount(root, box);
   }
 }
 
+/* 유니버스 이름(공식 트랙 rule에서, 종목 수 포함). 예전 응답(반도체 51 하나)도 그대로 그린다. */
+const saUni = (d) => d?.rule?.label || `반도체 ${d?.rule?.universe_n ?? 51}`;
+const saDV = (v) => (v == null ? null : `$${Math.round(v).toLocaleString("en-US")}M`);
+/* 종목 설명: 반도체 51 소분류가 있으면 그것, 없으면 20일 거래대금 중앙값. */
+const saDesc = (p) => p.sub ? `반도체 · ${p.sub}` : (saDV(p.dv20_musd) ? `거래대금 ${saDV(p.dv20_musd)}/일` : "—");
+
 /* ------------------------------------------------------------ 1. 오늘 3종목 */
-function saPick(p) {
+function saPick(p, uni) {
   return h("li", { class: "sa-pick" },
     h("span", { class: "sa-rank", title: `가속 ${p.rank}위` }, String(p.rank)),
     h("div", { class: "sa-pick-name" },
       h("b", { class: "mono" }, p.ticker),
-      h("small", {}, p.sub || "—")),
+      h("small", {}, saDesc(p))),
     h("dl", { class: "sa-pick-stats" },
       h("div", { title: "최근 2일 기울기 − 앞 2일 기울기" }, h("dt", {}, "가속"), h("dd", { class: "mono" }, saNum(p.s2))),
-      h("div", { title: "51종목 평균 대비 최근 2일 수익" }, h("dt", {}, "2일 상대수익"),
+      h("div", { title: `${uni} 평균 대비 최근 2일 수익` }, h("dt", {}, "2일 상대수익"),
         h("dd", { class: `mono ${cls(p.rel2d)}` }, pct(p.rel2d)))));
 }
 
@@ -125,7 +134,7 @@ function saHero(d) {
       h("div", { class: "sa-when" },
         h("span", {}, "파는 때"), h("b", {}, saWhen(sig.exit_open_kst)), h("small", {}, "이틀째 시가"))),
     sig.picks.length
-      ? h("ol", { class: "sa-picks", "aria-label": "가속 상위 종목" }, sig.picks.map(saPick))
+      ? h("ol", { class: "sa-picks", "aria-label": "가속 상위 종목" }, sig.picks.map((p) => saPick(p, saUni(d))))
       : h("p", { class: "sa-empty" }, "신호가 나온 종목이 없어요."),
     h("p", { class: "sa-hero-note" },
       "세 종목을 같은 금액(1/3씩)으로 산 것으로 기록해요. 참고·관찰용이라 매수 수량이나 비중은 정하지 않아요."));
@@ -176,7 +185,7 @@ function saPaper(d) {
   const n = s.n_closed || 0;
   const has = n > 0;
   const [vClass, vText] = SA_VERDICT[s.verdict] || SA_VERDICT.building;
-  const universe = d.rule?.universe_n ?? 51;
+  const universe = saUni(d);
   const done = Math.min(100, Math.round((n / need) * 100));
 
   const rows = trades.map((t) => {
@@ -207,7 +216,7 @@ function saPaper(d) {
       h("span", { class: "sub" }, `${universe}종목을 같은 시가에 고르게 산 평균과 비교 · 비용 0%`)),
     h("div", { class: "ui-kpis sa-kpis" },
       saKpi("누적 수익", has ? pct(s.cum_ret) : "—", has ? cls(s.cum_ret) : "", `채점 ${n}건 · 같은 금액 1/3씩`),
-      saKpi(`${universe}종목 평균`, has ? pct(s.cum_ew) : "—", has ? cls(s.cum_ew) : "", "같은 시가에 고르게 샀을 때"),
+      saKpi(`${universe} 평균`, has ? pct(s.cum_ew) : "—", has ? cls(s.cum_ew) : "", "같은 시가에 고르게 샀을 때"),
       saKpi("평균과 차이", has ? saPP(s.cum_excess_pp) : "—", has ? cls(s.cum_excess_pp) : "", "누적 수익 − 평균"),
       saKpi("평균을 이긴 날", has ? `${s.wins ?? 0}/${n}` : "—", "",
         has ? `${Math.round(((s.wins ?? 0) / n) * 100)}%` : "채점된 기록이 아직 없어요")),
@@ -252,11 +261,11 @@ function saDrawCurve() {
     .sort((a, b) => (a.entry_date || "").localeCompare(b.entry_date || ""));
   const start = closed[0]?.entry_date;
   const pts = start && start < curve[0].date ? [{ date: start, strategy: 0, ew: 0 }, ...curve] : curve;
-  const universe = d.rule?.universe_n ?? 51;
+  const universe = saUni(d);
   lineChart(host, {
     dates: pts.map((p) => p.date),
     series: [
-      { label: `${universe}종목 평균`, values: pts.map((p) => p.ew), color: "var(--muted)", width: 1.8, dash: "5 4" },
+      { label: `${universe} 평균`, values: pts.map((p) => p.ew), color: "var(--muted)", width: 1.8, dash: "5 4" },
       { label: "가속 상위 3", values: pts.map((p) => p.strategy), color: "var(--s-strategy)", width: 2.4 },
     ],
     fmtY: (v) => pct(v, Math.abs(v) < 0.1 && v !== 0 ? 1 : 0),
@@ -264,8 +273,43 @@ function saDrawCurve() {
     baseline: 0,
     endLabels: true,
     height: 230,
-    aria: `종이 기록 누적 수익: 가속 상위 3 ${pct(pts.at(-1).strategy)}, ${universe}종목 평균 ${pct(pts.at(-1).ew)}`,
+    aria: `종이 기록 누적 수익: 가속 상위 3 ${pct(pts.at(-1).strategy)}, ${universe} 평균 ${pct(pts.at(-1).ew)}`,
   });
+}
+
+/* ---------------------------------------------------------- 3b. 비교 기록
+   같은 잠긴 순위로 채점한 상위 1·3·5(몇 종목을 살지 정하려는 비교)와, 같은 규칙의 반도체 51(이전 방법). */
+function saCompare(d) {
+  const s = d.paper?.summary || {};
+  const n = s.n_closed || 0;
+  const kc = s.k_cum || {};
+  const kw = s.k_wins || {};
+  const ks = (d.rule?.ks || []).map(String);
+  const cmp = d.compare;
+  const cs = cmp?.paper?.summary || {};
+  const cn = cs.n_closed || 0;
+  const rows = ks.map((k) => h("tr", { class: k === String(d.rule?.k ?? 3) ? "sa-top" : null },
+    h("td", {}, h("b", {}, `상위 ${k}`), k === String(d.rule?.k ?? 3) ? h("small", { class: "sa-sub" }, " 공식") : null),
+    h("td", { class: "r mono" }, String(n)),
+    h("td", { class: `r mono ${n ? cls(kc[k]) : ""}` }, n && kc[k] != null ? pct(kc[k]) : "—"),
+    h("td", { class: "r mono" }, n && kw[k] != null ? `${kw[k]}/${n}` : "—")));
+  if (cmp) {
+    const sig = cmp.signal;
+    rows.push(h("tr", { class: "sa-cmp-row" },
+      h("td", {}, h("b", {}, `${cmp.rule?.label || "반도체 51"} 상위 3`), h("small", { class: "sa-sub" }, " 이전 방법"),
+        sig?.picks?.length ? h("small", { class: "sa-sub mono" }, ` · ${md(sig.decision_date)} → ${sig.picks.map((p) => p.ticker).join(", ")}`) : null),
+      h("td", { class: "r mono" }, String(cn)),
+      h("td", { class: `r mono ${cn ? cls(cs.cum_ret) : ""}` }, cn ? pct(cs.cum_ret) : "—"),
+      h("td", { class: "r mono" }, cn ? `${cs.wins ?? 0}/${cn}` : "—")));
+  }
+  if (!rows.length) return null;
+  return h("section", { class: "card sa-compare", id: "sa-compare" },
+    h("header", {},
+      h("h2", {}, "비교 기록"),
+      h("span", { class: "sub" }, "같은 시가·같은 금액 나눔 · 비용 0% · 몇 종목을 살지와 이전 방법을 앞으로의 기록으로 견줘요")),
+    table([["기록"], ["채점", 1], ["누적 수익", 1], ["평균을 이긴 날", 1]], rows),
+    h("p", { class: "sa-swap-foot muted" },
+      `상위 1·5는 공식 기록과 같은 개장 전 잠금 순위에서 계산해요. 반도체 51 줄의 ‘평균’은 반도체 51종목 평균이에요.`));
 }
 
 /* ------------------------------------------------------------- 4. 가속 순위 */
@@ -273,14 +317,14 @@ function saRankRows(rows, picks) {
   return rows.map((r) => h("tr", { class: picks.has(r.ticker) ? "sa-top" : null },
     h("td", { class: "num" }, String(r.rank)),
     h("td", {}, h("b", { class: "mono" }, r.ticker)),
-    h("td", { class: "sa-subcell" }, r.sub || "—"),
+    h("td", { class: "sa-subcell" }, r.sub ? `반도체 · ${r.sub}` : (saDV(r.dv20_musd) || "—")),
     h("td", { class: "r mono" }, h("b", {}, saNum(r.s2))),
     h("td", { class: `r mono ${cls(r.s_recent)}` }, saNum(r.s_recent)),
     h("td", { class: `r mono ${cls(r.s_prior)}` }, saNum(r.s_prior)),
     h("td", { class: `r mono ${cls(r.rel2d)}` }, pct(r.rel2d)),
     h("td", { class: `r mono ${cls(r.ret2d)}` }, pct(r.ret2d))));
 }
-const SA_RANK_HEAD = [["순위"], ["종목"], ["분류"], ["가속(S2)", 1], ["최근 2일 기울기", 1], ["앞 2일 기울기", 1], ["2일 상대수익", 1], ["2일 수익", 1]];
+const SA_RANK_HEAD = [["순위"], ["종목"], ["분류·20일 거래대금"], ["가속(S2)", 1], ["최근 2일 기울기", 1], ["앞 2일 기울기", 1], ["2일 상대수익", 1], ["2일 수익", 1]];
 
 function saRanking(d) {
   const sig = d.signal;
@@ -328,8 +372,9 @@ function saDrawMonthly() {
   const bw = Math.min(46, slot * 0.62);
   const root = svg("svg", {
     viewBox: `0 0 ${W} ${H}`, height: H, role: "img",
-    "aria-label": "2026 월별 51종목 평균 대비 차이: " + rows.map((r) => `${+r.month.slice(5)}월 ${saPP(r.excess_pp)}`).join(", "),
+    "aria-label": `${SA.data?.research?.monthly_label || "월별 차이"}: ` + rows.map((r) => `${+r.month.slice(5)}월 ${saPP(r.excess_pp)}`).join(", "),
   }, host);
+  const [nameA, nameB] = SA.data?.research?.monthly_names || ["가속 상위 3", "평균"];
   const text = (attrs, value) => { const t = svg("text", attrs, root); t.textContent = value; return t; };
   rows.forEach((r, i) => {
     const v = r.excess_pp ?? 0;
@@ -340,7 +385,7 @@ function saDrawMonthly() {
       width: bw.toFixed(1), height: Math.max(1, Math.abs(y1 - y0)).toFixed(1), rx: 3,
     }, root);
     const tip = svg("title", {}, bar);
-    tip.textContent = `${r.month} · 가속 상위 3 ${saPctPts(r.rep_cum)} · 평균 ${saPctPts(r.ew_cum)} · 차이 ${saPP(r.excess_pp)}`;
+    tip.textContent = `${r.month} · ${nameA} ${saPctPts(r.rep_cum)} · ${nameB} ${saPctPts(r.ew_cum)} · 차이 ${saPP(r.excess_pp)}`;
     const cx = x + bw / 2;
     text({ class: `sa-bar-val ${v >= 0 ? "pos" : "neg"}`, x: cx, y: v >= 0 ? y1 - 5 : y1 + 13, "text-anchor": "middle" },
       `${saSign(v)}${Math.abs(v).toFixed(slot < 44 ? 0 : 1)}`);
@@ -357,15 +402,15 @@ function saResearch(d) {
       h("div", { class: "title-group" },
         h("h2", {}, "연구 근거"),
         r.verdict && h("span", { class: "status-pill is-accent" }, r.verdict)),
-      h("span", { class: "sub" }, "백테스트 · 비용 0% · 같은 시가의 51종목 평균 대비")),
+      h("span", { class: "sub" }, `백테스트 · 비용 0% · ${r.headline_label || "같은 시가의 51종목 평균 대비"}`)),
     h("div", { class: "sa-research-grid" },
       h("div", {},
-        h("div", { class: "eyebrow" }, "구간별 평균 대비 차이"),
+        h("div", { class: "eyebrow" }, r.headline_label || "구간별 평균 대비 차이"),
         h("dl", { class: "sa-headline" }, head.map(([k, v]) => h("div", {},
           h("dt", {}, saRange(k), k.startsWith("2025") ? h("small", {}, " 보조 확인") : null),
           h("dd", { class: `mono ${cls(v)}` }, saPP(v)))))),
       h("div", { class: "sa-monthly-box" },
-        h("div", { class: "eyebrow" }, "2026 월별 차이(%p)"),
+        h("div", { class: "eyebrow" }, r.monthly_label || "2026 월별 차이(%p)"),
         h("div", { class: "sa-monthly", id: "sa-monthly" }))),
     r.report && h("p", { class: "sa-report" }, "보고서 ", h("span", { class: "mono" }, r.report)));
 }
@@ -373,20 +418,27 @@ function saResearch(d) {
 /* ------------------------------------------------------------ 6. 계산 방법 */
 function saNotes(d) {
   const need = d.paper?.summary?.review_at ?? d.rule?.review_at ?? 40;
-  const universe = d.rule?.universe_n ?? 51;
+  const n100 = d.rule?.key === "n100";
+  const universe = saUni(d);
   return h("details", {
     class: "notes-panel", open: SA.open.notes,
     ontoggle: (e) => { SA.open.notes = e.currentTarget.open; },
   },
     h("summary", {}, "계산 방법 · 주의 자세히 보기"),
     h("ul", {},
-      h("li", {}, `계산: 60분봉마다 종목 수익에서 반도체 ${universe}종목 평균 수익을 뺀 상대강도선을 그리고, 그 기울기를 재요. 최근 2일 기울기 − 앞 2일 기울기 = 가속이에요. 가속이 가장 큰 3종목을 골라요(같으면 최근 2일 상대수익이 큰 순).`),
+      n100 && h("li", {}, "후보: 판단일마다 나스닥 상장 보통주(ETF·워런트·우선주 등 제외) 중 최근 5거래일 모두 거래가 있고 그날 종가가 $5 이상인 종목을 20거래일 거래대금 중앙값 순으로 100개 골라요. 그래서 반도체가 아닌 종목도 들어와요."),
+      h("li", {}, `계산: 60분봉마다 종목 수익에서 ${universe} 평균 수익을 뺀 상대강도선을 그리고, 그 기울기를 재요. 최근 2일 기울기 − 앞 2일 기울기 = 가속이에요. 가속이 가장 큰 3종목을 골라요(같으면 최근 2일 상대수익이 큰 순). 평균은 모든 종목에 같은 값이라 순위는 종목 자신의 가속으로 정해져요.`),
       h("li", {}, "매매 시점: t일 종가로 판단 → t+1일 정규장 시가에 사고 → t+2일 시가에 팔아요. 세 종목을 같은 금액(1/3씩)으로 계산하고 비용은 0%로 채점해요."),
       h("li", {}, `채점: 같은 시가에 ${universe}종목을 고르게 산 평균과 비교해요. ${need}건이 쌓였을 때 누적 차이가 0보다 크면 유지, 0 이하면 재검토해요.`),
+      n100 && h("li", {}, "비교 기록: 같은 개장 전 순위로 상위 1·5종목도 채점하고, 이전 방법(반도체 51 상위 3)도 따로 잠가 이어 기록해요. 몇 종목을 살지는 이 기록이 쌓인 뒤 다시 정해요."),
       h("li", {}, "매도일 시가가 없는 종목(거래 정지·상장 폐지 등)은 매도일 장 마감 뒤 10시 이후 첫 거래 가격, 그것도 없으면 전날 마지막 종가로 팔아 채점하고 ‘대체 매도가’로 표시해요."),
       h("li", {}, "자동 기록: Windows 예약 실행(07:00·12:00·18:00·22:00·23:30, 하루 다섯 번)이 그날 3종목을 기록하는데, 미국장 개장 전에 적힌 기록만 잠가서 성적에 넣어요. 개장 뒤에야 적혔으면 ‘개장 전에 기록 못 함’으로 표시하고 빼요."),
-      h("li", {}, "주의: 시가 대신 10:00에 사면 5~6월 성과가 −14.2%p로 뒤집혔고, 프리장에 미리 사면 시가보다 나빴어요(2026 −16.2%p). 그래서 정규장 시가 매수로만 기록해요."),
-      h("li", {}, "연구 판정은 ‘관찰 후보 — 종이 기록’이에요. 사후에 찾은 규칙이고, 성과가 5월에 몰렸으며 1일·3일 창은 해마다 부호가 바뀌었어요."),
+      n100
+        ? h("li", {}, "주의: 11월 이후 반도체 51보다 많이 벌었지만(+29.9%p) 가장 좋은 사흘을 빼면 +1.7%p만 남았고, 7~9월에는 반도체 51에 졌어요(−31.9%p). 반도체가 빠지는 날 앞서는 성격이라 반도체가 다시 오르면 뒤질 수 있어요.")
+        : h("li", {}, "주의: 시가 대신 10:00에 사면 5~6월 성과가 −14.2%p로 뒤집혔고, 프리장에 미리 사면 시가보다 나빴어요(2026 −16.2%p). 그래서 정규장 시가 매수로만 기록해요."),
+      h("li", {}, n100
+        ? "연구 판정은 ‘확대 이득 없음 — 관찰 후보’였고, 2026-12-19 사용자 결정으로 공식 방법이 되었어요. 앞으로의 종이 기록으로 확인해요."
+        : "연구 판정은 ‘관찰 후보 — 종이 기록’이에요. 사후에 찾은 규칙이고, 성과가 5월에 몰렸으며 1일·3일 창은 해마다 부호가 바뀌었어요."),
       h("li", {}, "7종목 주문 규칙은 바꾸지 않아요. 참고 도구이며 매수 수량이나 비중은 정하지 않아요.")));
 }
 
@@ -407,8 +459,8 @@ function saRender() {
     h("section", { class: "page-heading" },
       h("div", { class: "page-heading-art" },
         h("div", {},
-          h("h1", {}, "반도체 가속"),
-          h("p", {}, `${rule.name || "반도체 2일 가속 상위 3"} · 최근 이틀 다른 반도체보다 강해진 종목 · ${rule.start ? `${md(rule.start)}부터 ` : ""}종이 기록`))),
+          h("h1", {}, rule.key === "n100" ? "나스닥 가속" : "반도체 가속"),
+          h("p", {}, `${rule.name || "반도체 2일 가속 상위 3"} · 최근 이틀 ${saUni(d)} 안에서 강해진 종목 · ${rule.start ? `${md(rule.start)}부터 ` : ""}종이 기록`))),
       h("div", { class: "page-meta" },
         h("div", { class: "chips", "aria-label": "자료 기준" },
           chip("판단 종가", sig ? md(sig.decision_date) : "—"),
@@ -422,6 +474,7 @@ function saRender() {
 
     h("div", { class: "sa-top-row" }, saHero(d), saTransition(d)),
     saPaper(d),
+    saCompare(d),
     saRanking(d),
     saResearch(d),
     saNotes(d));

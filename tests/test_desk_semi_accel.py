@@ -1,4 +1,5 @@
-"""반도체 2일 가속 상위 3 관찰 탭(desk/semi_accel.py, 2026-12-18). 네트워크 없이 받기 함수를 바꿔 끼운다."""
+"""2일 가속 상위 3 관찰 탭(desk/semi_accel.py): 반도체 51 비교 트랙(2026-12-18)과 나스닥 상위 100 공식 트랙(2026-12-19).
+네트워크 없이 받기 함수를 바꿔 끼운다. 반도체 51 트랙 시험은 build_track(U51)·TRACK_ORDER=("u51",)로 그 트랙만 돌린다."""
 
 import hashlib
 import json
@@ -55,7 +56,11 @@ class TempPaths(unittest.TestCase):
     def setUp(self):
         self.dir = Path(tempfile.mkdtemp())
         for name, value in (("PICKS", self.dir / "picks"), ("LEDGER", self.dir / "paper_ledger.jsonl"),
-                            ("PAYLOAD", self.dir / "cache" / "payload.json")):
+                            ("PAYLOAD", self.dir / "cache" / "payload.json"),
+                            ("N100_PICKS", self.dir / "n100" / "picks"),
+                            ("N100_LEDGER", self.dir / "n100" / "paper_ledger.jsonl"),
+                            ("MEMBERS_CACHE", self.dir / "cache" / "n100_members"),
+                            ("LIST_CACHE", self.dir / "cache" / "nasdaqlisted")):
             patcher = mock.patch.object(sa, name, value)
             patcher.start()
             self.addCleanup(patcher.stop)
@@ -176,7 +181,7 @@ class TimingAndLockTest(TempPaths):
 
     def run_build(self, now, bars):
         with mock.patch.object(sa, "fetch_bars", fake_fetch(bars)):
-            return sa.build(kst(now))
+            return sa.build_track(sa.U51, kst(now))
 
     def test_lock_before_open_then_missed_after_open(self):
         uni = sa.universe()
@@ -225,7 +230,7 @@ class TimingAndLockTest(TempPaths):
         def boom(symbols, windows, now=None):
             raise sa.SemiAccelError("Alpaca 5분봉 응답 오류 500(재시도 초과)")
         with mock.patch.object(sa, "fetch_bars", boom):
-            out = sa.build(kst("2026-12-18 19:45"))
+            out = sa.build_track(sa.U51, kst("2026-12-18 19:45"))
         self.assertIsNone(out["signal"])
         self.assertIn("500", out["issue"])
         self.assertEqual(out["transition"], {"sell": [], "keep": [], "buy": []})
@@ -274,7 +279,7 @@ class TimingAndLockTest(TempPaths):
         def call():
             out[threading.current_thread().name] = sa.payload(force=True)
         with mock.patch.object(sa, "_clock", lambda: clock["now"]), mock.patch.object(sa, "_LOCK", Gate()), \
-                mock.patch.object(sa, "fetch_bars", fetch):
+                mock.patch.object(sa, "fetch_bars", fetch), mock.patch.object(sa, "TRACK_ORDER", ("u51",)):
             a = threading.Thread(target=call, name="A")
             a.start()
             self.assertTrue(a_in_fetch.wait(5))
@@ -295,17 +300,18 @@ class TimingAndLockTest(TempPaths):
     def test_live_build_locks_with_wall_clock_before_open(self):
         bars = synth(sa.sessions_ending("2026-12-17"), sa.universe(), accel="NVDA")
         with mock.patch.object(sa, "_clock", lambda: kst("2026-12-18 23:29:30")), \
-                mock.patch.object(sa, "fetch_bars", fake_fetch(bars)):
+                mock.patch.object(sa, "fetch_bars", fake_fetch(bars)), mock.patch.object(sa, "TRACK_ORDER", ("u51",)):
             out = sa.payload(force=True)
         self.assertEqual(out["signal"]["lock"], {"state": "locked", "locked_at": "2026-12-18T23:29:30+09:00"})
         self.assertTrue((sa.PICKS / "2026-12-17.json").exists())
 
     def test_payload_cache_reused_within_phase(self):
         bars = synth(sa.sessions_ending("2026-12-17"), sa.universe(), accel="NVDA")
-        with mock.patch.object(sa, "fetch_bars", fake_fetch(bars)):
+        only51 = mock.patch.object(sa, "TRACK_ORDER", ("u51",))
+        with mock.patch.object(sa, "fetch_bars", fake_fetch(bars)), only51:
             first = sa.payload(now=kst("2026-12-18 19:45"))
         calls = []
-        with mock.patch.object(sa, "fetch_bars", lambda *a, **k: calls.append(1) or {}):
+        with mock.patch.object(sa, "fetch_bars", lambda *a, **k: calls.append(1) or {}), only51:
             again = sa.payload(now=kst("2026-12-18 19:50"))
         self.assertEqual(calls, [])
         self.assertEqual(again["signal"], first["signal"])
@@ -415,7 +421,7 @@ class PaperLedgerTest(TempPaths):
         self.write_record("2026-12-17", "2026-12-18", "2026-12-21", ["AAOI", "ALAB", "CRDO"], sorted(sa.universe()))
         bars = synth(sa.sessions_ending("2026-12-18"), sa.universe(), accel="ALAB")
         with mock.patch.object(sa, "fetch_bars", fake_fetch(bars)):
-            out = sa.build(kst("2026-12-19 07:00"))   # 결정 12/18 → 진입 12/21(= 12/17 기록의 청산일)
+            out = sa.build_track(sa.U51, kst("2026-12-19 07:00"))   # 결정 12/18 → 진입 12/21(= 12/17 기록의 청산일)
         self.assertEqual(out["holding"]["tickers"], ["AAOI", "ALAB", "CRDO"])
         self.assertEqual(out["signal"]["picks"][0]["ticker"], "ALAB")
         self.assertIn("ALAB", out["transition"]["keep"])
@@ -466,8 +472,12 @@ class FetchTest(unittest.TestCase):
         self.assertEqual(seen[0]["end"], "2026-12-18T14:34:00Z")
         out, seen = self.run_fetch([], [(start, start + pd.Timedelta(minutes=30))], kst("2026-12-18 23:40"))
         self.assertEqual((out, seen), ({}, []))   # 아직 볼 수 있는 구간이 없다
-        with self.assertRaises(sa.SemiAccelError):
+        with self.assertRaisesRegex(sa.SemiAccelError, "5분봉 요청을 거절"):
             self.run_fetch([self.Resp(403)], [(start, start + pd.Timedelta(minutes=30))], now)
+        with mock.patch.object(sa, "_headers", return_value={}), mock.patch.object(sa._time, "sleep"), \
+                mock.patch("requests.Session.get", lambda *a, **k: self.Resp(403)), \
+                self.assertRaisesRegex(sa.SemiAccelError, "일봉 요청을 거절"):   # 일봉 받기도 같은 함수
+            sa.fetch_daily(["AAA"], "2026-12-01", "2026-12-17", kst("2026-12-19 07:00"))
 
     def test_non_json_body_is_retried_then_a_semi_error(self):
         start = pd.Timestamp("2026-12-17 09:30", tz=NY)
@@ -486,7 +496,7 @@ class FetchTest(unittest.TestCase):
                 mock.patch.object(sa, "LEDGER", Path(folder) / "paper_ledger.jsonl"), \
                 mock.patch.object(sa, "_headers", return_value={}), mock.patch.object(sa._time, "sleep"), \
                 mock.patch("requests.Session.get", lambda *a, **k: self.Resp(200, "html")):
-            out = sa.build(kst("2026-12-18 19:45"))
+            out = sa.build_track(sa.U51, kst("2026-12-18 19:45"))
         self.assertIsNone(out["signal"])
         self.assertIn("JSON", out["issue"])
         self.assertIn("headline_pp", out["research"])
@@ -516,6 +526,280 @@ class UniverseAndResearchTest(unittest.TestCase):
         self.assertEqual(r["headline_pp"]["2025-03-10~2025-12-31"], 83.21)
         self.assertEqual(r["monthly"][0], {"month": "2026-05", "rep_cum": 40.22, "ew_cum": 14.32, "excess_pp": 25.89})
         self.assertTrue(all(m["month"].startswith("2026") for m in r["monthly"]))
+
+
+def daily_rows(spec, sessions):
+    """{티커: (종가, [세션별 거래량·VWAP 쌍 또는 None])} → fetch_daily 꼴 DataFrame."""
+    rows = []
+    for T, (close, per) in spec.items():
+        for d, v in zip(sessions, per):
+            if v is not None:
+                rows.append((T, d, close, float(v[0]), float(v[1])))
+    return pd.DataFrame(rows, columns=["symbol", "date", "close", "volume", "vwap"])
+
+
+LIST_HEAD = "Symbol|Security Name|Market Category|Test Issue|Financial Status|Round Lot Size|ETF|NextShares"
+
+
+def nasdaq_text(rows, created="1218202618:01"):
+    body = [LIST_HEAD] + [f"{s}|{name}|Q|{test}|N|100|{etf}|N" for s, name, test, etf in rows]
+    return "\n".join(body + [f"File Creation Time: {created}|||||||"]) + "\n"
+
+
+class NasdaqUniverseTest(TempPaths):
+    """나스닥 상위 100 거름(연구 wide/code/engine.py member_fns 'N100'·symbols.py와 같은 정의)."""
+
+    def test_parse_list_filters_like_research(self):
+        rows = [("AAA", "Alpha Inc. - Common Stock", "N", "N"), ("QQQX", "Some ETF", "N", "Y"),
+                ("TST", "Test Co", "Y", "N"), ("WWW", "W Corp - Warrant", "N", "N"),
+                ("UUU", "U Acquisition Corp - Units", "N", "N"), ("PPP", "P Inc - 7.5% Notes due 2030", "N", "N"),
+                ("BBB", "Beta Corp - Class A Common Stock", "N", "N")]
+        with mock.patch.object(sa, "MIN_LISTED", 2):
+            syms, created = sa.parse_nasdaq_list(nasdaq_text(rows))
+        self.assertEqual((syms, created), (["AAA", "BBB"], "1218202618:01"))
+        with mock.patch.object(sa, "MIN_LISTED", 3), self.assertRaisesRegex(sa.SemiAccelError, "2개뿐"):
+            sa.parse_nasdaq_list(nasdaq_text(rows))
+        with self.assertRaisesRegex(sa.SemiAccelError, "머리 줄"):
+            sa.parse_nasdaq_list("<html>blocked</html>")
+        with self.assertRaisesRegex(sa.SemiAccelError, "잘렸"):
+            sa.parse_nasdaq_list(nasdaq_text(rows).replace("File Creation Time", "Fil"))
+
+    def test_list_fetch_failure_uses_recent_saved_copy_only(self):
+        sa.LIST_CACHE.mkdir(parents=True)
+        (sa.LIST_CACHE / "2026-12-15.txt").write_text(nasdaq_text([("AAA", "Alpha", "N", "N")], "1215202618:01"),
+                                                     encoding="utf-8")
+
+        def fail():
+            raise sa.SemiAccelError("나스닥 상장 목록 받기 실패(응답 503)")
+        with mock.patch.object(sa, "_get_nasdaq_list", fail), mock.patch.object(sa, "MIN_LISTED", 1):
+            syms, src = sa.nasdaq_listed(kst("2026-12-19 07:00"))
+            self.assertEqual((syms, src["file"], src["created"]), (["AAA"], "2026-12-15.txt", "1215202618:01"))
+            with self.assertRaisesRegex(sa.SemiAccelError, "503"):
+                sa.nasdaq_listed(kst("2026-12-30 07:00"))   # 7일 넘은 저장본은 쓰지 않는다
+        good = nasdaq_text([("BBB", "Beta", "N", "N")], "1218202618:01")
+        with mock.patch.object(sa, "_get_nasdaq_list", lambda: good), mock.patch.object(sa, "MIN_LISTED", 1):
+            syms, src = sa.nasdaq_listed(kst("2026-12-19 07:00"))
+        self.assertEqual((syms, src["file"]), (["BBB"], "2026-12-18.txt"))   # 미국 날짜(12/18 ET)로 저장
+        self.assertTrue((sa.LIST_CACHE / "2026-12-18.txt").exists())
+
+    def test_members_price_presence_dv20_and_tie_break(self):
+        sessions = [f"2026-11-{d:02d}" for d in (2, 3, 4, 5, 6, 9, 10)]
+        full = lambda v: [(v, 10.0)] * 7   # noqa: E731  하루 거래대금 = 거래량 × VWAP
+        spec = {
+            "BIG": (50.0, full(300)),
+            "MID": (50.0, full(200)),
+            "TIE": (50.0, full(200)),                          # MID와 DV20 같음 → 티커 순(MID 먼저)
+            "CHEAP": (4.99, full(900)),                        # $5 미만
+            "GAP": (50.0, full(800)[:5] + [(0, 10.0)] + [(800, 10.0)]),   # 최근 5세션 중 거래 없는 날
+            "NEW": (50.0, [None] * 4 + [(250, 10.0)] * 3),     # 상장 전 4세션은 중앙값에서 뺀다 → 2,500
+            "ZERO": (50.0, [(240, 10.0)] * 3 + [(0, 10.0)] * 2 + [(240, 10.0)] * 2),  # 거래 없는 이틀(앞쪽)은 0으로 셈
+            "OUT": (50.0, full(9999)),                         # 상장 목록에 없음
+        }
+        daily = daily_rows(spec, sessions)
+        listed = [T for T in spec if T != "OUT"]
+        with mock.patch.object(sa, "N_TOP", 5), mock.patch.object(sa, "PRESENT_WIN", 2):
+            got = sa.n100_members(daily, listed, sessions)
+        self.assertEqual([m["ticker"] for m in got], ["BIG", "NEW", "ZERO", "MID", "TIE"])
+        self.assertEqual([m["dv20"] for m in got], [3000.0, 2500.0, 2400.0, 2000.0, 2000.0])
+        with mock.patch.object(sa, "N_TOP", 5), mock.patch.object(sa, "PRESENT_WIN", 5):
+            got = sa.n100_members(daily, listed, sessions)
+        self.assertNotIn("NEW", [m["ticker"] for m in got])   # 5세션 모두 거래가 있어야 한다
+        self.assertNotIn("GAP", [m["ticker"] for m in got])
+
+    def test_universe_cache_and_thin_daily_guard(self):
+        t = sa.timing(kst("2026-12-19 07:00"))
+        cal = config.market_calendar()
+        sessions = [d.date().isoformat() for d in cal.sessions_window(t["decision"], -sa.DAILY_LOOKBACK)]
+        names = [f"T{i:03d}" for i in range(120)]
+        spec = {T: (20.0, [(1000 + i, 10.0)] * len(sessions)) for i, T in enumerate(names)}
+        daily = daily_rows(spec, sessions)
+        calls = []
+
+        def fetch(symbols, first, last, now=None):
+            calls.append((len(symbols), first, last))
+            return daily
+        src = {"created": "x", "sha12": "y", "n": 120, "file": "2026-12-18.txt"}
+        with mock.patch.object(sa, "nasdaq_listed", lambda now=None: (names, src)), \
+                mock.patch.object(sa, "fetch_daily", fetch), mock.patch.object(sa, "MIN_DAILY", 200):
+            with self.assertRaisesRegex(sa.SemiAccelError, "120개에만"):
+                sa.n100_universe(t, kst("2026-12-19 07:00"))
+        with mock.patch.object(sa, "nasdaq_listed", lambda now=None: (names, src)), \
+                mock.patch.object(sa, "fetch_daily", fetch), mock.patch.object(sa, "MIN_DAILY", 100):
+            early, meta0 = sa.n100_universe(t, kst("2026-12-19 07:00"))   # 17:00 ET: 장후 거래가 덜 든 일봉 → 잠정
+            self.assertEqual((meta0["final"], meta0["final_at"]), (False, "2026-12-19T10:16:00+09:00"))
+            self.assertFalse((sa.MEMBERS_CACHE / "2026-12-18.json").exists())   # 잠정 멤버는 캐시하지 않는다
+            uni, meta = sa.n100_universe(t, kst("2026-12-19 12:00"))      # 22:00 ET: 확정 → 캐시
+            again, _ = sa.n100_universe(t, kst("2026-12-19 18:00"))       # 결정일 캐시를 다시 쓴다
+        self.assertEqual(len(calls), 3)
+        self.assertTrue(meta["final"])
+        self.assertEqual(early, uni)
+        self.assertEqual(calls[-1], (120, sessions[0], "2026-12-18"))
+        self.assertEqual(len(uni), 100)
+        self.assertEqual(sorted(uni), sorted(names[20:]))            # 거래대금 큰 100개
+        self.assertEqual(again, uni)
+        self.assertEqual(meta["sessions"], [sessions[-20], "2026-12-18"])
+        self.assertTrue((sa.MEMBERS_CACHE / "2026-12-18.json").exists())
+
+    def test_semis_keep_their_label_inside_n100(self):
+        meta = {"decision": "2026-12-18", "members": [{"ticker": "NVDA", "dv20": 3e10, "close": 180.0},
+                                                       {"ticker": "AAPL", "dv20": 2e10, "close": 250.0}]}
+        sa.MEMBERS_CACHE.mkdir(parents=True)
+        with mock.patch.object(sa, "N_TOP", 2):
+            (sa.MEMBERS_CACHE / "2026-12-18.json").write_text(json.dumps(meta), encoding="utf-8")
+            uni, _ = sa.n100_universe({"decision": "2026-12-18"})
+        self.assertEqual(uni, {"NVDA": "GPU·AI 가속기", "AAPL": None})
+
+
+def n100_names(n=100):
+    return [f"N{i:03d}" for i in range(n)]
+
+
+def n100_meta(names):
+    return {"decision": "x", "members": [{"ticker": T, "dv20": 1e9 - i, "close": 50.0} for i, T in enumerate(names)],
+            "nasdaq_list": {"created": "1218202618:01", "sha12": "abc", "n": 3400, "file": "2026-12-18.txt"},
+            "n_daily": 3300, "sessions": ["2026-11-20", "2026-12-18"]}
+
+
+class N100TrackTest(TempPaths):
+    def fake_universe(self, names):
+        meta = n100_meta(names)
+        return lambda t, now=None: ({T: None for T in names}, {**meta, "decision": t["decision"]})
+
+    def build(self, now, bars, names):
+        with mock.patch.object(sa, "fetch_bars", fake_fetch(bars)), \
+                mock.patch.object(sa, "n100_universe", self.fake_universe(names)):
+            return sa.build_track(sa.N100, kst(now))
+
+    def test_locks_official_record_with_members(self):
+        names = n100_names()
+        bars = synth(sa.sessions_ending("2026-12-18"), names, accel="N042")
+        out = self.build("2026-12-19 07:00", bars, names)
+        self.assertIsNone(out["issue"])
+        self.assertEqual(out["signal"]["lock"]["state"], "locked")
+        self.assertEqual(out["signal"]["picks"][0]["ticker"], "N042")
+        self.assertEqual(out["signal"]["picks"][0]["dv20_musd"], round((1e9 - 42) / 1e6, 1))
+        self.assertEqual((out["rule"]["key"], out["rule"]["universe_n"], out["rule"]["ks"]), ("n100", 100, [1, 3, 5]))
+        rec = json.loads((sa.N100_PICKS / "2026-12-18.json").read_text(encoding="utf-8"))
+        self.assertEqual((rec["rule"], rec["track"], rec["universe_n"]), ("S2|60m|W2|K3|N100", "n100", 100))
+        self.assertEqual(len(rec["universe"]["members"]), 100)
+        self.assertEqual(rec["universe"]["nasdaq_list"]["sha12"], "abc")
+        self.assertFalse(sa.PICKS.exists() and any(sa.PICKS.iterdir()))   # 반도체 51 폴더에는 쓰지 않는다
+
+    def test_start_gate_and_member_count(self):
+        names = n100_names()
+        out = self.build("2026-12-18 07:00", synth(sa.sessions_ending("2026-12-17"), names), names)   # 결정 12/17
+        self.assertEqual(out["signal"]["lock"]["state"], "pending")
+        self.assertIn("시행일(2026-12-18)", out["issue"])
+        t = sa.timing(kst("2026-12-19 07:00"))
+        rec, why = sa.try_lock({"n_signals": 99, "picks": [], "ranking": [], "missing": []}, t,
+                               {T: None for T in names[:99]}, kst("2026-12-19 07:00"), track=sa.N100)
+        self.assertIsNone(rec)
+        self.assertIn("99종목", why)
+
+    def test_provisional_members_wait_without_issue(self):
+        names = n100_names()
+        bars = synth(sa.sessions_ending("2026-12-18"), names, accel="N042")
+        meta = {**n100_meta(names), "decision": "2026-12-18", "final": False, "final_at": "2026-12-19T10:16:00+09:00"}
+        with mock.patch.object(sa, "fetch_bars", fake_fetch(bars)), \
+                mock.patch.object(sa, "n100_universe", lambda t, now=None: ({T: None for T in names}, meta)):
+            out = sa.build_track(sa.N100, kst("2026-12-19 07:00"))
+        self.assertIsNone(out["issue"])   # 예약 실행 실패가 아니다
+        self.assertEqual(out["signal"]["lock"],
+                         {"state": "pending", "locked_at": None, "wait_until": "2026-12-19T10:16:00+09:00"})
+        self.assertEqual(out["signal"]["picks"][0]["ticker"], "N042")   # 화면에는 잠정 순위를 보인다
+        self.assertFalse((sa.N100_PICKS / "2026-12-18.json").exists())
+        out = self.build("2026-12-19 12:00", bars, names)   # 확정 멤버면 잠근다
+        self.assertEqual(out["signal"]["lock"]["state"], "locked")
+
+    def test_one_track_error_does_not_block_the_other(self):
+        bars = synth(sa.sessions_ending("2026-12-18"), sa.universe(), accel="NVDA", seed=3)
+
+        def boom(t, now=None):
+            raise PermissionError("OneDrive 동기화 중")
+        with mock.patch.object(sa, "fetch_bars", fake_fetch(bars)), mock.patch.object(sa, "n100_universe", boom):
+            out = sa.build(kst("2026-12-19 07:00"))
+        self.assertTrue(out["issue"].startswith("PermissionError: OneDrive"))
+        self.assertIsNone(out["signal"])
+        self.assertEqual(out["compare"]["signal"]["lock"]["state"], "locked")
+        (sa.PICKS / "2026-12-18.json").unlink()
+        real = sa.build_track
+
+        def broken(track, now=None):
+            if track.key == "n100":
+                raise OSError("기록 폴더 읽기 실패")
+            return real(track, now)
+        with mock.patch.object(sa, "fetch_bars", fake_fetch(bars)), mock.patch.object(sa, "build_track", broken), \
+                self.assertRaisesRegex(sa.SemiAccelError, "나스닥 상위 100: OSError: 기록 폴더"):
+            sa.build(kst("2026-12-19 07:00"))
+        self.assertTrue((sa.PICKS / "2026-12-18.json").exists())   # 공식 트랙이 터져도 비교 트랙은 잠갔다
+
+    def test_too_few_signals_threshold_is_90(self):
+        names = n100_names()
+        bars = synth(sa.sessions_ending("2026-12-18"), names[:89])
+        out = self.build("2026-12-19 07:00", bars, names)
+        self.assertEqual(out["signal"]["lock"]["state"], "pending")
+        self.assertIn("기준 90", out["issue"])
+
+    def test_score_k1_k3_k5_with_fallback_on_a_top5_name(self):
+        record = {"decision_date": "2026-12-18", "entry_date": "2026-12-21", "exit_date": "2026-12-22",
+                  "picks": [{"ticker": t} for t in "ABC"],
+                  "ranking": [{"rank": i, "ticker": t} for i, t in enumerate("ABCDEFG", 1)], "missing": []}
+        entry = {"A": 100.0, "B": 100.0, "C": 100.0, "D": 100.0, "E": 100.0, "F": 100.0, "G": 100.0,
+                 "QQQ": 500.0, "SOXX": 200.0}
+        exit_ = {"A": 110.0, "B": 90.0, "C": 103.0, "D": 120.0, "F": 100.0, "G": 100.0, "QQQ": 505.0, "SOXX": 190.0}
+        self.assertIsNone(sa.score(record, entry, exit_, ks=(1, 3, 5), benches=("QQQ", "SOXX")))   # E(5위) 청산 대기
+        row = sa.score(record, entry, exit_, {"E": (95.0, "after_10")}, ks=(1, 3, 5), benches=("QQQ", "SOXX"))
+        self.assertEqual(row["k_ret"], {"1": 0.1, "3": 0.01, "5": 0.036})
+        self.assertAlmostEqual(row["ret"], row["k_ret"]["3"])
+        self.assertAlmostEqual(row["ew"], (0.1 - 0.1 + 0.03 + 0.2 - 0.05 + 0 + 0) / 7)
+        self.assertEqual((row["qqq"], row["soxx"]), (0.01, -0.05))
+        self.assertEqual(row["exit_type"], "open")    # 대체 가격은 상위 5 비교에만 쓰였다
+        self.assertNotIn("k_ret", sa.score(record, entry, {**exit_, "E": 95.0}))   # 반도체 51 방식은 그대로
+        self.assertEqual(sa.tracked(record, (1, 3, 5)), ["A", "B", "C", "D", "E"])
+
+    def test_summary_k_cum(self):
+        rows = [{"decision_date": "a", "exit_date": "x", "ret": 0.1, "ew": 0.0, "k_ret": {"1": 0.2, "3": 0.1, "5": 0.0}},
+                {"decision_date": "b", "exit_date": "y", "ret": -0.1, "ew": 0.0, "k_ret": {"1": 0.0, "3": -0.1, "5": 0.1}}]
+        s = sa.summarize(rows)["summary"]
+        self.assertEqual(s["k_cum"], {"1": 0.2, "3": -0.01, "5": 0.1})
+        self.assertEqual(s["k_wins"], {"1": 1, "3": 1, "5": 1})
+        self.assertNotIn("k_cum", sa.summarize([{**rows[0], "k_ret": None}, rows[1]])["summary"])
+
+    def test_build_puts_official_first_and_semis_51_in_compare(self):
+        names = n100_names()
+        bars = {**synth(sa.sessions_ending("2026-12-18"), names, accel="N007"),
+                **synth(sa.sessions_ending("2026-12-18"), sa.universe(), accel="NVDA", seed=3)}
+        with mock.patch.object(sa, "fetch_bars", fake_fetch(bars)), \
+                mock.patch.object(sa, "n100_universe", self.fake_universe(names)):
+            out = sa.build(kst("2026-12-19 07:00"))
+            cached = sa.payload(now=kst("2026-12-19 07:00"))
+        self.assertEqual((out["rule"]["key"], out["compare"]["rule"]["key"]), ("n100", "u51"))
+        self.assertEqual(out["signal"]["picks"][0]["ticker"], "N007")
+        self.assertEqual(out["compare"]["signal"]["picks"][0]["ticker"], "NVDA")
+        self.assertTrue((sa.N100_PICKS / "2026-12-18.json").exists())
+        self.assertTrue((sa.PICKS / "2026-12-18.json").exists())
+        self.assertIsNone(out["issue"])
+        self.assertEqual(cached["signal"]["picks"], out["signal"]["picks"])
+        self.assertTrue(sa._cache_fresh(cached, sa.timing(kst("2026-12-19 07:00"))))
+
+    def test_compare_issue_is_labelled(self):
+        names = n100_names()
+        bars = synth(sa.sessions_ending("2026-12-18"), names)     # 반도체 51 봉 없음
+        with mock.patch.object(sa, "fetch_bars", fake_fetch(bars)), \
+                mock.patch.object(sa, "n100_universe", self.fake_universe(names)):
+            out = sa.build(kst("2026-12-19 07:00"))
+        self.assertTrue(out["issue"].startswith("반도체 51 비교: 신호가 0종목뿐"))
+        self.assertEqual(out["signal"]["lock"]["state"], "locked")
+
+    def test_research_block_uses_recent_windows_only(self):
+        r = sa.research(sa.N100)
+        self.assertEqual(r["headline_pp"]["2026-07-01~2026-12-17"], 4.39)
+        self.assertEqual(r["headline_pp"]["2026-11-02~2026-12-17"], 29.91)
+        self.assertEqual(list(r["headline_pp"]), ["2026-07-01~2026-12-17", "2026-11-02~2026-12-17",
+                                                  "2026-07-01~2026-09-30", "2026-10-01~2026-12-17"])
+        self.assertTrue(r["monthly"] and all(m["month"] >= "2026-07" for m in r["monthly"]))
+        m = r["monthly"][0]
+        self.assertAlmostEqual(m["rep_cum"] - m["ew_cum"], m["excess_pp"], places=6)
 
 
 class OpsTest(unittest.TestCase):
