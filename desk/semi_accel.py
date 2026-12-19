@@ -1139,15 +1139,27 @@ def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(prog="py -m desk semi-accel", description=__doc__.splitlines()[0])
     parser.add_argument("--json", action="store_true", help="/api/semi-accel과 같은 JSON")
     parser.add_argument("--refresh", action="store_true", help="20분 캐시를 무시하고 다시 받기")
+    parser.add_argument("--context", action="store_true", help="상위 20 회사 설명·최근 뉴스(표시 전용, §19.1)도 함께")
     args = parser.parse_args(argv)
     try:
         p = payload(force=args.refresh)
     except SemiAccelError as exc:
         print(f"가속 관찰 자료 미확인 ({exc})")
         return 1
+    ctx = None
+    if args.context and p.get("signal"):
+        from . import accel_context
+        ranked = [r["ticker"] for r in sorted(p["signal"]["ranking"], key=lambda r: r["rank"])]
+        try:
+            ctx = accel_context.payload(p["signal"]["decision_date"], ranked, force=args.refresh)
+        except SemiAccelError as exc:
+            print(f"회사 설명·뉴스 미확인 ({exc})")
     if args.json:
         from .common import clean
-        print(json.dumps(clean(p), ensure_ascii=False, indent=2, allow_nan=False))
+        print(json.dumps(clean({**p, "context": ctx} if ctx else p), ensure_ascii=False, indent=2, allow_nan=False))
     else:
         print_report(p)
+        if ctx:
+            from .accel_context import print_context
+            print_context(ctx)
     return int(p["issue"] is not None)

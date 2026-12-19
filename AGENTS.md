@@ -65,7 +65,7 @@
 | **Path-N** | 없음 | WebSearch 4회: 빅테크 → AI반도체 → 메모리 → AI인프라. 오늘 → 어제 → 이번 주 순으로 확인하고 한글로 출력. |
 | **Path-A** | `docs/analyst_system.md` | 업데이트: WebSearch로 3인(가브리엘·윌슨·카토네) 신규 발언 수집 → 신규 콜 `data/analyst_log/` 기록 → `py analyst_tracker.py verify` → 이전 전망 대비 변화·행동 조건 표 출력. 신규 없으면 "신규 없음" 종결. 성적표: `py analyst_tracker.py scorecard`. 3인 의견만으로 매도 제안을 하지 않는다. |
 | **Path-Q** 코스피 수급 점검 | `docs/desk_system.md` §18 | `py -m desk kospi-flow`로 최신 완료일 기준 관찰 상태와 기록·채점 현황을 확인한다. |
-| **Path-Q** 나스닥·반도체 가속 | `docs/desk_system.md` §19 | `py -m desk semi-accel`로 최신 결정일의 상위 3(공식 나스닥 상위 100, 비교 반도체 51)·개장 전 잠금 상태·종이 기록 채점(상위 1·3·5 포함)을 확인한다. 주문 수량은 내지 않는다. |
+| **Path-Q** 나스닥·반도체 가속 | `docs/desk_system.md` §19 | `py -m desk semi-accel`(상위 20 회사 설명·최근 뉴스는 `--context`, §19.1)로 최신 결정일의 상위 3(공식 나스닥 상위 100, 비교 반도체 51)·개장 전 잠금 상태·종이 기록 채점(상위 1·3·5 포함)을 확인한다. 주문 수량은 내지 않는다. |
 | **Path-Q** | 해당 영역 정본 | 요청 자체를 수행한다. 다루는 영역에 정본이 있으면 먼저 읽고 그 검증을 통과시킨다: AI 종목 전고점 거리 `py ai_ath_gap.py`(유니버스 `watchlist.AI_UNIVERSE`, 결과 `data/derived/analysis/ai_ath_gap/`), 시즌 계기판 `docs/desk_system.md` §11.2, 실적 뒤 흐름(추격 금지 X1·X3 자동 추적·경보, K1은 매수에 쓰지 않고 기록만) `py -m desk erules` §15. 논문 전략 검증(수집→선별→설계도→코드 검증→2026 백테스트→판정→보고서)은 `docs/paper_lab.md`를 읽고 `py -m paperlab daily`와 그 §6 검증을 따른다. 연구·백테스트는 아래 연구 보고 규칙을 따르고, 끝나면 `docs/research_index.md`에 판정 한 줄을 더한다. 매수 추천·주문 계산은 하지 않는다(2026-10-28의 탑픽 예측 예외는 예측 점검 탭과 함께 2026-12-08에 지웠다, `docs/desk_system.md` §14). 같은 날 지운 급락 후 담기(§10)·뉴스 근거·바닥 감지기·뉴스 충격 브리핑(§13)·BB-1(§17)에 대한 요청은 그 절의 삭제 안내를 따른다(되살리기는 명시적 요청 때만). |
 
 ## Gate C. 응답 종결 자기검증

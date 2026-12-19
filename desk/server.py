@@ -17,7 +17,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from . import config, erules, finviz_score, journal, season, semi_accel
+from . import accel_context, config, erules, finviz_score, journal, season, semi_accel
 from .common import clean
 from .state import Desk
 
@@ -92,6 +92,10 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/semi-accel":  # 반도체 2일 가속 상위 3(종이 기록): 20분 캐시, 개장 전 잠금·채점 포함. ?refresh=1이면 다시 받음
             force = parse_qs(urlparse(self.path).query).get("refresh") == ["1"]
             return self._guard(lambda: self._json(semi_accel.payload(force=force)))
+        if path == "/api/semi-accel/context":  # 상위 20 회사 설명·최근 뉴스(§19.1, 표시 전용): 30분 캐시, ?refresh=1이면 다시 받음
+            q = parse_qs(urlparse(self.path).query)
+            day, tickers = (q.get("date") or [""])[0], (q.get("tickers") or [""])[0].split(",")
+            return self._guard(lambda: self._json(accel_context.payload(day, tickers, force=q.get("refresh") == ["1"])))
         if path.startswith("/static/"):
             target = (config.STATIC / path[len("/static/"):]).resolve()
             if config.STATIC.resolve() in target.parents and target.is_file():

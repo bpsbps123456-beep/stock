@@ -4,11 +4,13 @@
    비교: 반도체 51 같은 규칙(2026-12-18 시작, d.compare). 같은 잠긴 순위로 상위 1·3·5도 함께 채점한다.
    1) 다음 시가에 살 3종목 + 개장 전 기록 잠금 상태   2) 시가 교체(팔기·계속 보유·새로 사기)
    3) 종이 기록 성적(유니버스 평균 대비, 40건 뒤 판정) + 비교 기록(상위 1·3·5, 반도체 51)
+   1.5) 상위 20 — 무슨 회사·최근 뉴스·업종 동반(/api/semi-accel/context, 표시 전용, desk/accel_context.py)
    4) 가속 순위 전체   5) 연구 근거   6) 계산 방법·주의
    수량·비중은 다루지 않는다(같은 금액 1/3씩만). 7종목 주문 규칙과 따로다.
    Reuses h()/svg()/$/mount/md/pct/cls/table/lineChart/swatch/toast/api from app.js. */
 
-const SA = { data: null, request: 0, open: { more: false, notes: false } };
+const SA = { data: null, request: 0, open: { more: false, notes: false },
+  ctx: null, ctxKey: null, ctxAt: 0, ctxRequest: 0, ctxState: "idle", ctxError: null };
 const SA_LOCK = {
   locked: ["is-ok", (lock) => `개장 전 기록 잠금 ✓ ${saHM(lock.locked_at)}`],
   // 나스닥 상위 100은 결정일 일봉(장후 거래 포함)이 확정된 뒤 잠근다(wait_until, desk/semi_accel.py MEMBERS_AFTER)
@@ -76,6 +78,7 @@ async function saLoad(refresh = false) {
     if (seq !== SA.request) return;
     SA.data = data;
     saRender();
+    saLoadContext(refresh);
     // 잠긴 기록이 있으면 서버는 순위를 다시 받지 않고(잠금은 고치지 않는다) 채점만 다시 확인한다.
     if (refresh) toast(data.signal?.lock?.state === "locked"
       ? "잠긴 기록은 그대로 두고 채점 상태를 다시 확인했어요"
@@ -90,19 +93,52 @@ async function saLoad(refresh = false) {
   }
 }
 
+/* 상위 20 회사 설명·최근 뉴스(표시 전용). 결정일·순위가 같으면 10분 안에는 다시 묻지 않는다(서버는 30분 캐시). */
+const SA_CTX_FRESH = 10 * 60 * 1000;
+const saRanked = (d) => [...(d?.signal?.ranking || [])].sort((a, b) => a.rank - b.rank);
+async function saLoadContext(force = false) {
+  const sig = SA.data?.signal;
+  if (!sig?.ranking?.length) return;
+  const tickers = saRanked(SA.data).map((r) => r.ticker);
+  const key = `${sig.decision_date}|${tickers.join(",")}`;
+  if (!force && SA.ctxKey === key && (SA.ctxState === "loading" || (SA.ctx && Date.now() - SA.ctxAt < SA_CTX_FRESH))) return;
+  const seq = ++SA.ctxRequest;
+  SA.ctxKey = key;
+  SA.ctxState = "loading";
+  if (force) saRender();
+  try {
+    const q = new URLSearchParams({ date: sig.decision_date, tickers: tickers.join(",") });
+    if (force) q.set("refresh", "1");
+    const ctx = await api(`/api/semi-accel/context?${q}`);
+    if (seq !== SA.ctxRequest) return;
+    Object.assign(SA, { ctx, ctxAt: Date.now(), ctxState: "ok", ctxError: null });
+  } catch (error) {
+    if (seq !== SA.ctxRequest) return;
+    Object.assign(SA, { ctxState: "error", ctxError: error.message });
+  }
+  saRender();
+}
+/* 지금 결정일의 회사 정보 {티커: item}(없으면 빈 사전) */
+function saProfiles(d) {
+  const ctx = SA.ctx;
+  if (!ctx || ctx.decision !== d?.signal?.decision_date) return {};
+  return Object.fromEntries(ctx.items.map((x) => [x.ticker, x]));
+}
+
 /* 유니버스 이름(공식 트랙 rule에서, 종목 수 포함). 예전 응답(반도체 51 하나)도 그대로 그린다. */
 const saUni = (d) => d?.rule?.label || `반도체 ${d?.rule?.universe_n ?? 51}`;
 const saDV = (v) => (v == null ? null : `$${Math.round(v).toLocaleString("en-US")}M`);
-/* 종목 설명: 반도체 51 소분류가 있으면 그것, 없으면 20일 거래대금 중앙값. */
-const saDesc = (p) => p.sub ? `반도체 · ${p.sub}` : (saDV(p.dv20_musd) ? `거래대금 ${saDV(p.dv20_musd)}/일` : "—");
+/* 종목 설명: 회사 한 줄 설명(watchlist.COMPANY_PROFILES)이 있으면 그것, 없으면 반도체 51 소분류, 그다음 20일 거래대금 중앙값. */
+const saDesc = (p, prof) => prof?.desc || (p.sub ? `반도체 · ${p.sub}` : (saDV(p.dv20_musd) ? `거래대금 ${saDV(p.dv20_musd)}/일` : "—"));
 
 /* ------------------------------------------------------------ 1. 오늘 3종목 */
-function saPick(p, uni) {
+function saPick(p, uni, prof) {
+  const desc = saDesc(p, prof);
   return h("li", { class: "sa-pick" },
     h("span", { class: "sa-rank", title: `가속 ${p.rank}위` }, String(p.rank)),
     h("div", { class: "sa-pick-name" },
       h("b", { class: "mono" }, p.ticker),
-      h("small", {}, saDesc(p))),
+      h("small", { title: prof?.name ? `${prof.name} — ${desc}` : desc }, desc)),
     h("dl", { class: "sa-pick-stats" },
       h("div", { title: "최근 2일 기울기 − 앞 2일 기울기" }, h("dt", {}, "가속"), h("dd", { class: "mono" }, saNum(p.s2))),
       h("div", { title: `${uni} 평균 대비 최근 2일 수익` }, h("dt", {}, "2일 상대수익"),
@@ -134,7 +170,7 @@ function saHero(d) {
       h("div", { class: "sa-when" },
         h("span", {}, "파는 때"), h("b", {}, saWhen(sig.exit_open_kst)), h("small", {}, "이틀째 시가"))),
     sig.picks.length
-      ? h("ol", { class: "sa-picks", "aria-label": "가속 상위 종목" }, sig.picks.map((p) => saPick(p, saUni(d))))
+      ? h("ol", { class: "sa-picks", "aria-label": "가속 상위 종목" }, sig.picks.map((p) => saPick(p, saUni(d), saProfiles(d)[p.ticker])))
       : h("p", { class: "sa-empty" }, "신호가 나온 종목이 없어요."),
     h("p", { class: "sa-hero-note" },
       "세 종목을 같은 금액(1/3씩)으로 산 것으로 기록해요. 참고·관찰용이라 매수 수량이나 비중은 정하지 않아요."));
@@ -312,19 +348,92 @@ function saCompare(d) {
       `상위 1·5는 공식 기록과 같은 개장 전 잠금 순위에서 계산해요. 반도체 51 줄의 ‘평균’은 반도체 51종목 평균이에요.`));
 }
 
+/* ------------------------------------------- 1.5 상위 20 — 무슨 회사·최근 뉴스 */
+// 호재 = 빨강(--up), 악재 = 파랑(--down)으로 데스크 관례를 따르고, 늘 한국어 꼬리표 글자를 함께 보인다.
+const SA_TONE = { pos: "is-pos", neg: "is-neg", neu: "is-neu" };
+const saTone = (tag, tone, n) => h("span", { class: `sa-tone ${SA_TONE[tone] || "is-neu"}` }, n > 1 ? `${tag} ${n}` : tag);
+
+function saCtxItem(r, x, isPick) {
+  const news = x?.news || [];
+  const none = x && x.news_total === 0;
+  return h("li", { class: `sa-ctx-item${isPick ? " is-pick" : ""}` },
+    h("div", { class: "sa-ctx-head" },
+      h("span", { class: "sa-ctx-rank", title: `가속 ${r.rank}위` }, String(r.rank)),
+      h("b", { class: "mono" }, r.ticker),
+      h("span", { class: "sa-ctx-name" }, x?.name || ""),
+      x?.group && h("span", { class: "sa-ctx-group" }, x.group),
+      h("span", { class: `sa-ctx-ret mono ${cls(r.ret2d)}`, title: "최근 2일 수익 (유니버스 평균 대비는 가속 순위 표)" }, `2일 ${pct(r.ret2d)}`)),
+    h("p", { class: `sa-ctx-desc${x?.known === false ? " is-unknown" : ""}` }, x?.desc || "설명 미등록 — 회사 이름과 아래 뉴스로 확인하세요"),
+    ((x?.tags || []).length > 0 || (x?.peers || []).length > 0) && h("div", { class: "sa-ctx-tags" },
+      (x.tags || []).map((t) => saTone(t.tag, t.tone, t.n)),
+      (x.peers || []).length ? h("span", { class: "sa-ctx-peers" }, `같은 업종 상위 20: ${x.peers.join("·")}`) : null),
+    news.length
+      ? h("ul", { class: "sa-ctx-news" }, news.map((n) => h("li", {},
+          saTone(n.tag, n.tone),
+          n.url
+            ? h("a", { href: n.url, target: "_blank", rel: "noopener noreferrer", title: n.summary || n.headline }, n.headline)
+            : h("span", { title: n.summary || n.headline }, n.headline),
+          h("time", { class: "mono", datetime: n.time_kst }, saWhen(n.time_kst)),
+          n.after_decision && h("small", { class: "sa-after", title: "결정일 종가 뒤 기사 — 이번 순위의 원인은 아니에요" }, "결정 뒤"))))
+      : h("p", { class: "sa-ctx-none" }, none
+          ? ((x.peers || []).length ? "이 기간 회사 이름이 든 뉴스가 없어요 — 같은 업종이 함께 오른 흐름일 수 있어요"
+                                    : "이 기간 회사 이름이 든 뉴스가 없어요 — 시장 수급·테마 흐름일 수 있어요")
+          : "뉴스를 불러오지 못했어요"));
+}
+
+function saContext(d) {
+  const sig = d.signal;
+  if (!sig?.ranking?.length) return null;
+  const rows = saRanked(d).slice(0, 20);
+  const ctx = SA.ctx && SA.ctx.decision === sig.decision_date ? SA.ctx : null;
+  const loading = SA.ctxState === "loading";
+  const head = h("header", {},
+    h("h2", {}, `상위 ${rows.length} — 무슨 회사·최근 뉴스`),
+    h("span", { class: "sub" }, ctx
+      ? `${saWhen(ctx.window.start_kst)}(이틀 전 종가) 뒤 기사 · ${ctx.source}${ctx.fetched_at ? ` · ${saHM(ctx.fetched_at)} 받음` : ""}`
+      : "결정 직전 이틀 동안의 기사와 업종 흐름"),
+    h("div", { class: "right" },
+      h("button", { class: "btn", type: "button", disabled: loading || null, onclick: () => saLoadContext(true) },
+        loading ? "받는 중…" : "↻ 뉴스")));
+  if (!ctx) {
+    return h("section", { class: "card sa-ctx", id: "sa-ctx" }, head,
+      SA.ctxState === "error"
+        ? h("p", { class: "sa-error", role: "alert" }, `불러오기 실패: ${SA.ctxError}`)
+        : h("p", { class: "sa-empty", role: "status" }, "회사 설명과 최근 뉴스를 불러오고 있어요…"));
+  }
+  const byT = saProfiles(d);
+  const picks = new Set(sig.picks.map((p) => p.ticker));
+  return h("section", { class: "card sa-ctx", id: "sa-ctx" }, head,
+    ctx.note && h("p", { class: "sa-ctx-note" }, ctx.note),
+    ctx.flow?.length > 0 && h("div", { class: "sa-flow" },
+      h("b", {}, "업종 동반"),
+      ctx.flow.map((f) => h("span", { class: "sa-flow-chip", title: f.tickers.join(", ") },
+        `${f.group} ${f.tickers.length}`, h("small", { class: "mono" }, f.tickers.join("·"))))),
+    h("ol", { class: "sa-ctx-list" }, rows.map((r) => saCtxItem(r, byT[r.ticker], picks.has(r.ticker)))),
+    h("p", { class: "sa-swap-foot muted" },
+      "꼬리표는 영어 제목을 낱말 규칙으로 나눈 참고용이에요(번역 아님). 오른 이유를 확정하지 않으며 순위·기록에는 쓰지 않아요. ",
+      "티커만 겹친 다른 회사 기사는 회사 이름으로 걸렀어요.",
+      ctx.missing_profiles?.length ? ` 설명 미등록: ${ctx.missing_profiles.join(", ")}.` : ""));
+}
+
 /* ------------------------------------------------------------- 4. 가속 순위 */
-function saRankRows(rows, picks) {
-  return rows.map((r) => h("tr", { class: picks.has(r.ticker) ? "sa-top" : null },
+function saRankRows(rows, picks, profs = {}) {
+  return rows.map((r) => {
+    const prof = profs[r.ticker];
+    const dv = saDV(r.dv20_musd);
+    return h("tr", { class: picks.has(r.ticker) ? "sa-top" : null },
     h("td", { class: "num" }, String(r.rank)),
     h("td", {}, h("b", { class: "mono" }, r.ticker)),
-    h("td", { class: "sa-subcell" }, r.sub ? `반도체 · ${r.sub}` : (saDV(r.dv20_musd) || "—")),
+    h("td", { class: "sa-subcell", title: [prof?.name, prof?.desc, dv && `20일 거래대금 ${dv}/일`].filter(Boolean).join(" · ") || null },
+      prof?.desc || (r.sub ? `반도체 · ${r.sub}` : (dv || "—"))),
     h("td", { class: "r mono" }, h("b", {}, saNum(r.s2))),
     h("td", { class: `r mono ${cls(r.s_recent)}` }, saNum(r.s_recent)),
     h("td", { class: `r mono ${cls(r.s_prior)}` }, saNum(r.s_prior)),
     h("td", { class: `r mono ${cls(r.rel2d)}` }, pct(r.rel2d)),
-    h("td", { class: `r mono ${cls(r.ret2d)}` }, pct(r.ret2d))));
+    h("td", { class: `r mono ${cls(r.ret2d)}` }, pct(r.ret2d)));
+  });
 }
-const SA_RANK_HEAD = [["순위"], ["종목"], ["분류·20일 거래대금"], ["가속(S2)", 1], ["최근 2일 기울기", 1], ["앞 2일 기울기", 1], ["2일 상대수익", 1], ["2일 수익", 1]];
+const SA_RANK_HEAD = [["순위"], ["종목"], ["무슨 회사"], ["가속(S2)", 1], ["최근 2일 기울기", 1], ["앞 2일 기울기", 1], ["2일 상대수익", 1], ["2일 수익", 1]];
 
 function saRanking(d) {
   const sig = d.signal;
@@ -336,18 +445,19 @@ function saRanking(d) {
     return h("section", { class: "card sa-rank-card" }, head, h("p", { class: "sa-empty" }, "계산된 순위가 없어요."));
   }
   const picks = new Set(sig.picks.map((p) => p.ticker));
+  const profs = saProfiles(d);
   const rows = [...sig.ranking].sort((a, b) => a.rank - b.rank);
   const top = rows.slice(0, 10), rest = rows.slice(10);
   const missing = sig.missing || [];
   return h("section", { class: "card sa-rank-card", id: "sa-rank" },
     head,
-    h("div", { class: "sa-rank-table" }, table(SA_RANK_HEAD, saRankRows(top, picks))),
+    h("div", { class: "sa-rank-table" }, table(SA_RANK_HEAD, saRankRows(top, picks, profs))),
     rest.length > 0 && h("details", {
       class: "sa-more", open: SA.open.more,
       ontoggle: (e) => { SA.open.more = e.currentTarget.open; },
     },
       h("summary", {}, `나머지 ${rest.length}종목 보기`),
-      h("div", { class: "sa-rank-table" }, table(SA_RANK_HEAD, saRankRows(rest, picks)))),
+      h("div", { class: "sa-rank-table" }, table(SA_RANK_HEAD, saRankRows(rest, picks, profs)))),
     missing.length > 0 && h("p", { class: "sa-missing" },
       h("b", {}, `신호 없음 ${missing.length}종목`),
       " — 최근 4일 중 빠진 자료가 있어 계산하지 않았어요: ",
@@ -473,6 +583,7 @@ function saRender() {
       h("span", { class: "ico", "aria-hidden": "true" }, "!"), h("span", {}, d.issue)),
 
     h("div", { class: "sa-top-row" }, saHero(d), saTransition(d)),
+    saContext(d),
     saPaper(d),
     saCompare(d),
     saRanking(d),

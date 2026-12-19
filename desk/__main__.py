@@ -1,4 +1,4 @@
-"""py -m desk [serve|open|validate [--skip-774]|screen [--month YYYY-MM] [--dry-run]|digest|ant|erules|kospi-flow|semi-accel [--json] [--refresh]|observe|scheduled|schedule-install]   (open = 야간데스크.cmd: reuse or start, then show the page)"""
+"""py -m desk [serve|open|validate [--skip-774]|screen [--month YYYY-MM] [--dry-run]|digest|ant|erules|kospi-flow|semi-accel [--json] [--refresh] [--context]|observe|scheduled|schedule-install]   (open = 야간데스크.cmd: reuse or start, then show the page)"""
 
 import sys
 

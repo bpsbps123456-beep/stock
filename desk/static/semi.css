@@ -92,6 +92,58 @@ body[data-tab="semi"] .desk-warnings { display: none; }
 .sa-swap-foot + .sa-swap-foot { margin-top: 4px; }
 .sa-swap-foot.muted { color: var(--muted); font-size: 12px; }
 
+/* ------------------------------------------- 상위 20 — 무슨 회사·최근 뉴스 */
+/* 호재 = 빨강(--up), 악재 = 파랑(--down). 꼬리표 글자를 늘 함께 보여 색만으로 읽지 않는다. */
+.sa-ctx-note { margin: 0 0 10px; font-size: 12px; color: var(--warn); }
+.sa-flow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0 0 12px; font-size: 12.5px; }
+.sa-flow > b { color: var(--ink-2); font-weight: 600; margin-right: 2px; }
+.sa-flow-chip {
+  display: inline-flex; align-items: baseline; gap: 6px; padding: 4px 10px; border-radius: 999px;
+  background: var(--surface-2); border: 1px solid var(--line); font-weight: 600; color: var(--ink);
+}
+.sa-flow-chip small { color: var(--muted); font-weight: 400; font-size: 11px; }
+.sa-ctx-list {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+}
+@media (max-width: 1080px) { .sa-ctx-list { grid-template-columns: minmax(0, 1fr); } }
+.sa-ctx-item {
+  min-width: 0; padding: 11px 13px; border: 1px solid var(--line); border-radius: 11px;
+  background: var(--surface); display: grid; gap: 6px; align-content: start;
+}
+.sa-ctx-item.is-pick { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); background: var(--accent-soft); }
+.sa-ctx-head { display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap; min-width: 0; }
+.sa-ctx-rank { font: 700 11.5px/1 var(--mono); color: var(--muted); min-width: 16px; }
+.sa-ctx-item.is-pick .sa-ctx-rank { color: var(--accent); }
+.sa-ctx-head b { font-size: 15.5px; }
+.sa-ctx-name { font-size: 12.5px; color: var(--ink-2); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sa-ctx-group {
+  font-size: 11px; color: var(--muted); padding: 1px 7px; white-space: nowrap;
+  border: 1px solid var(--line-2); border-radius: 999px;
+}
+.sa-ctx-ret { margin-left: auto; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.sa-ctx-desc { margin: 0; font-size: 13px; line-height: 1.45; color: var(--ink); }
+.sa-ctx-desc.is-unknown { color: var(--muted); }
+.sa-ctx-tags { display: flex; flex-wrap: wrap; gap: 4px 5px; align-items: center; }
+.sa-ctx-peers { font-size: 11.5px; color: var(--muted); }
+.sa-tone {
+  display: inline-block; font-size: 11px; line-height: 1.55; padding: 0 6px; white-space: nowrap;
+  border-radius: 6px; border: 1px solid var(--line-2); color: var(--ink-2);
+}
+.sa-tone.is-pos { color: var(--up); border-color: color-mix(in srgb, var(--up) 40%, var(--line)); background: color-mix(in srgb, var(--up) 8%, transparent); }
+.sa-tone.is-neg { color: var(--down); border-color: color-mix(in srgb, var(--down) 40%, var(--line)); background: color-mix(in srgb, var(--down) 8%, transparent); }
+.sa-ctx-news { list-style: none; margin: 2px 0 0; padding: 7px 0 0; border-top: 1px dashed var(--line); display: grid; gap: 5px; }
+.sa-ctx-news li { font-size: 12px; line-height: 1.45; color: var(--ink-2); overflow-wrap: anywhere; }
+.sa-ctx-news .sa-tone { margin-right: 6px; vertical-align: 1px; }
+.sa-ctx-news a { color: var(--ink); text-decoration: none; }
+.sa-ctx-news a:hover, .sa-ctx-news a:focus-visible { text-decoration: underline; }
+.sa-ctx-news time { margin-left: 6px; font-size: 11px; color: var(--muted); white-space: nowrap; }
+.sa-after {
+  margin-left: 5px; font-size: 10.5px; color: var(--muted); white-space: nowrap;
+  border: 1px dashed var(--line-2); border-radius: 5px; padding: 0 4px;
+}
+.sa-ctx-none { margin: 0; font-size: 12px; color: var(--muted); }
+
 /* ------------------------------------------------------- 종이 기록 */
 .sa-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 @media (max-width: 760px) { .sa-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -173,4 +225,5 @@ body[data-tab="semi"] .desk-warnings { display: none; }
   .sa-rank-table th:nth-child(1) { width: 40px; }
   .sa-rank-table th:nth-child(2) { width: 62px; }
   .sa-rank-table th:nth-child(3) { width: 112px; }
+  .sa-ctx-item { padding: 10px 11px; }
 }
