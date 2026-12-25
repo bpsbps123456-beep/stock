@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="/static/season.css">
   <link rel="stylesheet" href="/static/erules.css">
   <link rel="stylesheet" href="/static/semi.css">
+  <link rel="stylesheet" href="/static/exp.css">
 </head>
 <body>
   <header class="topbar">
@@ -25,6 +26,7 @@
       <a href="#lab" class="tab" role="tab" id="tab-lab" aria-controls="panel-lab" aria-selected="false" data-sub="후보 순위·모의·시즌">전략·시즌 관찰</a>
       <a href="#erules" class="tab" role="tab" id="tab-erules" aria-controls="erules-view" aria-selected="false" data-sub="추격 금지·실적 기록">실적 뒤 흐름</a>
       <a href="#semi" class="tab" role="tab" id="tab-semi" aria-controls="semi-view" aria-selected="false" data-sub="나스닥 상위 100 가속 3·종이 기록">나스닥 가속</a>
+      <a href="#exp" class="tab" role="tab" id="tab-exp" aria-controls="exp-view" aria-selected="false" data-sub="승률로 갈아타기·종이 기록">실험</a>
     </nav>
     <div class="tools">
       <button class="btn ghost" id="btn-theme" type="button" aria-label="밝은 화면·어두운 화면 전환" title="화면 밝기 전환">◐</button>
@@ -222,10 +224,14 @@
   <!-- ===================================================== TAB 5: 나스닥 가속(공식 나스닥 상위 100, 비교 반도체 51) -->
   <main id="semi-view" class="er-page sa-page" role="tabpanel" aria-labelledby="tab-semi" hidden></main>
 
+  <!-- ========================================================= TAB 6: 실험 (/api/experiments) -->
+  <main id="exp-view" class="er-page sa-page" role="tabpanel" aria-labelledby="tab-exp" hidden></main>
+
   <div class="toast" id="toast" role="status"></div>
   <script src="/static/app.js"></script>
   <script src="/static/season.js"></script>
   <script src="/static/erules.js"></script>
   <script src="/static/semi.js"></script>
+  <script src="/static/exp.js"></script>
 </body>
 </html>

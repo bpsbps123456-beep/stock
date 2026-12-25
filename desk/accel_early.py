@@ -1,0 +1,209 @@
+"""나스닥 가속 공식 상위 3에 '급등 종목 먼저 팔기'(T1)를 나란히 채점한다 — 종이 기록 전용(실험 탭).
+
+왜: 10세대 연구(data/derived/analysis/semi_rs_20261218/combo/report.md)에서 11월 이후 수익이 가장 높았지만
+우연과 가려지지 않아 '11·12월 관찰 후보'로 남았다. 본 뒤에 정한 규칙이라 새로 쌓이는 날로만 판정한다.
+
+규칙(산 종목·산 시각은 공식과 같고 파는 시각만 다르다):
+- 전날 수익 = 결정일 t의 정규장 종가 / 그 전 세션 종가 − 1(Alpaca 일봉, 분할 반영). 연구 features.py의 ret1은 로그지만
+  combo.py build가 expm1로 되돌려 문턱과 견주므로 여기서도 단순 수익을 쓴다.
+- 문턱 5·6·7·8% 가운데 넘은 비율(early_share 0~1)만큼 산 날 일찍 팔고, 나머지는 다음 날 시가에 판다(add.py split_w와 같다).
+- 일찍 파는 시각: 서머타임 10:00 ET(한국 23:00), 겨울 09:55 ET(한국 23:55 — 주문 마감 24:00 전). 가격은 그 시각까지
+  끝난 마지막 1분봉 종가. 그때까지 체결이 없던 종목은 팔 수 없으므로 다음 날 시가에 판다.
+- 하루 수익 = 진입한 종목 평균(공식과 같다), 비용 0%.
+
+기록:
+- 공식 원장(semi_accel n100/paper_ledger.jsonl)에 줄이 있는 결정일만, 그 줄의 진입·청산 가격과 수익을 그대로 써서
+  ledger.jsonl에 한 줄씩 덧붙인다(desk/ledger.py). 공식 줄이 없으면 다음 실행을 기다린다.
+- START 전에 산 줄은 reconstructed=True로 표시하고 판정에서 뺀다.
+- 판정은 연구가 모의로 정한 값 그대로다(judge). 원장에 적힌 순서(보통 진입일 순)대로 보고, 한 번 난 결론은 뒤에 바뀌지 않는다.
+- 시험 서버(DESK_JOURNAL_DIR)는 config.record_dir로 scratch 폴더에 쓴다.
+"""
+
+from __future__ import annotations
+
+import threading
+from typing import Iterable, Mapping
+
+import numpy as np
+import pandas as pd
+
+from . import config, ledger
+from . import semi_accel as sa
+
+START = "2026-12-28"                    # 이날 시가에 산 것부터 실시간
+THRESHOLDS = (0.05, 0.06, 0.07, 0.08)
+STOP_FROM, STOP_PP = 40, -15.0          # 40진입일 뒤부터 매일
+ADOPT_PP = {80: 45.0, 120: 40.0, 160: 45.0}   # 이 진입일에만 본다
+LAST = 160
+SPLIT_GAP = 0.10                        # 1분봉 시가와 공식 진입가가 이보다 다르면 그 사이 분할로 보고 비율로 맞춘다
+LEDGER = config.record_dir(config.CACHE / "experiments" / "accel_early" / "ledger.jsonl")
+BUILDING, STOP, ADOPT, REJECT = "쌓는 중", "중단", "채택 검토", "채택 안 함"
+RULE = ("나스닥 가속 상위 3을 똑같이 사되, 전날 5~8% 이상 뛴 종목은 산 날 여름 23:00·겨울 23:55(한국)에 먼저 팔고 "
+        "나머지는 다음 날 시가에 판다(문턱 5·6·7·8% 평균, 비용 0%)")
+CRITERIA = [
+    f"{START}에 산 것부터 센다. 그 전은 재구성이라 판정에서 뺀다.",
+    "40진입일 뒤부터 공식과의 하루 차이 합이 −15%p 이하면 중단한다.",
+    "차이 합이 80진입일에 +45%p, 120진입일에 +40%p, 160진입일에 +45%p 이상 중 하나이고, 좋은 3일을 빼도 0보다 크면 채택을 검토한다.",
+    "160진입일까지 못 넘으면 채택하지 않는다.",
+]
+
+_LOCK = threading.Lock()
+_DAY_RET: dict[str, dict[str, float]] = {}   # 결정일별 전날 수익(확정 뒤 바뀌지 않아 프로세스 안에서만 다시 쓴다)
+
+
+# ── 순수 계산 ──────────────────────────────────────────────────────────────────
+
+def early_cut(entry_date: str) -> pd.Timestamp:
+    """산 날 일찍 파는 시각(ET). 서머타임 10:00, 겨울 09:55."""
+    summer = pd.Timestamp(f"{entry_date} 12:00", tz=sa.NY).dst() != pd.Timedelta(0)
+    return pd.Timestamp(f"{entry_date} {'10:00' if summer else '09:55'}", tz=sa.NY)
+
+
+def early_share(day_ret: float) -> float:
+    """문턱 4개 중 넘은 비율."""
+    return sum(day_ret >= h for h in THRESHOLDS) / len(THRESHOLDS)
+
+
+def score(official: dict, day_ret: Mapping[str, float], minutes: Mapping[str, list], cut: pd.Timestamp | None = None) -> dict:
+    """공식 원장 한 줄 → T1 한 줄(입출력 없음). minutes = {티커: 산 날 09:30부터의 1분봉 [{t, o, c}]}.
+
+    공식이 진입하지 못한 종목(entry 없음)은 평균에서 뺀다. 자료가 빠진 종목이 있으면 SemiAccelError."""
+    d = official["decision_date"]
+    cut = early_cut(official["entry_date"]) if cut is None else cut
+    picks, gaps = [], []
+    for p in official["picks"]:
+        T, entry = p["ticker"], p["entry"]
+        x = day_ret.get(T)
+        if x is None and entry is not None:     # 사지 못한 종목은 평균에서 빠지므로 전날 수익이 없어도 된다
+            raise sa.SemiAccelError(f"{d} 결정분: {T} 전날 수익을 계산할 종가가 없습니다")
+        share, early, r_early = None if x is None else early_share(x), None, None
+        if entry is not None:
+            bars = sorted(((pd.Timestamp(b["t"]), float(b["o"]), float(b["c"])) for b in minutes.get(T) or []))
+            if not bars:
+                raise sa.SemiAccelError(f"{d} 결정분: {T} 산 날 1분봉이 없습니다")
+            done = [b for b in bars if b[0] < cut]   # 1분봉 시각은 시작 시각이라 cut 전에 시작한 봉은 cut까지 끝난다
+            if done:
+                scale = entry / bars[0][1]
+                early = done[-1][2] * (scale if abs(scale - 1) > SPLIT_GAP else 1.0)
+                r_early = early / entry - 1
+            gaps.append(share * (r_early - p["ret"]) if r_early is not None else 0.0)
+        picks.append({"ticker": T, "day_ret": sa._r(x), "early_share": share, "entry": entry, "early": sa._r(early, 6),
+                      "exit": p["exit"], "ret_official": p["ret"], "ret_early": sa._r(r_early)})
+    diff = float(np.mean(gaps)) if gaps else 0.0
+    return {"decision_date": d, "entry_date": official["entry_date"], "exit_date": official["exit_date"],
+            "early_kst": sa._kst(cut), "picks": picks, "ret": sa._r(official["ret"] + diff), "base": official["ret"],
+            "diff_pp": sa._r(diff * 100, 6), "reconstructed": official["entry_date"] < START}
+
+
+def _wo_best3(diffs: list[float]) -> float:
+    return float(sum(sorted(diffs)[:-3]))
+
+
+def judge(diffs: list[float]) -> tuple[str, int | None]:
+    """적힌 순서의 하루 차이(%p) → (판정, 결론이 난 진입일 수). 연구 모의(critic_c.py sim)와 같은 순서로 본다."""
+    for n in range(STOP_FROM, min(len(diffs), LAST) + 1):
+        total = round(sum(diffs[:n]), 6)
+        if n in ADOPT_PP and total >= ADOPT_PP[n] and _wo_best3(diffs[:n]) > 0:
+            return ADOPT, n
+        if total <= STOP_PP:
+            return STOP, n
+    return (REJECT, LAST) if len(diffs) >= LAST else (BUILDING, None)
+
+
+def summarize(rows: Iterable[dict]) -> dict:
+    """실시간 줄만 센다. cum·cum_base는 누적 수익(소수).
+
+    원장에 적힌 순서로 센다. 자료가 늦게 와 뒤에 붙은 날이 이미 난 결론을 뒤집지 못하게 하려는 것이다."""
+    live = [r for r in rows if not r["reconstructed"]]
+    diffs = [r["diff_pp"] for r in live]
+    verdict, at = judge(diffs)
+    return {"n": len(live), "sum_diff_pp": sa._r(sum(diffs), 4),
+            "cum": sa._r(np.prod([1 + r["ret"] for r in live]) - 1),
+            "cum_base": sa._r(np.prod([1 + r["base"] for r in live]) - 1),
+            "best3_removed_pp": sa._r(_wo_best3(diffs), 4), "verdict": verdict, "verdict_n": at}
+
+
+# ── 자료 받기 ─────────────────────────────────────────────────────────────────
+
+def day_returns(day: str, tickers: list[str], now=None) -> dict[str, float]:
+    """결정일 정규장 하루 수익 {티커: 수익}. 결정일 마감 + 16분 전이면 빈 값."""
+    now = sa._ts(now)
+    cal = config.market_calendar()
+    if now < cal.session_close(day) + sa.DATA_DELAY:
+        return {}
+    prev = cal.previous_session(day).date().isoformat()
+    end = min(pd.Timestamp(f"{day} 23:59", tz=sa.NY), now - sa.DATA_DELAY)
+    raw = sa._fetch_window(list(tickers), pd.Timestamp(f"{prev} 00:00", tz=sa.NY), end, sa._headers(), "1Day", "split")
+    out = {}
+    for T, bars in raw.items():
+        close = {pd.Timestamp(b["t"]).tz_convert(sa.NY).date().isoformat(): float(b["c"]) for b in bars}
+        if day in close and prev in close:
+            out[T] = close[day] / close[prev] - 1
+    return out
+
+
+def _minutes(entry_date: str, tickers: list[str]) -> dict[str, list]:
+    """산 날 09:30~10:00 1분봉(분할 반영). 청산 시가 뒤에만 부르므로 무료 키 지연에 걸리지 않는다."""
+    start = sa._session_open(entry_date)
+    return sa._fetch_window(list(tickers), start, start + pd.Timedelta(minutes=29), sa._headers(), "1Min", "split")
+
+
+# ── 기록·화면 자료 ─────────────────────────────────────────────────────────────
+
+def update(now=None) -> dict:
+    """청산 시가 + 50분이 지났고 공식 원장에 줄이 있는 결정일을 채점해 덧붙인다. {added, drift, issues}."""
+    now = sa._ts(now)
+    result = {"added": 0, "drift": 0, "issues": []}
+    with _LOCK:
+        recs, official, done = sa.records(sa.N100_PICKS), sa.ledger_rows(sa.N100_LEDGER), sa.ledger_rows(LEDGER)
+        rows = []
+        for d, rec in recs.items():
+            if d in done or d not in official or now < pd.Timestamp(rec["exit_open_kst"]) + sa.SCORE_AFTER:
+                continue
+            line = official[d]
+            names = [p["ticker"] for p in line["picks"]]
+            try:
+                rows.append({**score(line, day_returns(d, names, now), _minutes(line["entry_date"], names)),
+                             "source": "alpaca_sip_1m_1d_split"})
+            except sa.SemiAccelError as exc:
+                result["issues"].append(f"{d} 결정분 먼저 팔기 채점을 미뤘습니다: {exc}")
+        if rows:
+            result.update(ledger.append(LEDGER, rows, key="decision_date"))
+    return result
+
+
+def _pending(rec: dict, now: pd.Timestamp, issues: list[str]) -> dict:
+    d = rec["decision_date"]
+    names = [p["ticker"] for p in rec["picks"]]
+    got = _DAY_RET.get(d)
+    if got is None:
+        try:
+            got = day_returns(d, names, now)
+        except sa.SemiAccelError as exc:
+            got = {}
+            issues.append(f"{d} 결정분 전날 수익을 받지 못했습니다: {exc}")
+        if all(T in got for T in names):
+            _DAY_RET[d] = got
+    picks = []
+    for T in names:
+        x = got.get(T)
+        share = None if x is None else early_share(x)
+        picks.append({"ticker": T, "day_ret": sa._r(x), "early_share": share, "sell_early": None if x is None else share > 0})
+    entry_open, exit_open = pd.Timestamp(rec["entry_open_kst"]), pd.Timestamp(rec["exit_open_kst"])
+    return {"decision_date": d, "entry_date": rec["entry_date"], "exit_date": rec["exit_date"],
+            "entry_open_kst": rec["entry_open_kst"], "early_kst": sa._kst(early_cut(rec["entry_date"])),
+            "exit_open_kst": rec["exit_open_kst"],
+            "status": "waiting" if now < entry_open else "holding" if now < exit_open else "scoring",
+            "picks": picks, "reconstructed": rec["entry_date"] < START}
+
+
+def payload(now=None) -> dict:
+    """실험 탭의 '급등 먼저 팔기' 칸. 원장은 읽기만 한다(덧붙이기는 update)."""
+    now = sa._ts(now)
+    issues: list[str] = []
+    done = sa.ledger_rows(LEDGER)
+    recs = sa.records(sa.N100_PICKS)
+    return {"rule": RULE, "start": START,
+            "trades": [done[d] for d in sorted(done, reverse=True)],
+            "pending": [_pending(recs[d], now, issues) for d in sorted(recs, reverse=True) if d not in done],
+            "summary": summarize(done.values()), "criteria": list(CRITERIA), "issues": issues}

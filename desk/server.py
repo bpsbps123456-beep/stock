@@ -17,7 +17,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from . import accel_context, config, erules, finviz_score, journal, season, semi_accel
+from . import accel_context, config, erules, experiments, finviz_score, journal, season, semi_accel
 from .common import clean
 from .state import Desk
 
@@ -69,7 +69,8 @@ class Handler(BaseHTTPRequestHandler):
     def _guard(self, fn) -> None:
         try:
             fn()
-        except (journal.JournalError, erules.ErulesError, season.SeasonError, semi_accel.SemiAccelError) as exc:
+        except (journal.JournalError, erules.ErulesError, season.SeasonError, semi_accel.SemiAccelError,
+                experiments.ExperimentError) as exc:
             self._json({"error": str(exc)}, 400)
         except Exception as exc:
             traceback.print_exc()
@@ -96,6 +97,9 @@ class Handler(BaseHTTPRequestHandler):
             q = parse_qs(urlparse(self.path).query)
             day, tickers = (q.get("date") or [""])[0], (q.get("tickers") or [""])[0].split(",")
             return self._guard(lambda: self._json(accel_context.payload(day, tickers, force=q.get("refresh") == ["1"])))
+        if path == "/api/experiments":  # 실험 탭(§20): 한 시간 캐시, ?refresh=1이면 다시 계산. 계산은 별도 프로세스에서 한다
+            force = parse_qs(urlparse(self.path).query).get("refresh") == ["1"]
+            return self._guard(lambda: self._json(experiments.payload(force=force)))
         if path.startswith("/static/"):
             target = (config.STATIC / path[len("/static/"):]).resolve()
             if config.STATIC.resolve() in target.parents and target.is_file():

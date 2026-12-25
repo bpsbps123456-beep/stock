@@ -13,7 +13,7 @@ import numpy as np
 import pandas as pd
 import requests
 
-from desk import config, ops
+from desk import config, experiments, ops
 from desk import semi_accel as sa
 
 NY = "America/New_York"
@@ -803,12 +803,14 @@ class N100TrackTest(TempPaths):
 
 
 class OpsTest(unittest.TestCase):
-    def run_scheduled(self, semi):
+    def run_scheduled(self, semi, spawn=lambda: (True, None)):
+        """실험 기록(experiments.spawn)은 별도 프로세스로 실제 폴더에 쓰므로 반드시 바꿔 끼운다."""
         logged = []
         with mock.patch.object(ops, "observe", return_value=(True, None)), \
                 mock.patch.object(ops, "briefing_due", return_value=False), \
                 mock.patch.object(ops, "_log", side_effect=logged.append), \
-                mock.patch.object(sa, "scheduled", semi), mock.patch("builtins.print"):
+                mock.patch.object(sa, "scheduled", semi), mock.patch.object(experiments, "spawn", spawn), \
+                mock.patch("builtins.print"):
             code = ops.run_scheduled([])
         return code, logged[0]
 
@@ -822,6 +824,17 @@ class OpsTest(unittest.TestCase):
             raise RuntimeError("x")
         code, entry = self.run_scheduled(boom)
         self.assertEqual((code, entry["semi_ok"], entry["semi_issue"]), (1, False, "RuntimeError: x"))
+        self.assertTrue(entry["exp_ok"])                          # 가속이 실패해도 실험 기록은 시도한다
+
+    def test_experiment_failure_sets_exit_code_but_is_logged(self):
+        ok = lambda: (True, None)      # noqa: E731
+        code, entry = self.run_scheduled(ok, lambda: (False, "봉 부족"))
+        self.assertEqual((code, entry["semi_ok"], entry["exp_ok"], entry["exp_issue"]), (1, True, False, "봉 부족"))
+
+        def boom():
+            raise RuntimeError("y")
+        code, entry = self.run_scheduled(ok, boom)
+        self.assertEqual((code, entry["exp_ok"], entry["exp_issue"], entry["briefing_exit"]), (1, False, "RuntimeError: y", None))
 
 
 if __name__ == "__main__":
