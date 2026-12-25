@@ -10,7 +10,11 @@
 """
 from __future__ import annotations
 
+import hashlib
 import json
+import os
+import tempfile
+import time
 from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
@@ -30,12 +34,53 @@ def read(path: Path) -> list[dict]:
     path = Path(path)
     if not path.exists():
         return []
-    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    out = []
+    for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        if line.strip():
+            try:
+                out.append(json.loads(line))
+            except json.JSONDecodeError as exc:
+                raise ValueError(f"원장 {path.name}의 {n}번째 줄이 깨졌습니다. git 이력과 견줘 고치세요") from exc
+    return out
+
+
+@contextmanager
+def exclusive(path: Path, wait: float = 60):
+    """path를 쓰는 동안 다른 프로세스(예약 실행·화면 서버)를 기다리게 한다. 잠금 파일은 임시 폴더에 두고, 프로세스가 죽으면 저절로 풀린다."""
+    name = hashlib.sha256(os.path.normcase(os.path.abspath(path)).encode()).hexdigest()[:16]
+    with open(Path(tempfile.gettempdir()) / f"gbrc-ledger-{name}.lock", "a+b") as f:
+        if os.name == "nt":
+            import msvcrt
+            grab, free = (lambda: msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)), (lambda: msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1))
+        else:
+            import fcntl
+            grab, free = (lambda: fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)), (lambda: fcntl.flock(f, fcntl.LOCK_UN))
+        end = time.monotonic() + wait
+        while True:
+            f.seek(0)
+            try:
+                grab()
+                break
+            except OSError:
+                if time.monotonic() > end:
+                    raise TimeoutError(f"{Path(path).name}: 다른 프로세스가 {wait:.0f}초 넘게 쓰고 있습니다") from None
+                time.sleep(.05)
+        try:
+            yield
+        finally:
+            f.seek(0)
+            free()
 
 
 def append(path: Path, rows: list[dict], key: str) -> dict:
-    """새 key 줄만 덧붙인다. 이미 있는 key는 고치지 않고, 값이 다르면 drift로 센다."""
-    path = Path(path)
+    """새 key 줄만 덧붙인다. 이미 있는 key는 고치지 않고, 값이 다르면 drift로 센다.
+
+    읽고 쓰는 동안 잠근다. 두 프로세스가 겹치면 같은 날이 두 번 적혔다(2026-12-26 실험 탭 검증에서 12번 중 4번)."""
+    with exclusive(path):
+        return _append(Path(path), rows, key)
+
+
+def _append(path: Path, rows: list[dict], key: str) -> dict:
     old = {r[key]: r for r in read(path)}
     stamp = datetime.now(config.KST).isoformat(timespec="seconds")
     new, drift = [], 0
@@ -50,9 +95,9 @@ def append(path: Path, rows: list[dict], key: str) -> dict:
         old[k] = row
     if new:
         path.parent.mkdir(parents=True, exist_ok=True)
+        cut = path.exists() and path.stat().st_size and not path.read_bytes().endswith(b"\n")     # 끝 줄바꿈이 빠졌으면 먼저 넣는다
         with path.open("a", encoding="utf-8") as f:
-            for row in new:
-                f.write(json.dumps(row, ensure_ascii=False) + "\n")
+            f.write(("\n" if cut else "") + "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in new))
     return {"added": len(new), "drift": drift}
 
 

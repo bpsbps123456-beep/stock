@@ -420,6 +420,11 @@ def record(now=None) -> dict:
         raise ExperimentError("1분봉을 두 번 받은 결과가 달라 이번에는 적지 않았습니다. 다음 실행에서 다시 합니다")
     if json.dumps(clean(x), sort_keys=True) != json.dumps(clean(y), sort_keys=True):
         raise ExperimentError("같은 계산을 두 번 했는데 결과가 달라 적지 않았습니다. 컴퓨터 메모리를 점검하세요")
+    with ledger.exclusive(STATE):       # 예약 실행과 화면의 다시 계산이 겹쳐도 한 번에 하나만 적는다
+        return _write(x, early, notes, now)
+
+
+def _write(x: dict, early: dict | None, notes: list[str], now) -> dict:
     issues, added, sha = list(x["issues"]), dict(decisions=0, daily=0, trades=0), rules_sha()
     for day, d in x["decisions"].items():
         late = _now(now).value >= session_start(day)
@@ -465,7 +470,7 @@ def _early(now, issues: list[str]) -> dict | None:
 
 
 def _state(x: dict, held: dict, issues: list[str], early: dict | None, now) -> dict:
-    rows = ledger.read(DAILY)
+    rows = list({r["session"]: r for r in reversed(ledger.read(DAILY))}.values())[::-1]      # 같은 날이 두 줄이면 첫 줄만 센다
     taken = {r["key"]: r for r in ledger.read(TRADES)}
     score = {c: summary(rows, c) for c in CASES}
     for c in CASES:
@@ -543,7 +548,7 @@ def main(argv: list[str]) -> int:
         started = time.time()
         try:
             r = record()
-        except (ExperimentError, soxs_tape.TapeError, ValueError) as exc:
+        except (ExperimentError, soxs_tape.TapeError, ValueError, TimeoutError) as exc:
             print(f"실험 기록 실패: {exc}")
             return 1
         print(f"실험 기록: 판정 {r['added']['decisions']}·거래일 {r['added']['daily']}·거래 {r['added']['trades']} 추가 ({time.time() - started:.0f}초)")

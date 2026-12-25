@@ -230,6 +230,14 @@ class RecordTest(unittest.TestCase):
         self.assertIn("거래일 수익 1건", got["issues"][0])
         self.assertEqual((X.DAILY.read_bytes(), X.TRADES.read_bytes()), (edited, trades))
 
+    def test_a_day_written_twice_counts_once(self):
+        self.at("2026-12-17 17:00")
+        once = json.loads(X.STATE.read_text(encoding="utf-8"))
+        X.DAILY.write_bytes(X.DAILY.read_bytes() * 2)
+        self.at("2026-12-17 17:00")
+        twice = json.loads(X.STATE.read_text(encoding="utf-8"))
+        self.assertEqual((twice["days"], twice["score"]), (once["days"], once["score"]))
+
     def test_nothing_is_written_when_two_runs_differ(self):
         real, n = X.compute, iter(range(9))
 
