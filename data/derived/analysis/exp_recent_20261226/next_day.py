@@ -162,6 +162,25 @@ def run():
     blocks = pd.DataFrame(blocks,columns=['span','first','last','ret','ge'])
     print(blocks.groupby('span')['ge'].agg(['sum','count']))
     save(blocks,'next_day_blocks')
+    # Opus 검토 후 추가한 진단. 최초 오후 비상승의 다음 날을 연속 구간당 한 번만 센다.
+    # 구간 종료일은 설명용으로만 쓴다. 원래 계좌에는 모든 날의 손익이 남는다.
+    episodes = []
+    starts = (daily.on & ~daily.on.shift(1,fill_value=False)).cumsum()
+    for _, g in daily[daily.on].groupby(starts):
+        weak = np.flatnonzero(g['tail'].to_numpy()<=0)
+        first = int(weak[0]) if len(weak) else None
+        test = first+1 if first is not None and first+1<len(g) else None
+        hits = g.index[g.skip].tolist()
+        assert (g.index[test] if test is not None else None) == (hits[0] if hits else None)
+        episodes.append([g.index[0],g.index[-1],g.index[-1]==d[-1],len(g),
+                         g.index[first] if first is not None else '',
+                         g.index[test] if test is not None else '',
+                         g.full.iloc[test]*100 if test is not None else np.nan,
+                         len(hits),cum(g.always),cum(g['1'])])
+    ep = pd.DataFrame(episodes,columns=['start','through','open_at_end','days','first_nonpositive',
+                                        'test_day','next_full_pct','skips','fixed_pct','test_pct'])
+    assert ep.days.sum()==on.sum() and ep.skips.sum()==daily.skip.sum()
+    save(ep,'next_day_episodes')
     save(out,'next_day_summary')
     save(daily,'next_day_daily')
     save(comp,'next_day_matched')
