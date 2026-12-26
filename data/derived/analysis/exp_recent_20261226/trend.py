@@ -35,7 +35,14 @@ def run():
     for w in windows:
         z = decide(active,legs,w)
         for i in range(len(dates)):
-            np.testing.assert_array_equal(z[i],decide(active[:i+1],legs[:i+1],w)[i])
+            # 당일을 포함한 이후의 수익이 정반대여도 그날 선택은 같아야 한다.
+            alt = legs.copy()
+            alt[i:] = np.where(alt[i:] > 0, -.95, 2.)
+            np.testing.assert_array_equal(z[i], decide(active,alt,w)[i])
+            past = legs[max(0,i-w):i][active[max(0,i-w):i]]
+            wealth = np.prod(1+past,axis=0)
+            chosen = (wealth == wealth.max()) & (wealth > 1+1e-12)
+            np.testing.assert_allclose(z[i], chosen/max(1,chosen.sum()), atol=1e-12)
         choices[str(w)] = z
     choices['adaptive'] = np.mean([choices[str(w)] for w in windows],0)
     returns = {name:rest+cap*(c*legs).sum(1) for name,c in choices.items()}
@@ -53,6 +60,7 @@ def run():
     spans = {k:dates>='2026-'+v for k,v in periods.items()}
     spans.update({f'm{m}':dates.str.startswith(f'2026-{m:02d}') for m in range(7,13)})
     spans['jul_oct']=~spans['recent']
+    spans['dec10_24']=dates>='2026-12-10'
     spans['dec10_18']=(dates>='2026-12-10') & (dates<='2026-12-18')
     for label,mask in spans.items():
         for key,r in returns.items():
