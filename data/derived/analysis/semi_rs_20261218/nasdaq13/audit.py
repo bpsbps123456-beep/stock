@@ -1,5 +1,6 @@
 from itertools import product, permutations
 from study import D, read, matrix, manifest, np, pd, total, dd, overfit
+from desk.accel_flow import features, ridge
 
 def learn(a,lag,*,forecasts=None):
     a = a.loc[a['rank']<=3].copy()
@@ -7,10 +8,7 @@ def learn(a,lag,*,forecasts=None):
     r = a['next']/a.open-1
     early = a[f'o{23+lag}']/a.open-1
     adv = (early-r).to_numpy()
-    X = pd.DataFrame(dict(rank=a['rank'],acc=a.s2,day=a.ret1,prev=a.ret2-a.ret1,
-                          vol=a.sd20,volume=np.log1p(a.relvol),clv=a.clv,pm=a.pm_gap.fillna(0),
-                          jump=(a.ret1>=np.log1p(.05))*1.,gap=a.c5/a.open-1,
-                          middle=a.c15/a.c5-1,last=a.c23/a.c15-1))
+    X = features(a)
     group = X[['acc','day','jump','gap','middle','last']].groupby(a.e).transform('mean')
     out = {}
     for w,peers in product([20,40,0],[0,1]):
@@ -21,13 +19,7 @@ def learn(a,lag,*,forecasts=None):
             for j in range(41,len(dates)):
                 # Last label available before entry session j is j-2.
                 sl = slice(3*(j-1-w if w else 0),3*(j-1))
-                ok = np.isfinite(adv[sl])
-                u,v = x[sl][ok],adv[sl][ok]
-                mu,sd = u.mean(0),u.std(0)
-                sd = np.where(sd<1e-9,1,sd)
-                z = (u-mu)/sd
-                beta = np.linalg.solve(z.T@z+len(v)*alpha*np.eye(z.shape[1]),z.T@(v-v.mean()))
-                pred[j*3:j*3+3] = v.mean()+(x[j*3:j*3+3]-mu)/sd@beta
+                pred[j*3:j*3+3] = ridge(x[sl], adv[sl], alpha).predict(x[j*3:j*3+3])
             if forecasts is not None:
                 forecasts[(w,peers,alpha)] = pred.reshape(-1,3)[41:].copy()
             for hurdle in [0,.005]:
@@ -81,7 +73,7 @@ def audit():
         y.loc[dec,name] = table.loc[y.index[dec],choice]
     y['Learn'] = h.mean(axis=1)
     y['Lag2'] = h2.mean(axis=1)
-    y.to_csv(D/'comparison.csv',float_format='%.10f')
+    y.to_csv(D/'comparison.csv',float_format='%.10f',lineterminator='\n')
     out = {}
     for key,z in [('Q4',y.loc['2026-10':]),('Both',y.loc['2026-11':]),('Nov',y.loc['2026-11':'2026-11-30']),
                   ('Dec',y.loc['2026-12':]),('Last5',y.tail(5)),('NoNov24',y.loc['2026-11':].drop('2026-11-24')),

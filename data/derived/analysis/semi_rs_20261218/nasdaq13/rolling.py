@@ -41,6 +41,6 @@ q['forecast'] = v
 q['early'] = (q.forecast>0)&q.sell.notna()
 q['realized'] = np.where(q.early,q.sell,q.keep)
 assert np.allclose(q.groupby('e').realized.mean(),h['0_0_1_0'],atol=1e-10)
-q[['e','ticker','rank','forecast','early','keep','sell','realized']].to_csv(D/'model_trades.csv',index=False,float_format='%.10f')
+q[['e','ticker','rank','forecast','early','keep','sell','realized']].to_csv(D/'model_trades.csv',index=False,float_format='%.10f',lineterminator='\n')
 print(q[q.e>='2026-11'].groupby(q.e.str[:7]).early.agg(['sum','size']))
 print(q[q.e=='2026-12-10'][['ticker','forecast','early','keep','sell']])
