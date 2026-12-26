@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "run_id": "20261226T220015890879+0900",
+  "workflow": "ETF_DAILY",
+  "requested_date": "2026-12-26",
+  "started_at": "2026-12-26T22:00:15+09:00",
+  "funds": {
+    "time": {
+      "fund_id": "456600",
+      "expected": true,
+      "fetch_requested": true,
+      "quality_status": "failed",
+      "report_status": "not_generated",
+      "error_type": "RuntimeError",
+      "error": "provider returned no holdings"
+    },
+    "koact": {
+      "fund_id": "2ETFQ1",
+      "expected": true,
+      "fetch_requested": true,
+      "requested_date": "2026-12-26",
+      "as_of_date": "2026-12-24",
+      "holdings_count": 46,
+      "cash_weight_pct": 0.8159734,
+      "nav_weight_sum_pct": 100.00000002,
+      "quality_status": "fallback",
+      "content_sha256": "7a90d0002bc31a045993670758bd59a93ecd15b380a7dd0b98d0c062756c3ad8",
+      "raw_capture_status": "created",
+      "raw_capture_path": "data/raw/etf_holdings/2026-12-26_2ETFQ1_a7b2c6a16dda.json",
+      "storage_status": "unchanged",
+      "snapshot_path": "data/normalized/etf_holdings/2026-12-24_2ETFQ1.json",
+      "stale_for_requested_date": true,
+      "report_status": "generated"
+    }
+  },
+  "errors": [
+    {
+      "fund": "time",
+      "stage": "fetch_validate_compare",
+      "error_type": "RuntimeError",
+      "error": "provider returned no holdings"
+    }
+  ],
+  "backfill": [
+    {
+      "fund": "time",
+      "date": "2026-12-25",
+      "status": "not_published"
+    },
+    {
+      "fund": "koact",
+      "date": "2026-12-25",
+      "status": "not_published",
+      "provider_as_of": "2026-12-24"
+    }
+  ],
+  "performance_status": "not_generated_partial_run",
+  "status": "partial_success",
+  "entry_assessment": {
+    "status": "unavailable",
+    "reason": "두 펀드의 당일 브리핑 검증이 끝나면 추가 매수 여건을 판단합니다."
+  },
+  "report_contract_status": "passed",
+  "finished_at": "2026-12-26T22:00:57+09:00",
+  "report_path": "data/derived/briefings/2026-12-26_20261226T220015890879+0900_partial_success.md",
+  "manifest_path": "data/state/runs/20261226T220015890879+0900_ETF_DAILY.json"
+}
