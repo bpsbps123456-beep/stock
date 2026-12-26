@@ -40,6 +40,44 @@ def minutes(day="2026-12-28", at54=104.0, at59=106.0):
 
 
 class RuleTest(unittest.TestCase):
+    def test_half_blocks_inconsistent_lock_instead_of_dropping_day(self):
+        row = ae.score(official(), dict.fromkeys("ABC", 0), minutes())
+        d = row["decision_date"]
+        rec = dict(official(), ranking=[{"ticker": t} for t in "BAC"])
+        for records in ({}, {d: rec}, {d: dict(official(), exit_date="2027-01-04")}):
+            issues = []
+            self.assertIsNone(ae.half_view({d: row}, records, issues))
+            self.assertIn(d, issues[0])
+
+    def test_half_uses_locked_order_and_includes_extreme_winners_and_losses(self):
+        row = ae.score(official(rets=(1.2, -.4, .1)), dict.fromkeys("ABC", 0), minutes())
+        row["picks"].reverse()
+        trade = ae.half_trade(row, list("ABC"))
+        self.assertAlmostEqual(trade["ret"], .525)
+        self.assertEqual([p["contribution_pp"] for p in trade["picks"]], [60., -10., 2.5])
+        self.assertAlmostEqual(trade["gap_pp"], 22.5)
+        with self.assertRaises(ValueError):
+            ae.half_trade(row, list("AAC"))
+
+    def test_half_contributions_compound_and_ignore_reconstruction(self):
+        row = ae.score(official(), {"A": .065, "B": .05, "C": .0}, minutes())
+        first = ae.half_trade(row, list("ABC"))
+        self.assertAlmostEqual(first["ret"], .5 * .03 + .25 * .0025 + .25 * .03)
+        second = dict(first, entry_date="2026-12-29")
+        s = ae.half_summary([second, dict(first, reconstructed=True), first])
+        self.assertEqual(s["n"], 2)
+        self.assertAlmostEqual(s["cum"], (1 + first["ret"]) ** 2 - 1)
+        self.assertAlmostEqual(sum(p["contribution_pp"] for p in s["contributions"]), 100 * s["cum"])
+        self.assertAlmostEqual(s["gap_pp"], 100 * (s["cum"] - s["cum_equal"]))
+
+    def test_half_missing_entry_redistributes_only_entered_weights(self):
+        off = official()
+        off["picks"][1].update(entry=None, exit=None, ret=None)
+        off["ret"] = .025
+        trade = ae.half_trade(ae.score(off, {"A": .0, "C": .0}, minutes()), list("ABC"))
+        self.assertAlmostEqual(trade["ret"], (.02 * 2 + .03) / 3)
+        self.assertEqual([p["weight"] for p in trade["picks"]], [2/3, 0., 1/3])
+
     def test_early_cut_follows_new_york_clock_and_korean_deadline(self):
         for day, kst in (("2026-10-30", "23:00"), ("2026-11-02", "23:55"), ("2026-12-28", "23:55"),
                          ("2027-03-12", "23:55"), ("2027-03-15", "23:00")):
@@ -145,6 +183,9 @@ class RecordTest(unittest.TestCase):
         p = ae.payload(late)
         self.assertEqual((p["pending"], p["summary"]["n"], len(p["trades"])), ([], 1, 1))
         self.assertAlmostEqual(p["trades"][0]["ret"], 0.04)
+        self.assertEqual(p["half_t1"]["summary"]["n"], 1)
+        self.assertAlmostEqual(p["half_t1"]["summary"]["cum"], .04)
+        self.assertEqual(ae.LEDGER.read_bytes(), before)
         json.dumps(p, allow_nan=False)
 
     def test_pending_shows_day_return_only_after_the_close_and_before_entry(self):
@@ -204,6 +245,14 @@ class ResearchParityTest(unittest.TestCase):
         cum = {k: (np.prod([1 + r["ret"] for r in v.values()]) - 1) * 100 for k, v in self.rows.items()}
         self.assertAlmostEqual(cum["10:00"], 64.8, delta=0.051)
         self.assertAlmostEqual(cum["09:55"], 66.2, delta=0.051)
+
+    def test_half_matches_all_37_research_dates(self):
+        ref = pd.read_csv(F / "nasdaq13" / "comparison.csv", index_col=0).loc["2026-11-02":, "Half_T1"]
+        rows = self.rows["09:55"]
+        self.assertEqual(list(rows), list(ref.index))
+        for d, row in rows.items():
+            trade = ae.half_trade(row, [p["ticker"] for p in row["picks"]])
+            self.assertAlmostEqual(trade["ret"], ref[d], delta=1.1e-6, msg=d)
 
 
 if __name__ == "__main__":

@@ -9,7 +9,7 @@
 - 문턱 5·6·7·8% 가운데 넘은 비율(early_share 0~1)만큼 산 날 일찍 팔고, 나머지는 다음 날 시가에 판다(add.py split_w와 같다).
 - 일찍 파는 시각: 서머타임 10:00 ET(한국 23:00), 겨울 09:55 ET(한국 23:55 — 주문 마감 24:00 전). 가격은 그 시각까지
   끝난 마지막 1분봉 종가. 그때까지 체결이 없던 종목은 팔 수 없으므로 다음 날 시가에 판다.
-- 하루 수익 = 진입한 종목 평균(공식과 같다), 비용 0%.
+- 실험 2는 진입 종목 평균, 실험 3은 같은 거래를 잠금 순위 50·25·25%로 재배분한다. 비용 0%.
 
 기록:
 - 공식 원장(semi_accel n100/paper_ledger.jsonl)에 줄이 있는 결정일만, 그 줄의 진입·청산 가격과 수익을 그대로 써서
@@ -31,6 +31,7 @@ from . import config, ledger
 from . import semi_accel as sa
 
 START = "2026-12-28"                    # 이날 시가에 산 것부터 실시간
+HALF_WEIGHTS = (0.50, 0.25, 0.25)
 THRESHOLDS = (0.05, 0.06, 0.07, 0.08)
 STOP_FROM, STOP_PP = 40, -15.0          # 40진입일 뒤부터 매일
 ADOPT_PP = {80: 45.0, 120: 40.0, 160: 45.0}   # 이 진입일에만 본다
@@ -197,6 +198,73 @@ def _pending(rec: dict, now: pd.Timestamp, issues: list[str]) -> dict:
             "picks": picks, "reconstructed": rec["entry_date"] < START}
 
 
+def half_trade(row: dict, order: list[str]) -> dict:
+    """잠금 순위를 기준으로 같은 T1 체결을 재배분한다. 원장 순서와 사후 수익 순위를 쓰지 않는다."""
+    by_name = {p["ticker"]: p for p in row["picks"]}
+    if len(row["picks"]) != 3 or len(order) != 3 or len(set(order)) != 3 or set(order) != set(by_name):
+        raise ValueError("잠긴 상위 3과 체결 종목 불일치")
+    active = [by_name[t]["entry"] is not None for t in order]
+    mass = sum(w for w, ok in zip(HALF_WEIGHTS, active) if ok)
+    picks, base, equal, ret = [], [], [], 0.0
+    for i, ticker in enumerate(order):
+        p = by_name[ticker]
+        w, r = 0.0, None
+        if active[i]:
+            w = HALF_WEIGHTS[i] / mass
+            hold, early, part = p["ret_official"], p["ret_early"], p["early_share"]
+            if hold is None or part is None or not 0 <= part <= 1:
+                raise ValueError(f"{ticker} 수익 또는 매도 비율 누락")
+            r = hold if early is None else hold + part * (early - hold)
+            base.append(hold)
+            equal.append(r)
+            ret += w * r
+        picks.append(dict(ticker=ticker, rank=i + 1, weight=w, ret=r,
+                          contribution_pp=100 * w * (r or 0.0)))
+    for values, key in ((base, "base"), (equal, "ret")):
+        if not np.isclose(np.mean(values) if values else 0, row[key], atol=1e-6, rtol=0):
+            raise ValueError("원장 수익 불일치")
+    return dict(entry_date=row["entry_date"], reconstructed=row["reconstructed"], picks=picks,
+                ret=ret, equal=row["ret"], base=row["base"], gap_pp=100 * (ret - row["ret"]))
+
+
+def half_summary(rows: Iterable[dict]) -> dict:
+    """진입일 순 복리. 매일 시작 자산을 곱한 기여도 합은 전체 누적 수익률과 같다."""
+    live = sorted((r for r in rows if not r["reconstructed"] and r["entry_date"] >= START),
+                  key=lambda r: r["entry_date"])
+    nav = equal = base = 1.0
+    names = {}
+    for row in live:
+        for p in row["picks"]:
+            if p["ret"] is None:
+                continue
+            item = names.setdefault(p["ticker"], dict(ticker=p["ticker"], n=0, contribution_pp=0.0))
+            item["n"] += 1
+            item["contribution_pp"] += nav * p["contribution_pp"]
+        nav *= 1 + row["ret"]
+        equal *= 1 + row["equal"]
+        base *= 1 + row["base"]
+    return dict(n=len(live), cum=nav - 1, cum_equal=equal - 1, cum_base=base - 1,
+                gap_pp=100 * (nav - equal), base_gap_pp=100 * (nav - base),
+                contributions=sorted(names.values(), key=lambda p: (-p["contribution_pp"], p["ticker"])))
+
+
+def half_view(done: dict, recs: dict, issues: list[str]) -> dict | None:
+    trades = []
+    for d in sorted(done, reverse=True):
+        try:
+            row, rec = done[d], recs[d]
+            if any(row[k] != rec[k] for k in ("entry_date", "exit_date")):
+                raise ValueError("잠금 날짜 불일치")
+            order = [p["ticker"] for p in rec["picks"]]
+            if "ranking" in rec and order != [p["ticker"] for p in rec["ranking"][:3]]:
+                raise ValueError("잠금 순위 불일치")
+            trades.append(half_trade(row, order))
+        except (ValueError, KeyError, TypeError) as exc:
+            issues.append(f"{d} 결정분 1위 50% 비교 보류 · {exc}")
+            return None
+    return dict(weights=HALF_WEIGHTS, summary=half_summary(trades), trades=trades)
+
+
 def payload(now=None) -> dict:
     """실험 탭의 '급등 먼저 팔기' 칸. 원장은 읽기만 한다(덧붙이기는 update)."""
     now = sa._ts(now)
@@ -204,6 +272,7 @@ def payload(now=None) -> dict:
     done = sa.ledger_rows(LEDGER)
     recs = sa.records(sa.N100_PICKS)
     return {"rule": RULE, "start": START,
+            "half_t1": half_view(done, recs, issues),
             "trades": [done[d] for d in sorted(done, reverse=True)],
             "pending": [_pending(recs[d], now, issues) for d in sorted(recs, reverse=True) if d not in done],
             "summary": summarize(done.values()), "criteria": list(CRITERIA), "issues": issues}

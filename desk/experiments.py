@@ -10,7 +10,7 @@
 - 본 기준은 알림 1분 뒤 체결 전부(lag1), 함께 보는 기준은 아스트라를 화면에 LONG이 뜬 것만 센다(shown).
 - 계산은 연구 soxs_flow_20261225/code/switch.py·soxs_soxl_rebalance_20261225/code/study.py와 같다(시험이 숫자를 대조한다).
 
-실험 2(나스닥 가속 급등 먼저 팔기)는 desk/accel_early.py가 계산하고 여기서는 화면에 함께 싣기만 한다.
+실험 2·3(나스닥 가속 급등 먼저 팔기 균등·1위 50%)은 desk/accel_early.py가 계산한다.
 
 기록(data/derived/desk/experiments/):
 - soxs_flow/decisions/<거래일>.json  그 거래일에 쓸 쪽. 시작 전에 한 번만 쓴다. 늦으면 late=true로 적고 계산은 이어 간다.
@@ -515,7 +515,7 @@ def payload(force: bool = False) -> dict:
     with _LOCK:
         state, problem = read_cache(STATE), None
         old = state is None or (datetime.now(config.KST) - datetime.fromisoformat(state["computed_at"])).total_seconds() > MAX_AGE
-        if force or old:
+        if force or old or (state.get("early") and "half_t1" not in state["early"]):
             ok, problem = spawn(1)
             state = read_cache(STATE) or state
         if state is None:
@@ -539,6 +539,13 @@ def print_report(s: dict) -> None:
     if s["early"]:
         e = s["early"]["summary"]
         print(f"실험 2 급등 종목 먼저 팔기 — {e['n']}진입일, 공식과 차이 합 {e['sum_diff_pp']:+.1f}%p, {e['verdict']}")
+        half = s["early"].get("half_t1")
+        if half:
+            m = half["summary"]
+            print(f"실험 3 급등 먼저 팔기 · 1위 50% / 2·3위 각 25% — {m['n']}진입일, 관찰")
+            if m["n"]:
+                print(f"  누적 {m['cum']:+.2%} · 균등 조기 매도 대비 {m['gap_pp']:+.2f}%p · 공식 대비 {m['base_gap_pp']:+.2f}%p")
+                print("  누적 기여도", " · ".join(f"{p['ticker']} {p['contribution_pp']:+.2f}%p" for p in m["contributions"]))
     for i in s["issues"]:
         print("  확인:", i)
 

@@ -34,3 +34,20 @@ body[data-tab="exp"] .desk-warnings { display: none; }
 .exp-fold[open] > summary { margin-bottom: 12px; }
 .exp-list { margin: 12px 0 0; padding-left: 18px; font-size: 12.5px; line-height: 1.65; color: var(--ink-2); }
 .exp-list code { font-size: 11.5px; overflow-wrap: anywhere; }
+
+.half-plan { margin-top: 16px; }
+.half-weights { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 8px; margin-top: 6px; }
+.half-weights > div {
+  min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--surface-2); font-size: 14px;
+}
+.half-weights > div:first-child {
+  border-color: color-mix(in srgb, var(--s-strategy) 55%, var(--line));
+  background: color-mix(in srgb, var(--s-strategy) 8%, var(--surface-2));
+}
+.half-weights strong { float: right; }
+.half-weights small { display: block; clear: both; margin-top: 5px; color: var(--ink-2); }
+#exp-half .table-wrap { max-height: 440px; overflow: auto; }
+@media (max-width: 800px) {
+  .half-weights { grid-template-columns: 1fr; }
+}

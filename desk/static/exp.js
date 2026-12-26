@@ -1,6 +1,6 @@
 "use strict";
 /* 실험(종이 기록) — renders /api/experiments (desk/experiments.py, docs/desk_system.md §20).
-   실험 1: SOXS 지표 여섯 개의 승률로 SOXS판↔SOXL판을 바꾸는 방법 열네 줄.   실험 2: 나스닥 가속 급등 종목 먼저 팔기.
+   실험 1: SOXS↔SOXL 14개 방법. 실험 2·3: 나스닥 가속 급등 종목 먼저 팔기(균등·1위 50%).
    주문 수량은 없다. app.js의 h()/mount/md/pct/cls/table/lineChart/swatch/toast/api와 semi.js의 saWhen/saDay/saPP/saKpi를 다시 쓴다. */
 
 const EX = { data: null, request: 0, basis: "lag1", open: { trades: false, notes: false } };
@@ -139,7 +139,7 @@ function exTrades(d) {
 /* --------------------------------------------------------- 4. 급등 먼저 팔기 */
 function exEarly(d) {
   const e = d.early;
-  const head = (...kids) => h("section", { class: "card" }, h("header", {},
+  const head = (...kids) => h("section", { class: "card", id: "exp-equal" }, h("header", {},
     h("div", { class: "title-group" }, h("h2", {}, "실험 2 · 나스닥 가속 급등 종목 먼저 팔기"), e && exPill(e.summary.verdict))), kids);
   if (!e) return head(h("p", { class: "sa-empty" }, "이번에는 계산하지 못했어요. 위 안내를 확인해 주세요."));
   const s = e.summary;
@@ -166,6 +166,51 @@ function exEarly(d) {
         ? table([["산 날"], ["먼저 판 종목"], ["먼저 팔기", 1], ["지금 방식", 1], ["차이", 1]], rows)
         : h("p", { class: "sa-empty" }, "첫 기록은 판 다음 날 채점돼요."))),
     h("ul", { class: "exp-list" }, e.criteria.map((x) => h("li", {}, x))));
+}
+
+function exHalf(d) {
+  const e = d.early, half = e?.half_t1;
+  const title = h("header", {}, h("div", { class: "title-group" },
+    h("h2", {}, "실험 3 · 급등주 먼저 팔기 — 1위 50%"), exPill("종이 기록")));
+  if (!half) return h("section", { class: "card", id: "exp-half" }, title,
+    h("p", { class: "sa-empty" }, "잠금 기록과 급등주 매도 자료를 확인해 주세요. 다시 계산하면 비교가 갱신됩니다."));
+  const s = half.summary;
+  const metric = (label, value, sub, pp = false) =>
+    saKpi(label, s.n ? (pp ? saPP(value, 2) : pct(value, 2)) : "—", s.n ? cls(value) : "", sub);
+  const pending = e.pending.map((r) => h("div", { class: "half-plan" },
+    h("div", { class: "eyebrow" }, saDay(r.entry_date), " · ",
+      r.reconstructed ? "시작 전" : { waiting: "진입 대기", holding: "보유 중", scoring: "채점 대기" }[r.status]),
+    h("div", { class: "half-weights" }, r.picks.map((p, i) =>
+      h("div", {}, h("span", {}, (i + 1) + "위 "), h("b", { class: "mono" }, p.ticker),
+        h("strong", {}, pctAbs(half.weights[i], 0)),
+        h("small", {}, p.early_share == null ? "전날 종가 확인 중" : p.early_share > 0
+          ? saHM(r.early_kst) + "에 보유분 " + pctAbs(p.early_share, 0) + " 매도" : "다음 시가까지 보유"))))));
+  const daily = half.trades.map((r) => h("tr", {},
+    h("td", {}, saDay(r.entry_date), r.reconstructed && h("div", { class: "sub" }, "시작 전 · 참고")),
+    h("td", { class: "r mono " + cls(r.ret) }, pct(r.ret, 2)),
+    h("td", { class: "r mono " + cls(r.equal) }, pct(r.equal, 2)),
+    h("td", { class: "r mono " + cls(r.gap_pp) }, saPP(r.gap_pp, 2)),
+    h("td", { class: "r mono " + cls(r.base) }, pct(r.base, 2)),
+    h("td", {}, h("div", { class: "exp-picks" }, r.picks.map((p) => h("span", {},
+      p.rank + "위 ", h("b", { class: "mono" }, p.ticker), p.ret == null ? " 미진입" :
+        " · " + pctAbs(p.weight, 1) + " × " + pct(p.ret, 2) + " → ",
+      p.ret != null && h("b", { class: cls(p.contribution_pp) }, saPP(p.contribution_pp, 2))))))));
+  return h("section", { class: "card", id: "exp-half" }, title,
+    h("p", { class: "card-foot-note exp-note" }, "나스닥 가속 1위에 50%, 2·3위에 각 25%를 배분합니다. 실험 2와 같은 시각에 같은 비율로 팔아 비중 효과만 비교합니다."),
+    h("div", { class: "ui-kpis sa-kpis" },
+      metric("1위 50% 누적", s.cum, saDay(e.start) + "부터 · " + s.n + "회"),
+      metric("균등 조기 매도 대비", s.gap_pp, s.n ? "실험 2 누적 " + pct(s.cum_equal, 2) : "같은 시각 · 균등 비중", true),
+      metric("공식 대비", s.base_gap_pp, s.n ? "공식 누적 " + pct(s.cum_base, 2) : "다음 시가에 모두 매도", true)),
+    pending,
+    s.n > 0 && h("details", { class: "exp-fold exp-gap" },
+      h("summary", {}, h("b", {}, "종목별 누적 기여도"), h("span", { class: "sub" }, "매일의 시작 자산을 반영한 합계")),
+      table([["종목"], ["진입 횟수", 1], ["누적 기여", 1]], s.contributions.map((p) =>
+        h("tr", {}, h("td", {}, p.ticker), h("td", { class: "r" }, p.n),
+          h("td", { class: "r mono " + cls(p.contribution_pp) }, saPP(p.contribution_pp, 2)))))),
+    h("div", { class: "eyebrow exp-gap" }, "하루 수익과 종목별 기여도"),
+    daily.length ? table([["진입일"], ["1위 50%", 1], ["균등 조기 매도", 1], ["비중 효과", 1], ["공식", 1],
+      ["순위 · 비중 × 종목 수익 → 기여도"]], daily) : h("p", { class: "sa-empty" }, "청산 후 종목별 결과가 표시됩니다."),
+    h("p", { class: "card-foot-note" }, "모든 진입 종목의 손익을 반영합니다. 시작 전 기록은 참고용이며 누적은 시작일부터 계산합니다. 비용 0% · 한국 시각"));
 }
 
 function exNotes(d) {
@@ -216,8 +261,9 @@ function exRender() {
         h("span", { class: "status-pill" }, "참고·관찰 전용"),
         h("button", { class: "btn", id: "exp-refresh", type: "button", onclick: () => exLoad(true) }, "↻ 다시 계산"))),
     d.issues.map((x) => h("div", { class: "banner sa-issue", role: "alert" }, h("span", { class: "ico", "aria-hidden": "true" }, "!"), h("span", {}, x))),
-    h("div", { class: "sa-top-row exp-top" }, exNow(d), exTrend(d)),
-    exScore(d), exRules(d), exTrades(d), exEarly(d), exNotes(d));
+    sectionNav("실험 바로가기", [["exp-flow", "1 · 승률 전환"], ["exp-equal", "2 · 균등 조기 매도"], ["exp-half", "3 · 1위 50%"]]),
+    h("div", { class: "sa-top-row exp-top", id: "exp-flow" }, exNow(d), exTrend(d)),
+    exScore(d), exRules(d), exTrades(d), exEarly(d), exHalf(d), exNotes(d));
   exDraw();
 }
 

@@ -2,30 +2,18 @@
 import json
 from pathlib import Path
 from math import prod
-from statistics import mean
+import sys
 
 D = Path(__file__).resolve().parent
+sys.path.insert(0, str(D.parents[4]))
+from desk.accel_early import START, half_trade
+
 ROOT = D.parents[4]/'data/derived/desk'
 LEDGER = ROOT/'experiments/accel_early/ledger.jsonl'
-START = '2026-12-28'
 
 def calc(row,order):
-    pos = {x['ticker']:x for x in row['picks']}
-    if len(pos)!=3 or set(pos)!=set(order) or len(order)!=3:
-        raise ValueError('incomplete or different picks')
-    def result(x):
-        r = x['ret_official']
-        if r is None or x['early_share'] is None:
-            raise ValueError('missing return or surge fraction')
-        if x['ret_early'] is None:
-            return r
-        return r+x['early_share']*(x['ret_early']-r)
-    returns = [result(pos[t]) for t in order]
-    base = mean(pos[t]['ret_official'] for t in order)
-    early = mean(returns)
-    if abs(early-row['ret'])>1e-6 or abs(base-row['base'])>1e-6:
-        raise ValueError('ledger disagreement')
-    return base,early,.75*early+.25*returns[0]
+    trade = half_trade(row, order)
+    return trade['base'], trade['equal'], trade['ret']
 
 def check(path=LEDGER):
     seen = set()
