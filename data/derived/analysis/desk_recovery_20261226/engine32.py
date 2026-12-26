@@ -165,6 +165,8 @@ class Market:
         quote=0,
         proof=None,
         preserve=False,
+        fill_price=None,
+        trace=None,
     ):
         q = {} if start else self.initial.copy()
         last = self.last
@@ -178,6 +180,8 @@ class Market:
         r = rule
         for i in range(start, len(self.days)):
             t = self.days[i]
+            if trace is not None:
+                opening, previous, filled = q.copy(), last.copy(), {}
             g = self.rows.get(t, {})
             p = self.px[t]
             tape = self.minute.get(t, {})
@@ -260,6 +264,8 @@ class Market:
                 half.intersection_update(k for k in newq if newq[k] <= q.get(k, 0))
                 q = newq
             exits = []
+            if trace is not None:
+                after_switch = q.copy()
             if off and r.take:
                 for k, v in list(q.items()):
                     if k not in g or k in half:
@@ -274,12 +280,19 @@ class Market:
                         continue
                     if proof and not proof(t, k, m, limit):
                         continue
+                    if fill_price is not None:
+                        execution = fill_price(t, k, m, limit)
+                        if not np.isfinite(execution) or execution < limit:
+                            raise ValueError("Sell execution below the limit or missing")
+                        limit = execution
                     if r.mod == "half":
                         q[k] = v = v / 2
                         half.add(k)
                     else:
                         del q[k], basis[k]
                     cash += limit * v * factor
+                    if trace is not None:
+                        filled[k] = (v, limit * factor)
                     turn += limit * v * factor / prev
                     exits.append(k)
                     if k not in q:
@@ -288,6 +301,9 @@ class Market:
             value = cash + sum(v * last[k] for k, v in q.items())
             usd = value / prev - 1
             assert np.isfinite(usd) and value > 0
+            if trace is not None:
+                # Quotes are valid only in this iteration. Pass independent position snapshots.
+                trace(t, prev, value, previous, opening, after_switch, filled, last.copy(), price)
             records.append(
                 (
                     (1 + usd) * (1 + self.fx[t]) - 1,

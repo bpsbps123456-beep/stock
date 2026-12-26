@@ -92,6 +92,7 @@ def check_signals(read, sessions, rank, saved):
                 continue
             eligible[k] = dict(
                 close=history[-1][0],
+                r1=ret[-1],
                 volatility=sigma,
                 rv=round(volume[-1] * 63 / sum(volume[:-1]), 11),
                 pulse=round(sum(volume[-3:]) * 20 / sum(volume[-63:-3]), 11),
@@ -107,6 +108,7 @@ def check_signals(read, sessions, rank, saved):
         return {k: dict(eligible[k], rank=i) for i, k in enumerate(top, 1)}
 
     stale_gap = Counter()
+    changed_screens = {}
     held, carried, paper = set(), set(), set()
     common = []
     count = 0
@@ -128,6 +130,8 @@ def check_signals(read, sessions, rank, saved):
         for a, b in zip(current, stale):
             if a != b:
                 stale_gap[t] += 1
+        if stale_gap[t]:
+            changed_screens[t] = stale
         held, carried = pick(current, held), pick(stale, carried)
         assert held == carried, t
         if t in saved:
@@ -145,3 +149,4 @@ def check_signals(read, sessions, rank, saved):
         dict(stale_gap),
     )
     print("common five-stock names, carried vs 14 December start", common)
+    return changed_screens
