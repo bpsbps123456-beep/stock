@@ -40,14 +40,17 @@ def minutes(day="2026-12-28", at54=104.0, at59=106.0):
 
 
 class RuleTest(unittest.TestCase):
-    def test_half_blocks_inconsistent_lock_instead_of_dropping_day(self):
+    def test_weighted_views_block_inconsistent_lock_instead_of_dropping_day(self):
         row = ae.score(official(), dict.fromkeys("ABC", 0), minutes())
         d = row["decision_date"]
         rec = dict(official(), ranking=[{"ticker": t} for t in "BAC"])
         for records in ({}, {d: rec}, {d: dict(official(), exit_date="2027-01-04")}):
             issues = []
-            self.assertIsNone(ae.half_view({d: row}, records, issues))
+            self.assertEqual(ae.weighted_views({d: row}, records, issues), {"half_t1": None, "single_t1": None})
             self.assertIn(d, issues[0])
+        rec = official()
+        rec["picks"][0]["rank"] = 2
+        self.assertIsNone(ae.weighted_views({}, {d: rec}, [])["single_t1"])
 
     def test_half_uses_locked_order_and_includes_extreme_winners_and_losses(self):
         row = ae.score(official(rets=(1.2, -.4, .1)), dict.fromkeys("ABC", 0), minutes())
@@ -64,7 +67,7 @@ class RuleTest(unittest.TestCase):
         first = ae.half_trade(row, list("ABC"))
         self.assertAlmostEqual(first["ret"], .5 * .03 + .25 * .0025 + .25 * .03)
         second = dict(first, entry_date="2026-12-29")
-        s = ae.half_summary([second, dict(first, reconstructed=True), first])
+        s = ae.weighted_summary([second, dict(first, reconstructed=True), first])
         self.assertEqual(s["n"], 2)
         self.assertAlmostEqual(s["cum"], (1 + first["ret"]) ** 2 - 1)
         self.assertAlmostEqual(sum(p["contribution_pp"] for p in s["contributions"]), 100 * s["cum"])
@@ -78,6 +81,47 @@ class RuleTest(unittest.TestCase):
         self.assertAlmostEqual(trade["ret"], (.02 * 2 + .03) / 3)
         self.assertEqual([p["weight"] for p in trade["picks"]], [2/3, 0., 1/3])
 
+    def test_single_never_falls_back_to_rank_two_and_still_checks_equal(self):
+        off = official()
+        off["picks"][0].update(entry=None, exit=None, ret=None)
+        off["ret"] = .01
+        row = ae.score(off, {"B": .09, "C": .07}, minutes())
+        trade = ae.weighted_trade(row, list("ABC"), ae.SINGLE_WEIGHTS)
+        self.assertEqual((trade["ret"], trade["picks"][0]["weight"]), (0, 0))
+        self.assertEqual(trade["same_hold"], 0)
+        self.assertEqual(ae.weighted_summary([trade])["contributions"], [])
+        row["picks"][2]["ret_official"] = 5.
+        with self.assertRaisesRegex(ValueError, "원장 수익"):
+            ae.weighted_trade(row, list("ABC"), ae.SINGLE_WEIGHTS)
+
+    def test_single_uses_only_locked_first_and_preserves_outliers(self):
+        trades = []
+        for day, move, result in (("28", .00, 1.2), ("29", .065, .62), ("30", .08, .04)):
+            row = ae.score(official(rets=(1.2, -.9, .4)), {"A": move, "B": 0, "C": .1}, minutes())
+            row["picks"].reverse()
+            row["entry_date"] = "2026-12-" + day
+            t = ae.weighted_trade(row, list("ABC"), ae.SINGLE_WEIGHTS)
+            self.assertAlmostEqual(t["ret"], result)
+            self.assertEqual([(p["ticker"], p["weight"]) for p in t["picks"]], [("A", 1.)])
+            trades.append(t)
+        s = ae.weighted_summary([dict(t, reconstructed=True), *reversed(trades)])
+        self.assertEqual(s["n"], 3)
+        self.assertEqual([(p["ticker"], p["n"]) for p in s["contributions"]], [("A", 3)])
+        self.assertAlmostEqual(s["cum"], 2.2 * 1.62 * 1.04 - 1)
+        self.assertAlmostEqual(s["contributions"][0]["contribution_pp"], s["cum"] * 100)
+
+    def test_timing_is_against_same_position_with_preplanned_subset(self):
+        row = ae.score(official(rets=(-.08, .3, .6)), dict.fromkeys("ABC", .07), minutes())
+        a = ae.weighted_trade(row, list("ABC"), ae.SINGLE_WEIGHTS)
+        b = dict(a, entry_date="2026-12-29", ret=-.25, same_hold=-.05)
+        result = ae.weighted_summary([dict(a, prepared_at="before"), b])
+        self.assertAlmostEqual(result["cum_hold"], .92 * .95 - 1)
+        self.assertAlmostEqual(result["timing_pp"], 100 * (1.01 * .75 - .92 * .95))
+        self.assertAlmostEqual(result["mdd"], -.25)
+        self.assertEqual(result["planned_n"], 1)
+        self.assertAlmostEqual(result["planned_cum"], .01)
+        self.assertAlmostEqual(result["planned_timing_pp"], 9.)
+
     def test_early_cut_follows_new_york_clock_and_korean_deadline(self):
         for day, kst in (("2026-10-30", "23:00"), ("2026-11-02", "23:55"), ("2026-12-28", "23:55"),
                          ("2027-03-12", "23:55"), ("2027-03-15", "23:00")):
@@ -89,6 +133,7 @@ class RuleTest(unittest.TestCase):
     def test_score_uses_last_finished_minute_and_official_prices(self):
         row = ae.score(official(), {"A": 0.10, "B": 0.065, "C": 0.0}, minutes())
         self.assertEqual([p["early"] for p in row["picks"]], [104.0] * 3)      # 09:54 봉까지
+        self.assertEqual([p["ret_0954"] for p in row["picks"]], [.03] * 3)     # 23분 보조 지표는 09:54 시가
         self.assertEqual([p["early_share"] for p in row["picks"]], [1, .5, 0])
         want = np.mean([0.04, 0.5 * 0.04 + 0.5 * -0.01, 0.03])
         self.assertAlmostEqual(row["ret"], want, places=7)
@@ -101,6 +146,14 @@ class RuleTest(unittest.TestCase):
     def test_no_surge_is_exactly_the_official_return(self):
         row = ae.score(official(), dict.fromkeys("ABC", 0.01), minutes())
         self.assertEqual((row["ret"], row["diff_pp"]), (row["base"], 0.0))
+
+    def test_stale_mark_reports_age_without_changing_historical_pricing(self):
+        bars = minutes()
+        bars["A"] = bars["A"][:1]
+        row = ae.score(official(), dict.fromkeys("ABC", .09), bars)
+        self.assertEqual([p["lag_min"] for p in row["picks"]], [24, 0, 0])
+        self.assertEqual(row["picks"][0]["early_bar_kst"], "2026-12-28T23:30:00+09:00")
+        self.assertAlmostEqual(ae.weighted_trade(row, list("ABC"), ae.SINGLE_WEIGHTS)["ret"], .01)
 
     def test_missing_entry_late_open_split_and_missing_data(self):
         off = official()
@@ -145,7 +198,9 @@ class RuleTest(unittest.TestCase):
 
 class RecordTest(unittest.TestCase):
     def setUp(self):
-        self.dir = Path(tempfile.mkdtemp())
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.dir = Path(folder.name)
         self.calls = []
         for target, name, value in ((ae, "LEDGER", self.dir / "early" / "ledger.jsonl"), (sa, "N100_PICKS", self.dir / "picks"),
                                     (sa, "N100_LEDGER", self.dir / "official.jsonl"), (sa, "_headers", dict),
@@ -160,7 +215,8 @@ class RecordTest(unittest.TestCase):
 
     def record(self, decision, entry, exit_):
         rec = {"decision_date": decision, "entry_date": entry, "exit_date": exit_, "entry_open_kst": f"{entry}T23:30:00+09:00",
-               "exit_open_kst": f"{exit_}T23:30:00+09:00", "picks": [{"ticker": T} for T in "ABC"]}
+               "locked_at": sa._kst(et(f"{entry} 08:00")),
+               "exit_open_kst": f"{exit_}T23:30:00+09:00", "picks": [{"rank": i, "ticker": T} for i, T in enumerate("ABC", 1)]}
         (self.dir / "picks" / f"{decision}.json").write_text(json.dumps(rec), encoding="utf-8")
 
     def fetch(self, symbols, start, end, headers, timeframe="5Min", adjustment="split"):
@@ -185,8 +241,58 @@ class RecordTest(unittest.TestCase):
         self.assertAlmostEqual(p["trades"][0]["ret"], 0.04)
         self.assertEqual(p["half_t1"]["summary"]["n"], 1)
         self.assertAlmostEqual(p["half_t1"]["summary"]["cum"], .04)
+        self.assertEqual(p["single_t1"]["weights"], (1., 0., 0.))
+        self.assertAlmostEqual(p["single_t1"]["summary"]["cum"], .04)
+        self.assertIsNone(p["trades"][0]["prepared_at"])
+        self.assertEqual(p["coverage"]["unplanned"], ["2026-12-28"])
+        self.assertEqual(p["coverage"]["missing"], ["2026-12-29"])
+        self.assertEqual(p["coverage"]["overdue"], [])
+        self.assertFalse((ae.LEDGER.parent / "plans").exists())
         self.assertEqual(ae.LEDGER.read_bytes(), before)
         json.dumps(p, allow_nan=False)
+
+    def test_preopen_plan_is_frozen_and_rank_tampering_stops_both_views(self):
+        before = et("2026-12-28 09:20")
+        self.assertEqual(ae.update(before)["issues"], [])
+        plan = ae.LEDGER.parent / "plans/2026-12-24.json"
+        raw = plan.read_bytes()
+        self.assertEqual(json.loads(raw)["weights"]["single_t1"], [1, 0, 0])
+        (self.dir / "official.jsonl").write_text(json.dumps(official()) + "\n", encoding="utf-8")
+        late = et("2026-12-29 10:21")
+        with mock.patch.object(ae, "day_returns", side_effect=AssertionError("잠근 값 재조회")):
+            ae.update(before)
+            self.assertEqual(ae.update(late)["added"], 1)
+            state = ae.payload(late)
+        self.assertEqual(raw, plan.read_bytes())
+        self.assertEqual(state["trades"][0]["lock"]["order"], list("ABC"))
+        self.assertEqual(state["trades"][0]["prepared_at"], sa._kst(before))
+        self.assertAlmostEqual(state["single_t1"]["summary"]["cum"], .04)
+        path = self.dir / "picks/2026-12-24.json"
+        rec = json.loads(path.read_text(encoding="utf-8"))
+        rec["picks"][0]["ticker"], rec["picks"][1]["ticker"] = "B", "A"
+        path.write_text(json.dumps(rec), encoding="utf-8")
+        self.assertIsNone(ae.payload(late)["single_t1"])
+        self.assertIsNone(ae.payload(late)["half_t1"])
+
+    def test_no_lock_or_overdue_count_before_their_actual_deadlines(self):
+        recs = sa.records(sa.N100_PICKS)
+        self.assertEqual(ae.coverage({}, {}, et("2026-12-28 09:29"))["missing"], [])
+        self.assertEqual(ae.coverage({}, recs, et("2026-12-29 10:19"))["overdue"], [])
+        self.assertEqual(ae.coverage({}, recs, et("2026-12-29 10:20"))["overdue"], ["2026-12-28"])
+        self.assertEqual(ae.payload(et("2026-12-28 09:54"))["pending"][0]["status"], "open")
+        self.assertEqual(ae.payload(et("2026-12-28 09:55"))["pending"][0]["status"], "cutoff")
+
+    def test_late_or_unranked_lock_and_crossing_open_do_not_create_a_plan(self):
+        rec = sa.records(sa.N100_PICKS)["2026-12-24"]
+        with self.assertRaises(ValueError):
+            ae.locked_order(dict(rec, locked_at=rec["entry_open_kst"]))
+        with self.assertRaises(ValueError):
+            ae.locked_order(dict(rec, picks=[{"ticker": t} for t in "ABC"]))
+        times = [et("2026-12-28 09:29:59"), et("2026-12-28 09:30")]
+        with mock.patch.object(sa, "_clock", side_effect=times), \
+                mock.patch.object(ae, "day_returns", return_value=dict.fromkeys("ABC", .08)):
+            self.assertIsNone(ae._plan(rec, prepare=True))
+        self.assertFalse((ae.LEDGER.parent / "plans").exists())
 
     def test_pending_shows_day_return_only_after_the_close_and_before_entry(self):
         p = ae.payload(et("2026-12-24 13:15"))["pending"][0]
@@ -246,13 +352,15 @@ class ResearchParityTest(unittest.TestCase):
         self.assertAlmostEqual(cum["10:00"], 64.8, delta=0.051)
         self.assertAlmostEqual(cum["09:55"], 66.2, delta=0.051)
 
-    def test_half_matches_all_37_research_dates(self):
-        ref = pd.read_csv(F / "nasdaq13" / "comparison.csv", index_col=0).loc["2026-11-02":, "Half_T1"]
+    def test_both_weights_match_all_37_research_dates(self):
+        ref = pd.read_csv(F / "nasdaq13" / "comparison.csv", index_col=0).loc["2026-11-02":]
         rows = self.rows["09:55"]
         self.assertEqual(list(rows), list(ref.index))
+        self.assertEqual(len(rows), 37)
         for d, row in rows.items():
-            trade = ae.half_trade(row, [p["ticker"] for p in row["picks"]])
-            self.assertAlmostEqual(trade["ret"], ref[d], delta=1.1e-6, msg=d)
+            for key, weights in (("Half_T1", ae.HALF_WEIGHTS), ("K1_T1", ae.SINGLE_WEIGHTS)):
+                trade = ae.weighted_trade(row, [p["ticker"] for p in row["picks"]], weights)
+                self.assertAlmostEqual(trade["ret"], ref.at[d, key], delta=1.1e-6, msg=(d, key))
 
 
 if __name__ == "__main__":

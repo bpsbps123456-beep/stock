@@ -17,7 +17,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from . import accel_context, config, erules, experiments, finviz_score, journal, season, semi_accel
+from . import accel_context, accel_flow, config, erules, experiments, finviz_score, journal, season, semi_accel
 from .common import clean
 from .state import Desk
 
@@ -97,6 +97,12 @@ class Handler(BaseHTTPRequestHandler):
             q = parse_qs(urlparse(self.path).query)
             day, tickers = (q.get("date") or [""])[0], (q.get("tickers") or [""])[0].split(",")
             return self._guard(lambda: self._json(accel_context.payload(day, tickers, force=q.get("refresh") == ["1"])))
+        if path == "/api/experiments/flow23":  # 23분 지표는 한 시간 캐시·실험 채점에서 분리한다.
+            opts = parse_qs(urlparse(self.path).query)
+            if opts.get("history") == ["1"]:
+                return self._guard(lambda: self._json(accel_flow.scorecard()))
+            replay = opts.get("replay") == ["1"]
+            return self._guard(lambda: self._json(accel_flow.payload(replay=replay)))
         if path == "/api/experiments":  # 실험 탭(§20): 한 시간 캐시, ?refresh=1이면 다시 계산. 계산은 별도 프로세스에서 한다
             force = parse_qs(urlparse(self.path).query).get("refresh") == ["1"]
             return self._guard(lambda: self._json(experiments.payload(force=force)))

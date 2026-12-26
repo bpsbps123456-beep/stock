@@ -9,7 +9,7 @@
 - 문턱 5·6·7·8% 가운데 넘은 비율(early_share 0~1)만큼 산 날 일찍 팔고, 나머지는 다음 날 시가에 판다(add.py split_w와 같다).
 - 일찍 파는 시각: 서머타임 10:00 ET(한국 23:00), 겨울 09:55 ET(한국 23:55 — 주문 마감 24:00 전). 가격은 그 시각까지
   끝난 마지막 1분봉 종가. 그때까지 체결이 없던 종목은 팔 수 없으므로 다음 날 시가에 판다.
-- 실험 2는 진입 종목 평균, 실험 3은 같은 거래를 잠금 순위 50·25·25%로 재배분한다. 비용 0%.
+- 실험 2는 진입 종목 평균, 실험 3은 50·25·25%, 실험 4는 잠금 1위만 100%다. 비용 0%.
 
 기록:
 - 공식 원장(semi_accel n100/paper_ledger.jsonl)에 줄이 있는 결정일만, 그 줄의 진입·청산 가격과 수익을 그대로 써서
@@ -21,17 +21,21 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 import threading
 from typing import Iterable, Mapping
 
 import numpy as np
 import pandas as pd
 
-from . import config, ledger
+from . import common, config, ledger
 from . import semi_accel as sa
 
 START = "2026-12-28"                    # 이날 시가에 산 것부터 실시간
 HALF_WEIGHTS = (0.50, 0.25, 0.25)
+SINGLE_WEIGHTS = (1.0, 0.0, 0.0)
+ALLOCATIONS = {"half_t1": HALF_WEIGHTS, "single_t1": SINGLE_WEIGHTS}
 THRESHOLDS = (0.05, 0.06, 0.07, 0.08)
 STOP_FROM, STOP_PP = 40, -15.0          # 40진입일 뒤부터 매일
 ADOPT_PP = {80: 45.0, 120: 40.0, 160: 45.0}   # 이 진입일에만 본다
@@ -72,23 +76,34 @@ def score(official: dict, day_ret: Mapping[str, float], minutes: Mapping[str, li
     d = official["decision_date"]
     cut = early_cut(official["entry_date"]) if cut is None else cut
     picks, gaps = [], []
+    flow_at = pd.Timestamp(f"{official['entry_date']} 09:54", tz=sa.NY)
     for p in official["picks"]:
         T, entry = p["ticker"], p["entry"]
         x = day_ret.get(T)
         if x is None and entry is not None:     # 사지 못한 종목은 평균에서 빠지므로 전날 수익이 없어도 된다
             raise sa.SemiAccelError(f"{d} 결정분: {T} 전날 수익을 계산할 종가가 없습니다")
         share, early, r_early = None if x is None else early_share(x), None, None
+        bar_start, lag, flow_ret = None, None, None
         if entry is not None:
             bars = sorted(((pd.Timestamp(b["t"]), float(b["o"]), float(b["c"])) for b in minutes.get(T) or []))
             if not bars:
                 raise sa.SemiAccelError(f"{d} 결정분: {T} 산 날 1분봉이 없습니다")
+            scale = entry / bars[0][1]
+            factor = scale if abs(scale - 1) > SPLIT_GAP else 1.0
+            # 보조 지표의 사후 검증용 시가. 조기 매도 실험의 가격·수익에는 사용하지 않는다.
+            exact = [b for b in minutes[T] if pd.Timestamp(b["t"]) == flow_at and b.get("v", 1) > 0]
+            if len(exact) == 1 and float(exact[0]["o"]) > 0:
+                flow_ret = float(exact[0]["o"]) * factor / entry - 1
             done = [b for b in bars if b[0] < cut]   # 1분봉 시각은 시작 시각이라 cut 전에 시작한 봉은 cut까지 끝난다
             if done:
-                scale = entry / bars[0][1]
-                early = done[-1][2] * (scale if abs(scale - 1) > SPLIT_GAP else 1.0)
+                bar_start = sa._kst(done[-1][0])
+                lag = int((cut - done[-1][0]).total_seconds() / 60) - 1
+                early = done[-1][2] * factor
                 r_early = early / entry - 1
             gaps.append(share * (r_early - p["ret"]) if r_early is not None else 0.0)
         picks.append({"ticker": T, "day_ret": sa._r(x), "early_share": share, "entry": entry, "early": sa._r(early, 6),
+                      "early_bar_kst": bar_start, "lag_min": lag,
+                      "ret_0954": sa._r(flow_ret), "exit_type": p.get("exit_type"),
                       "exit": p["exit"], "ret_official": p["ret"], "ret_early": sa._r(r_early)})
     diff = float(np.mean(gaps)) if gaps else 0.0
     return {"decision_date": d, "entry_date": official["entry_date"], "exit_date": official["exit_date"],
@@ -151,23 +166,69 @@ def _minutes(entry_date: str, tickers: list[str]) -> dict[str, list]:
 
 # ── 기록·화면 자료 ─────────────────────────────────────────────────────────────
 
+def _identity(rec: dict) -> dict:
+    """공백·줄바꿈을 제외한 공식 잠금 본문 전체의 지문. 원래 순서도 채점 줄에 남긴다."""
+    raw = json.dumps(rec, sort_keys=True, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+    return dict(order=locked_order(rec), locked_at=rec["locked_at"],
+                sha256=hashlib.sha256(raw.encode("utf-8")).hexdigest())
+
+
+def _plan(rec: dict, *, prepare=False, now=None) -> dict | None:
+    """개장 전에만 비율을 저장한다. 지나간 날은 계획을 사후 작성하지 않는다."""
+    day, entry = rec["decision_date"], rec["entry_date"]
+    if entry < START:
+        return None
+    identity = _identity(rec)
+    path = LEDGER.parent / "plans" / f"{day}.json"
+    opened = sa._session_open(entry)
+    if not path.exists() and prepare and sa._ts(rec["locked_at"]) <= sa._ts(now) < opened:
+        changes = day_returns(day, identity["order"], now)
+        if not all(t in changes and np.isfinite(changes[t]) for t in identity["order"]):
+            raise ValueError("개장 전 전날 수익 미확정")
+        changes = {t: changes[t] for t in identity["order"]}
+        stamp = sa._ts(now)  # 일봉 조회 도중 개장했으면 늦은 계획을 남기지 않는다.
+        if stamp < opened:
+            common.write_once(path, dict(decision_date=day, entry_date=entry, lock=identity,
+                prepared_at=sa._kst(stamp), day_ret=changes, early_kst=sa._kst(early_cut(entry)),
+                shares={t: early_share(x) for t, x in changes.items()}, weights=ALLOCATIONS))
+    if not path.exists():
+        return None
+    saved = json.loads(path.read_text(encoding="utf-8"))
+    if (saved["lock"] != identity or saved["decision_date"] != day or saved["entry_date"] != entry
+            or not sa._ts(rec["locked_at"]) <= sa._ts(saved["prepared_at"]) < opened
+            or saved["early_kst"] != sa._kst(early_cut(entry))
+            or saved["weights"] != {k: list(w) for k, w in ALLOCATIONS.items()}
+            or saved["shares"] != {t: early_share(saved["day_ret"][t]) for t in identity["order"]}):
+        raise ValueError("개장 전 비율·잠금 기록 불일치")
+    return saved
+
+
 def update(now=None) -> dict:
-    """청산 시가 + 50분이 지났고 공식 원장에 줄이 있는 결정일을 채점해 덧붙인다. {added, drift, issues}."""
-    now = sa._ts(now)
+    """개장 전에 계획을 잠그고 청산 시가 + 50분이 지난 공식 줄만 채점한다."""
+    at = sa._ts(now)
     result = {"added": 0, "drift": 0, "issues": []}
     with _LOCK:
         recs, official, done = sa.records(sa.N100_PICKS), sa.ledger_rows(sa.N100_LEDGER), sa.ledger_rows(LEDGER)
         rows = []
         for d, rec in recs.items():
-            if d in done or d not in official or now < pd.Timestamp(rec["exit_open_kst"]) + sa.SCORE_AFTER:
+            if d in done:
                 continue
-            line = official[d]
-            names = [p["ticker"] for p in line["picks"]]
             try:
-                rows.append({**score(line, day_returns(d, names, now), _minutes(line["entry_date"], names)),
+                plan = _plan(rec, prepare=True, now=now)
+                if d not in official or at < pd.Timestamp(rec["exit_open_kst"]) + sa.SCORE_AFTER:
+                    continue
+                line = official[d]
+                identity = _identity(rec)
+                names = identity["order"]
+                if (names != [p["ticker"] for p in line["picks"]]
+                        or any(line[k] != rec[k] for k in ("decision_date", "entry_date", "exit_date"))):
+                    raise ValueError("공식 원장과 잠금 종목·날짜 불일치")
+                changes = plan["day_ret"] if plan else day_returns(d, names, at)
+                rows.append({**score(line, changes, _minutes(line["entry_date"], names)),
+                             "lock": identity, "prepared_at": plan and plan["prepared_at"],
                              "source": "alpaca_sip_1m_1d_split"})
-            except sa.SemiAccelError as exc:
-                result["issues"].append(f"{d} 결정분 먼저 팔기 채점을 미뤘습니다: {exc}")
+            except (sa.SemiAccelError, ValueError, KeyError, TypeError, OSError) as exc:
+                result["issues"].append(f"{d} 결정분 먼저 팔기 기록을 미뤘습니다: {exc}")
         if rows:
             result.update(ledger.append(LEDGER, rows, key="decision_date"))
     return result
@@ -176,7 +237,12 @@ def update(now=None) -> dict:
 def _pending(rec: dict, now: pd.Timestamp, issues: list[str]) -> dict:
     d = rec["decision_date"]
     names = [p["ticker"] for p in rec["picks"]]
-    got = _DAY_RET.get(d)
+    try:
+        plan = _plan(rec)
+        got = plan["day_ret"] if plan else _DAY_RET.get(d)
+    except (ValueError, KeyError, TypeError, OSError):
+        # weighted_views에서 원인을 알린다. 검증되지 않은 계획을 보여 주지 않는다.
+        plan, got = None, {}
     if got is None:
         try:
             got = day_returns(d, names, now)
@@ -194,23 +260,27 @@ def _pending(rec: dict, now: pd.Timestamp, issues: list[str]) -> dict:
     return {"decision_date": d, "entry_date": rec["entry_date"], "exit_date": rec["exit_date"],
             "entry_open_kst": rec["entry_open_kst"], "early_kst": sa._kst(early_cut(rec["entry_date"])),
             "exit_open_kst": rec["exit_open_kst"],
-            "status": "waiting" if now < entry_open else "holding" if now < exit_open else "scoring",
+            "prepared_at": plan and plan["prepared_at"],
+            "status": ("waiting" if now < entry_open else "open" if now < early_cut(rec["entry_date"])
+                       else "cutoff" if now < exit_open else "scoring"),
             "picks": picks, "reconstructed": rec["entry_date"] < START}
 
 
-def half_trade(row: dict, order: list[str]) -> dict:
+def weighted_trade(row: dict, order: list[str], weights: tuple[float, ...]) -> dict:
     """잠금 순위를 기준으로 같은 T1 체결을 재배분한다. 원장 순서와 사후 수익 순위를 쓰지 않는다."""
     by_name = {p["ticker"]: p for p in row["picks"]}
     if len(row["picks"]) != 3 or len(order) != 3 or len(set(order)) != 3 or set(order) != set(by_name):
         raise ValueError("잠긴 상위 3과 체결 종목 불일치")
     active = [by_name[t]["entry"] is not None for t in order]
-    mass = sum(w for w, ok in zip(HALF_WEIGHTS, active) if ok)
-    picks, base, equal, ret = [], [], [], 0.0
+    mass = sum(w for w, ok in zip(weights, active) if ok)
+    picks, base, equal = [], [], []
+    ret = same_hold = 0.0
     for i, ticker in enumerate(order):
         p = by_name[ticker]
         w, r = 0.0, None
         if active[i]:
-            w = HALF_WEIGHTS[i] / mass
+            # 1위 단독일 때 1위가 미진입이면 현금이다. 다른 두 종목도 원장 대조에는 쓴다.
+            w = weights[i] / mass if mass else 0.0
             hold, early, part = p["ret_official"], p["ret_early"], p["early_share"]
             if hold is None or part is None or not 0 <= part <= 1:
                 raise ValueError(f"{ticker} 수익 또는 매도 비율 누락")
@@ -218,51 +288,115 @@ def half_trade(row: dict, order: list[str]) -> dict:
             base.append(hold)
             equal.append(r)
             ret += w * r
-        picks.append(dict(ticker=ticker, rank=i + 1, weight=w, ret=r,
-                          contribution_pp=100 * w * (r or 0.0)))
+            same_hold += w * hold
+        if weights[i]:
+            picks.append(dict(ticker=ticker, rank=i + 1, weight=w, ret=r,
+                              lag_min=p.get("lag_min") if p["early_share"] else None,
+                              contribution_pp=100 * w * (r or 0.0)))
     for values, key in ((base, "base"), (equal, "ret")):
         if not np.isclose(np.mean(values) if values else 0, row[key], atol=1e-6, rtol=0):
             raise ValueError("원장 수익 불일치")
     return dict(entry_date=row["entry_date"], reconstructed=row["reconstructed"], picks=picks,
+                prepared_at=row.get("prepared_at"), same_hold=same_hold,
                 ret=ret, equal=row["ret"], base=row["base"], gap_pp=100 * (ret - row["ret"]))
 
 
-def half_summary(rows: Iterable[dict]) -> dict:
+def half_trade(row: dict, order: list[str]) -> dict:
+    """13세대 연구의 읽기 전용 비교에서도 호출한다."""
+    return weighted_trade(row, order, HALF_WEIGHTS)
+
+
+def weighted_summary(rows: Iterable[dict]) -> dict:
     """진입일 순 복리. 매일 시작 자산을 곱한 기여도 합은 전체 누적 수익률과 같다."""
     live = sorted((r for r in rows if not r["reconstructed"] and r["entry_date"] >= START),
                   key=lambda r: r["entry_date"])
-    nav = equal = base = 1.0
+    nav = equal = base = hold = planned = planned_hold = peak = 1.0
+    planned_n, mdd = 0, 0.
     names = {}
     for row in live:
         for p in row["picks"]:
-            if p["ret"] is None:
+            if p["ret"] is None or not p["weight"]:
                 continue
             item = names.setdefault(p["ticker"], dict(ticker=p["ticker"], n=0, contribution_pp=0.0))
             item["n"] += 1
             item["contribution_pp"] += nav * p["contribution_pp"]
         nav *= 1 + row["ret"]
+        peak = max(peak, nav)
+        mdd = min(mdd, nav / peak - 1)
+        hold *= 1 + row["same_hold"]
+        if row.get("prepared_at"):
+            planned_n += 1
+            planned *= 1 + row["ret"]
+            planned_hold *= 1 + row["same_hold"]
         equal *= 1 + row["equal"]
         base *= 1 + row["base"]
     return dict(n=len(live), cum=nav - 1, cum_equal=equal - 1, cum_base=base - 1,
+                cum_hold=hold - 1, timing_pp=100 * (nav - hold), mdd=mdd,
+                planned_n=planned_n, planned_cum=planned - 1, planned_timing_pp=100 * (planned - planned_hold),
+                cash_days=[r["entry_date"] for r in live if not any(p["weight"] for p in r["picks"])],
                 gap_pp=100 * (nav - equal), base_gap_pp=100 * (nav - base),
                 contributions=sorted(names.values(), key=lambda p: (-p["contribution_pp"], p["ticker"])))
 
 
-def half_view(done: dict, recs: dict, issues: list[str]) -> dict | None:
-    trades = []
-    for d in sorted(done, reverse=True):
+def locked_order(rec: dict) -> list[str]:
+    """채점과 대기 화면에 같은 잠금 순위를 사용한다."""
+    cal = config.market_calendar()
+    t, e, end = rec["decision_date"], rec["entry_date"], rec["exit_date"]
+    if (cal.next_session(t).date().isoformat() != e or cal.next_session(e).date().isoformat() != end
+            or not rec.get("locked_at") or not cal.session_close(t) <= sa._ts(rec["locked_at"]) < cal.session_open(e)):
+        raise ValueError("개장 전 잠금 또는 거래일 불일치")
+    order = [p["ticker"] for p in rec["picks"]]
+    if (len(order) != 3 or len(set(order)) != 3
+            or any(p.get("rank") != i for i, p in enumerate(rec["picks"], 1))
+            or ("ranking" in rec and order != [p["ticker"] for p in rec["ranking"][:3]])):
+        raise ValueError("잠금 순위 불일치")
+    return order
+
+
+def weighted_views(done: dict, recs: dict, issues: list[str]) -> dict:
+    trades = {key: [] for key in ALLOCATIONS}
+    for d in sorted(done.keys() | recs.keys(), reverse=True):
         try:
-            row, rec = done[d], recs[d]
-            if any(row[k] != rec[k] for k in ("entry_date", "exit_date")):
+            rec = recs[d]
+            identity = _identity(rec)
+            order = identity["order"]
+            if rec["decision_date"] != d:
+                raise ValueError("잠금 파일 날짜 불일치")
+            plan = _plan(rec)
+            if d not in done:
+                continue
+            row = done[d]
+            if row["entry_date"] >= START and (row.get("lock") != identity
+                    or row.get("prepared_at") != (plan and plan["prepared_at"])
+                    or (plan and any(p["early_share"] != plan["shares"][p["ticker"]] for p in row["picks"]))):
+                raise ValueError("채점 당시의 순위·잠금·매도 비율 불일치")
+            if any(row[k] != rec[k] for k in ("decision_date", "entry_date", "exit_date")):
                 raise ValueError("잠금 날짜 불일치")
-            order = [p["ticker"] for p in rec["picks"]]
-            if "ranking" in rec and order != [p["ticker"] for p in rec["ranking"][:3]]:
-                raise ValueError("잠금 순위 불일치")
-            trades.append(half_trade(row, order))
-        except (ValueError, KeyError, TypeError) as exc:
-            issues.append(f"{d} 결정분 1위 50% 비교 보류 · {exc}")
-            return None
-    return dict(weights=HALF_WEIGHTS, summary=half_summary(trades), trades=trades)
+            for key, weights in ALLOCATIONS.items():
+                trades[key].append(weighted_trade(row, order, weights))
+        except (ValueError, KeyError, TypeError, OSError) as exc:
+            issues.append(f"{d} 결정분 1위 50%·100% 비교 보류 · {exc}")
+            return dict.fromkeys(ALLOCATIONS)
+    return {key: dict(weights=ALLOCATIONS[key], summary=weighted_summary(rows), trades=rows)
+            for key, rows in trades.items()}
+
+
+def coverage(done: dict, recs: dict, now: pd.Timestamp) -> dict:
+    """개장이 실제 지난 세션만 대조한다. 잠금 누락·채점 지연·비율 사후 확인을 구분한다."""
+    cal = config.market_calendar()
+    last = now.tz_convert(sa.NY).date().isoformat()
+    missing, pending = [], []
+    if last >= START:
+        for day in cal.sessions_in_range(START, last):
+            if cal.session_open(day) > now:
+                continue
+            d = cal.previous_session(day).date().isoformat()
+            if d not in recs:
+                missing.append(day.date().isoformat())
+            elif d not in done and now >= cal.session_open(cal.next_session(day)) + sa.SCORE_AFTER:
+                pending.append(day.date().isoformat())
+    return dict(missing=missing, overdue=pending,
+                unplanned=[r["entry_date"] for r in done.values() if not r["reconstructed"] and not r.get("prepared_at")])
 
 
 def payload(now=None) -> dict:
@@ -271,8 +405,8 @@ def payload(now=None) -> dict:
     issues: list[str] = []
     done = sa.ledger_rows(LEDGER)
     recs = sa.records(sa.N100_PICKS)
-    return {"rule": RULE, "start": START,
-            "half_t1": half_view(done, recs, issues),
+    return {"rule": RULE, "start": START, "coverage": coverage(done, recs, now),
+            **weighted_views(done, recs, issues),
             "trades": [done[d] for d in sorted(done, reverse=True)],
             "pending": [_pending(recs[d], now, issues) for d in sorted(recs, reverse=True) if d not in done],
             "summary": summarize(done.values()), "criteria": list(CRITERIA), "issues": issues}

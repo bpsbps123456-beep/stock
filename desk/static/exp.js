@@ -1,6 +1,6 @@
 "use strict";
 /* 실험(종이 기록) — renders /api/experiments (desk/experiments.py, docs/desk_system.md §20).
-   실험 1: SOXS↔SOXL 14개 방법. 실험 2·3: 나스닥 가속 급등 종목 먼저 팔기(균등·1위 50%).
+   실험 1: SOXS↔SOXL 14개 방법. 실험 2·3·4: 나스닥 가속 급등 종목 먼저 팔기(균등·1위 50%·1위 100%).
    주문 수량은 없다. app.js의 h()/mount/md/pct/cls/table/lineChart/swatch/toast/api와 semi.js의 saWhen/saDay/saPP/saKpi를 다시 쓴다. */
 
 const EX = { data: null, request: 0, basis: "lag1", open: { trades: false, notes: false } };
@@ -27,7 +27,7 @@ async function exLoad(refresh = false) {
   const btn = $("#exp-refresh");
   if (btn) { btn.disabled = true; btn.textContent = "계산 중…"; }
   if (!EX.data) {
-    mount(root, h("div", { class: "card sa-loading", role: "status" },
+    mount(root, flow23.root, h("div", { class: "card sa-loading", role: "status" },
       h("span", { class: "sa-spinner", "aria-hidden": "true" }), "1분봉을 이어 실험 기록을 계산하고 있어요. 10초쯤 걸려요…"));
   }
   try {
@@ -42,7 +42,7 @@ async function exLoad(refresh = false) {
       h("span", {}, "실험 기록 불러오기 실패: " + error.message),
       h("button", { class: "btn", type: "button", onclick: () => exLoad() }, "다시 시도"));
     if (EX.data) { exRender(); root.prepend(box); }
-    else mount(root, box);
+    else mount(root, flow23.root, box);
   }
 }
 
@@ -137,6 +137,44 @@ function exTrades(d) {
 }
 
 /* --------------------------------------------------------- 4. 급등 먼저 팔기 */
+function exPlanStatus(r) {
+  if (r.reconstructed) return "시작 전 · 참고";
+  return h("span", { data: { planFor: r.entry_date } }, exPlanText(r));
+}
+function exPlanText(r) {
+  const status = { waiting: "진입 대기", open: "개장 · 진입 확인 전", cutoff: "조기 매도 시각 지남 · 채점 전", scoring: "채점 대기" };
+  const now = Date.now(), phase = now < Date.parse(r.entry_open_kst) ? "waiting" :
+    now < Date.parse(r.early_kst) ? "open" : now < Date.parse(r.exit_open_kst) ? "cutoff" : "scoring";
+  return status[phase] + (r.prepared_at ? " · 비율 잠금 " + saWhen(r.prepared_at) : " · 비율 미잠금");
+}
+
+let exPhaseTimer;
+function exPlanClock() {
+  clearTimeout(exPhaseTimer);
+  if (document.hidden || document.body.dataset.tab !== "exp") return;
+  const now = Date.now();
+  let next = Infinity;
+  for (const r of EX.data?.early?.pending || []) {
+    if (r.reconstructed) continue;
+    for (const node of document.querySelectorAll("#exp-view [data-plan-for]")) {
+      if (node.dataset.planFor === r.entry_date) node.textContent = exPlanText(r);
+    }
+    for (const stamp of [r.entry_open_kst, r.early_kst, r.exit_open_kst]) {
+      const at = Date.parse(stamp);
+      if (at > now) next = Math.min(next, at);
+    }
+  }
+  if (Number.isFinite(next)) exPhaseTimer = setTimeout(exPlanClock, next - now + 50);
+}
+document.addEventListener("visibilitychange", exPlanClock);
+
+function exCoverage(e, cash = []) {
+  const c = e.coverage || {};
+  return [["잠금 누락", c.missing], ["채점 지연", c.overdue], ["비율 사후 확인", c.unplanned], ["미진입 · 현금", cash]]
+    .filter(([, days]) => days?.length).map(([note, days]) =>
+      h("p", { class: "card-foot-note" }, note + " " + days.length + "일 · " + days.map(saDay).join(", ")));
+}
+
 function exEarly(d) {
   const e = d.early;
   const head = (...kids) => h("section", { class: "card", id: "exp-equal" }, h("header", {},
@@ -146,16 +184,17 @@ function exEarly(d) {
   const act = (p, at) => (p.early_share == null ? "전날 종가 확정 전"
     : p.early_share > 0 ? `${saHM(at)}에 ${p.early_share < 1 ? `${Math.round(p.early_share * 100)}% ` : ""}먼저 팔기` : "다음 날 시가까지");
   const wait = e.pending.map((r) => h("tr", {},
-    h("td", {}, h("b", { class: "mono" }, saDay(r.entry_date)), h("small", { class: "sa-sub" }, { waiting: "사기 전", holding: "보유 중", scoring: "채점 대기" }[r.status])),
+    h("td", {}, h("b", { class: "mono" }, saDay(r.entry_date)), h("small", { class: "sa-sub" }, exPlanStatus(r))),
     h("td", {}, h("div", { class: "exp-picks" }, r.picks.map((p) => h("span", { class: p.early_share > 0 ? "is-early" : null },
       h("b", { class: "mono" }, p.ticker), ` 전날 ${pct(p.day_ret)} · ${act(p, r.early_kst)}`))))));
   const rows = e.trades.map((r) => h("tr", {},
     h("td", {}, h("b", { class: "mono" }, saDay(r.entry_date)), h("small", { class: "sa-sub" }, r.reconstructed ? "시작 전(판정 제외)" : "")),
-    h("td", {}, r.picks.filter((p) => p.early_share > 0 && p.early != null).map((p) => p.ticker).join(", ") || "없음"),
+    h("td", {}, r.picks.filter((p) => p.early_share > 0 && p.early != null).map((p) =>
+      p.ticker + (p.lag_min > 0 ? " (" + p.lag_min + "분 전 가격)" : "")).join(", ") || "없음"),
     h("td", { class: `r mono ${cls(r.ret)}` }, pct(r.ret, 2)), h("td", { class: `r mono ${cls(r.base)}` }, pct(r.base, 2)),
     h("td", { class: `r mono ${cls(r.diff_pp)}` }, saPP(r.diff_pp, 2))));
   return head(
-    h("p", { class: "card-foot-note exp-note" }, e.rule),
+    h("p", { class: "card-foot-note exp-note" }, e.rule), exCoverage(e),
     h("div", { class: "ui-kpis sa-kpis" },
       saKpi("하루 차이 합", s.n ? saPP(s.sum_diff_pp) : "—", s.n ? cls(s.sum_diff_pp) : "", `기록 ${s.n}진입일`),
       saKpi("먼저 팔기 누적", s.n ? pct(s.cum) : "—", s.n ? cls(s.cum) : "", `${saDay(e.start)}에 산 것부터`),
@@ -168,24 +207,25 @@ function exEarly(d) {
     h("ul", { class: "exp-list" }, e.criteria.map((x) => h("li", {}, x))));
 }
 
-function exHalf(d) {
-  const e = d.early, half = e?.half_t1;
+function exWeighted(d, single) {
+  const e = d.early, view = single ? e?.single_t1 : e?.half_t1;
+  const id = single ? "exp-single" : "exp-half", allocation = single ? "1위 100%" : "1위 50%";
   const title = h("header", {}, h("div", { class: "title-group" },
-    h("h2", {}, "실험 3 · 급등주 먼저 팔기 — 1위 50%"), exPill("종이 기록")));
-  if (!half) return h("section", { class: "card", id: "exp-half" }, title,
+    h("h2", {}, "실험 " + (single ? 4 : 3) + " · 급등주 먼저 팔기 — " + allocation), exPill("종이 기록")));
+  if (!view) return h("section", { class: "card", id }, title,
     h("p", { class: "sa-empty" }, "잠금 기록과 급등주 매도 자료를 확인해 주세요. 다시 계산하면 비교가 갱신됩니다."));
-  const s = half.summary;
+  const s = view.summary;
   const metric = (label, value, sub, pp = false) =>
     saKpi(label, s.n ? (pp ? saPP(value, 2) : pct(value, 2)) : "—", s.n ? cls(value) : "", sub);
   const pending = e.pending.map((r) => h("div", { class: "half-plan" },
-    h("div", { class: "eyebrow" }, saDay(r.entry_date), " · ",
-      r.reconstructed ? "시작 전" : { waiting: "진입 대기", holding: "보유 중", scoring: "채점 대기" }[r.status]),
-    h("div", { class: "half-weights" }, r.picks.map((p, i) =>
+    h("div", { class: "eyebrow" }, saDay(r.entry_date), " · ", exPlanStatus(r)),
+    h("div", { class: "half-weights" }, r.picks.map((p, i) => view.weights[i] > 0 &&
       h("div", {}, h("span", {}, (i + 1) + "위 "), h("b", { class: "mono" }, p.ticker),
-        h("strong", {}, pctAbs(half.weights[i], 0)),
-        h("small", {}, p.early_share == null ? "전날 종가 확인 중" : p.early_share > 0
-          ? saHM(r.early_kst) + "에 보유분 " + pctAbs(p.early_share, 0) + " 매도" : "다음 시가까지 보유"))))));
-  const daily = half.trades.map((r) => h("tr", {},
+        h("strong", {}, pctAbs(view.weights[i], 0)),
+        h("small", {}, p.early_share == null ? "전날 종가 확인 중" :
+          "전날 " + pct(p.day_ret, 2) + " · " + (p.early_share > 0
+            ? saHM(r.early_kst) + "에 보유분 " + pctAbs(p.early_share, 0) + " 매도" : "다음 시가까지 보유")))))));
+  const daily = view.trades.map((r) => h("tr", {},
     h("td", {}, saDay(r.entry_date), r.reconstructed && h("div", { class: "sub" }, "시작 전 · 참고")),
     h("td", { class: "r mono " + cls(r.ret) }, pct(r.ret, 2)),
     h("td", { class: "r mono " + cls(r.equal) }, pct(r.equal, 2)),
@@ -194,21 +234,32 @@ function exHalf(d) {
     h("td", {}, h("div", { class: "exp-picks" }, r.picks.map((p) => h("span", {},
       p.rank + "위 ", h("b", { class: "mono" }, p.ticker), p.ret == null ? " 미진입" :
         " · " + pctAbs(p.weight, 1) + " × " + pct(p.ret, 2) + " → ",
-      p.ret != null && h("b", { class: cls(p.contribution_pp) }, saPP(p.contribution_pp, 2))))))));
-  return h("section", { class: "card", id: "exp-half" }, title,
-    h("p", { class: "card-foot-note exp-note" }, "나스닥 가속 1위에 50%, 2·3위에 각 25%를 배분합니다. 실험 2와 같은 시각에 같은 비율로 팔아 비중 효과만 비교합니다."),
+      p.ret != null && h("b", { class: cls(p.contribution_pp) }, saPP(p.contribution_pp, 2)),
+      p.lag_min > 0 && h("small", {}, " · " + p.lag_min + "분 전 가격")))))));
+  return h("section", { class: "card", id }, title,
+    h("p", { class: "card-foot-note exp-note" }, single
+      ? "개장 전에 확정한 1위 한 종목에 전액 배분합니다. 1위에 진입하지 못하면 현금으로 둡니다. 전날 5·6·7·8% 문턱을 넘을 때마다 보유분의 25%씩 먼저 팔고, 나머지는 다음 시가까지 보유합니다."
+      : "나스닥 가속 1위에 50%, 2·3위에 각 25%를 배분합니다. 실험 2와 같은 시각에 같은 비율로 팔아 비중 효과만 비교합니다."),
     h("div", { class: "ui-kpis sa-kpis" },
-      metric("1위 50% 누적", s.cum, saDay(e.start) + "부터 · " + s.n + "회"),
+      metric(allocation + " 누적", s.cum, saDay(e.start) + "부터 · " + s.n + "회"),
+      single && e.half_t1 && metric("1위 50% 대비", 100 * (s.cum - e.half_t1.summary.cum),
+        s.n ? "실험 3 누적 " + pct(e.half_t1.summary.cum, 2) : "같은 시각 · 50/25/25%", true),
       metric("균등 조기 매도 대비", s.gap_pp, s.n ? "실험 2 누적 " + pct(s.cum_equal, 2) : "같은 시각 · 균등 비중", true),
       metric("공식 대비", s.base_gap_pp, s.n ? "공식 누적 " + pct(s.cum_base, 2) : "다음 시가에 모두 매도", true)),
-    pending,
+    s.n > 0 && s.cum_hold != null && h("p", { class: "card-foot-note" },
+      (single ? "같은 1위를" : "같은 비중으로") + " 다음 시가까지 보유 " + pct(s.cum_hold, 2),
+      " · 조기 매도 차이 ", h("b", { class: cls(s.timing_pp) }, saPP(s.timing_pp, 2)),
+      " · 최대 낙폭 " + pct(s.mdd, 2) + " · 비율 사전 잠금 " + s.planned_n + "/" + s.n + "일"),
+    s.planned_n > 0 && s.planned_n < s.n && h("p", { class: "card-foot-note" },
+      "사전에 잠근 날만 비교하면 누적 " + pct(s.planned_cum, 2) + " · 다음 시가 보유 대비 " + saPP(s.planned_timing_pp, 2)),
+    exCoverage(e, s.cash_days), pending,
     s.n > 0 && h("details", { class: "exp-fold exp-gap" },
       h("summary", {}, h("b", {}, "종목별 누적 기여도"), h("span", { class: "sub" }, "매일의 시작 자산을 반영한 합계")),
       table([["종목"], ["진입 횟수", 1], ["누적 기여", 1]], s.contributions.map((p) =>
         h("tr", {}, h("td", {}, p.ticker), h("td", { class: "r" }, p.n),
           h("td", { class: "r mono " + cls(p.contribution_pp) }, saPP(p.contribution_pp, 2)))))),
     h("div", { class: "eyebrow exp-gap" }, "하루 수익과 종목별 기여도"),
-    daily.length ? table([["진입일"], ["1위 50%", 1], ["균등 조기 매도", 1], ["비중 효과", 1], ["공식", 1],
+    daily.length ? table([["진입일"], [allocation, 1], ["균등 조기 매도", 1], ["비중 효과", 1], ["공식", 1],
       ["순위 · 비중 × 종목 수익 → 기여도"]], daily) : h("p", { class: "sa-empty" }, "청산 후 종목별 결과가 표시됩니다."),
     h("p", { class: "card-foot-note" }, "모든 진입 종목의 손익을 반영합니다. 시작 전 기록은 참고용이며 누적은 시작일부터 계산합니다. 비용 0% · 한국 시각"));
 }
@@ -261,14 +312,18 @@ function exRender() {
         h("span", { class: "status-pill" }, "참고·관찰 전용"),
         h("button", { class: "btn", id: "exp-refresh", type: "button", onclick: () => exLoad(true) }, "↻ 다시 계산"))),
     d.issues.map((x) => h("div", { class: "banner sa-issue", role: "alert" }, h("span", { class: "ico", "aria-hidden": "true" }, "!"), h("span", {}, x))),
-    sectionNav("실험 바로가기", [["exp-flow", "1 · 승률 전환"], ["exp-equal", "2 · 균등 조기 매도"], ["exp-half", "3 · 1위 50%"]]),
+    sectionNav("실험 바로가기", [["exp-23", "23분 흐름"], ["exp-flow", "1 · 승률 전환"], ["exp-equal", "2 · 균등 조기 매도"], ["exp-half", "3 · 1위 50%"], ["exp-single", "4 · 1위 100%"]]),
+    flow23.root,
     h("div", { class: "sa-top-row exp-top", id: "exp-flow" }, exNow(d), exTrend(d)),
-    exScore(d), exRules(d), exTrades(d), exEarly(d), exHalf(d), exNotes(d));
+    exScore(d), exRules(d), exTrades(d), exEarly(d), exWeighted(d, false), exWeighted(d, true), exNotes(d));
+  exPlanClock();
   exDraw();
 }
 
 window.addEventListener("desk:tab", (e) => {
-  if (e.detail !== "exp") return;
+  exPlanClock();
+  if (e.detail !== "exp") return flow23.stop();
+  flow23.refresh();
   if (EX.data) exDraw(); // 숨겨진 동안 바뀐 폭으로 다시 그림
   exLoad();
 });

@@ -485,29 +485,32 @@ def _utc(ts) -> str:
 
 
 def _fetch_window(symbols: list[str], start, end, headers: dict, timeframe: str = "5Min",
-                  adjustment: str = "split") -> dict[str, list]:
+                  adjustment: str = "split", *, feed: str = "sip", quick: bool = False) -> dict[str, list]:
     import requests
-    kind = "5분봉" if timeframe == "5Min" else "일봉"
+    kind = {"5Min": "5분봉", "1Min": "1분봉", "1Day": "일봉"}.get(timeframe, timeframe)
+    attempts = 1 if quick else 5   # 23분 표시는 브라우저에서 마감 전까지만 다시 요청한다.
     params = {"symbols": ",".join(symbols), "timeframe": timeframe, "start": _utc(start), "end": _utc(end),
-              "adjustment": adjustment, "feed": "sip", "limit": 10000, "sort": "asc"}
+              "adjustment": adjustment, "feed": feed, "limit": 10000, "sort": "asc"}
     out: dict[str, list] = {}
     with requests.Session() as session:
         while True:
             data = None
-            for attempt in range(5):
+            for attempt in range(attempts):
                 try:
-                    resp = session.get(BARS_URL, headers=headers, params=params, timeout=30)
+                    resp = session.get(BARS_URL, headers=headers, params=params, timeout=4 if quick else 30)
                 except requests.RequestException as exc:
-                    if attempt == 4:
+                    if attempt == attempts - 1:
                         raise SemiAccelError(f"Alpaca {kind} 접속 실패: {type(exc).__name__}") from exc
                     _time.sleep(1.5 * 2 ** attempt)
                     continue
                 if resp.status_code == 429 or resp.status_code >= 500:
-                    if attempt == 4:
+                    if attempt == attempts - 1:
                         raise SemiAccelError(f"Alpaca {kind} 응답 오류 {resp.status_code}(재시도 초과)")
                     _time.sleep(1.5 * 2 ** attempt)
                     continue
                 if resp.status_code == 403:
+                    if feed != "sip":
+                        raise SemiAccelError(f"Alpaca가 {feed.upper()} {kind} 요청을 거절했습니다(403)")
                     raise SemiAccelError(f"Alpaca가 {kind} 요청을 거절했습니다(403, 무료 키는 최근 15분 자료를 주지 않습니다)")
                 if resp.status_code != 200:
                     raise SemiAccelError(f"Alpaca {kind} 응답 오류 {resp.status_code}")
@@ -517,7 +520,7 @@ def _fetch_window(symbols: list[str], start, end, headers: dict, timeframe: str 
                     data = None
                 if isinstance(data, dict) and isinstance(data.get("bars") or {}, dict):
                     break
-                if attempt == 4:
+                if attempt == attempts - 1:
                     raise SemiAccelError(f"Alpaca {kind} 응답을 읽지 못했습니다(JSON 형식이 아님, 재시도 초과)")
                 _time.sleep(1.5 * 2 ** attempt)
             for sym, rows in (data.get("bars") or {}).items():
