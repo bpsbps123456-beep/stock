@@ -9,12 +9,14 @@ def check_extra():
                        provider='extra_prices.py에서 추출한 시각별 가격과 진입 전 변동성')
     print(manifest.sha12(manifest.verify(path)))
 
-def timed(s):
+def timed(s,signals=None):
     prices = read(R/'sessions.csv')
     np.testing.assert_array_equal(prices.day,s.d)
     out = {}
-    for n,c in ((20,45),(30,45),(10,50)):
-        use = np.array([D._low(s.S.win(u,n),c/100) and (n!=10 or s.S.avg(u,n)<=0) for u in s.t])
+    if signals is None:
+        flags = dict(s.signals())
+        signals = {n:flags[key] for n,key in [(20,'20_45_any'),(30,'30_45_any'),(10,'10_50_loss')]}
+    for n,use in signals.items():
         w = np.column_stack([~use,use]).astype(float)
         a = s.simulate(w,True,exposure=True)
         rest = s.simulate(w*[1,0])

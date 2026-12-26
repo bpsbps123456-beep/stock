@@ -12,7 +12,7 @@ def sig(s,n,c,loss,lag=0):
         flags.append((x>0).mean()<=c/100+1e-10 and x.mean()<=loss/100)
     return np.array(flags)
 
-def calendar(s,grid):
+def calendar(s,grid,signals=None):
     """가상 계좌를 새로 사지 않고 다음 진입만 바꾼다. 동점이면 각 방법을 같은 몫으로 둔다."""
     prices = read(R/'sessions.csv')
     x = frame(s.d,grid)
@@ -20,9 +20,12 @@ def calendar(s,grid):
     dec = s.d.searchsorted('2026-12')
     decision,signal,asset,late = [],[],[],[]
     for key in grid:
-        n,a,b,pct = key.split('_')
-        n = int(n)
-        flip = sig(s,10,50,0) if n==10 else np.array([D._low(s.S.win(u,n),.45) for u in s.t])
+        n,a,b,pct = key.rsplit('_',3)
+        if signals is None:
+            n = int(n)
+            flip = sig(s,10,50,0) if n==10 else np.array([D._low(s.S.win(u,n),.45) for u in s.t])
+        else:
+            flip = signals[n]
         decision.append(flip)
         signal.append(flip*int(pct)/100)
         asset.append((prices[b]/prices[a]-1).to_numpy())

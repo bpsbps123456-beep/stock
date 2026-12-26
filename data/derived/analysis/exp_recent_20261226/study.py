@@ -108,18 +108,22 @@ class Switch:
     def original(self,start=0,check=True):
         return {k:self.simulate(w,k=='hold',k=='live',start,check) for k,w in self.w.items()}
 
-    def grid(self):
-        out = {}
+    def signals(self):
         for n,c,g in product((10,15,20,30),range(35,56,5),('any','ma','loss')):
             cond = np.array([D._low(self.S.win(u,n),c/100) for u in self.t])
             if g=='ma':
                 cond &= self.above(10)
             if g=='loss':
                 cond &= np.array([(self.S.avg(u,10) or 0)<=0 for u in self.t])
+            yield f'{n}_{c}_{g}', cond
+
+    def grid(self):
+        out = {}
+        for key,cond in self.signals():
             w = np.column_stack([~cond,cond]).astype(float)
             f,h = self.simulate(w),self.simulate(w,True)
             for k,v in [('rest',self.simulate(w*[1,0])),('flip',f),('hold',h),('mix',(f+h)/2)]:
-                out[f'{n}_{c}_{g}_{k}'] = v
+                out[f'{key}_{k}'] = v
         return out
 
 def accel():
