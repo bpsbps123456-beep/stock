@@ -2,7 +2,7 @@
 
 2026-12-26 · 비용 본값 0% · SOXS 29~30세대 보완 · 입력 [605111fd2012](inputs_manifest.json) · [5379bba21edb](extra_manifest.json) · [3d7368673e4e](common_manifest.json) · 원자료 [d4e40701083a](source_manifest.json) · [bcf247890fed](../soxs_flow_20261225/inputs_manifest.json)
 
-[Claude Opus 5.6 Max의 검토 원문](trend_opus.md) · [보유 시간 선택](trend_report.md) · [장중 수익](intraday_report.md)
+[Claude Opus 5.6 Max의 검토 원문](trend_opus.md) · [보유 시간 선택](trend_report.md) · [장중 수익](intraday_report.md) · [전날 오후와 다음 날](next_day_report.md)
 
 **12월 10~24일에는 최근 성적을 따라간 계좌가 고정 반반을 1.20%p 앞섰다.** 마지막 네 거래일에 우위를 전부 반납했다고 쓴 부분을 수정했다. 12월 전체에서는 3일에 생긴 차이까지 포함해 고정 반반이 앞선다. 이 차이는 자료가 없을 때 현금을 택하는 조건과도 관련이 있다.
 
