@@ -52,6 +52,22 @@ assert np.array_equal(matrix(x)[1],matrix(a)[1])
 u = learn(a,1)
 v = learn(x,1)
 assert np.allclose(u.loc[:'2026-11-30'],v.loc[:'2026-11-30'])
+# At the month boundary a prior entry's label is unavailable until today's
+# open. Enforce the stricter previous-close cut even for intraday forecasts.
+for lag in (1,2):
+    ref = {}
+    history = learn(a,lag,forecasts=ref)
+    for day in ('2026-11-02','2026-12-01','2026-12-10','2026-12-23'):
+        prior = a.loc[a.e==day,'t'].iloc[0]
+        probe = a.copy()
+        probe.loc[probe.e>=prior,'next'] *= 1.7
+        modified = {}
+        learn(probe,lag,forecasts=modified)
+        stop = history.index.get_loc(day)+1
+        assert len(ref)==len(modified)==12
+        for key,pred in ref.items():
+            np.testing.assert_allclose(pred[:stop],modified[key][:stop],rtol=0,atol=1e-12)
+print('previous entry label perturbation: 4 cutoffs x 12 fits x 2 execution delays passed')
 if LEDGER.exists():
     for line in LEDGER.read_text(encoding='utf8').splitlines():
         row=json.loads(line)

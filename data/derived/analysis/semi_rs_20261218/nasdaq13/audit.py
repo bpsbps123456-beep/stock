@@ -1,7 +1,7 @@
 from itertools import product, permutations
 from study import D, read, matrix, manifest, np, pd, total, dd, overfit
 
-def learn(a,lag):
+def learn(a,lag,*,forecasts=None):
     a = a.loc[a['rank']<=3].copy()
     dates = a.e.unique()
     r = a['next']/a.open-1
@@ -28,6 +28,8 @@ def learn(a,lag):
                 z = (u-mu)/sd
                 beta = np.linalg.solve(z.T@z+len(v)*alpha*np.eye(z.shape[1]),z.T@(v-v.mean()))
                 pred[j*3:j*3+3] = v.mean()+(x[j*3:j*3+3]-mu)/sd@beta
+            if forecasts is not None:
+                forecasts[(w,peers,alpha)] = pred.reshape(-1,3)[41:].copy()
             for hurdle in [0,.005]:
                 gain = np.where((pred>hurdle)&np.isfinite(adv),adv,0.)
                 out[f'{w}_{peers}_{alpha}_{hurdle}'] = (r.to_numpy()+gain).reshape(-1,3).mean(1)
@@ -72,9 +74,11 @@ def audit():
     y = y.join(w[['All_split','All_20_mix','All_40_mix']])
     before_nov = (1+h.loc[:'2026-10-29']).prod().idxmax()
     print('sequential picks',before_nov,choice)
-    assert before_nov == choice == '0_0_1_0'
-    y['Model'] = h[choice]
-    y['ModelLag'] = h2[choice]
+    # Freeze each choice separately. Earlier performance is descriptive.
+    for name,table in [('Model',h),('ModelLag',h2)]:
+        y[name] = table[before_nov]
+        dec = y.index >= '2026-12-01'
+        y.loc[dec,name] = table.loc[y.index[dec],choice]
     y['Learn'] = h.mean(axis=1)
     y['Lag2'] = h2.mean(axis=1)
     y.to_csv(D/'comparison.csv',float_format='%.10f')
