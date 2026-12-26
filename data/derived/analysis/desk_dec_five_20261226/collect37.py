@@ -100,13 +100,16 @@ def missing(m, feed):
     print("secondary quotes", len(result), flush=True)
 
 
-def inventory(m, feed, plans, since):
+def inventory(m, feed, plans, since, *, work=TEMP, activation_rows=()):
     names = defaultdict(set)
     for plan in plans:
         f = m.single(plan, 1)
         for t, row in f.loc[since:].iterrows():
             names[t].update(row.names.split())
     activation = {}
+    for r in activation_rows:
+        if int(r["minute"]) == 15:
+            activation[r["day"], r["ticker"], 15] = float(r["bid"]), float(r["lag"])
     for name in ("quotes", "late_quotes", "transition"):
         for r in table(name):
             if r["minute"] == "15":
@@ -119,7 +122,7 @@ def inventory(m, feed, plans, since):
         activation[at] = values
 
     def download(day):
-        location = TEMP / ("bars_" + day + ".json")
+        location = work / ("bars_" + day + ".json")
         keys = sorted(names[day])
         if location.exists():
             data, q = json.loads(location.read_text())
@@ -209,8 +212,28 @@ def evidence(m, feed, extended=False, carry=False, rolling=False):
         old.update(fill_rows(HERE, "extra_fills"))
     if rolling:
         old.update(fill_rows(HERE, "keep_fills"))
-    more = {}
+    trials = [
+        (m, p, j, p.events[0][0] if rolling else FIRST)
+        for p in plans for j in (TIMES if rolling else WEIGHTS)
+    ]
     cache = TEMP / "extra_bid.json"
+    more = confirm(feed, bars, activation, known, old, trials, cache, rolling)
+    output(
+        "rolling_fills"
+        if rolling
+        else "keep_fills"
+        if carry
+        else "extra_fills"
+        if extended
+        else "fills",
+        "day ticker minute cents active_bid lag first first_bid last last_bid checked qualifying",
+        [(*key, *r) for key, r in sorted(more.items())],
+    )
+
+
+def confirm(feed, bars, activation, known, old, trials, cache, rolling):
+    """Collect bid evidence for a sequence of (account, plan, delay, effective date)."""
+    more = {}
     if cache.exists():
         for k, t, v in json.loads(cache.read_text()):
             known[k, t] = v
@@ -270,18 +293,15 @@ def evidence(m, feed, extended=False, carry=False, rolling=False):
         observed = inspect(day, k, j, limit)
         return max(limit, observed[0]) if observed else limit
 
-    tasks = [
-        (method, p, j) for method in STRESS for p in plans for j in (TIMES if rolling else WEIGHTS)
-    ]
+    tasks = [(method, *trial) for method in STRESS for trial in trials]
     for iteration in range(500):
         pending = set()
         retry = []
-        for method, p, j in tasks:
-            valid_since = p.events[0][0] if rolling else FIRST
+        for method, m, p, j, valid_since in tasks:
             unresolved = []
             m.single(p, j, proof=accept, fill_price=offer if method == "better" else None)
             if unresolved:
-                retry.append((method, p, j))
+                retry.append((method, m, p, j, valid_since))
         tasks = retry
         print(iteration, "new", len(more), "pending", len(pending), flush=True)
         if not pending:
@@ -292,17 +312,7 @@ def evidence(m, feed, extended=False, carry=False, rolling=False):
         cache.write_text(json.dumps([[k, t, v] for (k, t), v in known.items()]))
     else:
         raise RuntimeError("SIP confirmation incomplete")
-    output(
-        "rolling_fills"
-        if rolling
-        else "keep_fills"
-        if carry
-        else "extra_fills"
-        if extended
-        else "fills",
-        "day ticker minute cents active_bid lag first first_bid last last_bid checked qualifying",
-        [(*key, *r) for key, r in sorted(more.items())],
-    )
+    return more
 
 
 def seal():
