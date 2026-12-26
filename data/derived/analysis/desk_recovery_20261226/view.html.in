@@ -1,0 +1,55 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>야간 데스크 · 익절 기준 비교</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f7;color:#142d3c;font:16px/1.55 system-ui,sans-serif;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+main{max-width:1000px;margin:auto;padding:36px 24px}header{border-top:4px solid #142d3c;padding-top:12px;display:flex;justify-content:space-between;font-size:13px;letter-spacing:.04em}
+h1{font-size:clamp(26px,4vw,38px);margin:25px 0 8px;line-height:1.25}p{margin:5px 0;color:#455c68;word-break:keep-all}section{background:white;border:1px solid #d6e0e3;border-radius:14px;margin:22px 0;padding:22px}
+nav,.summary{display:flex;gap:14px;flex-wrap:wrap}label{flex:1;min-width:155px;color:#435d69;font-size:13px}select{display:block;width:100%;background:white;border:1px solid #bdcdd3;border-radius:7px;font:inherit;color:#142d3c;font-size:15px;padding:9px 5px;margin-top:4px}
+.summary{margin:24px 0 5px;gap:0}.summary div{flex:1;border-left:3px solid;padding-left:12px;font-size:14px}.summary strong{font-size:clamp(18px,3vw,30px);display:block}
+svg{width:100%;display:block;margin:8px auto}table{border-collapse:collapse;width:100%;font-size:14px;text-align:right}th,td{padding:9px 4px;border-bottom:1px solid #e8eeef}th:first-child,td:first-child{text-align:left}
+h2{font-size:20px;margin:4px 0 10px}small,footer{color:#526979;display:block;font-size:13px}#detail{font-size:14px;background:#eff5f6;padding:10px;border-radius:6px}
+@media(max-width:620px){main{padding:18px 10px}section{padding:12px}label{min-width:100%}nav{gap:6px}.summary div{font-size:12px;padding-left:5px}table{font-size:12px}header{font-size:11px}}
+</style>
+<main><header><b>GBRC　/　야간 데스크</b><span>2026.12.24 마감　·　연구용</span></header>
+<h1>익절 기준을 나누면 수익이 개선될까?</h1>
+<p>현행은 모든 종목에 하루 변동성 1배를 씁니다. 후보는 전일 종가가 기존 평단보다 낮으면 1배, 그 외에는 신규 편입을 포함해 1.2배를 씁니다.</p>
+<section><nav>
+<label>기간<select id="period"><option value="11">11월 이후</option><option value="12">12월</option><option value="12-14">12월 14일 이후</option><option value="N">11월만</option><option value="10">4분기</option><option value="07">7월 이후</option></select></label>
+<label>교체 가격<select id="mode"><option value="quotes">개장 후 호가 3경로</option><option value="open">시가</option></select></label>
+<label>익절 체결 조건<select id="proof"><option value="usual">지정가보다 1센트 높음</option><option value="bid">첫 돌파 분 매수호가 확인</option><option value="plus10">지정가보다 10센트 높음</option></select></label>
+</nav>
+<div class="summary"><div style="color:#4267a2">현행<strong id="base"></strong></div><div style="color:#00786c">조건별 익절<strong id="cand"></strong></div><div style="color:#2e4252">수익률 차이<strong id="gap"></strong></div></div>
+<svg id="plot" role="img" aria-label="시작 직전 종가 대비 누적 수익률"></svg>
+<div id="detail" aria-live="polite"></div>
+<table><thead><tr><th>원화 기준</th><th>수익률</th><th>최대낙폭</th><th>최악의 하루</th></tr></thead><tbody id="rows"></tbody></table>
+<small id="note"></small></section>
+<h2>이 결과를 읽는 방법</h2>
+<p>시작 직전 평가액을 100으로 환산했습니다. 기간을 바꿔도 기존 보유분은 이어집니다. 11월 1일 현금으로 시작한 화면의 가정 계좌와는 출발점이 다릅니다.</p>
+<p>호가는 개장 1·5·15분 후에 각각 교체한 세 계좌를 같은 돈으로 시작해 합산한 값입니다. 시가와 호가의 차이에는 매매 시각과 익절 성립 여부도 포함됩니다.</p>
+<p>후보는 같은 기간을 반복해서 살펴본 뒤 골랐습니다. 이득이 재현될지 확인하려면 이후 거래일 기록이 필요합니다.</p>
+<footer>거래비용 0% · 미국 상장 종목 · 주문 규칙 변경 없음 · 입력 8ef3e02a00e8</footer></main>
+<script>
+const data=/*DATA*/, $=id=>document.getElementById(id), pct=n=>(n>0?'+':'')+(100*n).toFixed(2)+'%';
+function draw(){
+ const p=$('period').value,pr=$('proof').value,m=$('mode').value;
+ const days=data.days.filter(d=>p==='N'?d.startsWith('2026-11'):d>='2026-'+p);
+ const start=data.days.indexOf(days[0]), n=days.length;
+ let series=['B','C'].map(k=>{let v=[0],peak=1,dd=0,r=data[k+'/'+pr+'/'+m].slice(start,start+n);
+ for(const a of r){let h=(1+v.at(-1))*(1+a);peak=Math.max(peak,h);dd=Math.min(dd,h/peak-1);v.push(h-1)}return {v,dd,worst:Math.min(...r),end:v.at(-1)}});
+ $('base').textContent=pct(series[0].end);$('cand').textContent=pct(series[1].end);$('gap').textContent=pct(series[1].end-series[0].end)+'p';
+ $('rows').innerHTML=series.map((z,i)=>'<tr><td>'+['현행','조건별 익절'][i]+'</td><td>'+pct(z.end)+'</td><td>'+pct(z.dd)+'</td><td>'+pct(z.worst)+'</td></tr>').join('');
+ const el=$('plot'),W=Math.max(270,el.clientWidth),H=W<500?230:300,all=series.flatMap(s=>s.v),hi=Math.ceil(Math.max(...all)*100)/100,lo=Math.floor(Math.min(...all)*100)/100;
+ const X=i=>46+(W-65)*i/n,Y=v=>20+(H-56)*(hi-v)/(hi-lo);
+ el.setAttribute('viewBox',[0,0,W,H].join(' '));
+ let svg='';
+ for(let i=0;i<=4;i++){let v=lo+(hi-lo)*i/4,y=Y(v);svg+='<path d="M46 '+y+'H'+(W-18)+'" stroke="#e5ecee"/><text x="40" y="'+(y+4)+'" text-anchor="end" fill="#51666f" font-size="11">'+(v*100).toFixed(1)+'%</text>'}
+ svg+='<path d="M46 '+Y(0)+'H'+(W-18)+'" stroke="#8da6af" stroke-dasharray="4,3"/>';
+ for(let i of [1,Math.round(n/2),n])svg+='<text x="'+X(i)+'" y="'+(H-10)+'" text-anchor="middle" fill="#51666f" font-size="11">'+days[i-1].slice(5).replace('-','/')+'</text>';
+ series.forEach((s,j)=>{svg+='<polyline fill="none" stroke="'+['#4267a2','#00786c'][j]+'" stroke-width="2.5" stroke-linejoin="round" points="'+s.v.map((v,i)=>X(i)+','+Y(v)).join(' ')+'"/>'});
+ el.innerHTML=svg+'<path id="pointer" stroke="#8a9ea7" stroke-dasharray="2,3"/>';
+ function hover(i){$('pointer').setAttribute('d','M'+X(i)+' 15V'+(H-30));$('detail').textContent=days[i-1].slice(5).replace('-','/')+'　현행 '+pct(series[0].v[i])+'　후보 '+pct(series[1].v[i])}
+ el.onpointermove=e=>hover(Math.max(1,Math.min(n,Math.round((e.clientX-el.getBoundingClientRect().left-46)*n/(W-65)))));hover(n);
+ $('note').textContent=n+'거래일 · 그래프 위에서 날짜별 결과를 볼 수 있습니다.'+(pr==='bid'?' 매수호가 확인은 11월부터 적용했습니다.':'');
+}
+document.querySelectorAll('select').forEach(e=>e.onchange=draw);window.onresize=draw;draw();
+</script></html>
