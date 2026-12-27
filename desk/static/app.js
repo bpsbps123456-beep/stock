@@ -461,11 +461,14 @@ function modeMeta(route, pf) {
     };
   }
   if (route?.mode === "daily") {
+    const current = route.daily.allocation;
     return {
-      key: "daily", title: "매일 점검 · 결합 5종목",
-      short: "방어 · 매일 결합 5", pillCls: "status-pill is-accent",
+      key: "daily", title: current ? "5종목 추적 · 4종목 동일비중" : "매일 점검 · 결합 5종목",
+      short: current ? "방어 · 4종목 동일비중" : "방어 · 매일 결합 5", pillCls: "status-pill is-accent",
       img: "/static/img/mode-defense.svg", imgAlt: "방어 모드", ico: "shield",
-      summary: "SOXX 100일선 아래 · " + (route.order_due ? "명단 교체 후 익절가 확인" : "보유분 익절가 갱신"),
+      summary: current
+        ? (route.order_due ? "명단 교체일 · 상위 4종목에 각 25%" : "명단 유지 · 보유분의 익절가만 갱신")
+        : "SOXX 100일선 아래 · " + (route.order_due ? "명단 교체 후 익절가 확인" : "보유분 익절가 갱신"),
       gap,
     };
   }
@@ -662,6 +665,8 @@ function renderDailyExits() {
       h("summary", null, "변동성이란?  ·  익절가 계산 방법"),
       h("p", null, `직전 ${rule.window}거래일 동안 하루 수익률이 평균에서 얼마나 흔들렸는지 나타내는 표준편차입니다. 오를지 내릴지 알려 주지는 않습니다.`),
       h("p", null, `예를 들어 평균단가가 100달러이고 변동성이 3%라면, 1배 익절가는 103달러입니다. 매일 ${pctAbs(rule.floor, 0)}~${pctAbs(rule.ceiling, 0)} 안에서 새로 정하고 1센트 단위로 올립니다.`),
+      daily.allocation ? h("p", null,
+        `${md(daily.allocation.session)} 교체일에 선정된 다섯 종목을 결합 순위로 정렬했어요. 다섯째인 ${daily.watch.ticker}는 추적만 합니다. 순서가 바뀌어도 명단이 같으면 교체하지 않습니다.`) : null,
       h("p", null, `${md(route.signal_date)} 종가 기준 · 미국 대형주 ${daily.available}/${daily.universe}개 확인 · ${daily.eligible}개 통과. 하루·3일 상대거래량 순위에 각각 ${rule.rank_offset}을 더한 뒤 두 역수를 합칩니다. 자격을 유지한 기존 종목은 ${rule.retain}위까지 남깁니다.`)));
 }
 
@@ -696,6 +701,11 @@ function renderTicket() {
         h("span", { class: mm.pillCls }, blocked ? "확인 대기" : route?.order_due ? (pf.isSim ? "가정 계좌" : "오늘 주문") : (daily ? "익절만" : "유지 중"))),
       h("p", { class: "mode-sub" }, mm.summary),
       soxxGauge(route),
+      daily && route.daily.allocation ? h("div", { class: "rotation", "aria-label": "교체일 기준 배분" },
+        h("div", null,
+          h("span", null, md(route.daily.allocation.session), " 기준"),
+          h("strong", null, route.new_targets.map((r) => r.ticker).join(" · "))),
+        h("div", null, h("span", null, "추적만"), h("b", null, route.daily.watch.ticker, " · 0%"))) : null,
       basketTags.length ? h("div", { class: "basket-chips" }, basketTags.map((t) =>
         h("span", { class: "tag" }, t))) : null));
 
@@ -1254,7 +1264,7 @@ function renderExitComparison(pf) {
     ? "네 계좌의 정산 날짜가 같아지면 결과를 함께 표시합니다."
     : "첫 거래일 정산 후 수익률과 최대낙폭, 익절 건수가 표시됩니다.");
   mount(host, h("details", { open }, summary, body, h("p", null,
-    "이전 종가의 같은 가정 계좌에서 시작해 방어일 익절만 0.8배·1배·1.2배·없음으로 바꿔 비교합니다. 시가 교체, 수수료 0원 기준입니다. 기본값은 자동으로 바뀌지 않습니다.")));
+    "같은 가정 계좌에서 방어일 익절 기준만 바꿔 비교합니다. 12월 28일부터 네 경로 모두 명단 교체 때 상위 4종목에 각 25%를 배분합니다. 시가 교체, 수수료 0원 기준입니다.")));
 }
 
 function renderAccount() {
@@ -1421,12 +1431,12 @@ function renderNotes() {
   const st = S.model.stats;
   mount($("#notes"),
     h("p", null, h("b", null, "SOXX 100일선 전환: "),
-      "전날 SOXX 종가가 100일 평균 아래면 미국 대형주의 하루·3일 상대거래량 순위를 합쳐 5종목을 매일 점검해요. 기존 종목은 자격을 유지하고 25위 이내면 남기고, 같은 업종은 두 개까지 담아요. 명단이 바뀌면 변동성이 낮을수록 큰 비중으로 배분해요. 한 종목은 최대 25%예요. SOXX가 100일선 이상이면 TIME 주간 7종목으로 돌아가요."),
+      "전날 SOXX 종가가 100일 평균 아래면 미국 대형주 중 하루·3일 상대거래량 순위로 5종목을 추적해요. 적격 종목은 25위까지 유지하고 같은 업종은 두 자리까지 둬요. 명단이 바뀔 때 이 5개 중 상위 4개에 각 25%를 배분해요. 다섯째는 다음 교체까지 추적만 하고 전량 익절한 자리는 현금으로 둬요. SOXX가 100일선 이상이면 TIME 주간 7종목으로 돌아가요."),
     h("p", null, h("b", null, "TIME 주간 7종목: "),
       "TIME 펀드 미국 종목 중 60일 강세 점수(잔차 모멘텀, 2026-11-21 적용) 상위 7개 선정, 기존 종목은 12위 안 유지. ",
       `한도: 종목 ${capPct("stock_cap")} · 섹터 ${capPct("sector_cap")} · 반도체(미분류 포함) ${capPct("semis_cap")}. 초과분은 현금 유지.`),
     h("p", null, h("b", null, "11/1~ 가정 계좌: "),
-      "11월부터 수수료 0원, 시가 교체로 계산해요. 12월 11일까지 월초 방어 기록을 유지하고, 12월 14일부터 매일 결합 5종목에 변동성 1배 익절을 적용해요. 모의 익절은 개장 15분 뒤부터 정규장 1분봉 고가가 지정가보다 1센트 이상 높으면 지정가 체결로 집계해요."),
+      "11월부터 수수료 0원, 시가 교체로 계산해요. 12월 11일까지 월초 방어, 14~24일에는 5종목 역변동성 배분, 28일부터 4종목 동일비중을 적용해요. 14일부터 변동성 1배로 익절가를 정하고 개장 15분 뒤부터 정규장 1분봉 고가가 지정가보다 1센트 이상 높으면 지정가 체결로 집계해요."),
     h("p", null, h("b", null, `과거 모의 주의 (${md(S.model.start)}~ · 원화 · 개장가 가정): `),
       `7종목 모의 ${pct(st.total)}(최악 ${pct(st.mdd)}) vs TIME ETF ${pct(S.model.etf_total)}. 과거 선택편향이 있으며 미래 수익을 보장하지 않아요.`),
     h("p", null, h("b", null, "자료 출처: "),

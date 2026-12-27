@@ -27,7 +27,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import config, daily_defense, daily_settlement, finviz_basket, strategies as S
+from . import config, daily_allocation, daily_defense, daily_settlement, finviz_basket, strategies as S
 
 SIM_START = "2026-11-01"
 DEFAULT_SEED_KRW = 70_000_000.0  # 종목당 1,000만 원 × 7종목 (2026-12-08 사용자 결정)
@@ -169,7 +169,7 @@ def simulate(
         return None
     seed_usd = float(seed_krw) / fx_start
 
-    daily_loader = load_daily or daily_defense.load
+    daily_loader = load_daily or daily_allocation.load
     settle = settle_daily or daily_settlement.settlement
     pending_since = None
     basket_loader = load_basket or finviz_basket.load_basket
@@ -274,7 +274,7 @@ def simulate(
         if not record["changed"] and (mode != "daily" or not set(shares) <= info.keys()):
             return f"{day} 명단 교체 기록이 없어 다음 교체까지 보유를 유지합니다."
         if not shares and not record["changed"]:
-            return None  # all five lots sold earlier
+            return None  # all lots sold earlier
         bars = settle(record)
         # Check raw intraday levels against the split-adjusted book before mutating any lot.
         for tk in (info if record["changed"] else shares):
@@ -283,7 +283,10 @@ def simulate(
                 raise daily_defense.Unavailable(f"{day} {tk} 종가·주식분할 확인 대기")
         if record["changed"]:
             weights = {tk: r["weight"] for tk, r in info.items()}
-            reason = "매일 결합 5종목 시작" if mode != "daily" else "결합 순위 변동 · 명단 교체"
+            if "allocation" in record:
+                reason = "5종목 추적 · 상위 4종목 각 25%"
+            else:
+                reason = "매일 결합 5종목 시작" if mode != "daily" else "결합 순위 변동 · 명단 교체"
             if not rebalance_at_open(weights, day, prev_day, "daily", reason):
                 raise daily_defense.Unavailable(f"{day} 방어 종목 교체 시가 확인 대기")
             ref_weights = weights
@@ -511,7 +514,7 @@ def dashboard(book, path, quotes=None, *, load_daily=None, settle_daily=None, **
 
     def signal(day):
         if day not in inputs:
-            inputs[day] = (load_daily or daily_defense.load)(day)
+            inputs[day] = (load_daily or daily_allocation.load)(day)
         return inputs[day]
 
     def settlement(record):

@@ -28,13 +28,14 @@ FIELDS = (
 def fingerprint() -> dict:
     """지금 코드의 실전 주문 규칙 값."""
     from dataclasses import asdict
-    from . import config, daily_defense, finviz_switch
+    from . import config, daily_allocation, daily_defense, finviz_switch
     return {
-        "order_rule": daily_defense.ORDER_RULE_NAME,
+        "order_rule": daily_allocation.ORDER_RULE_NAME,
         "weekly_rule": dict(config.RULE),
         "switch_sma": finviz_switch.SWITCH_SMA,
         "basket_source": daily_defense.SOURCE,
         "basket_screen": asdict(daily_defense.RULE),
+        "allocation": asdict(daily_allocation.RULE),
     }
 
 
@@ -118,6 +119,31 @@ RECORDS = [
                 "stock_cap": 0.25, "min_price": 10, "min_dollars": 50000000, "min_vol": 0.006,
                 "window": 20, "multiplier": 1.0, "floor": 0.01, "ceiling": 0.12, "exit": "day_full",
             },
+        },
+    },
+    {
+        "date": "2026-12-28",
+        "change": "방어 구간에 결합 5종목을 추적하고 명단 교체일에 그 안의 다섯째만 비워 상위 4개에 각 25% 배분",
+        "user_decision": "12/27 사용자 교체 지시. 첫째·다섯째 중 선택은 Claude와 상의해 반영하도록 위임",
+        "rebuttal": "12/17 개장 전 1·2위가 재구성과 반대. 12/14~24 원장가 첫째 제외 +5.07%, 다섯째 +6.26%, 종전 +5.22%. Opus 5.6 Max 재검토 후 다섯째 선택",
+        "gates": "7~11월 수익 선발은 첫째. 12월 중간가 순위 보정 첫째 +11.88%, 다섯째 +13.53%. 11월 이후 다섯째 +27.94%, 낙폭 −8.03%로 종전 −5.92%보다 깊음. 표본 밖 우위 미확정",
+        "full_2026": "연초부터 미측정(6월 말 종목군). 7/1~12/24 원화 중간가 비용 0% +3.41%, 종전 +1.39%",
+        "latest_quarter": "10/1~12/24 원화 중간가 비용 0% +36.78%, 종전 +36.66%. 양방향 호가 +23.41%, 종전 +24.25%",
+        "search_generation": "같은 창 38세대 40개 중 두 기존 배분 재검산. 원 연구 11월 이후 중간가 PBO 61%·유효 1/40·DSR 미정의, 종전 대비 PBO 40%·17/39·다섯째 DSR 0.13",
+        "paper_gate_skipped": "사용자 요청으로 신규 전방 종이 기록을 기다리지 않고 12/28부터 수동 초안·가정 계좌에 적용. 과거 명단·익절·원장과 멈춤 기준은 유지",
+        "doc": "docs/desk_system.md §3.3 · data/derived/analysis/desk_equal_20261227/decision/report.md",
+        "fingerprint": {
+            "order_rule": "SOXX 100일선 · 주간 TIME 7 / 방어 5종목 추적 · 상위 4종목 각 25% · 변동성 1배",
+            "weekly_rule": {"score": "res", "lookback": 60, "n": 7, "buffer": 5, "stock_cap": 0.25, "sector_cap": 0.60, "semis_cap": 0.50},
+            "switch_sma": 100,
+            "basket_source": "sp500_20260630_sip",
+            "basket_screen": {
+                "effective": "2026-12-14", "screen": "pair", "days": 1, "fast": 1, "base": 63,
+                "slow": 3, "slow_base": 60, "rank_offset": 7, "n": 5, "retain": 25, "sector_limit": 2,
+                "stock_cap": 0.25, "min_price": 10, "min_dollars": 50000000, "min_vol": 0.006,
+                "window": 20, "multiplier": 1.0, "floor": 0.01, "ceiling": 0.12, "exit": "day_full",
+            },
+            "allocation": {"effective": "2026-12-28", "exclude": 5, "weight": 0.25},
         },
     },
 ]

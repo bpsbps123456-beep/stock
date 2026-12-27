@@ -21,6 +21,12 @@ def build():
         if r["rule"] in KEYS:
             tag = r["mode"] + "_" + r["scope"]
             daily[tag][r["day"]][r["rule"]] = r
+    # Only the first-place exclusion changes. Preserve the original CSV as a research record.
+    for r in rows("decision/chart"):
+        assert r["rule"] == "drop1_25"
+        row = daily[r["mode"] + "_" + r["scope"]][r["day"]][r["rule"]]
+        assert abs(float(r["before"]) - float(row["return_krw"])) < 1e-11
+        row["return_krw"] = r["corrected"]
     for r in rows("stocks"):
         if r["pair"] == "four-five":
             stock[r["mode"] + "_" + r["scope"]].append(
@@ -113,6 +119,9 @@ summary{cursor:pointer;font-weight:700;margin:10px 0}footer{padding-bottom:24px}
 <body><header><div><div><div class="eyebrow">GBRC &nbsp;/&nbsp; 야간 데스크 &nbsp;·&nbsp; 연구 38</div><h1>5종목 vs 4종목 동일비중</h1></div>
 <div class="meta">미국장 2026.12.24 마감 기준<br>원화 복리 · 기본 비용 0% · 모의 비교</div></div></header>
 <main>
+<section><h2>12월 28일 적용 · 5종목 추적, 상위 4종목 각 25%</h2>
+<p>명단 교체일에 다섯째는 추적만 합니다. 아래 표의 ‘다섯째 비움’이 새 규칙이고 ‘독립 4종목’은 별도 비교입니다. 종전 방식은 5종목 역변동성 배분입니다.</p>
+<p>12월 17일 개장 전 기록으로 첫째와 둘째의 순서를 바로잡았습니다. 도입일 이후 9일은 저장한 명단을, 더 긴 기간은 두 종목이 함께 1·2위였을 때 순서를 보정한 모의 결과를 표시합니다. <a href="decision/report.md">정정 근거와 한계</a></p></section>
 <section><div class="spread"><div class="line"><label for="scope">출발 조건</label><select id="scope">
 <option value="dec">12월 · 적격 명단 유지</option><option value="dec_reset">12월 · 1일에 명단 재선정</option>
 <option value="dec_fixed">12월 · 7월부터 각자 운용</option><option value="late">12월 14일 · 적격 명단 유지</option>
@@ -134,14 +143,14 @@ summary{cursor:pointer;font-weight:700;margin:10px 0}footer{padding-bottom:24px}
 <table><thead><tr><th>방식</th><th>누적</th><th>최대낙폭</th><th>5개 대비</th></tr></thead><tbody id="other"></tbody></table>
 <div id="diagnosis" class="tally"></div>
 <details><summary>명단과 비중이 바뀌는 시점</summary>
-<p>직전 확정 미국장의 거래량 순위로 상위 25위 안의 적격 종목을 유지합니다. 명단 변경일에만 비중을 맞춥니다. 익절한 자리는 다음 교체까지 달러 현금입니다. 현행은 변동성의 역수로 나누고 종목당 비중을 25%로 제한합니다.</p></details>
+<p>직전 확정 미국장의 거래량 순위로 상위 25위 안의 적격 종목을 유지합니다. 명단 변경일에만 비중을 맞춥니다. 익절한 자리는 다음 교체까지 달러 현금입니다. 종전 방식은 변동성의 역수로 나누고 종목당 비중을 25%로 제한합니다.</p></details>
 </section></div>
 <section><div class="spread"><h2>12월 14일에 바꿨다면</h2><button id="seePaper" class="compact">도입 뒤 9일 비교하기</button></div>
-<p>이 표는 당시 모의 원장의 12월 11일까지 경로를 그대로 둡니다. 현행 이외의 두 방식은 14일부터 같은 시가로 교체한 추정치입니다. 위 가상 경로와 출발일이 다릅니다.</p>
-<table><thead><tr><th>방식</th><th>1~11일</th><th>14~24일</th><th>12월 누계</th><th>현행 대비</th></tr></thead><tbody id="bridge"></tbody></table>
+<p>이 표는 당시 모의 원장의 12월 11일까지 경로를 그대로 둡니다. 종전 방식 이외의 두 방식은 14일부터 같은 시가로 교체한 추정치입니다. 위 가상 경로와 출발일이 다릅니다.</p>
+<table><thead><tr><th>방식</th><th>1~11일</th><th>14~24일</th><th>12월 누계</th><th>종전 방식 대비</th></tr></thead><tbody id="bridge"></tbody></table>
 <p>12월 전반 9일 중 6일은 원장 재구성분입니다. 전반과 후반을 복리로 연결해 계산했습니다.</p></section>
 <section id="roll"><h2>전환 날짜를 바꾸면</h2>
-<p>위 차트와 별개로, 각 날짜에 현행에서 전환한 후의 결과를 비교합니다. 초록색은 5종목, 주황색은 4종목이 앞섰다는 뜻입니다.</p>
+<p>위 차트와 별개로, 각 날짜에 종전 방식에서 전환한 후의 결과를 비교합니다. 초록색은 5종목, 주황색은 4종목이 앞섰다는 뜻입니다.</p>
 <div class="line"><select id="sample" aria-label="전환 가격"><option value="mid_usual">중간값 · 11월 이후</option><option value="book_usual">양방향 호가 · 11월 이후</option>
 <option value="book_first">양방향 호가 · 첫 돌파 확인</option><option value="book_retry">양방향 호가 · 재돌파 허용</option><option value="book_better">양방향 호가 · 유리한 가격 반영</option>
 <option value="paper_usual">도입일 이후 모의 원장 추정</option></select>
@@ -149,18 +158,18 @@ summary{cursor:pointer;font-weight:700;margin:10px 0}footer{padding-bottom:24px}
 <div id="rollnote"></div><div id="picks" class="picks"></div><div id="pick" aria-live="polite"></div>
 <p>각 칸은 시작일과 격차(5종목 − 4종목, %p)입니다. 구간이 서로 겹치므로 독립 시행 수로 해석할 수 없습니다. 12월 24일까지의 비교는 기간 길이도 다릅니다.</p></section>
 </main>
-<footer>7월부터 재구성한 가상 경로와 12월 14일 도입한 모의 원장을 구분했습니다. 실제 체결 또는 미래 수익을 보장하지 않습니다. <a href="report.md">분석 보고서</a> · <a href="profiles.csv">수익률 자료</a> · <a href="stocks.csv">전체 기여도</a></footer>
+<footer>7월부터 재구성한 가상 경로와 12월 14일 도입한 모의 원장을 구분했습니다. 실제 체결 또는 미래 수익을 보장하지 않습니다. <a href="report.md">분석 보고서</a> · <a href="decision/windows.csv">순위 보정 결과</a> · <a href="profiles.csv">기존 비교표</a> · <a href="stocks.csv">전체 기여도</a></footer>
 <noscript>자바스크립트를 활성화하거나 분석 보고서를 열어 주세요.</noscript>
 <script>
 const [panels,rolling,bridge]=__PAYLOAD__;
-const $=id=>document.getElementById(id),colors=['#007467','#a64513','#627387','#6255bb','#a2497b'],titles=['5종목 · 각 20%','4종목 · 각 25%','현행 · 5종목','다섯째 비움','첫째 비움'];
+const $=id=>document.getElementById(id),colors=['#007467','#a64513','#627387','#6255bb','#a2497b'],titles=['5종목 · 각 20%','4종목 · 각 25%','종전 · 역변동성','다섯째 비움','첫째 비움'];
 const val=(x,u='%')=>(Math.abs(x)<0.005?'':x>0?'+':'−')+Math.abs(x).toFixed(2)+u;
 const gap=x=>val(x,'%p'),tone=x=>Math.abs(x)<1e-6?'':x>0?'up':'dn';
 let mode='mid',v,index=0,expanded=false;
-const note={dec:'12월 1일 직전 현행 잔고에서 적격 종목을 이어받습니다.',dec_reset:'12월 1일에 잔고와 평단은 그대로 두고 적격 명단만 다시 뽑습니다.',
-nov:'11월 2일 직전 현행에서 바꿔 11월 말까지 봅니다.',novplus:'11월 2일에 한 번 바꿔 12월 24일까지 그대로 운용합니다.',
-late:'7월부터 재구성한 현행 잔고에서 12월 14일에 바꿉니다. 도입 당시 모의 원장과 출발 명단이 다릅니다.',
-paper:'당시 모의 원장 가격을 사용했습니다. 현행만 기록값이고 나머지는 같은 기간의 달러 성과 차이를 반영한 추정입니다.',
+const note={dec:'12월 1일 직전 종전 방식 잔고에서 적격 종목을 이어받습니다.',dec_reset:'12월 1일에 잔고와 평단은 그대로 두고 적격 명단만 다시 뽑습니다.',
+nov:'11월 2일 직전 종전 방식에서 바꿔 11월 말까지 봅니다.',novplus:'11월 2일에 한 번 바꿔 12월 24일까지 그대로 운용합니다.',
+late:'7월부터 재구성한 종전 방식 잔고에서 12월 14일에 바꿉니다. 도입 당시 모의 원장과 출발 명단이 다릅니다.',
+paper:'당시 모의 원장 가격을 사용했습니다. 종전 방식만 기록값이고 나머지는 같은 기간의 달러 성과 차이를 반영한 추정입니다.',
 fixed:'7월 1일부터 각 방식을 계속 사용한 경로에서 해당 월만 잘라 봅니다.'};
 function display(){
  const scope=$('scope').value,paper=scope==='paper';
@@ -171,7 +180,7 @@ function display(){
  const stat=(title,amount,meta,c)=>`<div class="stat" style="--c:${c}"><h3>${title}</h3><strong>${amount}</strong><small>${meta}</small></div>`;
  $('tiles').innerHTML=[0,1,2].map(i=>stat('<span class="key"></span>'+titles[i],val(a[i]),'최대낙폭 '+val(v.dd[i]),colors[i])).join('')+stat('5종목 − 4종목',gap(diff),'5종목 우세 '+win+'일 / '+n+'일','#264765');
  $('day').max=n-1;index=n-1;$('day').value=index;
- $('other').innerHTML=[1,3,4,0,2].map(i=>`<tr><td><span class="key" style="--c:${colors[i]}"></span>${['5종목','독립 4종목','현행',...titles.slice(3)][i]}</td><td>${val(a[i])}</td><td>${val(v.dd[i])}</td><td>${i===0?'기준':gap(a[i]-a[0])}</td></tr>`).join('');
+ $('other').innerHTML=[3,4,1,0,2].map(i=>`<tr><td><span class="key" style="--c:${colors[i]}"></span>${['5종목','독립 4종목','종전 방식',...titles.slice(3)][i]}</td><td>${val(a[i])}</td><td>${val(v.dd[i])}</td><td>${i===0?'기준':gap(a[i]-a[0])}</td></tr>`).join('');
  const cnt=d.filter(x=>x[3][1].split(' ').every(k=>x[3][0].split(' ').includes(k))).length;
  $('diagnosis').innerHTML=`<h3>명단 비교</h3><p>${n}일 중 ${cnt}일은 4종목이 모두 5종목 명단에 있었습니다. 명단 변경은 5종목 ${d.filter(x=>x[4][0]).length}회, 4종목 ${d.filter(x=>x[4][1]).length}회였습니다.</p><p>두 방식의 격차에는 비중, 편입 종목, 교체 시점과 익절 뒤 남은 현금이 함께 반영됩니다.</p>`;
  $('barTotal').innerHTML='<b>전체 '+v.stock.length+'종목 합계</b><b class="'+tone(diff)+'">'+gap(diff)+'</b>';
@@ -208,7 +217,7 @@ function draw(){
  $('day').setAttribute('aria-valuetext',date);
  $('before').disabled=index===0;$('after').disabled=index===n-1;
  const line=i=>`<div class="names" style="--c:${colors[i]}"><b style="color:var(--c)">${i===0?'5종목':'4종목'}</b>${lists[i].split(' ').map(k=>'<i class="mono '+(lists[1-i].split(' ').includes(k)?'':'out ')+(held[i].split(' ').includes(k)?'':'idle')+'">'+k+'</i>').join('')} <small>${change[i]?'교체':'유지'} · 당일 ${val(s[i])} · 누적 ${val(a[i])}</small></div>`;
- $('point').innerHTML=`<div class="spread"><h3>${date} 기준 명단</h3><b class="${tone(a[0]-a[1])}">누적 차이 ${gap(a[0]-a[1])}</b></div>${line(0)}${line(1)}<p>현행 누적 ${val(a[2])}${extra?' · 다섯째 비움 '+val(a[3])+' · 첫째 비움 '+val(a[4]):''}</p><p>테두리는 한쪽 명단에만 있는 종목입니다. 취소선은 교체 직후 해당 종목이 모두 현금인 상태입니다. 차트나 슬라이더로 다른 날을 확인하세요.</p>`;
+ $('point').innerHTML=`<div class="spread"><h3>${date} 기준 명단</h3><b class="${tone(a[0]-a[1])}">누적 차이 ${gap(a[0]-a[1])}</b></div>${line(0)}${line(1)}<p>종전 방식 누적 ${val(a[2])}${extra?' · 다섯째 비움 '+val(a[3])+' · 첫째 비움 '+val(a[4]):''}</p><p>테두리는 한쪽 명단에만 있는 종목입니다. 취소선은 교체 직후 해당 종목이 모두 현금인 상태입니다. 차트나 슬라이더로 다른 날을 확인하세요.</p>`;
 }
 function move(i){index=Math.min(v.data.length-1,Math.max(0,i));$('day').value=index;draw()}
 $('day').oninput=()=>move(+$('day').value);
@@ -224,15 +233,15 @@ function switchDates(){
  if(h.selectedOptions[0].disabled)h.value='5';
  const r=rolling[sample+'_'+(h.value==='end'?'0':h.value)],N=r.length,win=r.filter(x=>x[2]-x[3]>1e-7).length,loss=r.filter(x=>x[2]-x[3]<-1e-7).length;
  const beat=i=>r.filter(x=>x[i]>x[4]+1e-7).length;
- $('rollnote').innerHTML=`<b>시작일 ${N}개</b> &nbsp; <b class="up">5종목 우세 ${win}회</b> · <b class="dn">4종목 우세 ${loss}회</b> · 동률 ${N-win-loss}회 &nbsp;|&nbsp; 현행을 앞선 횟수는 5종목 ${beat(2)}회, 4종목 ${beat(3)}회`;
+ $('rollnote').innerHTML=`<b>시작일 ${N}개</b> &nbsp; <b class="up">5종목 우세 ${win}회</b> · <b class="dn">4종목 우세 ${loss}회</b> · 동률 ${N-win-loss}회 &nbsp;|&nbsp; 종전 방식을 앞선 횟수는 5종목 ${beat(2)}회, 4종목 ${beat(3)}회`;
  $('picks').innerHTML=r.map(([t,u,a,b])=>`<button aria-pressed="false" class="${tone(a-b)}"><small>${t}</small>${val(a-b,'')}</button>`).join('');
  const buttons=Array.from($('picks').querySelectorAll('button'));
  function choose(i){const [t,u,a,b,c]=r[i];buttons.forEach((el,j)=>el.setAttribute('aria-pressed',String(i===j)));
- $('pick').innerHTML=`<b>${t} ~ ${u}</b> &nbsp; 5종목 ${val(a)} &nbsp;·&nbsp; 4종목 ${val(b)} &nbsp;·&nbsp; 현행 ${val(c)} &nbsp;·&nbsp; <b class="${tone(a-b)}">차이 ${gap(a-b)}</b>`}
+ $('pick').innerHTML=`<b>${t} ~ ${u}</b> &nbsp; 5종목 ${val(a)} &nbsp;·&nbsp; 4종목 ${val(b)} &nbsp;·&nbsp; 종전 방식 ${val(c)} &nbsp;·&nbsp; <b class="${tone(a-b)}">차이 ${gap(a-b)}</b>`}
  buttons.forEach((el,i)=>el.onclick=()=>choose(i));choose(Math.max(0,r.findIndex(x=>x[0]==='12/01')));
 }
 $('sample').onchange=switchDates;$('horizon').onchange=switchDates;
-$('bridge').innerHTML=[2,0,1].map(i=>'<tr><td>'+['5종목','4종목','현행'][i]+'</td><td>'+val(bridge[i][0])+'</td><td>'+val(bridge[i][1])+'</td><td><b>'+val(bridge[i][2])+'</b></td><td>'+(i===2?'기준':gap(bridge[i][3]))+'</td></tr>').join('');
+$('bridge').innerHTML=[2,0,1].map(i=>'<tr><td>'+['5종목','4종목','종전 방식'][i]+'</td><td>'+val(bridge[i][0])+'</td><td>'+val(bridge[i][1])+'</td><td><b>'+val(bridge[i][2])+'</b></td><td>'+(i===2?'기준':gap(bridge[i][3]))+'</td></tr>').join('');
 $('seePaper').onclick=()=>{$('scope').value='paper';display();$('scope').scrollIntoView({block:'center'});$('scope').focus()};
 display();switchDates();
 </script></body></html>

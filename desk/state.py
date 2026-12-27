@@ -17,7 +17,7 @@ import numpy as np
 
 from gbrc.etf.storage import NORMALIZED_HOLDINGS_DIR
 
-from . import alerts, config, daily_defense, defensive_screener, finviz_basket, finviz_score, finviz_switch, finviz_trend, journal, ledger, marketdata, sim_account, strategies as S
+from . import alerts, config, daily_allocation, daily_defense, defensive_screener, finviz_basket, finviz_score, finviz_switch, finviz_trend, journal, ledger, marketdata, sim_account, strategies as S
 from .common import clean  # noqa: F401  (server and older imports use state.clean)
 from .config import latest_completed
 
@@ -243,7 +243,7 @@ class Desk:
             except OSError:
                 switch["record_error"] = "이번 신호를 모의 관찰 기록에 저장하지 못했습니다."
             paper = self.trend_paper.observe(book, tg, session, completed, now, weekly_target)
-            switch = daily_defense.route(switch, session, now)
+            switch = daily_allocation.route(switch, session, now)
             self.daily_issue = switch["reason"] if (
                 session >= daily_defense.RULE.effective and switch["mode"] == "blocked"
             ) else None
@@ -303,6 +303,8 @@ class Desk:
         # A new defensive signal can contain securities outside the weekly price book.
         for tk, info in daily_map.items():
             last_close[tk] = (switch["signal_date"], info["close"])
+        if daily and (watch := switch["daily"].get("watch")):
+            last_close[watch["ticker"]] = (switch["signal_date"], watch["close"])
         sim_basket_tks = (sim_account.basket_symbols_since() |
                           daily_defense.tracked_through(book.days[-1])) & set(book.cls.columns)
         relevant = ({tickers[k] for k in target} | {r["ticker"] for r in ranked[:12]}
@@ -433,7 +435,7 @@ class Desk:
             switch["daily"]["simulation"] = daily_defense.exit_rows(
                 picked, (sim or {}).get("positions", []), sim_closed)
             if switch["daily"]["late"]:
-                warnings.append("오늘 방어 명단이 개장 뒤 처음 확인됐습니다. 가정 계좌에는 시가 체결을 소급하지 않습니다.")
+                warnings.append("오늘 방어 명단이나 교체일 배분이 개장 뒤 확인됐습니다. 가정 계좌에는 시가 체결을 소급하지 않습니다.")
 
         # per-ticker price series with user trades and model entries/exits
         sim_held = {p["ticker"] for p in sim["positions"]} if sim else set()
@@ -472,8 +474,7 @@ class Desk:
             "generated_at": now.strftime("%Y-%m-%d %H:%M:%S"),
             "busy": self.busy,
             "settings": settings,
-            "strategy": (daily_defense.ORDER_RULE_NAME if session >= daily_defense.RULE.effective
-                         else config.ORDER_RULE_NAME),
+            "strategy": daily_allocation.strategy_name(session),
             "finviz_switch": switch,
             "finviz_trend_paper": paper,
             "finviz_score": finviz_score.cached(),
