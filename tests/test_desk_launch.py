@@ -4,6 +4,8 @@ never answers must end in a message instead of a silent console window."""
 
 from __future__ import annotations
 
+from contextlib import redirect_stdout
+from io import StringIO
 import threading
 import unittest
 from unittest import mock
@@ -24,14 +26,21 @@ class ServeOpensThePageFirstTest(unittest.TestCase):
             seen.append(("open", url, ensure_done.is_set()))
 
         with mock.patch.object(server.DESK, "ensure", side_effect=slow_ensure), \
+                mock.patch.object(server.finviz_score, "payload", return_value={}) as score, \
+                redirect_stdout(StringIO()) as console, \
                 mock.patch.object(server, "running_desk", return_value=None), \
                 mock.patch.object(server.webbrowser, "open", side_effect=opened), \
                 mock.patch.object(server.DeskServer, "serve_forever", side_effect=lambda: seen.append(("serve",))):
-            self.assertEqual(server.main(["--port=0"]), 0)
-        gate.set()
-        for t in threading.enumerate():  # let the warm-up finish before the next test patches time
-            if t.name == "desk-warm":
-                t.join(2)
+            try:
+                self.assertEqual(server.main(["--port=0"]), 0)
+            finally:
+                gate.set()
+                # Keep the warm-up inside the mocks, including its price scoring and cache writes.
+                for t in threading.enumerate():
+                    if t.name == "desk-warm":
+                        t.join(2)
+        score.assert_called_once_with()
+        self.assertIn("준비 완료", console.getvalue())
         self.assertEqual(seen[0][0], "open")
         self.assertTrue(seen[0][1].startswith("http://127.0.0.1:"))
         self.assertFalse(seen[0][2], "the browser waited for the price download")
@@ -39,6 +48,9 @@ class ServeOpensThePageFirstTest(unittest.TestCase):
 
 
 class LaunchTest(unittest.TestCase):
+    def setUp(self):
+        self.console = self.enterContext(redirect_stdout(StringIO()))
+
     def test_a_running_desk_is_reused_without_a_second_server(self):
         with mock.patch.object(server, "running_desk", return_value="http://127.0.0.1:8321/"), \
                 mock.patch.object(server.subprocess, "Popen") as popen, \
@@ -69,6 +81,7 @@ class LaunchTest(unittest.TestCase):
             popen.return_value.poll.return_value = None
             self.assertEqual(server.launch([]), 1)
         browse.assert_not_called()
+        self.assertIn("야간 데스크가 켜지지 않았습니다.", self.console.getvalue())
 
     def test_a_server_that_exits_at_once_ends_in_a_message(self):
         with mock.patch.object(server, "running_desk", return_value=None), \
@@ -78,6 +91,7 @@ class LaunchTest(unittest.TestCase):
             popen.return_value.poll.return_value = 1
             self.assertEqual(server.launch([]), 1)
         browse.assert_not_called()
+        self.assertIn("야간 데스크가 켜지지 않았습니다.", self.console.getvalue())
 
 
 if __name__ == "__main__":
