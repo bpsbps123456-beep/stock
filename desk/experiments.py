@@ -372,7 +372,8 @@ def compute(now=None) -> dict:
     else:
         taken = {c: {k: [] for k in KEYS} for c in CASES}
     done = [_line(q) for q in trades if q["exit"] and q["entry"] >= session_start(START)]
-    return dict(through=through, issues=tape["issues"], decisions=fresh, daily=daily, trades=done, taken=taken,
+    from . import exp_trend
+    return dict(trend=exp_trend.compute(trades, bars, through, use), through=through, issues=tape["issues"], decisions=fresh, daily=daily, trades=done, taken=taken,
                 view=_view(trades, books, through))
 
 
@@ -452,6 +453,8 @@ def _write(x: dict, early: dict | None, notes: list[str], now) -> dict:
         extra = {"late": None} if key == "session" else {}
         new = [{**r, **{k: held[r[key]]["late"] for k in extra}} for r in rows if r[key] not in old]
         added["daily" if key == "session" else "trades"] = ledger.append(path, new, key)["added"]
+    from . import exp_trend
+    x["trend_paper"] = exp_trend.store(x["trend"], held, issues, now)
     issues += notes
     write_atomic(STATE, clean(_state(x, held, issues, early, now)))
     return dict(ok=not issues, issues=issues, added=added)
@@ -495,7 +498,7 @@ def _state(x: dict, held: dict, issues: list[str], early: dict | None, now) -> d
                 history=[dict(session=d, late=v["late"], flip=v["weights"]["lag1"]["flip"], win=v["rates"]["lag1"]["S"]["20"]["win"])
                          for d, v in sorted(held.items())][-30:],
                 days=[r["session"] for r in rows], late=sum(bool(r.get("late")) for r in rows),
-                curves={c: {k: [r["ret"][c][k] for r in rows] for k in KEYS} for c in CASES}, score=score, early=early, **x["view"])
+                curves={c: {k: [r["ret"][c][k] for r in rows] for k in KEYS} for c in CASES}, score=score, early=early, trend_paper=x.get("trend_paper"), **x["view"])
 
 
 # ── 화면·예약 실행 ──────────────────────────────────────────────────────────────
@@ -527,7 +530,7 @@ def payload(force: bool = False) -> dict:
         old = state is None or (datetime.now(config.KST) - datetime.fromisoformat(state["computed_at"])).total_seconds() > MAX_AGE
         early = (state or {}).get("early") or {}
         single = early.get("single_t1")
-        if (force or old or (early and not {"half_t1", "single_t1", "coverage"} <= early.keys())
+        if (force or old or not state.get("trend_paper") or (early and not {"half_t1", "single_t1", "coverage"} <= early.keys())
                 or (single and "planned_n" not in single["summary"])):
             ok, problem = spawn(1)
             state = read_cache(STATE) or state
@@ -545,6 +548,9 @@ def print_report(s: dict) -> None:
     if d:
         p = d["rates"]["lag1"]
         print(f"{d['session']} 판정({'늦게 적음' if d['late'] else '시작 전 잠금'}): 최근 20건 승률 SOXS판 {p['S']['20']['win']:.0%}, SOXL판 {p['L']['20']['win']:.0%}")
+    if s.get("trend_paper"):
+        from . import exp_trend
+        exp_trend.report(s["trend_paper"])
     for a in s["arms"]:
         r, w = s["score"]["lag1"][a["key"]], d and tuple(d["weights"]["lag1"][a["key"]])
         now = "SOXL 보유" if a["key"] == "hold" and w == (0., 1.) else side.get(w, w and f"SOXS {w[0]:.0%}·SOXL {w[1]:.0%}")

@@ -70,6 +70,30 @@ function exNow(d) {
       "SOXL판은 지표 여섯 개를 SOXL에 거꾸로 적용한 거예요. 종이 기록이라 수량은 정하지 않아요."));
 }
 
+function exTrendPaper(d) {
+  const t = d.trend_paper, c = EX.basis, p = t?.plan, a = p?.cases[c], s = t?.score[c];
+  const action = (x) => x.skip ? "신규 진입 쉬기" : x.on ? "SOXL" : "SOXS판";
+  const cell = (x) => h("td", { class: "r mono" }, x);
+  return h("section", { class: "card", id: "exp-ten" },
+    h("header", {}, h("h2", {}, "실험 1 · 최근 10건 추세 전환"),
+      h("span", { class: "sub" }, c === "lag1" ? "한 봉 뒤" : "표시 가격")),
+    h("p", {}, p ? p.session + " · " + (p.late ? "늦게 기록 · 집계 제외" : "시작 전 잠금") + " · " + saWhen(p.decided_at)
+      : t ? t.start + "부터 시작 전 판정 대기" : "다시 계산하면 추세 기록이 표시됩니다."),
+    a ? h("p", {}, h("b", {}, action(a)), " · SOXS판 승률 " + pctAbs(a.win, 0) + " / 평균 " + pct(a.avg)
+      + " · " + p.asof + " 오후 " + pct(a.tail) + " (" + a.trend + ")" + (a.first ? " · 구간 첫 약세 뒤" : "")) : null,
+    t?.issues.length ? h("p", {}, t.issues.join(" · ")) : null,
+    h("p", { class: "sa-hero-note" }, "전일 마감 기준 승률 50% 이하이고 평균 수익이 0% 이하면 SOXL을 첫 거래 가능 시점부터 미국 동부 09:40까지 보유합니다. 조정안은 전날에도 전환 신호가 켜졌고 한국 17시 기준 봉 1분 뒤부터 미국 개장 10분 뒤까지 수익이 0% 이하면 새 진입을 쉽니다."),
+    t?.n ? table([["방법"], ["누적", 1], ["기본 대비", 1], ["최대 낙폭", 1]],
+      ["base", "adjusted"].map((k) => h("tr", {}, h("td", {}, k === "base" ? "10건 기본" : "전날 약세 후 쉬기"),
+        cell(pct(s[k].cum)), cell(k === "base" ? "—" : saPP((s[k].cum - s.base.cum) * 100)), cell(pct(s[k].dd))))) : null,
+    t ? h("p", { class: "sub" }, "시작 전 기록 " + t.n + "일 · 지연 제외 " + t.late + "일 · 쉬기 " + s.skips
+      + "일 · 피한 손실 " + s.avoided + "회 · 놓친 수익 " + s.missed + "회 · 구간 첫 약세 뒤 " + s.first + "건") : null,
+    t?.recent.length ? table([["거래일"], ["조정안"], ["전날 오후", 1], ["당일 SOXL", 1], ["기본", 1], ["조정", 1]],
+      t.recent.map((r) => h("tr", {}, h("td", {}, md(r.session) + (r.late ? " 제외" : "")),
+        h("td", {}, action(r.cases[c]) + (r.cases[c].first ? " · 첫 약세 뒤" : "")),
+        cell(pct(r.cases[c].tail)), cell(pct(r.prices.full)), cell(pct(r.ret[c].base)), cell(pct(r.ret[c].adjusted))))) : null);
+}
+
 function exTrend(d) {
   const z = d.trend[d.trend.length - 1] || {};
   return h("section", { class: "card" },
@@ -361,10 +385,10 @@ function exRender() {
         h("span", { class: "status-pill" }, "참고·관찰 전용"),
         h("button", { class: "btn", id: "exp-refresh", type: "button", onclick: () => exLoad(true) }, "↻ 다시 계산"))),
     d.issues.map((x) => h("div", { class: "banner sa-issue", role: "alert" }, h("span", { class: "ico", "aria-hidden": "true" }, "!"), h("span", {}, x))),
-    sectionNav("실험 바로가기", [["exp-23", "23분 흐름"], ["exp-flow", "1 · 승률 전환"], ["exp-equal", "2 · 균등 조기 매도"], ["exp-half", "3 · 1위 50%"], ["exp-single", "4 · 1위 100%"], ["exp-five", "5 · 프리장 + 23분"]]),
+    sectionNav("실험 바로가기", [["exp-23", "23분 흐름"], ["exp-flow", "1 · 승률 전환"], ["exp-ten", "10건 추세"], ["exp-equal", "2 · 균등 조기 매도"], ["exp-half", "3 · 1위 50%"], ["exp-single", "4 · 1위 100%"], ["exp-five", "5 · 프리장 + 23분"]]),
     flow23.root, exFive(d.five),
     h("div", { class: "sa-top-row exp-top", id: "exp-flow" }, exNow(d), exTrend(d)),
-    exScore(d), exRules(d), exTrades(d), exEarly(d), exWeighted(d, false), exWeighted(d, true), exNotes(d));
+    exScore(d), exTrendPaper(d), exRules(d), exTrades(d), exEarly(d), exWeighted(d, false), exWeighted(d, true), exNotes(d));
   exPlanClock();
   exDraw();
 }
