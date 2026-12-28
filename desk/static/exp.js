@@ -298,6 +298,55 @@ function exDraw() {
   });
 }
 
+function exFive(v) {
+  const card = h("section", { class: "card", id: "exp-five" });
+  const header = h("header", {}, h("div", { class: "title-group" },
+    h("h2", {}, "실험 5 · 1위 100% · 프리장 + 23분"), exPill("종이 기록")),
+    h("button", { class: "btn", type: "button", onclick: exRefreshFive }, "기록 갱신"));
+  if (!v || v.issue) {
+    mount(card, header, h("p", { class: "sa-issue" }, v?.issue || "서버 업데이트 대기"));
+    return card;
+  }
+  const r = v.rows[0];
+  const metric = (title, x, sub) => saKpi(title, v.n ? pct(x, 2) : "—", v.n ? cls(x) : "", sub);
+  const result = (x) => x == null ? "—" : pct(x, 2);
+  mount(card, header,
+    h("div", { class: "flow-header" }, h("b", {}, saDay(r.entry), " · ", r.ticker || "1위", " · ", r.status),
+      r.note && h("span", { class: "sub" }, r.note),
+      r.recorded && h("span", { class: "sub" }, saHM(r.recorded) + " 기록")),
+    r.time && h("p", { class: "card-foot-note exp-note" },
+      "한국 ", saHM(r.time), "부터 20초간 마지막 호가를 ", saHM(r.check), " 이후 지연 시세로 확인합니다. 전날 현금이 있고 호가 차이가 1% 이내면 중간값, 그 외에는 시가로 모의 진입합니다. 첫날은 현금으로 시작합니다."),
+    h("div", { class: "ui-kpis sa-kpis" },
+      saKpi("채점일", v.n + "일", "", "장전 진입 " + v.pre + "일 · " + (v.n >= 40 ? "1차 점검" : "40일째 점검")),
+      metric("실험 5 누적", v.cum, "매도호가 적용 " + (v.n ? result(v.ask) : "—")),
+      metric("시가 + 23분", v.open, "같은 1위 · 진입 시각 비교"),
+      metric("최대 낙폭", v.mdd, "채점일 누적 기준")),
+    v.n > 0 && h("p", { class: "card-foot-note" }, "같은 날 누적 · 공식 ", result(v.official), " · 실험 4 ", result(v.t1)),
+    h("p", { class: "card-foot-note" }, r.signal && saHM(r.signal) + " 판단 · ",
+      "개장 21~24분에 실험 탭을 화면에 띄워 두세요. 조기 매도 우세면 24분 시가, 아니면 다음 시가로 계산합니다. 사전 기록이나 신호가 없으면 채점하지 않습니다. 비용 0% · 실제 주문과 체결은 없습니다."),
+    h("details", { class: "exp-fold" }, h("summary", {}, "일별 진입과 판정 · " + v.rows.length + "일"),
+      table([["진입일"], ["1위"], ["진입 기준"], ["판정"], ["실험 5", 1], ["시가 + 23분", 1]],
+        v.rows.map(x => h("tr", {}, h("td", {}, saDay(x.entry)), h("td", {}, x.ticker || "—"),
+          h("td", {}, x.status, x.mid != null && " $" + x.mid.toFixed(3)),
+          h("td", {}, x.note || (x.early == null ? "대기" : x.early ? "24분 시가" : "다음 시가")),
+          h("td", { class: "r mono" }, result(x.ret)), h("td", { class: "r mono" }, result(x.chosen)))))));
+  return card;
+}
+
+async function exRefreshFive() {
+  const card = $("#exp-five");
+  if (!card || document.hidden || document.body.dataset.tab !== "exp") return;
+  try {
+    const data = await api("/api/experiments/five");
+    if (card.isConnected) {
+      EX.data.five = data;
+      const next = exFive(data);
+      if (next.querySelector("details")) next.querySelector("details").open = !!card.querySelector("details[open]");
+      card.replaceWith(next);
+    }
+  } catch (error) { toast("실험 5 갱신 보류 · " + error.message); }
+}
+
 function exRender() {
   const d = EX.data, root = $("#exp-view");
   if (!d || !root) return;
@@ -312,8 +361,8 @@ function exRender() {
         h("span", { class: "status-pill" }, "참고·관찰 전용"),
         h("button", { class: "btn", id: "exp-refresh", type: "button", onclick: () => exLoad(true) }, "↻ 다시 계산"))),
     d.issues.map((x) => h("div", { class: "banner sa-issue", role: "alert" }, h("span", { class: "ico", "aria-hidden": "true" }, "!"), h("span", {}, x))),
-    sectionNav("실험 바로가기", [["exp-23", "23분 흐름"], ["exp-flow", "1 · 승률 전환"], ["exp-equal", "2 · 균등 조기 매도"], ["exp-half", "3 · 1위 50%"], ["exp-single", "4 · 1위 100%"]]),
-    flow23.root,
+    sectionNav("실험 바로가기", [["exp-23", "23분 흐름"], ["exp-flow", "1 · 승률 전환"], ["exp-equal", "2 · 균등 조기 매도"], ["exp-half", "3 · 1위 50%"], ["exp-single", "4 · 1위 100%"], ["exp-five", "5 · 프리장 + 23분"]]),
+    flow23.root, exFive(d.five),
     h("div", { class: "sa-top-row exp-top", id: "exp-flow" }, exNow(d), exTrend(d)),
     exScore(d), exRules(d), exTrades(d), exEarly(d), exWeighted(d, false), exWeighted(d, true), exNotes(d));
   exPlanClock();
@@ -322,7 +371,9 @@ function exRender() {
 
 window.addEventListener("desk:tab", (e) => {
   exPlanClock();
+  clearInterval(EX.fiveTimer);
   if (e.detail !== "exp") return flow23.stop();
+  EX.fiveTimer = setInterval(exRefreshFive, 60000);
   flow23.refresh();
   if (EX.data) exDraw(); // 숨겨진 동안 바뀐 폭으로 다시 그림
   exLoad();

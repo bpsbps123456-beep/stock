@@ -410,10 +410,20 @@ def _now(now=None) -> pd.Timestamp:
     return pd.Timestamp.now(tz="UTC") if now is None else pd.Timestamp(now)
 
 
+def five(now=None):
+    from . import accel_five
+    try:
+        return accel_five.payload(now)
+    except Exception as exc:
+        return {"issue": f"실험 5 확인 보류 · {exc}"}
+
+
 def record(now=None) -> dict:
     """두 번 계산해 같을 때만 판정·수익·거래를 적고 화면용 사본을 만든다. {ok, issues, added}"""
     notes = []
     early = _early(now, notes)          # 실험 1이 실패해도 실험 2 원장은 쌓이게 먼저 한다
+    if now is None:
+        five()  # 기존 예약 실행에서도 개장 전 모의 진입을 한 번만 잠근다.
     at = _now(now)                      # 두 계산이 같은 분까지의 봉을 쓰게 시각을 한 번만 정한다
     x, y = compute(at), compute(at)
     if (x["through"], x["issues"]) != (y["through"], y["issues"]):
@@ -525,7 +535,7 @@ def payload(force: bool = False) -> dict:
             raise ExperimentError(problem or "아직 계산한 기록이 없습니다")
         if problem and problem not in state["issues"]:
             state["issues"] = [*state["issues"], problem]
-        return state
+    return dict(state, five=five())
 
 
 def print_report(s: dict) -> None:
@@ -556,6 +566,14 @@ def print_report(s: dict) -> None:
                 if "cum_hold" in m:
                     print(f"  같은 비중 다음 시가까지 {m['cum_hold']:+.2%} · 조기 매도 차이 {m['timing_pp']:+.2f}%p · 최대 낙폭 {m['mdd']:.2%} · 비율 사전 잠금 {m['planned_n']}일")
                 print("  누적 기여도", " · ".join(f"{p['ticker']} {p['contribution_pp']:+.2f}%p" for p in m["contributions"]))
+    v = s.get("five")
+    if v and "issue" not in v:
+        r = v["rows"][0]
+        print(f"실험 5 1위 100% · 프리장 조건부 + 23분 — {r['entry']} {r.get('ticker', '')} {r['status']} {r.get('note', '')}")
+        print(f"  채점 {v['n']}/40일 · 장전 {v['pre']}일" + (
+            f" · 누적 {v['cum']:+.2%} · 시가+23분 {v['open']:+.2%} · 최대 낙폭 {v['mdd']:.2%}" if v['n'] else ""))
+    elif v:
+        print(v["issue"])
     for i in s["issues"]:
         print("  확인:", i)
 

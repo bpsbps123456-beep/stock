@@ -29,7 +29,7 @@ py -m desk validate           # §6 검증(#774 입력이 없으면 실패, --sk
 py -m desk observe            # 방어 명단 고정, 가정 계좌 정산, 기존 월초 관찰 기록
 py -m desk scheduled          # observe + 가속 상위 3 기록·채점(§19, 나스닥 상위 100 공식·반도체 51 비교) + 실험 탭 기록(§20) + 한국 거래일 21:30 뒤 오늘 성공 브리핑이 없으면 py gbrc.py briefing
 py -m desk semi-accel         # §19 2일 가속 상위 3(나스닥 상위 100 공식·반도체 51 비교): 개장 전 기록 잠금·채점·순위 출력(--json, --refresh)
-py -m desk exp                # §20 실험 탭: SOXS↔SOXL 갈아타기 14개 방법·급등 먼저 팔기 균등·1위 50%·1위 100% 종이 기록(--json, --refresh)
+py -m desk exp                # §20 실험 탭: SOXS↔SOXL 갈아타기 14개 방법·급등 먼저 팔기 균등·1위 50%·1위 100%·실험 5 프리장+23분 종이 기록(--json, --refresh)
 py -m desk schedule-install   # Windows 작업 스케줄러에 'GBRC desk scheduled' 등록(매일 07:00·12:00·18:00·22:00·23:30)
 py -m unittest tests.test_desk tests.test_desk_launch tests.test_desk_robustness
 ```
@@ -225,7 +225,7 @@ py -m unittest tests.test_desk tests.test_desk_launch tests.test_desk_robustness
 | 단위 테스트 | `tests/test_desk.py`·`tests/test_desk_robustness.py`·`tests/test_desk_switch_pause.py` 전부 통과(전환 경로 멈춤 기준과 내 계좌 20거래일 격차, 선택 버퍼, 세 가지 상한, 반도체 50%·#774 60% 값, #774 재생 뒤 상한·섹터 이름 복원, 섹터 별칭, 멈춤 규칙, 달력, 기록, 종가 누락 평가, 숫자 입력 거부, 한 번만 쓰기·원자적 쓰기, XNYS 달력 대조) |
 | 일별 방어와 익절 | `tests/test_desk_daily_defense.py`·`tests/test_desk_daily_allocation.py`·`tests/test_desk_rule_log.py`에서 순위·비중·변동성·명단 고정·평단별 지정가·현금 유지·정산 보류·주간 복귀·같은 출발 계좌 비교를 확인한다. [12월 14일 방식](../data/derived/analysis/desk_vol_daily_20261214/parity.json)과 [12월 28일 방식](../data/derived/analysis/desk_equal_20261227/decision/report.md)의 대조를 구분한다. 새 배분은 `py data/derived/analysis/desk_equal_20261227/decision/replay.py --check-raw`로 개장 전 원본 45건, 교체 6회, 익절 7건과 9일의 일별 수익률을 대조한다(당시 명단·분봉 보관본 필요). |
 | 가속 상위 3(§19) | `tests/test_desk_semi_accel.py`(기울기·순위·조기 폐장·동점·엄격 결측·결정 시각·개장 전 잠금·늦은 기록 금지·대기 중 개장 경계·채점·대체 매도가·원장 중복·고정 유니버스·받기 실패, 나스닥 상위 100의 목록 거름·저장본 대체·가격·5세션·DV20·동점·결정일 캐시·일봉 부족 거름·멤버 100·신호 90·시행일·상위 1·3·5 채점·두 트랙 순서와 비교 칸). 반도체 51 신호를 고치면 `py data/derived/analysis/semi_rs_20261218/accel2/code/desk_parity.py`가, 나스닥 상위 100 신호를 고치면 `py data/derived/analysis/semi_rs_20261218/wide/code/desk_parity_n100.py`가 §19 검증 줄의 결과를 다시 내야 한다(연구 캐시 필요). |
-| 실험 탭(§20) | `tests/test_desk_soxs_rules.py`(지표 여섯 개 두 판의 거래가 24세대 연구 거래와 같은지, 잘라 돌려도 같은지), `tests/test_desk_soxs_tape.py`(봉 이어 붙이기·분할 배율·빠진 봉·하루 파일), `tests/test_desk_experiments.py`(방법 14개의 11월 이후·12월 수익이 연구 표와 같은지, 미래 정보 없음, 하루씩 적은 것과 한 번에 계산한 것이 같은지, 늦은 판정, 두 번 계산 불일치), `tests/test_desk_accel_early.py`(균등·1위 50%·1위 100%가 10·13세대 연구와 같은지, 1위 미진입 시 현금, 종목별 기여도 합계와 잠금 불일치 처리), `tests/test_desk_accel_flow.py`(23분 예측 대조·미래 정보 차단·분봉 누락·수신 기록·만료·서머타임·1위 첫 수신 채점). 바탕 봉 `base.parquet`이 없으면 연구 대조 시험은 건너뛴다. 지표 규칙·봉 코드를 고친 뒤에는 건너뛴 것을 통과로 세지 않는다 |
+| 실험 탭(§20) | `tests/test_desk_soxs_rules.py`(지표 여섯 개 두 판의 거래가 24세대 연구 거래와 같은지, 잘라 돌려도 같은지), `tests/test_desk_soxs_tape.py`(봉 이어 붙이기·분할 배율·빠진 봉·하루 파일), `tests/test_desk_experiments.py`(방법 14개의 11월 이후·12월 수익이 연구 표와 같은지, 미래 정보 없음, 하루씩 적은 것과 한 번에 계산한 것이 같은지, 늦은 판정, 두 번 계산 불일치), `tests/test_desk_accel_early.py`(균등·1위 50%·1위 100%가 10·13세대 연구와 같은지, 1위 미진입 시 현금, 종목별 기여도 합계와 잠금 불일치 처리), `tests/test_desk_accel_flow.py`(23분 예측 대조·미래 정보 차단·분봉 누락·수신 기록·만료·서머타임·1위 첫 수신 채점), `tests/test_desk_accel_five.py`(호가·현금·잠금·누락·차이 검증). 바탕 봉 `base.parquet`이 없으면 연구 대조 시험은 건너뛴다. 지표 규칙·봉 코드를 고친 뒤에는 건너뛴 것을 통과로 세지 않는다 |
 | FINVIZ 전환·월초 기록 | `tests/test_desk_finviz_switch.py`, `tests/test_desk_finviz_basket.py`, `tests/test_desk_finviz_score.py`(30·40·175 자동 채점: 1/7·현금 자리, 참고 달 제외, 진행 중·가격 대기, 3개월 재검토, 실패해도 화면 유지), `tests/test_desk_finviz_trend.py`. 직전 확정 종가, 월초 시가 이후 보유 비중, 시장 이탈·회복, 보유일, 월말 자료 잠금, 시세 누락과 유효한 0종목 명단, 30·40·175일선 모의 기록의 분리를 검증한다. 누락된 바스켓 시가·종가만 Alpaca SIP 분할조정 일봉과 대조해 채우며 출처를 관찰 기록에 남긴다. |
 
 ## 7. 알려진 한계
@@ -616,6 +616,16 @@ SOXS 매수 급증 재검토(AGENTS 다년 예외)의 원거래일·관찰일 �
 | 시세 | 지연 SIP로 직전 23거래일 일봉, 진입일 04:00~09:25 직전 마지막 프리장 가격, 09:30 시가·09:34분봉 종가를 받는다. [Alpaca IEX](https://docs.alpaca.markets/us/docs/market-data-faq)로 09:44·09:52분봉 종가만 보완한다. 필요한 봉이 없으면 해당 종목을 보류한다. 단일 거래소라 SIP와 다를 수 있다. 서버와 화면 양쪽에서 만료를 확인한다 |
 | 수신·복기 | `desk/accel_flow.py`와 `desk/static/exp-flow.js`가 `/api/experiments/flow23`에서 동작한다. 지표가 열린 동안 판단 시간 안에 서버가 받은 첫 유효 점수·시가·5분·15분·23분 가격·수신 시각·학습 일수·학습 누락·모형 계수와 표준화 값의 SHA-256을 `data/derived/desk/experiments/flow23/seen/진입일/순위.json`에 한 번 남긴다. 첫 결측도 `missing-순위.json`에 따로 적고 보류한 종목은 만료까지 다시 조회한다. 준비·조회 오류와 응답 시한 초과는 각각 `blocked.json`·`timeout.json`에 최초 요청·종료 시각만 적는다. 파일이 없으면 미접속으로 단정하지 않는다. 화면에 보인 시각·주문·체결을 뜻하지 않는다. `지난 장으로 연습하기`(`?replay=1`)는 10:09 ET가 지난 최근 진입일의 IEX 재생·SIP 재생·첫 수신을 나란히 보인다. 복기로 수신 기록을 만들지 않는다. [시세 대조](../data/derived/analysis/semi_rs_20261218/nasdaq13/flow23/report.md) |
 | 1위 지표 검증 | `?history=1`은 12/28부터 판단 시간이 지난 거래일별로 서버에서 제때 받은 1위 신호와 실험 4를 대조한다. 다음 거래일 개장 50분 뒤부터 실험 2 원장의 당일 09:54분봉 시가와 다음 거래일 공식 시가 수익을 쓴다. 미수신·결측·다음 시가 대체·잠금 이상은 이유를 적고 채점하지 않는다. 더 유리한 시점 선택, 두 가격 동일, 수익을 낸 날을 구분하고 같은 채점일만 두 방법 모두 복리로 곱한다. 미수신일의 지표 수익을 가정하지 않는다 |
+
+### 20.2.4 실험 5 — 1위 100% · 프리장 조건부 진입 + 개장 23분
+
+| 항목 | 운영 기준 |
+|---|---|
+| 시작 | 2026-12-29 진입부터 최초 전액 현금으로 종이 기록한다. 비용 0%. [14세대 연구](../data/derived/analysis/semi_rs_20261218/time14/report.md)에서 고른 규칙이다. 공식·실험 2~4·주문은 그대로 둔다 |
+| 진입 | §19 1위를 100% 반영한다. 전 거래일 1위의 실제 첫 수신이 조기 매도일 때만 현금을 앞당겨 쓴다. 04:05 ET(한국 겨울 18:05, 여름 17:05)까지 순위 확정, 해당 분 첫 20초 미만 마지막 SIP 호가 양쪽 가격·수량 양수, 매도호가 ≥ 매수호가, 차이 ≤ 중간값의 1%이면 중간값으로 모의 진입한다. 조건 미달·전날 미수신은 정규장 시가다 |
+| 잠금 | 기존 실험 기록 실행과 화면에서 04:21:20 ET부터 개장 전까지 지연 호가를 확인한다. 04:05 당시 실시간 확인·체결을 뜻하지 않는다. 순위·이전 현금 여부·호가·기록 시각을 `experiments/accel_five/plans/진입일.json`에 한 번만 적는다. 조회 오류는 다시 시도하고 개장 뒤에는 보충하지 않는다 |
+| 매도 | §20.2.3의 1위 첫 수신으로 09:54 ET 시가 또는 다음 시가를 택한다. 개장 21~24분에는 실험 탭을 화면에 띄워 둔다. 진입 기록·제때 받은 신호·가격 누락이나 잠금 불일치는 이유를 표시하고 채점에서 뺀다 |
+| 점검 | `desk/accel_five.py`가 기존 원장과 첫 수신을 결합한다. `/api/experiments/five`와 실험 탭에서 같은 채점일만 복리로 누적해 시가+23분·실험 4·공식과 비교한다. 미채점일이 있으면 연속 운용 수익과 다르다. 40채점일에 장전 건수·최대 낙폭·매도호가 적용 결과를 함께 점검한다. 자동 승격은 없다 |
 
 ### 20.3 화면과 검증
 

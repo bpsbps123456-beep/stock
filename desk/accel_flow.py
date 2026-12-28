@@ -379,6 +379,7 @@ def scorecard(now=None) -> dict:
                 continue
             chose = sell if seen["early"] else hold
             item.update(early=seen["early"], sell=sell, hold=hold, chosen=chose,
+                        opening=p["entry"], official=row["base"],
                         better=None if sell == hold else chose == max(sell, hold),
                         t1=views["single_t1"]["trades"][0]["ret"],
                         lag_min=p.get("lag_min") if p["early_share"] else None,
