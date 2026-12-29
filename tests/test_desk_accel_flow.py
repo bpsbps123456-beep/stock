@@ -136,6 +136,85 @@ class FlowTests(unittest.TestCase):
         self.assertFalse(flow._LIVE)
         self.assertNotIn("picks", flow.payload(et("10:09")))
 
+    def _sparse_iex(self, *args, **kwargs):
+        bars = self.fetch(*args, **kwargs)
+        if kwargs["feed"] == "iex":
+            bars["A"] = bars["A"][:1]  # ASML 12/29, 23분만 빠짐
+            bars["B"] = bars["B"][1:]  # CDNS 12/28·29, 15분만 빠짐
+        return bars
+
+    @staticmethod
+    def _chart(ticker):
+        times = [int(et(t).timestamp()) for t in ("09:44", "09:52", "09:53")]
+        quote = dict(open=[121, 122, 999], close=[121, 122, 999], volume=[10, 15, 1])
+        meta = dict(symbol=ticker, dataGranularity="1m", currency="USD")
+        return dict(meta=meta, timestamp=times, indicators=dict(quote=[quote]))
+
+    def test_live_only_fills_exact_gaps_and_preserves_both_first_records(self):
+        def yahoo(url, **kwargs):
+            ticker = url.split("/")[-1]
+            self.assertEqual(kwargs["params"]["period2"], int(et("09:53").timestamp()))
+            data = self._chart(ticker)
+            if ticker == "B":
+                data["indicators"]["quote"][0]["close"][1] = None
+            return mock.Mock(**{"json.return_value": {"chart": {"result": [data]}}})
+
+        with mock.patch.object(sa, "_fetch_window", side_effect=self._sparse_iex), \
+                mock.patch.object(flow.requests, "get", side_effect=yahoo) as get, \
+                mock.patch.object(sa, "_clock", return_value=et("09:53:03")):
+            live = flow.payload()["picks"]
+            a, b, c = live
+            self.assertEqual([a["yahoo_minutes"], b["yahoo_minutes"]], [[23], [15]])
+            self.assertEqual([p["prices"]["c15"] for p in live], [120.14, 121, 120.14])
+            self.assertEqual([p["prices"]["c23"] for p in live], [122, 120.22, 120.22])
+            self.assertNotIn("yahoo_minutes", c)
+            self.assertEqual(a["training_gaps"], [])
+            path = flow.SEEN / self.rec["entry_date"] / "1.json"
+            self.assertEqual(json.loads(path.read_text(encoding="utf-8"))["feed"], "iex+yahoo")
+            flow._LIVE.clear()
+            self.assertEqual(flow.payload()["picks"], live)
+            replay = flow.payload(et("10:09"), replay=True)
+            self.assertEqual(replay["seen"], live)
+            self.assertIn("09:52", replay["missing"][0]["issue"])
+            self.assertIn("issue", replay["picks"][0])
+            self.assertEqual(get.call_count, 2)
+
+    def test_yahoo_rejects_invalid_bars_wrong_day_and_unavailable_service(self):
+        start = et("09:30")
+        data = self._chart("A")
+        with mock.patch.object(flow.requests, "get") as get:
+            get.return_value.json.return_value = {"chart": {"result": [data]}}
+            both = flow._yahoo_minutes("A", start, [14, 22])
+            self.assertEqual([b["c"] for b in both], [121, 122])
+            self.assertEqual(flow._yahoo_minutes("B", start, [14]), [])
+            self.assertEqual(flow._yahoo_minutes("A", start + pd.Timedelta(days=1), [14]), [])
+            q = data["indicators"]["quote"][0]
+            for key, bad in (("close", None), ("volume", 0), ("open", -1), ("close", np.inf)):
+                with mock.patch.dict(q, {key: [121, bad, 999]}):
+                    self.assertEqual(flow._yahoo_minutes("A", start, [22]), [])
+            data["timestamp"][1] += 60  # 09:53은 아직 끝나지 않은 봉
+            self.assertEqual(flow._yahoo_minutes("A", start, [22]), [])
+            get.side_effect = flow.requests.Timeout()
+            with mock.patch.object(sa, "_fetch_window", side_effect=self._sparse_iex):
+                a, b, c = flow.payload(et("09:53:03"))["picks"]
+                self.assertIn("미확인", a["issue"])
+                self.assertNotIn("early", b)
+                self.assertIn("early", c)
+
+    def test_slow_fallback_cannot_backdate_a_signal(self):
+        clock = [et("09:53:57")]
+        def slow(ticker, start, missing):
+            clock[0] = et("09:54")
+            return [minute(start, m, 121) for m in missing]
+        with mock.patch.object(sa, "_fetch_window", side_effect=self._sparse_iex), \
+                mock.patch.object(sa, "_clock", side_effect=lambda: clock[0]), \
+                mock.patch.object(flow, "_yahoo_minutes", side_effect=slow):
+            self.assertEqual(flow.payload()["status"], "expired")
+        folder = flow.SEEN / self.rec["entry_date"]
+        self.assertFalse((folder / "1.json").exists())
+        self.assertFalse((folder / "2.json").exists())
+        self.assertTrue((folder / "3.json").exists())
+
     def test_only_closed_days_extend_the_training_cache(self):
         self.assertEqual(flow._fit("2026-12-24")[1], 123)
         self.assertFalse(self.events)

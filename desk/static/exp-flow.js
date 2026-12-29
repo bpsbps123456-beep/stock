@@ -14,12 +14,13 @@ const flow23 = (() => {
       h("h2", {}, "개장 23분 흐름"), h("span", { class: "status-pill" }, "보조 지표 · 관찰용")),
       h("button", { type: "button", class: "btn", onclick: refresh }, "지표 갱신")),
     live,
-    h("p", { class: "card-foot-note" }, "전날 급등률로 정하는 실험 2~4와 별개입니다. 시가와 첫 5분은 통합 시세, 15·23분은 IEX 한 거래소의 가격입니다. 필요한 봉이 없으면 판단을 보류합니다. 주문은 나가지 않습니다."),
+    h("p", { class: "card-foot-note" }, "실험 2~4와 별개입니다. 시가와 첫 5분은 통합 시세를 씁니다. 15·23분은 IEX를 우선하고 빠진 분만 Yahoo Finance에서 확인합니다. 두 곳 모두 자료가 없으면 판정을 보류합니다. 주문은 나가지 않습니다."),
     replay, history);
   let seq = 0, timer, expiry, clock;
   const active = () => !document.hidden && document.body.dataset.tab === "exp";
   const label = (p) => p.issue ? "판정 보류" : p.early ? "조기 매도 우세" : "다음 시가 보유 우세";
   const sign = (p) => p.issue ? p.issue : saPP(p.edge_pp, 3);
+  const source = (p) => p.yahoo_minutes ? "Yahoo 보완 · " + p.yahoo_minutes.join("·") + "분" : "IEX";
   const message = (s) => h("p", { class: "flow-message" }, s);
   history.addEventListener("toggle", async () => {
     if (!history.open) return;
@@ -52,11 +53,12 @@ const flow23 = (() => {
         h("div", { class: "eyebrow" }, d.replay && saDay(d.entry) + " 재생 · ", p.rank + "위 · " + p.ticker,
           p.received_kst && " · " + p.received_kst.slice(11, 19) + " 수신"),
         h("b", {}, label(p)), h("strong", { class: "mono" }, sign(p)),
+        p.yahoo_minutes && h("small", {}, source(p)),
         p.moves && h("small", {}, p.moves.map((x, j) => ["0~5분 ", "5~15분 ", "15~23분 "][j] + pct(x, 2)).join("  /  ")),
         q && h("small", { class: "flow-reference" }, "통합 시세 · " + label(q) + " " + sign(q)),
         gap && h("small", {}, "첫 결측 " + gap.received_kst.slice(11, 19) + " · " + gap.issue),
         d.seen && h("small", {}, seen
-          ? "첫 수신 " + seen.received_kst.slice(11, 19) + " · " + label(seen) + " " + sign(seen)
+          ? "첫 수신 " + seen.received_kst.slice(11, 19) + " · " + source(seen) + " · " + label(seen) + " " + sign(seen)
           : "장중 수신 기록 없음"));
     }));
   }

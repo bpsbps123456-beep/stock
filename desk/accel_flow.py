@@ -11,13 +11,14 @@ import json
 import os
 import tempfile
 import threading
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import requests
 
 from gbrc import manifest
 from . import accel_early, common, config
@@ -221,7 +222,7 @@ def _ready(key: str) -> tuple:
     return model, n, rows, gaps
 
 
-def evaluate(model: Model, rows: list, bars: dict, feed: str) -> list:
+def evaluate(model: Model, rows: list, bars: dict, feed: str, gaps=None) -> list:
     """개별 종목의 09:44·09:52 종가가 모두 있어야 표시한다. 잘못된 봉을 앞 봉으로 메우지 않는다."""
     start = sa._session_open(rows[0]["e"])
     out = []
@@ -236,6 +237,8 @@ def evaluate(model: Model, rows: list, bars: dict, feed: str) -> list:
             by_minute = _minutes(bars.get(ticker, []), start)
             missing = [m for m in (14, 22) if m not in by_minute]
             if missing:
+                if gaps is not None:
+                    gaps[ticker] = (missing, [by_minute[m] for m in (14, 22) if m in by_minute])
                 marks = "·".join(f"09:{30+m}" for m in missing)
                 p["issue"] = f"{feed.upper()} {marks} 봉 없음"
                 continue
@@ -251,10 +254,51 @@ def evaluate(model: Model, rows: list, bars: dict, feed: str) -> list:
     return out
 
 
-def _late(lock: dict, model: Model, rows: list, feed: str) -> list:
+def _late(lock: dict, model: Model, rows: list, feed: str, gaps=None) -> list:
     start = sa._session_open(lock["e"])
     bars = _fetch(lock, start + 14 * MIN, start + 22 * MIN, feed=feed)
-    return evaluate(model, rows, bars, feed)
+    return evaluate(model, rows, bars, feed, gaps)
+
+
+def _yahoo_minutes(ticker: str, start: pd.Timestamp, missing: list[int]) -> list:
+    """IEX에서 빠진 봉만 받는다. Yahoo의 마지막 현재가 행과 다른 날·다른 분은 쓰지 않는다."""
+    params = dict(interval="1m", period1=int(start.timestamp()), period2=int((start + 23 * MIN).timestamp()))
+    try:
+        resp = requests.get(f"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}",
+                            params=params, headers={"User-Agent": "Mozilla/5.0"}, timeout=1.5)
+        resp.raise_for_status()
+        data = resp.json()["chart"]["result"][0]
+        meta = data["meta"]
+        if meta["symbol"] != ticker or meta["dataGranularity"] != "1m" or meta["currency"] != "USD":
+            return []
+        stamps, q = data["timestamp"], data["indicators"]["quote"][0]
+        if not isinstance(stamps, list) or any(len(q[k]) != len(stamps) for k in ("open", "close", "volume")):
+            return []
+        bars = []
+        for m in missing:
+            ts = start + m * MIN
+            epoch = int(ts.timestamp())
+            if stamps.count(epoch) != 1:
+                return []
+            i = stamps.index(epoch)
+            o, c, v = (q[k][i] for k in ("open", "close", "volume"))
+            if not all(type(x) in (float, int) and 0 < x < np.inf for x in (o, c, v)):
+                return []
+            bars.append(dict(t=sa._utc(ts), o=o, c=c, v=v))
+        return bars
+    except (requests.RequestException, KeyError, TypeError, IndexError, ValueError):
+        return []
+
+
+def _feed(pick: dict) -> str:
+    minutes = pick.get("yahoo_minutes", [])
+    if minutes == []:
+        return "iex"
+    if minutes == [15, 23]:
+        return "yahoo"
+    if minutes in ([15], [23]):
+        return "iex+yahoo"
+    raise ValueError("보완한 분봉 시각 오류")
 
 
 _LIVE_LOCK = threading.Lock()
@@ -265,13 +309,13 @@ def _observation(lock: dict, rank: int, pick: dict | None = None) -> dict | None
     """실제 수신한 첫 점수를 순위당 한 번만 남긴다. 재생·학습·실험 2~4는 여기에 쓰지 않는다."""
     path = SEEN / lock["e"] / f"{rank}.json"
     if pick is not None:
-        common.write_once(path, dict(lock=lock, pick=pick, feed="iex"))
+        common.write_once(path, dict(lock=lock, pick=pick, feed=_feed(pick)))
     if not path.exists():
         return None
     saved = json.loads(path.read_text(encoding="utf-8"))
     p = saved["pick"]
     start = sa._session_open(lock["e"])
-    if (saved["lock"] != lock or saved["feed"] != "iex" or p["rank"] != rank
+    if (saved["lock"] != lock or saved["feed"] != _feed(p) or p["rank"] != rank
             or p["ticker"] != lock["names"][rank-1] or not np.isfinite(p["edge_pp"])
             or p["early"] != (p["edge_pp"] > 0)
             or not start + 23 * MIN + GRACE <= sa._ts(p["received_kst"]) < start + 24 * MIN):
@@ -292,7 +336,7 @@ def _missing(lock: dict, rank: int, pick=None) -> dict | None:
     return saved["pick"]
 
 
-def _live(key: str, model: Model, rows: list, deadline, now, training_days: int, gaps: list) -> list:
+def _live(key: str, model: Model, rows: list, deadline, now, training_days: int, training_gaps: list) -> list:
     with _LIVE_LOCK:
         lock = json.loads(key)
         slot = (key, now is None)
@@ -303,22 +347,47 @@ def _live(key: str, model: Model, rows: list, deadline, now, training_days: int,
         held = _LIVE[slot]
         if len(held) == len(rows):
             return [held[r["ticker"]] for r in rows]
+        gaps = {}
         try:
-            current = _late(lock, model, rows, "iex")
+            current = _late(lock, model, rows, "iex", gaps)
         except sa.SemiAccelError as exc:
             current = [dict(ticker=r["ticker"], rank=r["rank"], issue=str(exc)) for r in rows]
         received = sa._ts(now)
         if received >= deadline:
             return []
-        for p in current:
-            if p["ticker"] in held:
-                continue
-            pick = dict(p, received_kst=sa._kst(received), training_days=training_days,
-                        model_sha256=model.fingerprint(), training_gaps=gaps)
+
+        def keep(p, stamp):
+            pick = dict(p, received_kst=sa._kst(stamp), training_days=training_days,
+                        model_sha256=model.fingerprint(), training_gaps=training_gaps)
             if "early" in p:
                 held[p["ticker"]] = _observation(lock, p["rank"], pick) if now is None else pick
             elif now is None:
                 _missing(lock, p["rank"], pick)
+
+        for p in current:
+            if p["ticker"] not in held:
+                keep(p, received)
+
+        # 우선 IEX 첫 수신·결측을 고정한다. 보완 요청이 늦어도 다른 종목의 수신 시각은 그대로다.
+        pending = {r["ticker"]: r for r in rows if r["ticker"] in gaps and r["ticker"] not in held}
+        if pending and sa._ts(now) < deadline:
+            start = sa._session_open(lock["e"])
+            with ThreadPoolExecutor(max_workers=len(pending)) as pool:
+                jobs = {pool.submit(_yahoo_minutes, t, start, gaps[t][0]): t for t in pending}
+                for job in as_completed(jobs):
+                    ticker = jobs[job]
+                    extra = job.result()
+                    if not extra:
+                        continue
+                    missing, original = gaps[ticker]
+                    p = evaluate(model, [pending[ticker]], {ticker: original + extra}, "yahoo")[0]
+                    stamp = sa._ts(now)
+                    if "early" in p and stamp < deadline:
+                        p["yahoo_minutes"] = [m + 1 for m in missing]
+                        keep(p, stamp)
+            for p in current:
+                if p["ticker"] in pending and p["ticker"] not in held:
+                    p["issue"] += " · Yahoo 동일 분봉 미확인"
         return [held.get(p["ticker"], p) for p in current]
 
 
