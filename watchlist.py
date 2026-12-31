@@ -474,3 +474,51 @@ def company_profile(symbol):
     group, names, desc = row
     name, *aliases = names.split("|")
     return group, name, tuple([name, *aliases]), desc
+
+
+# 미국 업종 ETF 관찰 전용. 펀드 보유 주식의 SECTOR_MAP이나 매매 규칙에 합치지 않는다.
+# Select Sector SPDR → 표시 이름과 ETFIQ의 유사 분류. 순설정은 개별 SPDR가 아닌 분류 합계다.
+ROTATION_SECTORS = {
+    "XLC": ("통신서비스", "sector-communications"),
+    "XLY": ("경기소비재", "sector-consumer-cyclical"),
+    "XLP": ("필수소비재", "sector-consumer-defensive"),
+    "XLE": ("에너지", "sector-energy"),
+    "XLF": ("금융", "sector-financial"),
+    "XLV": ("헬스케어", "sector-health"),
+    "XLI": ("산업재", "sector-industrials"),
+    "XLB": ("소재", "sector-materials"),
+    "XLRE": ("부동산", "sector-real-estate"),
+    "XLK": ("정보기술", "sector-technology"),
+    "XLU": ("유틸리티", "sector-utilities"),
+}
+
+ROTATION_INDUSTRIES = {
+    "XAR": "항공우주·방산", "KBE": "은행", "XBI": "바이오", "KCE": "자본시장",
+    "XHE": "의료장비", "XHS": "의료서비스", "XHB": "주택건설", "KIE": "보험",
+    "XME": "금속·광업", "XES": "유전 장비·서비스", "XOP": "석유·가스 탐사·생산",
+    "XPH": "제약", "KRE": "지방은행", "XRT": "소매", "XSD": "반도체",
+    "XSW": "소프트웨어·서비스", "XTL": "통신", "XTN": "운송",
+}
+
+# ETFIQ categories.json의 deskSegment 표기. 새 테마는 번역이 없어도 원래 코드로 노출한다.
+ROTATION_THEMES = {
+    "agriculture": "농업", "ai": "인공지능", "ai-infra": "AI 인프라·칩",
+    "ai-labs": "AI 연구소·단일기업", "beauty": "뷰티·생활용품", "biotech": "바이오",
+    "blockchain": "블록체인·가상자산 기업", "cannabis": "대마", "clean-energy": "청정에너지",
+    "cloud": "클라우드·소프트웨어", "coal": "석탄", "cooling": "냉각·열관리", "copper": "구리",
+    "cyber": "사이버보안", "defense": "방산", "digital-infra": "디지털 인프라·데이터센터",
+    "electrification": "전력망·전기화", "energy-security": "에너지 안보·핵심기술",
+    "energy-transition": "에너지 전환·탈탄소", "entertainment": "스트리밍·공연",
+    "ev": "전기차·배터리", "fintech": "핀테크·전자결제", "gaming": "게임·베팅",
+    "genomics": "유전체·유전자 편집", "gold": "금광", "health-innovation": "의료 혁신·GLP-1",
+    "humanoid": "휴머노이드", "infrastructure": "인프라", "innovation": "혁신·메가트렌드",
+    "internet": "인터넷·전자상거래", "lithium": "리튬·배터리 금속", "longevity": "장수·고령화",
+    "memory": "메모리·저장장치", "metaverse": "메타버스·몰입 기술", "millennial": "MZ 소비",
+    "miners": "광업·금속", "nanotech": "나노기술", "natural-resources": "천연자원",
+    "nuclear": "원자력·우라늄", "pets": "반려동물", "photonics": "광자·광학",
+    "printing": "3D 프린팅", "quantum": "양자컴퓨팅", "rare-earth": "희토류·핵심 소재",
+    "reshoring": "리쇼어링·제조업", "robotics": "로봇·자동화", "semis": "반도체",
+    "silver": "은광", "space": "우주", "therapeutics": "치료제·의료기기",
+    "timber": "목재·임업", "tokenisation": "스테이블코인·토큰화",
+    "transport": "해운·항공·물류", "travel": "여행·레저", "water": "수자원",
+}
