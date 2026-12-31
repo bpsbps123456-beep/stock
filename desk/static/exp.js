@@ -42,7 +42,7 @@ async function exLoad(refresh = false) {
       h("span", {}, "실험 기록 불러오기 실패: " + error.message),
       h("button", { class: "btn", type: "button", onclick: () => exLoad() }, "다시 시도"));
     if (EX.data) { exRender(); root.prepend(box); }
-    else mount(root, flow23.root, box);
+    else mount(root, flow23.root, box, accelMarket.draw(null));
   }
 }
 
@@ -385,8 +385,8 @@ function exRender() {
         h("span", { class: "status-pill" }, "참고·관찰 전용"),
         h("button", { class: "btn", id: "exp-refresh", type: "button", onclick: () => exLoad(true) }, "↻ 다시 계산"))),
     d.issues.map((x) => h("div", { class: "banner sa-issue", role: "alert" }, h("span", { class: "ico", "aria-hidden": "true" }, "!"), h("span", {}, x))),
-    sectionNav("실험 바로가기", [["exp-23", "23분 흐름"], ["exp-flow", "1 · 승률 전환"], ["exp-ten", "10건 추세"], ["exp-equal", "2 · 균등 조기 매도"], ["exp-half", "3 · 1위 50%"], ["exp-single", "4 · 1위 100%"], ["exp-five", "5 · 프리장 + 23분"]]),
-    flow23.root, exFive(d.five),
+    sectionNav("실험 바로가기", [["exp-23", "23분 흐름"], ["exp-market", "시장 방향"], ["exp-flow", "1 · 승률 전환"], ["exp-ten", "10건 추세"], ["exp-equal", "2 · 균등 조기 매도"], ["exp-half", "3 · 1위 50%"], ["exp-single", "4 · 1위 100%"], ["exp-five", "5 · 프리장 + 23분"]]),
+    flow23.root, accelMarket.draw(d.market), exFive(d.five),
     h("div", { class: "sa-top-row exp-top", id: "exp-flow" }, exNow(d), exTrend(d)),
     exScore(d), exTrendPaper(d), exRules(d), exTrades(d), exEarly(d), exWeighted(d, false), exWeighted(d, true), exNotes(d));
   exPlanClock();

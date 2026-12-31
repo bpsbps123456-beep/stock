@@ -170,7 +170,8 @@ class RecordTest(unittest.TestCase):
         self.dir = Path(tmp.name)
         self.base = soxs_tape.base()
         for name, value in dict(START="2026-12-16", DECISIONS=self.dir / "decisions", DAILY=self.dir / "daily.jsonl",
-                                TRADES=self.dir / "trades.jsonl", STATE=self.dir / "state.json", _early=lambda now, issues: None).items():
+                                TRADES=self.dir / "trades.jsonl", STATE=self.dir / "state.json", _early=lambda now, issues: None,
+                                market=lambda: None).items():
             p = patch.object(X, name, value)
             p.start()
             self.addCleanup(p.stop)

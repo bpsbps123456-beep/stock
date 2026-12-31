@@ -583,6 +583,7 @@ function saRender() {
       h("span", { class: "ico", "aria-hidden": "true" }, "!"), h("span", {}, d.issue)),
 
     h("div", { class: "sa-top-row" }, saHero(d), saTransition(d)),
+    rule.key === "n100" && accelMarket.brief(sig),
     saContext(d),
     saPaper(d),
     saCompare(d),

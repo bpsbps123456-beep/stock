@@ -106,7 +106,10 @@ class Handler(BaseHTTPRequestHandler):
             replay = opts.get("replay") == ["1"]
             return self._guard(lambda: self._json(accel_flow.payload(replay=replay)))
         if path == "/api/experiments":  # 실험 탭(§20): 한 시간 캐시, ?refresh=1이면 다시 계산. 계산은 별도 프로세스에서 한다
-            force = parse_qs(urlparse(self.path).query).get("refresh") == ["1"]
+            opts = parse_qs(urlparse(self.path).query)
+            if opts.get("market") == ["1"]:  # 1분봉 계산과 독립적으로 확인한다.
+                return self._guard(lambda: self._json({"market": experiments.market()}))
+            force = opts.get("refresh") == ["1"]
             return self._guard(lambda: self._json(experiments.payload(force=force)))
         if path.startswith("/static/"):
             target = (config.STATIC / path[len("/static/"):]).resolve()

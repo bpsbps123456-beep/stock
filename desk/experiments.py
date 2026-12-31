@@ -419,18 +419,29 @@ def five(now=None):
         return {"issue": f"실험 5 확인 보류 · {exc}"}
 
 
+def market():
+    """기존 실험의 판정·수익과 분리한 방향별 참고 자료."""
+    try:
+        from . import accel_market
+        return accel_market.payload()
+    except Exception as exc:
+        return {"issue": f"시장 방향 확인 보류 · {type(exc).__name__}"}
+
+
 def record(now=None) -> dict:
     """두 번 계산해 같을 때만 판정·수익·거래를 적고 화면용 사본을 만든다. {ok, issues, added}"""
     notes = []
     early = _early(now, notes)          # 실험 1이 실패해도 실험 2 원장은 쌓이게 먼저 한다
     if now is None:
         five()  # 기존 예약 실행에서도 개장 전 모의 진입을 한 번만 잠근다.
+    direction = market() if now is None else None
     at = _now(now)                      # 두 계산이 같은 분까지의 봉을 쓰게 시각을 한 번만 정한다
     x, y = compute(at), compute(at)
     if (x["through"], x["issues"]) != (y["through"], y["issues"]):
         raise ExperimentError("1분봉을 두 번 받은 결과가 달라 이번에는 적지 않았습니다. 다음 실행에서 다시 합니다")
     if json.dumps(clean(x), sort_keys=True) != json.dumps(clean(y), sort_keys=True):
         raise ExperimentError("같은 계산을 두 번 했는데 결과가 달라 적지 않았습니다. 컴퓨터 메모리를 점검하세요")
+    x["market"] = direction
     with ledger.exclusive(STATE):       # 예약 실행과 화면의 다시 계산이 겹쳐도 한 번에 하나만 적는다
         return _write(x, early, notes, now)
 
@@ -497,7 +508,7 @@ def _state(x: dict, held: dict, issues: list[str], early: dict | None, now) -> d
                 decision=latest and {**latest, "start_kst": _iso(session_start(latest["session"])), "end_kst": _iso(soxs_tape.day_end(latest["session"]))},
                 history=[dict(session=d, late=v["late"], flip=v["weights"]["lag1"]["flip"], win=v["rates"]["lag1"]["S"]["20"]["win"])
                          for d, v in sorted(held.items())][-30:],
-                days=[r["session"] for r in rows], late=sum(bool(r.get("late")) for r in rows),
+                market=x.get("market"), days=[r["session"] for r in rows], late=sum(bool(r.get("late")) for r in rows),
                 curves={c: {k: [r["ret"][c][k] for r in rows] for k in KEYS} for c in CASES}, score=score, early=early, trend_paper=x.get("trend_paper"), **x["view"])
 
 
@@ -538,7 +549,7 @@ def payload(force: bool = False) -> dict:
             raise ExperimentError(problem or "아직 계산한 기록이 없습니다")
         if problem and problem not in state["issues"]:
             state["issues"] = [*state["issues"], problem]
-    return dict(state, five=five())
+    return dict(state, five=five(), market=market())
 
 
 def print_report(s: dict) -> None:
@@ -580,11 +591,22 @@ def print_report(s: dict) -> None:
             f" · 누적 {v['cum']:+.2%} · 시가+23분 {v['open']:+.2%} · 최대 낙폭 {v['mdd']:.2%}" if v['n'] else ""))
     elif v:
         print(v["issue"])
+    if s.get("market"):
+        from . import accel_market
+        accel_market.print_report(s["market"])
     for i in s["issues"]:
         print("  확인:", i)
 
 
 def main(argv: list[str]) -> int:
+    if "--market" in argv:
+        from . import accel_market
+        data = market()
+        if "--json" in argv:
+            print(json.dumps(clean(data), ensure_ascii=False, indent=1))
+        else:
+            accel_market.print_report(data)
+        return 1 if data.get("issue") or data.get("issues") else 0
     if "--record" in argv:
         started = time.time()
         try:

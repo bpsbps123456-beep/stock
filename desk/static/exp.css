@@ -67,3 +67,68 @@ body[data-tab="exp"] .desk-warnings { display: none; }
 @media (max-width: 800px) {
   .half-weights { grid-template-columns: 1fr; }
 }
+
+/* 시장 방향. 기존 순위와 실험별 판정에서 분리한다. */
+.am-brief, .am-line, .am-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; }
+.am-brief { justify-content: space-between; }
+.am-brief a { text-decoration: none; }
+.am-line { font-size: 14px; }
+.am-line .mono { font-size: 15px; }
+.am-note { color: var(--ink-2); font-size: 13px; line-height: 1.6; font-weight: 400; }
+.am-card, .am-brief { min-width: 0; word-break: keep-all; font-variant-numeric: tabular-nums; }
+.am-card > .am-line { margin: 8px 0; }
+.am-grid, .am-out { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 10px 0; }
+.am-fund, .am-opt, .am-split, .am-case {
+  background: var(--surface-2); color: var(--ink); border: 1px solid var(--line-2);
+  border-radius: 12px; padding: 14px 16px; min-width: 0; text-align: left;
+}
+.am-opt, .am-fund { cursor: pointer; font: inherit; }
+.am-opt { padding: 7px 12px; font-size: 13px; border-radius: 8px; }
+.am-fund .am-line { margin-bottom: 4px; }
+.am-fund strong { font-size: 17px; }
+.am-fund .am-line .am-note { margin-left: auto; }
+.am-card button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.am-opt[aria-pressed="true"] { color: var(--accent); font-weight: 700; }
+.am-opt:hover, .am-fund:hover { border-color: var(--accent); }
+.am-controls { border-top: 1px solid var(--line); padding-top: 16px; margin: 16px 0 12px; gap: 6px; }
+.am-pair { display: grid; grid-template-columns: 1fr auto minmax(70px, auto); text-align: right; align-items: baseline; gap: 8px; margin-top: 8px; }
+.am-pair > :first-child { text-align: left; }
+.am-pair b { font-size: 17px; }
+.am-pair strong + b { font-size: 23px; }
+.am-track { height: 6px; margin: 9px 0 14px; border-radius: 4px; overflow: hidden; background: var(--line-2); }
+.am-track i { display: block; height: 100%; background: var(--down); }
+.am-notes { display: grid; gap: 6px; margin: 10px 0 14px; }
+.am-out { grid-template-columns: 1fr 1fr 1.25fr; margin-bottom: 0; }
+.am-out > div { display: grid; align-content: start; gap: 4px; }
+.am-out > div + div { border-left: 1px solid var(--line-2); padding-left: 16px; }
+.am-out b { font-size: 19px; }
+.am-detail { margin-top: 12px; }
+.am-detail summary { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; }
+.am-detail summary::before { content: "▸"; color: var(--ink-2); }
+.am-detail[open] summary::before { content: "▾"; }
+.am-detail select { color: var(--ink); background: var(--surface-2); border: 1px solid var(--line-2); border-radius: 6px; padding: 6px 10px; }
+.am-log .table-wrap { max-height: 350px; overflow: auto; margin-top: 8px; }
+@media (max-width: 620px) {
+  #exp-view #exp-market { scroll-margin-top: calc(var(--bar-height) + 132px); }
+  .am-log table, .am-log tbody { display: block; }
+  .am-log thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .am-log tbody tr {
+    display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 4px 6px;
+    padding: 10px 0; border-top: 1px solid var(--line);
+  }
+  .am-log tbody td { padding: 0; border: none; font-size: 13px; }
+  .am-log td:first-child { font-weight: 600; }
+  .am-log td:nth-child(2)::before { content: attr(data-fund) " 예상 "; color: var(--ink-2); }
+  .am-log td:nth-child(3)::before { content: "실제 "; color: var(--ink-2); }
+  .am-log td:nth-child(5)::before { content: "가속 "; color: var(--ink-2); }
+  .am-log td:last-child { grid-area: 1 / 2; max-width: 40vw; color: var(--ink-2); font-size: 12px; text-align: right; }
+  .am-detail :is(th,td) { padding-inline: 3px; }
+}
+@media (max-width: 700px) {
+  .am-grid, .am-out { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .am-fund, .am-split, .am-case { padding: 12px; }
+  .am-opt { padding: 7px 10px; }
+  .am-out > div { grid-template-columns: 1fr auto; }
+  .am-out > div + div { border: none; padding-left: 0; border-top: 1px solid var(--line-2); padding-top: 8px; }
+  .am-out > div > :last-child { grid-column: 1 / -1; }
+}
