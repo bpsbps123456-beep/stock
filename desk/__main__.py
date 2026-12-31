@@ -1,4 +1,4 @@
-"""py -m desk [serve|open|validate [--skip-774]|screen [--month YYYY-MM] [--dry-run]|digest|ant|erules|kospi-flow|semi-accel [--json] [--refresh] [--context]|exp [--json] [--refresh]|observe|scheduled|schedule-install]   (open = 야간데스크.cmd: reuse or start, then show the page)"""
+"""py -m desk [serve|open|validate [--skip-774]|screen [--month YYYY-MM] [--dry-run]|digest|ant|erules|kospi-flow|semi-accel [--json] [--refresh] [--context]|exp [--json] [--refresh]|flow23|observe|scheduled|schedule-install [--flow23-only]]   (open = 야간데스크.cmd: reuse or start, then show the page)"""
 
 import sys
 
@@ -31,6 +31,9 @@ def main() -> int:
         return run(sys.argv[2:])
     if command == "exp":
         from .experiments import main as run
+        return run(sys.argv[2:])
+    if command == "flow23":
+        from .flow23_job import main as run
         return run(sys.argv[2:])
     if command in ("observe", "scheduled", "schedule-install"):
         from . import ops

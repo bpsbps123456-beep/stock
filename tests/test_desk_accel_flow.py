@@ -9,7 +9,7 @@ from unittest import mock
 import numpy as np
 import pandas as pd
 
-from desk import accel_early as ae, accel_flow as flow, semi_accel as sa
+from desk import accel_early as ae, accel_flow as flow, flow23_job, ops, semi_accel as sa
 from gbrc import manifest
 
 
@@ -92,6 +92,64 @@ class FlowTests(unittest.TestCase):
         opened = sa._session_open(day)
         return {s: [minute(opened, i, 120 + i/100) for i in (-6, -5, 0, 4, 14, 22, 23, 24, 25)
                     if start <= opened + i * flow.MIN <= end] for s in names}
+
+    def job_at(self, start):
+        clock = [start]
+
+        def advance(seconds):
+            clock[0] += pd.Timedelta(seconds=seconds)
+
+        with mock.patch.object(sa, "_clock", side_effect=lambda: clock[0]), \
+                mock.patch.object(flow23_job, "time", sleep=advance):
+            return flow23_job.collect()
+
+    def test_job_without_browser_and_first_signal_shared_with_browser(self):
+        result = self.job_at(et("09:49"))
+        self.assertEqual(result["received"], [1, 2, 3])
+        self.assertTrue(result["ok"])
+        self.assertEqual([event[0] for event in self.events], ["sip", "sip", "iex"])
+        path = flow.SEEN / self.rec["entry_date"] / "1.json"
+        original = path.read_bytes()
+        self.assertEqual(json.loads(original)["pick"]["received_kst"], sa._kst(et("09:53:02")))
+        # 독립 프로세스에서 이미 잠근 점수를 읽어야 한다.
+        flow._LIVE.clear()
+        with mock.patch.object(sa, "_clock", return_value=et("09:53:20")):
+            self.assertEqual(flow.payload()["picks"][0]["received_kst"], sa._kst(et("09:53:02")))
+        self.assertEqual(len(self.events), 3)
+        self.assertEqual(path.read_bytes(), original)
+
+    def test_job_retries_only_until_expiry_and_preserves_first_missing(self):
+        first = [dict(ticker=t, rank=i, issue="지연") for i, t in enumerate("ABC", 1)]
+        second = [dict(ticker=t, rank=i, early=False, edge_pp=-.2) for i, t in enumerate("ABC", 1)]
+        with mock.patch.object(flow, "_late", side_effect=[first, second]):
+            result = self.job_at(et("09:53:03"))
+        self.assertTrue(result["ok"])
+        lock = flow._lock(self.rec)
+        self.assertEqual(flow._missing(lock, 1)["received_kst"], sa._kst(et("09:53:03")))
+        self.assertEqual(flow._observation(lock, 1)["received_kst"], sa._kst(et("09:53:07")))
+        flow._LIVE.clear()
+        with mock.patch.object(flow, "payload", return_value=dict(status="blocked", issue="지연")) as get:
+            result = self.job_at(et("09:53:55"))
+        self.assertFalse(result["ok"])
+        self.assertEqual(get.call_count, 2)
+
+    def test_job_skips_other_season_holiday_and_expired_without_replay(self):
+        for stamp in (et("08:49"), et("10:49", "2026-10-30"), et("09:49", "2027-01-01"), et("09:54")):
+            self.assertEqual(self.job_at(stamp)["status"], "outside")
+        self.assertFalse(self.events)
+        self.assertFalse(flow.SEEN.exists())
+        self.assertEqual(flow23_job.main(["--replay"]), 2)
+        with mock.patch.object(flow, "payload", return_value=dict(status="unlocked")):
+            result = self.job_at(pd.Timestamp("2026-10-30 22:53:58", tz=sa.KST))
+        self.assertEqual(result["status"], "unlocked")
+        self.assertFalse(result["ok"])
+
+    def test_separate_weekday_job(self):
+        script = ops.install_script("python.exe", Path("desk's root"), flow23=True)
+        for term in (ops.FLOW_TASK, "-B -m desk flow23", "-WakeToRun", "IgnoreNew", "desk''s root",
+                     "-Weekly -DaysOfWeek Monday,Tuesday,Wednesday,Thursday,Friday", *ops.FLOW_TIMES):
+            self.assertIn(term, script)
+        self.assertNotIn(ops.TASK_NAME, script)
 
     def test_status_time_boundaries_live_uses_only_completed_bars(self):
         d = flow.payload(et("09:50:59"))

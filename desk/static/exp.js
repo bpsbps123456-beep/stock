@@ -347,7 +347,7 @@ function exFive(v) {
       metric("최대 낙폭", v.mdd, "채점일 누적 기준")),
     v.n > 0 && h("p", { class: "card-foot-note" }, "같은 날 누적 · 공식 ", result(v.official), " · 실험 4 ", result(v.t1)),
     h("p", { class: "card-foot-note" }, r.signal && saHM(r.signal) + " 판단 · ",
-      "개장 21~24분에 실험 탭을 화면에 띄워 두세요. 조기 매도 우세면 24분 시가, 아니면 다음 시가로 계산합니다. 사전 기록이나 신호가 없으면 채점하지 않습니다. 비용 0% · 실제 주문과 체결은 없습니다."),
+      "예약 작업이 등록된 PC에서는 탭을 닫아도 자동 기록합니다. 조기 매도 우세면 24분 시가, 아니면 다음 시가로 계산합니다. 사전 기록이나 신호가 없으면 채점하지 않습니다. 비용 0% · 실제 주문과 체결은 없습니다."),
     h("details", { class: "exp-fold" }, h("summary", {}, "일별 진입과 판정 · " + v.rows.length + "일"),
       table([["진입일"], ["1위"], ["진입 기준"], ["판정"], ["실험 5", 1], ["시가 + 23분", 1]],
         v.rows.map(x => h("tr", {}, h("td", {}, saDay(x.entry)), h("td", {}, x.ticker || "—"),

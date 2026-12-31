@@ -88,7 +88,7 @@ const flow23 = (() => {
       tick();
     }
     const phrases = {
-      waiting: saHM(d.warm) + "부터 이 탭을 화면에 띄워 두면 자동으로 계산합니다.",
+      waiting: saHM(d.warm) + "부터 준비합니다. Windows 예약 작업이 등록된 PC에서는 탭을 닫아도 신호를 기록합니다.",
       ready: "개장 후 23번째 1분봉이 끝나면 2초 뒤부터 조회합니다.",
       unlocked: "개장 전에 확정한 상위 3종목이 없어 판단을 보류합니다.",
       blocked: "자료 확인 필요 · " + (d.issue || "판정 보류"),

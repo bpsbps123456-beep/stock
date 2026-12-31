@@ -302,7 +302,7 @@ def _feed(pick: dict) -> str:
 
 
 _LIVE_LOCK = threading.Lock()
-_LIVE: dict = {}  # 열린 화면에서 처음 수신한 유효 점수만 유지. 사후 수정 봉으로 바꾸지 않는다.
+_LIVE: dict = {}  # 화면과 예약 작업이 공유하는 첫 유효 점수. 사후 수정 봉으로 바꾸지 않는다.
 
 
 def _observation(lock: dict, rank: int, pick: dict | None = None) -> dict | None:
@@ -342,9 +342,13 @@ def _live(key: str, model: Model, rows: list, deadline, now, training_days: int,
         slot = (key, now is None)
         if slot not in _LIVE:
             _LIVE.clear()
-            saved = [_observation(lock, i) for i in range(1, 4)] if now is None else []
-            _LIVE[slot] = {p["ticker"]: p for p in saved if p}
+            _LIVE[slot] = {}
         held = _LIVE[slot]
+        if now is None:
+            # 재시도 사이에 다른 프로세스가 먼저 기록한 종목도 그대로 쓴다.
+            for rank, ticker in enumerate(lock["names"], 1):
+                if ticker not in held and (saved := _observation(lock, rank)):
+                    held[ticker] = saved
         if len(held) == len(rows):
             return [held[r["ticker"]] for r in rows]
         gaps = {}
@@ -464,6 +468,11 @@ def scorecard(now=None) -> dict:
                 rows=rows[::-1])
 
 
+def live_window(start):
+    """화면과 예약 기록의 준비·조회 시작·만료 시각."""
+    return start + 5 * MIN + sa.DATA_DELAY, start + 23 * MIN + GRACE, start + 24 * MIN
+
+
 def payload(now=None, *, replay: bool = False) -> dict:
     """장중 표시는 개장 23~24분에만 허용한다. 복기는 지연 SIP까지 확인된 뒤 별도 요청한다."""
     stamp = sa._ts(now)
@@ -474,10 +483,10 @@ def payload(now=None, *, replay: bool = False) -> dict:
         entry = timing["decision"]
     decision = cal.previous_session(entry).date().isoformat()
     start = cal.session_open(entry)
-    warm = start + 5 * MIN + sa.DATA_DELAY
-    signal, deadline = start + 23 * MIN, start + 24 * MIN
+    warm, query, deadline = live_window(start)
+    signal = query - GRACE
     sip = signal + sa.DATA_DELAY
-    base = dict(entry=entry, decision=decision, warm=sa._kst(warm), signal=sa._kst(signal), query=sa._kst(signal + GRACE),
+    base = dict(entry=entry, decision=decision, warm=sa._kst(warm), signal=sa._kst(signal), query=sa._kst(query),
                 deadline=sa._kst(deadline), confirm=sa._kst(sip), replay=replay)
 
     def result(status, **kwargs):
@@ -510,7 +519,7 @@ def payload(now=None, *, replay: bool = False) -> dict:
             return result("waiting")
         key = json.dumps(lock, sort_keys=True)
         model, n, rows, gaps = _ready(key)
-        if any("issue" in r for r in rows) and (replay or sa._ts(now) >= signal + GRACE):
+        if any("issue" in r for r in rows) and (replay or sa._ts(now) >= query):
             # 준비 때 일부가 빠져도 나머지 종목은 09:53 첫 기회에 바로 계산한다.
             # 첫 표시 이후 재시도할 때만 SIP를 다시 요청한다. 학습 모형은 고정이다.
             _ready.cache_clear()
@@ -523,7 +532,7 @@ def payload(now=None, *, replay: bool = False) -> dict:
             return result("replay", picks=proxy.result(), sip=actual,
                           missing=[_missing(lock, i) for i in range(1, 4)],
                           seen=[_observation(lock, i) for i in range(1, 4)])
-        if sa._ts(now) < signal + GRACE:
+        if sa._ts(now) < query:
             return result("ready", issues=[f"{r['ticker']} · {r['issue']}" for r in rows if r.get("issue")])
         if sa._ts(now) >= deadline:
             return result("expired")

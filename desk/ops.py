@@ -30,6 +30,8 @@ BRIEFING_AFTER = (21, 30)          # 한국시간: TIME PDF(21:45 전후)가 나
 WARN_MISSED = 2
 TASK_NAME = "GBRC desk scheduled"
 TASK_TIMES = ("07:00", "12:00", "18:00", "22:00", "23:30")
+FLOW_TASK = "GBRC desk flow23"
+FLOW_TIMES = ("22:49", "22:52", "23:49", "23:52")  # 한국시간, 표준시·서머타임, 두 번째는 시작 누락 대비
 _SUCCESS = re.compile(r"^(\d{4}-\d{2}-\d{2})\.md$")
 
 
@@ -121,21 +123,36 @@ def run_scheduled(argv: list[str]) -> int:
     return 0 if entry["observe_ok"] and entry["semi_ok"] and entry["exp_ok"] and entry["briefing_exit"] in (None, 0) else 1
 
 
-def install_script(python: str = sys.executable, root: Path = config.ROOT) -> str:
+def install_script(python: str = sys.executable, root: Path = config.ROOT, *, flow23=False) -> str:
     """작업 스케줄러 등록 PowerShell(깨우기·놓치면 바로 실행·배터리에서도 실행)."""
-    triggers = ", ".join(f"(New-ScheduledTaskTrigger -Daily -At '{t}')" for t in TASK_TIMES)
+    name, command, times = TASK_NAME, "-m desk scheduled", TASK_TIMES
+    repeat, limit = "-Daily", "-Hours 1"
+    if flow23:
+        name, command, times = FLOW_TASK, "-B -m desk flow23", FLOW_TIMES
+        repeat, limit = "-Weekly -DaysOfWeek Monday,Tuesday,Wednesday,Thursday,Friday", "-Minutes 8"
+        windowless = Path(python).with_name("pythonw.exe")
+        if windowless.is_file():
+            python = str(windowless)
+    triggers = ", ".join(f"(New-ScheduledTaskTrigger {repeat} -At '{t}')" for t in times)
+    python, folder = python.replace("'", "''"), str(root).replace("'", "''")
     return (
-        f"$a = New-ScheduledTaskAction -Execute '{python}' -Argument '-m desk scheduled' -WorkingDirectory '{root}'; "
+        "$ErrorActionPreference = 'Stop'; "
+        f"$a = New-ScheduledTaskAction -Execute '{python}' -Argument '{command}' -WorkingDirectory '{folder}'; "
         f"$t = @({triggers}); "
         "$s = New-ScheduledTaskSettingsSet -WakeToRun -StartWhenAvailable -AllowStartIfOnBatteries "
-        "-DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Hours 1) -MultipleInstances IgnoreNew; "
-        f"Register-ScheduledTask -TaskName '{TASK_NAME}' -Action $a -Trigger $t -Settings $s -Force | Out-Null; "
-        f"(Get-ScheduledTask -TaskName '{TASK_NAME}').Triggers.Count"
+        f"-DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan {limit}) -MultipleInstances IgnoreNew; "
+        f"Register-ScheduledTask -TaskName '{name}' -Action $a -Trigger $t -Settings $s -Force | Out-Null; "
+        f"(Get-ScheduledTask -TaskName '{name}').Triggers.Count"
     )
 
 
 def run_install(argv: list[str]) -> int:
-    proc = subprocess.run(["powershell", "-NoProfile", "-Command", install_script()],
+    if argv and argv != ["--flow23-only"]:
+        return 2
+    script = install_script(flow23=True)
+    if not argv:
+        script = install_script() + "; " + script
+    proc = subprocess.run(["powershell", "-NoProfile", "-Command", script],
                           capture_output=True, text=True, encoding="utf-8", errors="replace")
     print((proc.stdout + proc.stderr).strip())
     return proc.returncode
