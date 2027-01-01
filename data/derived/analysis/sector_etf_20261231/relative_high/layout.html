@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>주도권이 돌아왔을까? · GBRC ETF 연구</title>
+<style>
+:root {
+ color-scheme:light dark;
+ --paper:light-dark(#faf9f5,#131919);--panel:light-dark(#fff,#1c2324);
+ --ink:light-dark(#1b2d31,#f2f5f5);--sub:light-dark(#505f63,#b7c6cb);
+ --hair:light-dark(#d6deda,#3b494a);--blue:light-dark(#1e58a0,#92befe);
+ --jade:light-dark(#006d5a,#73dec8);--tint:light-dark(#e5f2ed,#203c38);
+ --action:light-dark(#193d39,#b2e4d7);--on:light-dark(#fff,#133732);
+ font:15px/1.6 system-ui,"Malgun Gothic",sans-serif;color:var(--ink);
+ background:var(--paper);font-variant-numeric:tabular-nums;word-break:keep-all;
+}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,figure{margin:0}
+main{width:min(100% - 48px,1060px);margin:auto;padding:26px 0 40px}
+header,.head,.row,.datebar,footer,.series-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer,.series-head,.datebar{justify-content:space-between}
+header,footer{font-size:.85rem;color:var(--sub)}
+header{border-bottom:1px solid var(--hair);padding-bottom:12px}
+header b{color:var(--jade);letter-spacing:.09em}
+h1{font-size:clamp(1.65rem,3.7vw,2.25rem);line-height:1.35;letter-spacing:-.045em;margin:22px 0 5px}
+p{color:var(--sub);overflow-wrap:anywhere}
+button,select,input{font:inherit;accent-color:var(--jade)}
+button,select{color:inherit;background:var(--panel);border:1px solid var(--hair);border-radius:8px;padding:7px 13px;min-height:40px;font-size:.93rem}
+button[aria-pressed=true],button.main{font-weight:650;background:var(--action);color:var(--on);border-color:var(--action)}
+button:disabled{opacity:.45}
+button:enabled:hover,select:hover{border-color:var(--jade)}
+select{padding-right:6px;width:100%;min-width:0;text-overflow:ellipsis}
+.row{gap:7px}
+.head{margin:21px 0;align-items:flex-end;gap:14px 28px}
+.field{flex:1 1 330px;min-width:0}
+label,.cap{display:block;font-size:.86rem;font-weight:600;margin-bottom:6px;color:var(--sub)}
+article{background:var(--panel);border:1px solid var(--hair);padding:21px 24px;border-radius:14px}
+.datebar{align-items:baseline;gap:6px}
+h2{font-size:1.28rem;letter-spacing:-.035em;font-weight:650;overflow-wrap:anywhere}
+h2 span{color:var(--sub);font-weight:450;font-size:.93rem;margin:0 .45em}
+#day{color:var(--jade);font-weight:650}
+#status{font-size:.88rem;margin-top:3px}
+.steps{margin:12px 0;display:grid;grid-template-columns:auto minmax(48px,1fr) auto;align-items:center;gap:14px}
+.steps input{height:30px;width:100%;margin:0}
+.steps button{padding-inline:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:17px}
+figure{min-width:0}
+.price{--series:var(--blue)}.relative{--series:var(--jade)}
+.series-head{gap:4px 12px;color:var(--series)}
+h3{font-size:1.04rem;letter-spacing:-.03em}
+strong{font-size:1.09rem}
+svg{display:block;width:100%;height:196px;overflow:visible;color:var(--series)}
+svg text{font:12px system-ui,sans-serif;fill:var(--sub)}
+.hint{font-size:.86rem;text-align:center}
+.dash{display:inline-block;width:25px;vertical-align:middle;border-top:2px dashed var(--sub);margin-right:5px}
+.bottom{border-top:1px solid var(--hair);padding-top:16px;display:flex;align-items:center;margin-top:17px;gap:10px 18px;justify-content:space-between;flex-wrap:wrap}
+.bottom p{font-size:.92rem;color:var(--ink);flex:1 1 320px}
+#future{background:var(--tint);margin-top:16px;padding:15px 18px;border-radius:9px}
+#future p{color:var(--ink);font-size:.94rem;margin-top:3px}
+#outcomes{display:flex;flex-wrap:wrap;gap:6px 30px;margin:5px 0}
+#outcomes span{font-size:.9rem}
+#outcomes b{margin-left:6px;font-size:1.04rem}
+details{margin:17px 2px;font-size:.89rem}
+details p{margin:8px 0 0}
+summary{font-weight:600}
+footer{border-top:1px solid var(--hair);padding-top:14px;gap:7px 14px}
+a{color:var(--jade);text-underline-offset:3px}
+@media(max-width:730px){
+ main{width:calc(100% - 28px);padding-top:16px}
+ article{padding:16px}
+ header{gap:4px 16px}
+ .grid{grid-template-columns:1fr;gap:12px}
+ .head{margin:15px 0;gap:10px}
+ svg{height:157px}
+ .steps{gap:6px}
+ .steps button,.row button{padding-inline:8px}
+ .row{gap:4px}
+ .row button{font-size:.87rem;flex-grow:1}
+ .quick{width:100%}
+ button.main{width:100%}
+ .bottom{margin-top:12px;padding-top:12px}
+ .bottom p{font-size:.88rem}
+}
+@media(pointer:coarse){select,button,.steps input{min-height:44px}select{font-size:16px}}
+@media(max-width:370px){
+ .row button{padding-inline:5px;font-size:.81rem}
+ .steps button{font-size:.85rem;padding-inline:7px}
+ article{padding:12px}
+}
+</style>
+</head>
+<body>
+<main>
+<header><b>GBRC &nbsp; / &nbsp; 업종 연구</b><span>미국 ETF &nbsp; 2026.07 – 12 &nbsp; · &nbsp; 과거 사례</span></header>
+<h1>가격이 신고가라면, 주도권도 돌아왔을까?</h1>
+<p>그날까지의 가격과 상대강도를 먼저 보고, 다음 5거래일 결과를 열어 보세요.</p>
+<div class="head">
+  <div class="quick"><div class="cap">반도체와 보안</div>
+    <div class="row" id="quick">
+      <button type="button" data-id="0">12/17 반도체</button>
+      <button type="button" data-id="1">10/2 보안</button>
+      <button type="button" data-id="2">9/15 보안</button>
+    </div>
+  </div>
+  <div class="field"><label for="pick">전체 사례 · 후보와 비교 상대</label><select id="pick"></select></div>
+</div>
+<article>
+  <div class="datebar"><h2 id="title"></h2><div id="day" aria-live="polite"></div></div>
+  <p id="status"></p>
+  <div class="steps">
+    <button type="button" id="prev">← 전일</button>
+    <input id="step" aria-label="시작 후 거래일" type="range" min="0" step="1" value="0">
+    <button type="button" id="next">다음 날 →</button>
+  </div>
+  <div class="grid">
+    <figure class="price">
+      <div class="series-head"><h3>후보 가격</h3><strong id="pStat"></strong></div>
+      <svg id="pPlot" role="img"></svg>
+    </figure>
+    <figure class="relative">
+      <div class="series-head"><h3>상대강도</h3><strong id="rStat"></strong></div>
+      <svg id="rPlot" role="img"></svg>
+    </figure>
+  </div>
+  <p class="hint"><span class="dash"></span>전날까지 20거래일 최고치가 0%입니다. 오른쪽 끝 점이 위에 있으면 돌파입니다.</p>
+  <div class="bottom">
+    <p id="state" aria-live="polite"></p>
+    <button class="main" type="button" id="reveal" aria-expanded="false" aria-controls="future">이후 결과 보기</button>
+  </div>
+  <div id="future" hidden aria-live="polite">
+    <h3 id="end"></h3>
+    <div id="outcomes"></div>
+    <p id="lead"></p>
+  </div>
+</article>
+<details><summary>가격과 상대강도, 복귀일을 읽는 법</summary>
+  <p>상대강도는 후보 가격을 비교 상대 가격으로 나눈 비율입니다. 각 그래프는 선택일 직전 20거래일 최고치 대비 거리를 같은 축척으로 보여 줍니다. 선택일을 바꾸면 기준선도 바뀝니다. 비교 상대는 시작일에 고정합니다.</p>
+  <p>대표 ETF 두 종목은 미국 수정종가를 비교합니다. 테마 가격은 각 ETF의 하루 수익률 중앙값을 매일 이어 붙인 지수입니다. 순위와 이후 수익률은 해당 기간 ETF 수익률의 중앙값을 씁니다. 두 계산은 다를 수 있습니다.</p>
+  <p>단기 반등은 최근 60거래일 안에 선두였던 테마가 5일 수익률 상위 3위에 들고, 플러스이면서 SPY를 앞서고, 20일은 3위 밖일 때입니다. 첫날부터 5거래일 뒤까지 복귀 직전만 예고로 셉니다. 가격 돌파 표본은 단기 순위 조건을 풉니다. 두 표본에는 중복이 있습니다.</p>
+  <p>20일 수익률로 3거래일 연속 1위에 든 셋째 날이 확인 선두의 교체일입니다. 복귀는 최초 신호 다음 20거래일 안에 그 자리를 되찾았는지로 봅니다. 별도 전수 조사인 동시 돌파 사례는 이후 5거래일만 평가합니다.</p>
+  <p>날짜를 움직이면 이후 5일 수익률도 새로 계산합니다. 복귀 기한은 최초 신호일부터 고정입니다. 관찰 기한이 12월 31일을 넘으면 미완료로 처리했습니다.</p>
+</details>
+<footer><span id="stamp"></span><a href="report.md">연구 보고서 열기</a></footer>
+<noscript>이 페이지의 사례를 보려면 자바스크립트가 필요합니다.</noscript>
+</main>
+<script id="data" type="application/json">%%DATA%%</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const data=JSON.parse($("data").textContent);
+const groups={pair:"대표 ETF",screen:"단기 반등",all:"가격 첫 돌파",both:"전수 조사 중 동시 돌파"};
+const md=day=>Number(day.slice(5,7))+"/"+Number(day.slice(-2));
+const signed=(v,unit="%")=>(v>0?"+":v<0?"−":"")+Math.abs(v).toFixed(2)+unit;
+const current=()=>data.cases[Number($("pick").value)];
+const dayIndex=()=>Number($("step").value);
+const pointLabel=(day,x)=>md(day)+" "+signed(x);
+for(const [type,label] of Object.entries(groups)){
+  const group=document.createElement("optgroup");
+  let n=0;
+  data.cases.forEach((c,i)=>{
+    if(c.kind!==type)return;
+    group.append(new Option(md(c.day)+"  "+c.num+" / "+c.den,String(i)));
+    n++;
+  });
+  group.label=label+" · "+n+"건";
+  $("pick").append(group);
+}
+$("stamp").textContent="2026.12.31 종가 기준 · 입력 "+data.tag;
+function setText(id,str){$(id).textContent=str}
+function svgNode(tag,attrs,text){
+  const el=document.createElementNS("http://www.w3.org/2000/svg",tag);
+  for(const [key,value] of Object.entries(attrs))el.setAttribute(key,value);
+  if(text!==undefined)el.textContent=text;
+  return el;
+}
+function trace(vals,k){
+  const high=Math.max(...vals.slice(k,k+20));
+  return vals.slice(k,k+21).map(v=>(v/high-1)*100);
+}
+function chart(id,points,dates,lo,hi,tick){
+  const svg=$(id+"Plot"), w=svg.clientWidth, h=svg.clientHeight;
+  if(!w || !h)return;
+  svg.replaceChildren();
+  const x=i=>44+(w-65)*i/20, y=v=>14+(h-44)*(hi-v)/(hi-lo);
+  const last=points[20],label=id==="p"?"가격":"상대강도";
+  const verdict=(last>1e-12?"돌파 ":"미돌파 ")+signed(last);
+  setText(id+"Stat",verdict);
+  svg.setAttribute("aria-label",label+" "+md(dates[0])+"부터 "+md(dates[20])+"까지, 직전 고점 대비 "+verdict);
+  for(let v=lo;v<=hi+tick/10;v+=tick){
+    const zero=Math.abs(v)<1e-9;
+    const t=Number(v.toFixed(2));
+    svg.append(svgNode("line",{x1:x(0),x2:x(20),y1:y(v),y2:y(v),stroke:zero?"var(--sub)":"var(--hair)","stroke-dasharray":zero?"5 4":"none"}));
+    svg.append(svgNode("text",{x:38,y:y(v)+4,"text-anchor":"end"},(t>0?"+":"")+t+"%"));
+  }
+  for(const i of w<385?[0,10,20]:[0,5,10,15,20]){
+    svg.append(svgNode("text",{x:x(i),y:h-7,"text-anchor":"middle"},md(dates[i])));
+  }
+  svg.append(svgNode("polyline",{points:points.map((v,i)=>x(i)+","+y(v)).join(" "),
+    fill:"none",stroke:"currentColor","stroke-width":2.6,"stroke-linejoin":"round","stroke-linecap":"round"}));
+  points.forEach((v,i)=>{
+    const dot=svgNode("circle",{cx:x(i),cy:y(v),r:i===20?4.6:6,fill:i===20?"currentColor":"transparent"});
+    dot.append(svgNode("title",{},pointLabel(dates[i],v)));
+    svg.append(dot);
+  });
+}
+function draw(){
+  const c=current(),k=dayIndex(),dates=c.dates.slice(k,k+21);
+  const p=trace(c.p,k),r=trace(c.r,k);
+  const bottom=Math.min(...p,...r),top=Math.max(...p,...r);
+  const rough=Math.max((top-bottom)/4,0.1), base=10**Math.floor(Math.log10(rough));
+  const tick=base*[1,2,2.5,5,10].find(v=>v*base>=rough);
+  const lo=Math.floor(bottom/tick)*tick,hi=Math.ceil(top/tick)*tick;
+  chart("p",p,dates,lo,hi,tick);
+  chart("r",r,dates,lo,hi,tick);
+}
+function evidence(c,k){
+  const first={};
+  for(let j=0;j<=k;j++){
+    const pHigh=Math.max(...c.p.slice(j,20+j)),rHigh=Math.max(...c.r.slice(j,20+j));
+    const p=c.p[j+20]/pHigh>1+1e-14,r=c.r[j+20]/rHigh>1+1e-14;
+    const date=md(c.result[j].date);
+    if(p && !first.p)first.p=date;
+    if(r && !first.r)first.r=date;
+    if(p && r && !first.both)first.both=date;
+    if(p && r && j+2<=k && !first.hold &&
+      c.p.slice(21+j,23+j).every(v=>v>pHigh*(1+1e-12)) &&
+      c.r.slice(21+j,23+j).every(v=>v>rHigh*(1+1e-12)))first.hold=md(c.result[j+2].date);
+  }
+  return "시작 후 첫 돌파　가격 "+(first.p||"없음")+" · 상대강도 "+(first.r||"없음")+
+         " · 동시 "+(first.both||"없음")+(first.both?" · 3일 유지 "+(first.hold||"미확인"):"");
+}
+function reveal(on){
+  $("future").hidden=!on;
+  $("reveal").setAttribute("aria-expanded",String(on));
+  setText("reveal",on?"결과 가리기":"이후 결과 보기");
+  $("outcomes").replaceChildren();
+  setText("lead","");setText("end","");
+  if(!on)return;
+  const c=current(),v=c.result[dayIndex()];
+  if(v.until){
+    setText("end",md(v.date)+" → "+md(v.until)+" · 이후 5거래일 수익률");
+    for(const [name,value] of [[c.num,signed(v.a)],[c.den,signed(v.b)],["후보 − 상대",signed(v.a-v.b,"%p")]]){
+      const part=document.createElement("span"),b=document.createElement("b");
+      part.append(name);b.textContent=value;part.append(b);$("outcomes").append(part);
+    }
+  }else setText("end",md(v.date)+" 이후 5거래일 관찰 미완료");
+  if(c.kind!=="pair"){
+    const n=c.kind==="both"?5:20;
+    const text=md(c.day)+" 최초 신호 이후 "+n+"거래일 안에 선두 복귀";
+    const status=!c.end?"기한 미도래":c.ret?md(c.ret)+" 복귀 확인":md(c.end)+"까지 복귀 없음";
+    setText("lead",text+" 여부 · "+status);
+  }
+}
+function update(k){
+  const c=current(),until=c.result.length-1;
+  $("step").max=String(until);$("step").value=String(k);
+  $("prev").disabled=k===0;$("next").disabled=k===until;
+  const v=c.result[k],title=$("title"),vs=document.createElement("span");
+  vs.textContent="대";title.replaceChildren(c.num,vs,c.den);
+  const label=md(v.date)+" 마감 · "+(k?"시작 후 "+k+"거래일":"시작일");
+  setText("day",label);$("step").setAttribute("aria-valuetext",label);
+  let status=groups[c.kind]+" · "+md(c.day)+" 시작";
+  if(c.kind==="pair")status+=" · 두 ETF의 수정종가 비교";
+  else{
+    status+=" · 20일 순위 "+v.rank+"위 대 "+v.baseRank+"위 · 확인 선두 "+v.lead;
+    if(c.kind==="screen" && (k>5 || c.result.slice(0,k+1).some(s=>s.lead===c.num)))status+=" · 예고 관찰 종료";
+  }
+  setText("status",status);setText("state",evidence(c,k));
+  reveal(false);draw();
+}
+function selectCase(id){
+  $("pick").value=String(id);
+  for(const b of $("quick").children)b.setAttribute("aria-pressed",String(b.dataset.id===String(id)));
+  update(0);
+}
+$("prev").onclick=()=>update(dayIndex()-1);
+$("next").onclick=()=>update(dayIndex()+1);
+$("pick").onchange=()=>selectCase($("pick").value);
+$("step").oninput=()=>update(dayIndex());
+$("reveal").onclick=()=>reveal($("future").hidden);
+for(const b of $("quick").children)b.onclick=()=>selectCase(b.dataset.id);
+selectCase(0);
+new ResizeObserver(draw).observe(document.querySelector(".grid"));
+</script>
+</body>
+</html>
