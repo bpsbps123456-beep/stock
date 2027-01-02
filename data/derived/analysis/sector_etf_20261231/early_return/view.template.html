@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>반등 뒤 누가 더 강했나 · 미국 테마 ETF</title>
+<style>
+:root{
+ color-scheme:light dark;--bg:#f5f6f4;--fg:#122728;--muted:#506463;--paper:#fff;--line:#d8e0de;
+ --cand:#0b6c60;--lead:#a4431a;--mkt:#62677f;--tint:#e5f3ef;--bar:#e8eeed;
+ font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums
+}
+@media(prefers-color-scheme:dark){
+ :root{--bg:#0f191b;--fg:#e4f0ef;--muted:#acbfbd;--paper:#172528;--line:#344a4b;
+ --cand:#60dec4;--lead:#ffad79;--mkt:#c4c7df;--tint:#1b3937;--bar:#273b3b}
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--fg);background:var(--bg);word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:1100px;margin:auto;padding:22px 30px 30px}
+h1,h2,p,figure{margin:0}
+h1{font-size:clamp(1.6rem,4vw,2.25rem);letter-spacing:-.045em;font-weight:760;line-height:1.25}
+h2{font-size:1.15rem;letter-spacing:-.035em}
+a{color:var(--cand);text-underline-offset:3px}
+header,footer,.row,.filters,.count,.legend,.guide{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+header,footer,.row{justify-content:space-between}
+header{padding-bottom:17px;border-bottom:1px solid var(--line)}
+header p,footer,small,.micro,summary{font-size:.82rem;color:var(--muted)}
+header p{letter-spacing:.04em;font-weight:600;margin-bottom:6px}
+header a{font-size:.85rem}
+.filters{margin:20px 0 12px}
+label{display:grid;gap:5px;flex:1 1 205px;min-width:0;font-size:.78rem;font-weight:640;color:var(--muted)}
+select,button{font:inherit;font-weight:500;font-size:1rem;color:var(--fg);background:var(--paper);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:6px 12px;min-width:0;max-width:100%}
+select{width:100%}
+button{cursor:pointer}
+button:disabled{cursor:default;opacity:.48}
+button:enabled:hover{border-color:var(--cand)}
+.count{align-self:flex-end;gap:6px;font-size:.82rem}
+.count span{min-width:4em;text-align:center}
+.expl{margin:10px 0 16px;color:var(--muted);font-size:.92rem}
+article{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:20px 22px}
+#headline{font-size:1.35rem;letter-spacing:-.04em}
+#signal{font-size:.92rem;color:var(--muted);margin:4px 0 14px}
+#readout{display:flex;flex-wrap:wrap;gap:2px 16px;padding:9px 0;font-size:.9rem}
+.legend{gap:6px 16px}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend span::before{content:"";width:16px;border-top:3px solid currentColor}
+.legend .b::before{border-top-style:dashed}
+.legend .c::before{border-top-style:dotted}
+.a{color:var(--cand)}.b{color:var(--lead)}.c{color:var(--mkt)}
+#dval,#rval{font-weight:640}
+#plot{display:block;width:100%;height:252px;cursor:crosshair;touch-action:pan-y}
+.guide{gap:8px 16px;padding:6px 0 0}
+#track{display:block;flex:1 1 120px;min-width:0;width:100%;accent-color:var(--cand);margin:0}
+#when{margin-left:auto}
+.mono{font-size:.85rem;color:var(--muted)}
+#note{background:var(--tint);border-radius:8px;padding:11px 15px;margin:12px 0 0;font-size:.94rem}
+.result{margin:22px 0 0}
+table{width:100%;border-collapse:collapse;margin:6px 0 8px;font-size:.94rem}
+th,td{border-bottom:1px solid var(--line);padding:10px 4px;text-align:right}
+th{font-size:.83rem;color:var(--muted);font-weight:560}
+th:first-child,td:first-child{text-align:left}
+td small{display:block;font-size:.76rem}
+td:not(:first-child){white-space:nowrap}
+td em{font-size:.8rem;color:var(--muted);font-style:normal}
+summary{cursor:pointer;font-weight:600;padding:10px 0}
+details p,details ul{font-size:.86rem;color:var(--muted);margin:4px 0 10px}
+footer{padding-top:16px}
+@media(max-width:580px){
+ main{padding:16px 12px}article{padding:14px 12px}
+ .filters{display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
+ .count{justify-content:space-between}
+ #plot{height:210px}
+ #headline{font-size:1.15rem}
+ .legend{gap:3px 9px}
+ #readout{gap:5px 12px;font-size:.8rem}
+ .legend span::before{width:10px}
+ th,td{font-size:.78rem;padding:8px 2px}
+ td small{font-size:.68rem}
+ .guide{font-size:.8rem}
+}
+@media(max-width:385px){
+ table{font-size:.8rem}th,td{font-size:.72rem}
+ td small{font-size:.65rem}
+}
+@media print{header a,.filters,#track,footer a{display:none}main{padding:0}article{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div><p>GBRC　/　미국 테마 ETF　·　2026년 하반기</p><h1>반등 뒤 누가 더 강했나</h1></div>
+ <a href="report.md">연구 보고서</a>
+</header>
+<section class="filters" aria-label="사례 선택">
+ <label>관찰 기준<select id="mode"></select></label>
+ <label>첫날과 대상<select id="choice"></select></label>
+ <div class="count"><button type="button" id="prev">이전</button><span id="counter"></span><button type="button" id="next">다음</button></div>
+</section>
+<p class="expl" id="intro"></p>
+<article>
+ <div class="row" aria-live="polite"><h2 id="headline"></h2><span class="micro" id="kind"></span></div>
+ <p id="signal"></p>
+ <figure>
+  <figcaption class="row"><strong>첫날 종가 대비 등락률</strong><span class="micro" id="rval"></span></figcaption>
+  <div id="readout"><span id="dval"></span><div class="legend"><span class="a" id="ca"></span><span class="b" id="cb"></span><span class="c" id="cc"></span></div></div>
+  <svg id="plot" role="img" aria-label="첫날 기준 수익률 경로"></svg>
+  <div class="guide"><span class="micro">첫날</span><input id="track" aria-label="거래일별 값 확인" type="range" min="0" max="16" step="1"><span class="micro" id="when"></span></div>
+ </figure>
+ <p id="note"></p>
+ <section class="result">
+  <h2>출발점을 옮겨 본 성과</h2>
+  <table><thead id="head"></thead><tbody id="rows"></tbody></table>
+  <p class="micro" id="memo"></p>
+  <p class="micro" id="late"></p>
+ </section>
+ <details>
+  <summary>구성 ETF와 판정 방법</summary>
+  <p id="tickers"></p>
+  <p>기준일에 20거래일 수익률을 계산할 수 있었던 ETF를 고정하고 각 기간 등락률의 중앙값을 썼습니다. 선두는 첫날까지 사흘 연속 1위를 마지막으로 채운 대상입니다. 그 뒤 실제 선두가 바뀌어도 비교 상대를 그대로 둡니다.</p>
+  <p>그림의 각 점은 첫날을 기준으로 계산합니다. 표는 매 구간의 출발일을 기준으로 다시 계산합니다. 테마에 속한 ETF의 중앙값이므로 그림의 두 점 차이와 표의 기간 수익률은 다를 수 있습니다. 날짜는 미국 거래일입니다.</p>
+  <p>관찰용 가격 기록입니다. 분배금과 분할 등을 조정한 시세를 사용했습니다. 거래비용 본값은 0%입니다. 연말 구성으로 과거를 재현해 당시 상장폐지된 ETF를 빠뜨릴 수 있습니다. 순위와 가격만으로 자금 이동이나 의도를 확인할 수 없습니다.</p>
+ </details>
+</article>
+<footer><span>2026.12.31 미국 마감 · 입력 __TAG__</span><span><a href="audit_events.csv">사례 원표</a>　<a href="alerts.csv">알림 원표</a></span></footer>
+</main>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), groups=JSON.parse($('data').textContent);
+const labels={rebound:"옛 선두의 단기 반등",former:"옛 선두의 1위 재진입",other:"그 밖의 1위 진입",main:"조기 알림"};
+const description={
+ rebound:"최근 60거래일에 선두였던 테마가 5일 순위 3위 안까지 반등한 사례입니다. 다음 하루에 강했다고 해서 나머지 나흘까지 앞섰을까요?",
+ former:"옛 선두가 20일 수익률 순위 1위를 되찾은 첫날입니다. 사흘을 채운 시점과 그 뒤에 남은 상승을 나눠 봅니다.",
+ other:"최근 60거래일에 확인 선두 이력이 없었던 테마입니다. 1위에 오른 뒤 사흘을 못 채운 경우도 포함합니다.",
+ main:"옛 선두 중 15일 수익률 3위 이내이고, 시장 영향을 뺀 두 주간 수익이 각각 양수였던 날입니다. 12거래일 이내의 반복 알림은 제외했습니다."
+};
+const md=d=>d.slice(5).replace("-","/"), pct=(n,s="%")=>n==null?"미완료":(n>0?"+":n<0?"−":"")+Math.abs(n).toFixed(2)+s;
+const text=(id,value)=>{$(id).textContent=value};
+const selected=()=>groups[$("mode").value][Number($("choice").value)];
+for (const [key,rows] of Object.entries(groups)) $("mode").add(new Option(labels[key]+" · "+rows.length+"건",key));
+function changeMode(){
+ const key=$("mode").value, data=groups[key];
+ $("choice").replaceChildren(...data.map((r,i)=>new Option(md(r.day)+"　"+r.name,i)));
+ const target=({rebound:"2026-12-16",former:"2026-12-01",main:"2026-11-23"})[key];
+ $("choice").value=String(Math.max(0,data.findIndex(r=>r.day===target)));
+ text("intro",description[key]); showCase();
+}
+function showCase(){
+ const key=$("mode").value,r=selected(),pos=Number($("choice").value),total=groups[key].length;
+ const rebound=key==="rebound",main=key==="main";
+ text("counter",(pos+1)+" / "+total);$("prev").disabled=pos===0;$("next").disabled=pos===total-1;
+ text("headline",md(r.day)+"　"+r.name+" · 당시 선두 "+r.base_name);
+ text("kind",r.tickers.length+"개 ETF　/　첫날 20일 수익률 "+pct(r.r20past));
+ text("signal","첫날 기준 5일 "+r.rank5+"위 · 15일 "+r.project5+"위 · 20일 "+r.rank+"위");
+ text("tickers",r.name+" 구성 ETF　"+r.tickers.join(" · "));
+ const msg=rebound?
+ "반등 다음 날 "+r.name+" "+pct(r.day1)+", "+r.base_name+" "+pct(r.leader_day1)+". 그 뒤 나흘은 각각 "+pct(r.rest4)+", "+pct(r.leader_rest4)+"였습니다." :
+ main?((r.found?md(r.found)+"에 사흘 연속 1위를 채웠습니다. ":r.end12?"정해진 기간에 사흘 연속 1위를 채우지 못했습니다. ":"복귀 여부는 아직 집계 중입니다. ")+(r.sustained==null?"이후 열흘의 성적은 미완료입니다.":r.sustained?"알림 다음 날부터 열흘간 오르며 SPY와 테마 중앙값을 모두 앞섰습니다.":"알림 다음 날부터 열흘간 상승과 두 기준 초과를 모두 충족하지는 못했습니다.")):
+ "모든 가격을 첫날에 고정하면 다음 이틀 순위는 "+r.project1+"위, "+r.project2+"위입니다. 실제로는 "+(r.kept===1?"사흘 연속 1위를 채웠습니다.":r.kept===0?"사흘 연속 1위에 실패했습니다.":"이틀이 지나지 않았습니다.");
+ text("note",msg);
+ $("track").max=r.trace.length-1;$("track").value=Math.min(rebound?1:main?11:2,r.trace.length-1);
+ text("when","+"+(r.trace.length-1)+"거래일");
+ const table=rebound?[
+ ["반등 직후",0,1,r.day1,r.leader_day1],["이후 나흘",1,5,r.rest4,r.leader_rest4],["첫날부터 닷새",0,5,r.fixed5,r.fixed_base5],["하루 지난 뒤 닷새",1,6,r.next5,r.leader_next5]
+ ]:main?[
+ ["알림 뒤 닷새",0,5,r.fixed5,r.fixed_base5],["다음 날부터 열흘",1,11,r.future,r.base10]
+ ]:[
+ ["첫날 뒤 이틀",0,2,r.to_confirm,r.leader_to_confirm],["첫날부터 닷새",0,5,r.fixed5,r.fixed_base5],
+ ["다음 날부터 닷새",1,6,r.next5,r.leader_next5],["사흘 경과 후 닷새",3,8,r.after5,r.leader_after5],
+ ["다음 날부터 열흘",1,11,r.future,r.base10]
+ ];
+ if(!main)table.push(["첫 닷새와 분리한 열흘",6,16,r.late10,r.leader_late10]);
+ function row([label,i,j,x,y]){
+  const a=r.trace[i],b=r.trace[j];
+  const cells=x==null||y==null?'<td colspan="3"><em>관찰 미완료</em></td>':
+  '<td class="a">'+pct(x)+'</td><td class="b">'+pct(y)+'</td><td>'+pct(x-y,"%p")+'</td>';
+  return '<tr><td>'+label+'<small>'+(a?md(a[0]):"대기")+" ~ "+(b?md(b[0]):"미완료")+'</small></td>'+cells+'</tr>';
+ }
+ $("head").innerHTML="<tr><th>관찰 구간</th><th>후보</th><th>당시 선두</th><th>격차</th></tr>";
+ $("rows").innerHTML=table.map(row).join("");
+ text("memo",rebound?"격차는 후보에서 당시 선두의 등락률을 뺀 값입니다. 후보가 상승하며 앞섰는지는 두 수치를 함께 봅니다.":
+ main?"이후 열흘의 별도 비교 기준　SPY "+pct(r.spy10)+" · 테마 중앙값 "+pct(r.med10):
+ "사흘 경과 후 닷새의 별도 비교 기준　SPY "+pct(r.spy_after5)+" · 테마 중앙값 "+pct(r.med_after5));
+ text("late",main?"":("첫 닷새 시장 영향을 뺀 수익률 "+(r.res_fwd5==null?"산출 불가":pct(r.res_fwd5,"%p"))+" · 그 뒤 별도 열흘 "+(r.late10==null?"관찰 미완료":r.strong_late10?"상승하며 SPY와 테마 중앙값을 모두 초과":"상승과 두 기준 초과를 동시에 충족하지 못함")));
+ draw();
+}
+function draw(){
+ const r=selected(),t=r.trace,idx=Number($("track").value),v=t[idx],svg=$("plot");
+ text("dval",md(v[0])+" · "+(idx?"+"+idx+"일":"첫날"));
+ text("ca",r.name+" "+pct(v[1]));text("cb",r.base_name+" "+pct(v[2]));text("cc","SPY "+pct(v[3]));
+ text("rval",r.name+" "+(v[4]===null?"순위 없음":v[4]+"위")+" · 이날 20일 1위 "+r.top[idx]);
+ $("track").setAttribute("aria-valuetext",$("dval").textContent+" "+$("ca").textContent+" "+$("cb").textContent);
+ svg.setAttribute("aria-label",$("track").getAttribute("aria-valuetext")+" "+$("cc").textContent);
+ const width=svg.clientWidth,height=svg.clientHeight, left=44,right=width-18,base=height-28;
+ const values=t.flatMap(p=>p.slice(1,4)),low=Math.min(...values),high=Math.max(...values);
+ const step=[.25,.5,1,2,4,5,8,10,15,20,25,30,50,100].find(z=>z>=(high-low)/5)||100;
+ const lo=Math.min(-step,Math.floor(low/step)*step),hi=Math.max(step,Math.ceil(high/step)*step);
+ const x=i=>left+i*(right-left)/Math.max(1,t.length-1);
+ const y=value=>base-(value-lo)*(base-14)/(hi-lo);
+ let html="";
+ for(let k=lo;k<=hi;k+=step){
+  html+='<line x1="'+left+'" x2="'+right+'" y1="'+y(k)+'" y2="'+y(k)+'" stroke="var('+(k===0?'--muted':'--line')+')" stroke-width="'+(k===0?1.25:1)+'"/>';
+  html+='<text x="'+(left-6)+'" y="'+(y(k)+4)+'" fill="var(--muted)" text-anchor="end" font-size="11">'+(k>0?"+":"")+k+'%</text>';
+ }
+ const ticks=Math.min(t.length-1,Math.max(2,Math.floor((right-left)/83)));
+ for(let n=0;n<=ticks;n++){
+  const i=Math.round((t.length-1)*n/ticks);
+  html+='<text x="'+x(i)+'" y="'+(height-6)+'" fill="var(--muted)" text-anchor="middle" font-size="11">'+md(t[i][0])+'</text>';
+ }
+ html+='<line x1="'+x(idx)+'" x2="'+x(idx)+'" y1="8" y2="'+base+'" stroke="var(--muted)" stroke-dasharray="3 4"/>';
+ for(const [col,color,dash,line] of [[3,"mkt","2 5",1.8],[2,"lead","8 5",2.3],[1,"cand","none",2.8]]){
+  const d=t.map((p,i)=>(i?"L":"M")+x(i)+" "+y(p[col])).join(" ");
+  html+='<path d="'+d+'" stroke="var(--'+color+')" stroke-width="'+line+'" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="'+dash+'"/>';
+  html+='<circle cx="'+x(idx)+'" cy="'+y(v[col])+'" r="4.5" fill="var(--'+color+')" stroke="var(--paper)" stroke-width="1.7"/>';
+ }
+ svg.innerHTML=html;
+}
+function pick(e){
+ const box=$("plot").getBoundingClientRect(),range=$("track");
+ const i=Math.max(0,Math.min(Number(range.max),Math.round((e.clientX-box.left-44)/(box.width-62)*Number(range.max))));
+ if(i!==Number(range.value)){range.value=i;draw()}
+}
+$("plot").addEventListener("pointerdown",pick);
+$("plot").addEventListener("pointermove",e=>{if(e.pointerType==="mouse"||e.buttons)pick(e)});
+$("track").addEventListener("input",draw);
+$("mode").addEventListener("change",changeMode);$("choice").addEventListener("change",showCase);
+$("prev").addEventListener("click",()=>{$("choice").selectedIndex--;showCase()});
+$("next").addEventListener("click",()=>{$("choice").selectedIndex++;showCase()});
+changeMode();new ResizeObserver(draw).observe($("plot"));
+</script>
+</body>
+</html>
